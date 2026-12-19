@@ -12,7 +12,7 @@ const SAY = { // no narration: the majhi only mutters a word or two (an empty li
 
 export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice }) {
   const L = (mx, mz) => [mx - OX, mz - OZ];
-  const inTile = (x, z) => Math.abs(x) < 340 && Math.abs(z) < 310;
+  const inTile = (x, z) => Math.abs(x) < 495 && Math.abs(z) < 495;
   S.beats = S.beats || {}; const B_ = S.beats;
   let lastTide = 0, slow = 1, pugs = null, bbAfter = 0, blowT = 0, dolT = 0, ghost = null; let hint = null, force = null, lampOff = !!S.lampOff, reliefT = 0, scn = null;
   // cinematic help: the camera turns to frame the boat and what matters for a few seconds (focus), or cranes up (crane)
