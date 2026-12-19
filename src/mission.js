@@ -4,7 +4,7 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=52';
+import { createJourney } from './journey.js?v=53';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -116,7 +116,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     for (let i = 0; i <= len; i += 1.5) for (const sx of [-0.65, 0.65]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.2, 6), bamboo); p.position.set(sx, -0.4, -i + 0.5); g.add(p); }
     scene.add(g); return { g, tip: [px - nx * len, pz - nz * len], nx, nz };
   }
-  const local = (mx, mz) => { const [x, z] = L(mx, mz); return Math.abs(x) < 360 && Math.abs(z) < 330; };
+  const local = (mx, mz) => { const [x, z] = L(mx, mz); return Math.abs(x) < 496 && Math.abs(z) < 496; };
   let pickupProps = null, bazarProps = null, light = null;
   if (local(...PICKUP)) { // the mawali waiting at the khal mouth with their pots and lanterns
     const j = jettyAt(...PICKUP, 5); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, -3.2);

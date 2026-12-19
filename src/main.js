@@ -8,15 +8,15 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=52';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=53';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=52';
+import { loadMap } from './worldmap.js?v=53';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=52';
-import { buildNouka } from './nouka.js?v=52';
-import { createMusic } from './music.js?v=52';
-import { createMission } from './mission.js?v=52';
+import { createHud } from './hud.js?v=53';
+import { buildNouka } from './nouka.js?v=53';
+import { createMusic } from './music.js?v=53';
+import { createMission } from './mission.js?v=53';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
