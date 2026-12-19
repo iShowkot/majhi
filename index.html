@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>মাঝি · Majhi</title>
+<meta name="claude:search" content="A playable 3D boat-handling prototype for a Sundarbans boatman game. The player rows a painted wooden nouka down a mangrove creek with stroke-by-stroke haal rowing, momentum, a tidal current that floods and ebbs, bank bumps, wake and spray, with a tuning panel for the boat feel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@200;300&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f6efe2;--panel:rgba(20,16,12,.5);--accent:#f0a24a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#120e0a;color:var(--ink);font:16px/1.5 "Hind Siliguri",system-ui,sans-serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.top{position:fixed;top:16px;right:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.seg{display:flex;background:var(--panel);backdrop-filter:blur(10px);border-radius:12px;padding:4px;gap:4px}
+.seg button{font:inherit;font-size:15px;color:var(--ink);background:none;border:0;border-radius:9px;min-height:44px;padding:0 14px;cursor:pointer}
+.tide{display:flex;align-items:center;min-height:44px;padding:0 14px;font-size:15px;white-space:nowrap}
+.seg button:hover{background:rgba(246,239,226,.12)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#1b1611;font-weight:600}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mark{position:fixed;top:16px;left:20px;font-size:30px;font-weight:700;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.mark small{display:block;font-size:14px;font-weight:400;opacity:.85;margin-top:4px}
+.hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel);backdrop-filter:blur(10px);border-radius:12px;padding:8px 16px;font-size:14px;transition:opacity 1.5s;white-space:nowrap}
+kbd{font:inherit;font-weight:600;border:1px solid rgba(246,239,226,.3);border-radius:5px;padding:0 5px}
+#intro{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto;justify-items:center;text-align:center;cursor:pointer;transition:opacity 1.6s;background:radial-gradient(ellipse 70% 46% at 50% 27%,rgba(10,7,5,.5) 0%,rgba(10,7,5,0) 100%),linear-gradient(180deg,rgba(10,7,5,.62) 0%,rgba(10,7,5,0) 44%,rgba(10,7,5,0) 66%,rgba(10,7,5,.78) 100%)}
+#intro .pv{align-self:start;margin-top:clamp(40px,9vh,110px);display:flex;flex-direction:column;align-items:center}
+#intro .pv>*,#intro .foot>*{opacity:0;transform:translateY(8px);transition:opacity 2.2s ease,transform 2.2s ease,filter 2.6s ease,letter-spacing 3s ease}
+#intro.in .pv>*,#intro.in .foot>*{opacity:1;transform:none}
+#intro .kick{font:500 15px/1 "Cormorant Garamond",serif;letter-spacing:.5em;padding-left:.5em;text-transform:uppercase;color:#f3c98f;transition-delay:1.6s}
+#intro h1{margin:0;font-weight:300;line-height:1;transition-delay:.3s;filter:blur(10px)}#intro.in h1{filter:none}
+#intro .wm{display:block;width:clamp(340px,47vw,720px);height:auto;overflow:visible;filter:drop-shadow(0 0 16px rgba(255,214,150,.5)) drop-shadow(0 0 60px rgba(240,150,60,.42)) drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+#intro .wm .lamp{animation:lampf 2.7s ease-in-out infinite;transform-origin:2040px -705px;transform-box:view-box}@keyframes lampf{0%,100%{opacity:1}38%{opacity:.78}52%{opacity:.95}71%{opacity:.7}}
+#intro .wm .rip ellipse{transform-origin:706px 110px;transform-box:view-box;animation:rip 4.2s ease-out infinite}#intro .wm .rip ellipse:last-child{animation-delay:1.4s}@keyframes rip{0%{transform:scale(.3);opacity:.85}100%{transform:scale(1.9);opacity:0}}
+#intro .en{margin-top:14px;font:400 clamp(20px,2vw,28px)/1 "Cormorant Garamond",serif;letter-spacing:1.5em;padding-left:1.5em;color:#fdf6e9;transition-delay:1.3s}#intro.in .en{letter-spacing:.95em;padding-left:.95em}
+#intro .tag{margin:20px 0 0;font:italic 400 clamp(17px,1.5vw,21px)/1.4 "Cormorant Garamond",serif;color:rgba(253,246,233,.86);transition-delay:2.1s;text-shadow:0 1px 14px rgba(0,0,0,.6)}
+#intro .foot{align-self:end;margin-bottom:clamp(30px,7vh,76px);display:flex;flex-direction:column;align-items:center;gap:14px}
+#go{position:relative;width:344px;max-width:86vw;height:66px;font:600 18px/1 "Cormorant Garamond",serif;letter-spacing:.3em;text-transform:uppercase;color:#fdf1dc;background:none;border:0;padding:0;cursor:pointer;transition-delay:3s!important}
+#go::before{content:"";position:absolute;inset:5px 6px;border-radius:4px;background:rgba(22,13,7,.62);box-shadow:inset 0 0 22px rgba(0,0,0,.6);transition:background .35s,box-shadow .35s}
+#go::after{content:"";position:absolute;inset:5px 6px;border-radius:4px;background:radial-gradient(ellipse at 50% 60%,rgba(255,196,110,.75) 0%,rgba(244,150,60,.38) 45%,rgba(240,130,40,.08) 100%);opacity:.14;transition:opacity .35s;animation:ember 3.8s ease-in-out 5.4s infinite}
+#go svg{position:absolute;left:-8px;top:-10px;width:calc(100% + 16px);height:calc(100% + 20px);overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));transition:filter .35s}
+#go .lbl{position:relative;z-index:1;display:block;padding-left:.3em;text-shadow:0 1px 8px rgba(0,0,0,.8);transition:text-shadow .35s,color .35s,transform .12s}
+#go:hover::after,#go:focus-visible::after{opacity:1;animation:none}#go:hover::before,#go:focus-visible::before{box-shadow:inset 0 0 18px rgba(255,170,80,.35),0 0 38px rgba(255,160,70,.55),0 0 90px rgba(255,140,50,.3)}
+#go:hover svg,#go:focus-visible svg{filter:drop-shadow(0 0 7px rgba(255,180,90,.75))}#go:hover .lbl,#go:focus-visible .lbl{color:#fff;text-shadow:0 0 14px rgba(255,220,160,.95),0 1px 6px rgba(60,25,0,.8)}
+#go:focus-visible{outline:0}#go:active .lbl{transform:translateY(1px) scale(.98)}
+@keyframes ember{50%{opacity:.34}}
+@keyframes breathe{50%{opacity:.5}}
+#intro .small{font-size:13px;letter-spacing:.12em;color:rgba(253,246,233,.62);transition-delay:3.6s!important}
+@media(prefers-reduced-motion:reduce){#intro .pv>*,#intro .foot>*{transition-duration:.01s;transition-delay:0s!important}#go::after,#intro .wm *{animation:none}}
+body.poster .top,body.poster .mark,body.poster #hud,body.poster #mini,body.poster .hint,body.poster #tune{opacity:0;pointer-events:none}
+.top,.mark,#hud,#mini,.hint{transition:opacity 1.2s}
+#load{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:10px;background:#0b0806;font:500 14px/1 "Cormorant Garamond",serif;letter-spacing:.4em;text-transform:uppercase;color:rgba(253,246,233,.6)}#load b{font:300 64px/1.3 "Noto Serif Bengali",serif;letter-spacing:0;color:#fdf6e9;animation:breathe 2.4s ease-in-out infinite}
+#hud{position:fixed;left:20px;bottom:20px;display:flex;gap:12px;align-items:center;background:var(--panel);backdrop-filter:blur(10px);border-radius:14px;padding:10px 16px 10px 12px;box-shadow:0 0 calc(var(--glow,0)*24px) rgba(255,214,140,calc(var(--glow,0)*.6))}
+#hud .big{font-size:20px;font-weight:600;line-height:1.1}#hud .row{font-size:14px;opacity:.9;display:flex;gap:6px;align-items:center}
+#hud .arrow{display:inline-block;transition:transform .3s}#hud .warn{font-size:13px;color:#ffcf8a;min-height:0}
+#hud svg{transform:rotate(-90deg)}#hud .trk{fill:none;stroke:rgba(246,239,226,.18);stroke-width:4}#hud .arc{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round}
+:root{--good:#ffe08a}
+#tune{position:fixed;right:16px;top:80px;width:280px;background:var(--panel);backdrop-filter:blur(12px);border-radius:14px;padding:14px 16px;font-size:14px}
+#tune h2{margin:0 0 8px;font-size:16px}#tune label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:8px}#tune label span{opacity:.8}
+#tune input{grid-column:1/-1;width:100%;accent-color:var(--accent);height:24px}#tune button{font:inherit;color:var(--ink);background:rgba(246,239,226,.12);border:0;border-radius:9px;min-height:40px;padding:0 14px;cursor:pointer}
+#tune p{margin:6px 0 10px;opacity:.75;font-size:13px}#jumps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}#jumps button{padding:0 6px}
+#mini{position:fixed;right:16px;bottom:20px;width:200px;height:200px;border-radius:50%;box-shadow:0 6px 28px rgba(0,0,0,.45);cursor:pointer;transition:width .35s,height .35s,opacity 1.2s}#mini.wide{width:min(420px,60vh);height:min(420px,60vh)}#mini:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+#obj{position:fixed;left:20px;top:84px;max-width:340px;background:var(--panel);backdrop-filter:blur(10px);border-radius:14px;padding:10px 16px;display:grid;gap:2px;transition:opacity 1.2s}
+#obj b{font-size:17px;font-weight:600}#obj span{font-size:14px;opacity:.85}#obj i{font-style:normal;font-size:14px;color:#ffd38a}#obj i:empty{display:none}
+#sub{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);max-width:min(760px,90vw);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+#sub.on{opacity:1}#sub .bn{font-size:24px;font-weight:600;line-height:1.35}#sub .en{font-size:17px;opacity:.92}
+#sub .who{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}#sub .who:empty{display:none}
+#bars i{position:fixed;left:0;right:0;height:11vh;background:#0b0806;transform:scaleY(0);transition:transform 1.2s;pointer-events:none;z-index:4}#bars i:first-child{top:0;transform-origin:top}#bars i:last-child{bottom:0;transform-origin:bottom}
+body.cine #bars i{transform:scaleY(1)}body.cine .top,body.cine #hud,body.cine #mini,body.cine #obj,body.cine .hint,body.cine .mark{opacity:0;pointer-events:none}
+body.cine #sub{bottom:13vh;z-index:6}
+#vload{position:fixed;left:50%;bottom:16vh;transform:translateX(-50%);z-index:7;font-size:15px;color:var(--ink);opacity:.8;letter-spacing:.04em}
+#vid{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;background:#000;z-index:5}
+#skip{position:fixed;right:20px;bottom:calc(11vh + 14px);z-index:7;font:inherit;font-size:15px;color:var(--ink);background:rgba(246,239,226,.14);border:0;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s}
+body.cine #skip{opacity:1;pointer-events:auto}
+#bolt{position:fixed;inset:0;pointer-events:none;opacity:0;background:#cfd8ff;mix-blend-mode:screen;z-index:3}#bolt.on{animation:bolt .9s ease-out}@keyframes bolt{0%{opacity:.55}8%{opacity:.05}14%{opacity:.4}100%{opacity:0}}
+#hit{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 120px rgba(200,60,30,.55)}#hit.on{animation:hit 1.1s ease-out}@keyframes hit{0%{opacity:1}100%{opacity:0}}
+#result{position:fixed;inset:0;display:grid;place-items:center;background:rgba(14,10,7,.55)}
+#result .card{background:rgba(24,19,14,.88);backdrop-filter:blur(14px);border-radius:20px;padding:28px 32px;width:min(460px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#result .kick{font-size:13px;letter-spacing:.25em;text-transform:uppercase;color:var(--accent)}#result h2{margin:6px 0 18px;font-size:26px;line-height:1.2}
+#result dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 14px}#result dt{font-size:13px;opacity:.75}#result dd{margin:0;font-size:22px;font-weight:600}
+#result .note{margin:0 0 20px;opacity:.9}#result .btns{display:flex;gap:10px}#result button{font:inherit;font-weight:600;border:0;border-radius:999px;min-height:48px;padding:0 22px;cursor:pointer}
+#again{background:var(--ink);color:#1b1611}#roam{background:rgba(246,239,226,.14);color:var(--ink)}
+body.poster #obj{opacity:0}
+#fade{position:fixed;inset:0;background:#120e0a;opacity:0;transition:opacity .8s;pointer-events:none;display:grid;place-items:center;font-size:18px}
+@media(max-width:600px){.mark{font-size:24px}.hint{white-space:normal;width:90%;text-align:center}}
+@media(prefers-reduced-motion:reduce){#intro,.hint{transition:none}}
+</style>
+</head>
+<body>
+<div id="load"><b lang="bn">মাঝি</b>Reading the tide…</div>
+<canvas id="c"></canvas>
+<div class="mark">Majhi<small>Boat feel prototype · real Sentinel-2 creeks, south-west of Mongla</small></div>
+<div class="top">
+  <div class="seg" id="times" role="group" aria-label="Time of day">
+    <button data-t="fog" aria-pressed="false">Foggy dawn</button>
+    <button data-t="noon" aria-pressed="false">Noon</button>
+    <button data-t="dusk" aria-pressed="true">Dusk</button>
+    <button data-t="rain" aria-pressed="false">Monsoon</button>
+    <button data-t="night" aria-pressed="false">Rain night</button>
+  </div>
+  <div class="seg"><span class="tide" id="tide">Tide</span></div>
+  <div class="seg"><button id="snd" aria-pressed="false">Sound off</button><button id="mus" aria-pressed="true">Music on</button></div>
+  <div class="seg"><button id="lampBtn" aria-pressed="true" title="Put out or light the lantern (L)">Lantern on · L</button><button id="autoBtn" aria-pressed="false">Auto-row</button><button id="tuneBtn" aria-pressed="false">Tune</button></div>
+</div>
+<div class="hint" id="hint"><kbd>W</kbd> stroke (hold, or tap as the ring fills) · <kbd>A</kbd> <kbd>D</kbd> steer with the haal · <kbd>S</kbd> back-water · drag to look</div>
+<div id="hud"></div>
+<canvas id="mini" role="button" tabindex="0" aria-label="Map around your boat, north up. Click for the whole area."></canvas>
+<div id="fade" hidden>Rowing on…</div>
+<div id="obj" hidden><b></b><span></span><i></i></div>
+<div id="sub" aria-live="polite"><div class="who"></div><div class="bn" lang="bn"></div><div class="en"></div></div>
+<div id="blk" style="position:fixed;inset:0;background:#050403;opacity:0;pointer-events:none;z-index:5"></div><div id="hit"></div><div id="bolt"></div>
+<div id="bars"><i></i><i></i></div>
+<video id="vid" hidden playsinline></video>
+<button id="skip">Skip ▸</button><div id="vload" hidden>Loading the scene…</div>
+<div id="result" hidden><div class="card"><div class="kick">Mission 1 · The honey run</div><h2>Honey delivered to Modhu Bazar</h2>
+  <dl><div><dt>Pots whole</dt><dd class="n"></dd></div><div><dt>Pay</dt><dd class="pay"></dd></div><div><dt>Time</dt><dd class="time"></dd></div></dl>
+  <p class="note"></p><div class="btns"><button id="again">Row it again</button><button id="roam">Keep rowing</button></div></div></div>
+<div id="tune" hidden><h2>Boat feel</h2><p>Changes apply live and are remembered in this browser.</p><div class="sl"></div><button id="tReset">Reset to defaults</button><h2 style="margin-top:14px">Test the mission</h2><p>Jump straight to a part of the trip (the page reloads there).</p><div id="jumps"><button data-j="jetty">Jetty scene</button><button data-j="shrine">Shrine</button><button data-j="tiger">Tiger</button><button data-j="squall">Squall</button><button data-j="croc">Crocodile</button><button data-j="pirates">Pirates</button><button data-j="flies">Fireflies</button><button data-j="bazar">Bazar</button></div><p id="dbg" style="font-size:11px;opacity:.6;margin-top:8px;white-space:pre-wrap"></p></div>
+<div id="intro">
+  <div class="pv">
+    <h1><svg class="wm" viewBox="-340 -940 2440 1310" role="img" aria-label="মাঝি">
+<defs><linearGradient id="wmG" x1="0" y1="-900" x2="0" y2="60" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#fbe9c8"/><stop offset="1" stop-color="#f0b96e"/></linearGradient>
+<linearGradient id="wmF" x1="0" y1="110" x2="0" y2="365" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="wmL" x1="-340" y1="0" x2="2100" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fbe9c8" stop-opacity="0"/><stop offset=".5" stop-color="#fbe9c8" stop-opacity=".9"/><stop offset="1" stop-color="#fbe9c8" stop-opacity="0"/></linearGradient>
+<radialGradient id="wmLamp"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#ffc35e" stop-opacity=".9"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient>
+<clipPath id="wmC"><rect x="850" y="-1000" width="1400" height="366"/><rect x="-400" y="-546" width="2600" height="655"/></clipPath>
+<mask id="wmM"><rect x="-340" y="110" width="2440" height="360" fill="url(#wmF)"/></mask>
+<filter id="wmR" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".004 .05" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter>
+<g id="wmW"><g clip-path="url(#wmC)"><path d="M516 33H505L478 16Q466 -22 445.0 -62.5Q424 -103 390.5 -139.5Q357 -176 305 -202Q288 -173 259.0 -152.5Q230 -132 190 -132Q136 -132 108.0 -164.5Q80 -197 80 -236Q80 -274 107.5 -305.5Q135 -337 186 -337Q215 -337 247 -323Q258 -331 258 -352Q258 -381 234.0 -409.5Q210 -438 174.0 -462.0Q138 -486 101.0 -502.5Q64 -519 38 -524L-50 -612V-620H536L596 -560V-552H511V-208Q511 -151 512.0 -97.0Q513 -43 516 33ZM432 -552H163L162 -550Q255 -476 292.5 -409.5Q330 -343 330 -288Q330 -278 328 -267Q360 -238 388.0 -204.0Q416 -170 437 -138L440 -140Q436 -165 434.5 -199.0Q433 -233 432.5 -282.5Q432 -332 432 -405ZM762 43H751L682 -10V-355Q682 -408 674.0 -452.5Q666 -497 642.5 -524.5Q619 -552 573 -552L526 -612V-620H536Q574 -620 602.0 -612.0Q630 -604 651.5 -579.0Q673 -554 691 -504L694 -505Q690 -531 689.0 -551.5Q688 -572 688 -602V-735H695L738 -704L739 -678Q742 -645 749.5 -632.5Q757 -620 781 -620L841 -560V-552H799Q779 -552 767.5 -560.0Q756 -568 748 -578L744 -576ZM1005 43H994L926 -10L928 -552H841L781 -612V-620H925Q902 -648 882.5 -670.5Q863 -693 863 -728Q863 -768 893.5 -805.5Q924 -843 978.0 -867.5Q1032 -892 1104 -892Q1170 -892 1239.5 -868.0Q1309 -844 1374.5 -798.5Q1440 -753 1492 -690L1483 -655H1476Q1395 -744 1311.5 -781.5Q1228 -819 1149 -819Q1085 -819 1039.5 -800.5Q994 -782 970.0 -752.5Q946 -723 946 -688Q946 -672 952.0 -656.5Q958 -641 975 -620H1028L1088 -560V-552H997ZM1515 33H1504L1476 16Q1461 -35 1419.0 -87.5Q1377 -140 1312.5 -180.0Q1248 -220 1163 -233L1084 -332Q1173 -387 1260.5 -434.0Q1348 -481 1433 -516V-552H1088L1028 -612V-620H1511V-274Q1542 -254 1565.5 -227.5Q1589 -201 1610 -169L1613 -171Q1609 -196 1607.5 -229.5Q1606 -263 1605.5 -312.5Q1605 -362 1605 -435V-620H1707L1767 -560V-552H1682V-238Q1682 -181 1683.0 -127.0Q1684 -73 1687 3H1676L1649 -14Q1640 -44 1623.5 -81.0Q1607 -118 1580.0 -150.5Q1553 -183 1511 -201Q1511 -145 1511.5 -93.0Q1512 -41 1515 33ZM1433 -420Q1379 -395 1324.0 -367.5Q1269 -340 1215 -308L1216 -305Q1271 -282 1327.5 -241.0Q1384 -200 1440 -122L1443 -124Q1436 -158 1434.5 -229.5Q1433 -301 1433 -420Z"/></g><path d="M-285 -775C-215 -668 -125 -628 0 -628L1757 -628C1885 -628 1965 -676 2040 -812C2005 -640 1905 -538 1740 -538L20 -538C-135 -538 -235 -640 -285 -775Z"/></g></defs>
+<g mask="url(#wmM)"><g filter="url(#wmR)"><use href="#wmW" fill="#f7d9a6" transform="translate(0 220) scale(1 -1)"/></g></g>
+<use href="#wmW" fill="url(#wmG)"/>
+<g class="oar"><path d="M722 20L688 250" stroke="#f3c98f" stroke-width="20" stroke-linecap="round" fill="none"/><path d="M690 236C652 262 640 318 660 350C690 332 712 286 690 236Z" fill="#f0b96e" opacity=".6"/></g>
+<rect x="-340" y="108" width="2440" height="4" fill="url(#wmL)"/>
+<g fill="none" stroke="#fbe9c8" stroke-width="5" class="rip"><ellipse cx="706" cy="110" rx="70" ry="11" opacity=".7"/><ellipse cx="706" cy="110" rx="150" ry="22" opacity=".35"/></g>
+<g class="lamp"><path d="M2040 -812L2040 -740" stroke="#f0b96e" stroke-width="7"/><circle cx="2040" cy="-705" r="130" fill="url(#wmLamp)"/><circle cx="2040" cy="-705" r="26" fill="#fff6d2"/></g>
+</svg></h1>
+    <div class="en">MAJHI</div>
+    <p class="tag">A boatman, a wooden nouka, and the tides of the Sundarbans</p>
+  </div>
+  <div class="foot">
+    <button id="go"><svg viewBox="0 0 360 86" preserveAspectRatio="none" aria-hidden="true"><defs>
+<path id="st" d="M2 15 C50 10 96 18 150 13 S262 16 300 12 S340 14 358 11"/><path id="sb" d="M3 73 C60 78 110 70 176 75 S280 71 320 75 S346 73 357 76"/>
+<path id="sl" d="M15 2 C11 22 19 44 14 62 S16 78 13 85"/><path id="sr" d="M345 3 C349 24 341 46 346 64 S343 79 347 84"/></defs>
+<g fill="none" stroke-linecap="round"><g stroke="#1c120a" stroke-width="8"><use href="#sl"/><use href="#sr"/><use href="#st"/><use href="#sb"/></g>
+<g stroke="#6b4a2c" stroke-width="5.4"><use href="#sl"/><use href="#sr"/></g><g stroke="#7d5733" stroke-width="5.8"><use href="#st"/><use href="#sb"/></g>
+<g stroke="#c39a66" stroke-width="1.1" stroke-dasharray="26 9 14 17 40 12" opacity=".8" transform="translate(-.6 -1.5)"><use href="#st"/><use href="#sb"/><use href="#sl"/><use href="#sr"/></g>
+<g stroke="#2a1a0e" stroke-width="1.1" stroke-dasharray="2 31 3 47 2 23" transform="translate(0 1.2)"><use href="#st"/><use href="#sb"/></g>
+<g stroke="#1c120a" stroke-width="4.6"><path d="M96 14 L88 4"/><path d="M262 15 L272 6"/><path d="M214 74 L222 83"/></g><g stroke="#7d5733" stroke-width="2.6"><path d="M96 14 L88 4"/><path d="M262 15 L272 6"/><path d="M214 74 L222 83"/></g>
+<path d="M272 6 q5 -4 9 0 q-5 3 -9 0z M88 4 q-6 -3 -9 2 q5 2 9 -2z" fill="#5f7a3a" stroke="none"/>
+<g stroke="#e2c48e" stroke-width="1.5"><path d="M9 9 L21 20 M8 13 L19 23 M12 7 L23 17 M21 9 L9 20"/><path d="M339 8 L351 19 M338 12 L349 22 M342 6 L353 16 M351 8 L339 19"/><path d="M8 67 L20 78 M7 71 L18 81 M11 65 L22 75 M20 67 L8 78"/><path d="M340 68 L352 79 M339 72 L350 82 M343 66 L354 76 M352 68 L340 79"/></g>
+<g stroke="#8a6a3c" stroke-width=".7" opacity=".9"><path d="M9 9 L21 20 M21 9 L9 20 M339 8 L351 19 M351 8 L339 19 M8 67 L20 78 M20 67 L8 78 M340 68 L352 79 M352 68 L340 79"/></g></g></svg><span class="lbl">Begin the journey</span></button>
+    <div class="small">Best with headphones</div>
+  </div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="src/main.js?v=51"></script>
+</body>
+</html>

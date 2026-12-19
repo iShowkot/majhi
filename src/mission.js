@@ -1,0 +1,355 @@
+// Mission 1, "The honey run" (first slice): pick up six pots of honey from the mawali at a khal mouth,
+// carry them by water to Modhu Bazar, and get paid for the pots that arrive whole. Bank hits crack pots.
+// Points are in map coordinates (metres on the 1 km real map). Progress survives tile reloads (sessionStorage).
+const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
+const POTS = 6, PRICE = 400;
+const KEY = 'majhi-mission';
+import { createJourney } from './journey.js?v=51';
+// the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
+// Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
+const JETTY_LINES = [
+  ['j1', 'Mawali', 'কি মাঝি, কি খবর?', 'Hey majhi, what’s the news?'],
+  ['j2', 'Majhi', 'ভালোই তো!', 'All good!'],
+  ['j3', 'Mawali', 'কি মিয়া, পারবা তো মধু পৌঁছায় দিতে?', 'So, can you get the honey there?'],
+  ['j4', 'Majhi', 'হ হ, পারবো না কেন!', 'Sure, why wouldn’t I!']
+];
+const BAZAR_LINES = {
+  b1: ['b1', 'Bepari', 'আইছো মাঝি? পথে কোনো ঝামেলা হয় নাই তো?', 'You made it, majhi? No trouble on the way?'],
+  b2: ['b2', 'Majhi', 'বাঘও দেখলাম, কুমিরও। তয় মধু ঠিক আছে।', 'Saw a tiger, a croc too. But the honey’s fine.'],
+  b2x: ['b2x', 'Majhi', 'বাঘ-কুমির সব দেখলাম। কয়ডা হাঁড়ি ভাঙছে।', 'Saw tigers, crocs, everything. A few pots broke.'],
+  b3: ['b3', 'Bepari', 'বাহ! খাঁটি সুন্দরবনের মধু। লও, তোমার পাওনা।', 'Pure Sundarbans honey. Here, your due.'],
+  b3x: ['b3x', 'Bepari', 'মাত্র এই কয়ডা? যাক, জান তো বাঁচছে। লও, তোমার পাওনা।', 'Only these few? Well, you came back alive. Here, your due.'],
+  b4: ['b4', 'Majhi', 'বনবিবির দয়া।', 'Bonbibi’s mercy.']
+};
+const MOOR_R = 26; // inside this radius of the jetty or the ghat the boat glides in and is tied up by itself
+const LINES = {
+  call: [['মাঝি ভাই! এদিকে!', 'Majhi bhai! Over here!']],
+  load: [
+    ['ছয় হাঁড়ি মধু। ভোরের আগে মধু বাজারে পৌঁছে দিতে হবে।', 'Six pots of honey. They must reach Modhu Bazar before dawn.'],
+    ['নদীর মাঝখান দিয়ে যেও। পাড়ের কাছে থেমো না।', 'Keep to the middle of the river. Don’t stop near the banks.'],
+    ['বনবিবি তোমাকে রক্ষা করুন।', 'May Bonbibi keep you safe.']
+  ],
+  crack: ['হাঁড়ি ফেটে গেল!', 'A pot cracked!'],
+  near: ['মধু বাজারের আলো দেখা যাচ্ছে।', 'The lights of Modhu Bazar.']
+};
+
+export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, bankN, ui, setWeather, sfx = {}, groundAt }) {
+  let S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 };
+  try { const v = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (v) S = v; } catch (e) {}
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const lam = o => new THREE.MeshLambertMaterial(o);
+  const L = (mx, mz) => [mx - OX, mz - OZ]; // map -> world (this tile)
+
+  // ---------- distance by water to the current target (a flood fill over the map grid) ----------
+  const N = MAP.N, cell = MAP.cell, half = MAP.half; let field = null, fieldFor = null;
+  function buildField(target) {
+    const NN = N * N, d = new Float32Array(NN).fill(1e9), q = new Int32Array(NN), inQ = new Uint8Array(NN); let h = 0, tl = 0, cnt = 0; // SPFA with a ring queue
+    const ti = Math.min(N - 1, Math.max(0, Math.floor((target[0] + half) / cell))), tj = Math.min(N - 1, Math.max(0, Math.floor((target[1] + half) / cell)));
+    d[tj * N + ti] = 0; q[tl] = tj * N + ti; tl = (tl + 1) % NN; cnt = 1; inQ[tj * N + ti] = 1;
+    while (cnt > 0) { const c = q[h]; h = (h + 1) % NN; cnt--; inQ[c] = 0; const ci = c % N, cj = (c / N) | 0, dc = d[c];
+      for (let k = 0; k < 8; k++) { const di = [1, -1, 0, 0, 1, 1, -1, -1][k], dj = [0, 0, 1, -1, 1, -1, 1, -1][k], ni = ci + di, nj = cj + dj; if (ni < 0 || nj < 0 || ni >= N || nj >= N) continue;
+        const n = nj * N + ni; if (MAP.bank[n] > 0.5) continue; const nd = dc + (k < 4 ? 1 : 1.4142) * cell; if (nd < d[n]) { d[n] = nd; if (!inQ[n]) { inQ[n] = 1; q[tl] = n; tl = (tl + 1) % NN; cnt++; } } } }
+    field = d; fieldFor = target;
+  }
+  const fieldAt = (mx, mz) => { const i = Math.floor((mx + half) / cell), j = Math.floor((mz + half) / cell); if (!field || i < 0 || j < 0 || i >= N || j >= N) return null; let best = field[j * N + i];
+    if (best > 1e8) for (let r = 1; r < 4 && best > 1e8; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const ii = i + a, jj = j + b; if (ii >= 0 && jj >= 0 && ii < N && jj < N) best = Math.min(best, field[jj * N + ii]); }
+    return best > 1e8 ? null : best; };
+
+  // ---------- props ----------
+  const skin = lam({ color: '#7a4e33' }), clay = lam({ color: '#a4562f' }), clayDark = lam({ color: '#5a2d18' }), cloth = lam({ color: '#d9cdb4' });
+  const bamboo = lam({ color: '#a48a5a' }), plank = lam({ color: '#6e5638' }), tin = lam({ color: '#8b8f8c' });
+  const potGeo = new THREE.LatheGeometry([[0, 0], [0.1, 0.01], [0.17, 0.08], [0.19, 0.17], [0.16, 0.26], [0.09, 0.31], [0.1, 0.35], [0.07, 0.36]].map(p => new THREE.Vector2(p[0], p[1])), 14);
+  const coverGeo = new THREE.SphereGeometry(0.11, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+  const makePot = () => { const g = new THREE.Group(); const p = new THREE.Mesh(potGeo, clay); p.castShadow = true; const c = new THREE.Mesh(coverGeo, cloth); c.position.y = 0.33; c.scale.y = 0.5; const band = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.012, 5, 18).rotateX(Math.PI / 2), clayDark); band.position.y = 0.2; g.add(p, c, band); return g; };
+  // a simple standing figure in the cast colours: [lungi, top, head cloth]
+  const figure = (lc, tc, hc, s = 1) => { const g = new THREE.Group();
+    const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.5, 8), skin); legs.position.y = 0.25;
+    const lungi = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.22, 0.45, 10), lam({ color: lc })); lungi.position.y = 0.66;
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.55, 10), lam({ color: tc })); torso.position.y = 1.15;
+    const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.55, 6), skin); armL.position.set(-0.24, 1.12, 0); armL.rotation.z = 0.25;
+    const armR = armL.clone(); armR.position.x = 0.24; armR.rotation.z = -0.25;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 9), skin); head.position.y = 1.56;
+    g.add(legs, lungi, torso, armL, armR, head);
+    if (hc) { const band = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.04, 6, 14).rotateX(Math.PI / 2), lam({ color: hc })); band.position.y = 1.63; g.add(band); }
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.scale.setScalar(s); Object.assign(g.userData, { armR, armL, head, torso, s }); return g; };
+  const lantern = () => { const g = new THREE.Group(); const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.16, 8), new THREE.MeshStandardMaterial({ color: '#ffd28a', emissive: '#ffb24d', emissiveIntensity: 1.6 })); g.add(glass); const cap = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.06, 8), tin); cap.position.y = 0.11; g.add(cap); return g; };
+  // ---------- warm light kit: halos that read through rain, light streaks on the water, flicker ----------
+  const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(255,244,220,1)'); r.addColorStop(0.12, 'rgba(255,206,130,0.8)'); r.addColorStop(0.4, 'rgba(255,150,60,0.2)'); r.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const streakTex = (() => { const c = document.createElement('canvas'); c.width = 32; c.height = 128; const g = c.getContext('2d'), im = g.createImageData(32, 128);
+    for (let y = 0; y < 128; y++) { const along = Math.pow(1 - y / 128, 1.6), band = 0.55 + 0.45 * Math.sin(y * 0.9 + Math.sin(y * 0.23) * 3); for (let x = 0; x < 32; x++) { const w = 1 - y / 200, ax = Math.exp(-Math.pow((x - 15.5) / (5 * w + 1), 2)); const k = (y * 32 + x) * 4; im.data[k] = 255; im.data[k + 1] = 190; im.data[k + 2] = 110; im.data[k + 3] = 255 * along * band * ax; } }
+    g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const streakGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5);
+  const flameMat = new THREE.MeshBasicMaterial({ color: '#ffcf7a', toneMapped: false }), flameGeo = new THREE.ConeGeometry(0.035, 0.12, 6).translate(0, 0.06, 0);
+  const glows = [], flick = [], _v = new THREE.Vector3();
+  // a halo (sprite) at a local point of `parent`; streak = also lay a reflection on the water below it
+  function glow(parent, x, y, z, size, k = 1, streak = false, color = '#ffb866') {
+    const m = new THREE.SpriteMaterial({ map: glowTex, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: k });
+    const s = new THREE.Sprite(m); s.position.set(x, y, z); s.scale.setScalar(size); s.renderOrder = 2; parent.add(s);
+    const G = { s, k, size, ph: Math.random() * 100, st: null, w: null };
+    if (streak) { parent.updateMatrixWorld(true); s.getWorldPosition(_v); G.w = _v.clone();
+      const st = new THREE.Mesh(streakGeo, new THREE.MeshBasicMaterial({ map: streakTex, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.9 * k, toneMapped: false }));
+      st.position.set(G.w.x, 0, G.w.z); st.renderOrder = 1; scene.add(st); G.st = st; }
+    glows.push(G); return G; }
+  // a lit hurricane lantern at a local point (glass + cap + halo + optional water streak)
+  function litLantern(parent, x, y, z, size = 1.6, streak = false) { const lt = lantern(); lt.position.set(x, y, z); parent.add(lt); glow(parent, x, y, z, size, 1, streak); return lt; }
+  // a bamboo pole with a lantern hanging from a short arm
+  function lampPole(parent, x, z, h = 2.8, streak = true) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.055, h, 6), bamboo); p.position.set(x, h / 2 - 0.4, z); parent.add(p);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 5), bamboo); arm.rotation.z = Math.PI / 2; arm.position.set(x + 0.22, h - 0.45, z); parent.add(arm);
+    return litLantern(parent, x + 0.42, h - 0.68, z, 2.2, streak); }
+  function flame(parent, x, y, z, s = 1) { const f = new THREE.Mesh(flameGeo, flameMat); f.position.set(x, y, z); f.scale.setScalar(s); parent.add(f); flick.push({ f, s, ph: Math.random() * 50 }); glow(parent, x, y + 0.06 * s, z, 0.9 * s, 0.9); return f; }
+  const warmLight = (pos, i, d) => { const l = new THREE.PointLight('#ffa350', i, d, 1.5); l.position.copy(pos); scene.add(l); flick.push({ l, base: i, ph: Math.random() * 50 }); return l; };
+  function lights(dt, env, cam) { // flicker + aim the water streaks at the camera
+    const t = performance.now() / 1000;
+    for (const F of flick) { const n = 0.82 + 0.1 * Math.sin(t * 9 + F.ph) + 0.08 * Math.sin(t * 23.7 + F.ph * 2);
+      if (F.l) F.l.intensity = F.base * n; if (F.f) { F.f.scale.set(F.s * (0.9 + 0.15 * n), F.s * (0.7 + 0.5 * n), F.s * (0.9 + 0.15 * n)); } }
+    for (const G of glows) { const n = 0.9 + 0.06 * Math.sin(t * 7 + G.ph) + 0.04 * Math.sin(t * 19 + G.ph); G.s.material.opacity = G.k * n;
+      if (G.st && cam) { const dx = cam.position.x - G.w.x, dz = cam.position.z - G.w.z, dd = Math.hypot(dx, dz); G.st.rotation.y = Math.atan2(dx, dz);
+        const L = Math.min(28, 3 + dd * 0.45), h = G.w.y - (env ? env.tide : 0); G.st.scale.set(0.5 + h * 0.25, 1, L); G.st.position.y = (env ? env.tide : 0) + 0.04; G.st.material.opacity = G.k * n * 0.85; } } }
+  // a bamboo jetty from the bank out over the water at map point (mx,mz), pointing toward the water
+  function jettyAt(mx, mz, len) {
+    const [wx, wz] = L(mx, mz); let px = wx, pz = wz; // walk to the bank
+    for (let k = 0; k < 80 && bankD(px, pz) < 0.4; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; }
+    const [nx, nz] = bankN(px, pz), g = new THREE.Group(); g.position.set(px, 0, pz); g.rotation.y = Math.atan2(nx, nz); // local -z runs out over the water
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, len + 1.5), plank); deck.position.set(0, 1.0, -len / 2 + 0.5); deck.receiveShadow = deck.castShadow = true; g.add(deck);
+    for (let i = 0; i <= len; i += 1.5) for (const sx of [-0.65, 0.65]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.2, 6), bamboo); p.position.set(sx, -0.4, -i + 0.5); g.add(p); }
+    scene.add(g); return { g, tip: [px - nx * len, pz - nz * len], nx, nz };
+  }
+  const local = (mx, mz) => { const [x, z] = L(mx, mz); return Math.abs(x) < 360 && Math.abs(z) < 330; };
+  let pickupProps = null, bazarProps = null, light = null;
+  if (local(...PICKUP)) { // the mawali waiting at the khal mouth with their pots and lanterns
+    const j = jettyAt(...PICKUP, 5); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, -3.2);
+    const sardar = figure('#3f6b45', '#e8e0cc', '#c0392b'), crew1 = figure('#6b4a2e', '#d9772f', null, 0.95), crew2 = figure('#6e2f34', '#7a4e33', '#c56a6a');
+    sardar.position.set(0, 0, -1.2); crew1.position.set(-0.5, 0, 0.2); crew2.position.set(0.5, 0, 0.3); g.add(sardar, crew1, crew2);
+    litLantern(g, 0.32, 1.05, -1.1, 1.4); // the sardar's lantern at his feet
+    lampPole(j.g, 0.78, -5.2, 3.0); lampPole(j.g, -0.78, -1.6, 2.7); // hanging lanterns at the jetty tip and middle
+    { const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.75, 5), bamboo); tb.position.set(-0.36, 1.45, 0.25); tb.rotation.z = 0.35; g.add(tb); const rag = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), clayDark); rag.position.set(-0.49, 1.8, 0.25); g.add(rag); flame(g, -0.49, 1.83, 0.25, 2.2); crew1.userData.armR.rotation.z = -0.9; } // a mashal held up by a crewman
+    { const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.2, 10, 1, true), clay); ch.position.set(0, 1.1, 0.9); j.g.add(ch); flame(j.g, -0.05, 1.12, 0.9, 2.6); flame(j.g, 0.07, 1.12, 0.85, 1.8); } // a cooking fire in a clay chula at the bank end
+    const stack = new THREE.Group(); for (let k = 0; k < POTS; k++) { const p = makePot(); p.position.set((k % 3 - 1) * 0.36, 0, 0.9 + Math.floor(k / 3) * 0.36); stack.add(p); } g.add(stack);
+    pickupProps = { j, g, sardar, crew1, crew2, stack, len: 5 };
+    j.g.updateMatrixWorld(true);
+    light = warmLight(j.g.localToWorld(new THREE.Vector3(0.5, 2.6, -4.6)), 7, 30); // the tip lantern lights the water where the boat comes in
+    warmLight(j.g.localToWorld(new THREE.Vector3(-0.3, 2.0, 0.3)), 5, 22); // torch + fire light the people
+  }
+  if (local(...BAZAR)) { // Modhu Bazar: a ghat with tin-roofed stalls and lanterns
+    const j = jettyAt(...BAZAR, 6); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, 2.5);
+    for (let k = 0; k < 4; k++) { const st = new THREE.Group(); st.position.set((k - 1.5) * 3.2, 0, 3 + (k % 2) * 1.2);
+      for (const [sx, sz] of [[-1.2, -1], [1.2, -1], [-1.2, 1], [1.2, 1]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 6), bamboo); p.position.set(sx, 1.2, sz); st.add(p); }
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.05, 2.6), tin); roof.position.y = 2.45; roof.rotation.x = 0.12; roof.castShadow = true; st.add(roof);
+      const tbl = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 1), plank); tbl.position.set(0, 0.8, -0.6); st.add(tbl);
+      for (let q = 0; q < 3; q++) { const p = makePot(); p.position.set(-0.7 + q * 0.7, 0.84, -0.6); st.add(p); }
+      g.add(st); litLantern(st, 0, 2.1, -1, 2.0, true); for (let q = 0; q < 2; q++) flame(st, -0.35 + q * 0.7, 0.88, -0.95, 1.3); } // stall lantern + kupi lamps on the table
+    // a string of bulbs along the ghat front, and a tall lamp post at the ghat end that can be seen from far down the river
+    { const bulbMat = new THREE.MeshBasicMaterial({ color: '#ffd9a0', toneMapped: false }), bg = new THREE.SphereGeometry(0.05, 6, 5);
+      for (const sx of [-6.4, 6.4]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.4, 6), bamboo); p.position.set(sx, 1.3, 1.2); g.add(p); }
+      for (let k = 0; k <= 16; k++) { const u = k / 16, x = -6.4 + u * 12.8, y = 2.95 - Math.sin(u * Math.PI) * 0.55; const b = new THREE.Mesh(bg, bulbMat); b.position.set(x, y, 1.2); g.add(b); glow(g, x, y, 1.2, 0.8, 0.8, k % 4 === 2); } }
+    lampPole(j.g, 0.8, -6.6, 4.2); glow(j.g, 1.22, 3.52, -6.6, 7, 0.55); // the ghat lamp and its big halo
+    const buyer = figure('#5f8a8f', '#ece6d6', null); buyer.position.set(0, 0, -3.5); g.add(buyer);
+    // people waiting on the ghat at dawn: they wave you in
+    const crowd = []; [['#6e2f34', '#d9cdb4', '#c0392b'], ['#3f6b45', '#7a4e33', null], ['#2e4a6e', '#e8e0cc', null], ['#8a5a2e', '#c56a6a', '#e8e0cc'], ['#5a4a6e', '#d9772f', null], ['#6b4a2e', '#ece6d6', '#3f6b45']].forEach((c, k) => { const f = figure(c[0], c[1], c[2], 0.9 + Math.random() * 0.15); f.position.set(-4 + k * 1.6 + (Math.random() - 0.5) * 0.6, 0, -1.2 - (k % 2) * 0.9); f.rotation.y = Math.PI + (Math.random() - 0.5) * 0.6; g.add(f); crowd.push(f); });
+    // a busy morning ghat: shoppers walking between the stalls, people gossiping in twos and threes, sellers squatting by their goods,
+    // children running about, a tea stall with a smoking chula, a goat, and a few boats tied up along the bank
+    const COLS = [['#6e2f34', '#d9cdb4', '#c0392b'], ['#3f6b45', '#7a4e33', null], ['#2e4a6e', '#e8e0cc', null], ['#8a5a2e', '#c56a6a', '#e8e0cc'], ['#5a4a6e', '#d9772f', null], ['#6b4a2e', '#ece6d6', '#3f6b45'], ['#28504a', '#b8a27a', null], ['#7a3b2a', '#5f8a8f', '#e8e0cc'], ['#3c3c50', '#e0d6c0', null], ['#9a6a3a', '#3f5f8a', '#c0392b']];
+    const rnd = (a, b) => a + Math.random() * (b - a), pick = k => COLS[k % COLS.length], life = [];
+    const walkers = []; for (let k = 0; k < 9; k++) { const c = pick(k + 3), f = figure(c[0], c[1], c[2], rnd(0.88, 1.05)); const z = rnd(0.6, 2.2), x0 = rnd(-9, -2), x1 = rnd(2, 9); f.position.set(rnd(x0, x1), 0, z); g.add(f); walkers.push({ f, x0, x1, z, dir: Math.random() < 0.5 ? 1 : -1, sp: rnd(0.6, 1.1), ph: Math.random() * 9, wait: 0 }); }
+    const talkers = []; [[-7.5, 5.2], [7.2, 4.6], [-2.2, 6.6], [3.4, 0.8]].forEach(([cx, cz], q) => { const n = 2 + (q % 2); for (let k = 0; k < n; k++) { const c = pick(q * 3 + k), f = figure(c[0], c[1], c[2], rnd(0.9, 1.04)), a = k / n * 6.283 + q; f.position.set(cx + Math.cos(a) * 0.55, 0, cz + Math.sin(a) * 0.55); f.rotation.y = Math.atan2(cx - f.position.x, cz - f.position.z) + Math.PI; g.add(f); talkers.push({ f, ph: Math.random() * 20, k: Math.random() }); } });
+    for (let k = 0; k < 4; k++) { const c = pick(k + 6), f = figure(c[0], c[1], c[2], 0.95); f.scale.y = 0.62; f.position.set((k - 1.5) * 3.2 + rnd(-0.4, 0.4), 0, 3 + (k % 2) * 1.2 - 1.3); f.rotation.y = Math.PI; g.add(f); talkers.push({ f, ph: Math.random() * 20, k: 0.3 }); } // sellers squatting in front of their stalls
+    const kids = []; for (let k = 0; k < 3; k++) { const c = pick(k + 1), f = figure(c[0], c[1], null, 0.6); f.position.set(rnd(-5, 5), 0, rnd(0.5, 2)); g.add(f); kids.push({ f, a: Math.random() * 6.28, cx: rnd(-4, 4), cz: rnd(0.8, 2), r: rnd(1, 2.2), sp: rnd(1.4, 2.2) }); }
+    // tea stall: bench, kettle on a clay chula, and smoke
+    const tea = new THREE.Group(); tea.position.set(-10.5, 0, 2.8); g.add(tea);
+    { const bench = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.4), plank); bench.position.set(0, 0.45, -0.9); tea.add(bench); for (const bx of [-0.8, 0.8]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.3), plank); lg.position.set(bx, 0.22, -0.9); tea.add(lg); }
+      const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.26, 0.4, 10), clay); ch.position.set(0, 0.2, 0.2); tea.add(ch); flame(tea, 0, 0.18, 0.48, 1.6);
+      const ket = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), tin); ket.position.set(0, 0.52, 0.2); ket.scale.y = 0.8; tea.add(ket);
+      const tw = figure('#3c3c50', '#e0d6c0', null, 0.95); tw.position.set(0.5, 0, 0.7); tw.rotation.y = Math.PI * 0.8; tea.add(tw); talkers.push({ f: tw, ph: 3, k: 0.6 });
+      for (let k = 0; k < 3; k++) { const c = pick(k + 2), f = figure(c[0], c[1], c[2], 0.95); f.scale.y = 0.72; f.position.set(-0.6 + k * 0.6, 0.12, -0.9); f.rotation.y = 0; tea.add(f); talkers.push({ f, ph: k * 4, k: 0.8 }); }
+      litLantern(tea, 0.9, 1.6, 0.1, 1.5); }
+    const smokeMat = new THREE.SpriteMaterial({ map: glowTex, color: '#8a8580', transparent: true, depthWrite: false, opacity: 0 }), smoke = [];
+    for (let k = 0; k < 10; k++) { const sp = new THREE.Sprite(smokeMat.clone()); tea.add(sp); smoke.push({ sp, t: k * 0.6 }); }
+    // a goat that wanders the ghat
+    const goat = new THREE.Group(); { const gm = lam({ color: '#e6dccb' }), dk = lam({ color: '#4a3a2c' }); const body = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.3, 0.62), gm); body.position.y = 0.48; goat.add(body); const hd = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.26), gm); hd.position.set(0, 0.66, -0.4); hd.rotation.x = 0.5; goat.add(hd);
+      for (const [lx, lz] of [[-0.1, -0.22], [0.1, -0.22], [-0.1, 0.22], [0.1, 0.22]]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.025, 0.34, 5), dk); l.position.set(lx, 0.17, lz); goat.add(l); }
+      for (const hx of [-0.05, 0.05]) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.12, 4), dk); h.position.set(hx, 0.8, -0.36); h.rotation.x = -0.6; goat.add(h); } }
+    goat.position.set(5.5, 0, 2.2); g.add(goat); const goatS = { tx: 5.5, tz: 2.2, wait: 2 };
+    // boats tied along the bank either side of the ghat, each with a small lantern
+    const hullM = lam({ color: '#1f1a16' }); [[-1, -2.2], [1, -2.6], [-1, -4.4]].forEach(([sd, z], k) => { const b = new THREE.Group(); const h = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.45, 5.2), hullM); h.position.y = 0.05; b.add(h); const bow = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.2, 4), hullM); bow.rotation.x = -Math.PI / 2; bow.position.set(0, 0.1, -3.1); bow.scale.x = 1; b.add(bow); b.position.set(sd * (k === 2 ? 6.2 : 4.2), 0, z - 0.6); j.g.add(b); litLantern(b, 0.3, 0.7, 1.6, 1.2, true); life.push({ boat: b, ph: k * 2 }); });
+    function lifeStep(dt, t, tide) {
+      for (const W of walkers) { const f = W.f; if (W.wait > 0) { W.wait -= dt; f.userData.armL.rotation.x = f.userData.armR.rotation.x = 0; continue; }
+        f.position.x += W.dir * W.sp * dt; if (f.position.x > W.x1 || f.position.x < W.x0) { W.dir *= -1; W.wait = rnd(0.5, 4); } f.rotation.y = W.dir > 0 ? -Math.PI / 2 : Math.PI / 2;
+        const sw = Math.sin(t * W.sp * 6 + W.ph); f.userData.armL.rotation.x = sw * 0.45; f.userData.armR.rotation.x = -sw * 0.45; f.position.y = Math.abs(sw) * 0.035; }
+      for (const T of talkers) { const u = T.f.userData, a = t + T.ph, talk = Math.sin(a * 0.35) > 0.2; u.head.rotation.x = talk ? Math.sin(a * 7) * 0.08 : 0; u.head.rotation.y = Math.sin(a * 0.3) * 0.3; u.armR.rotation.x = talk && T.k > 0.5 ? -0.6 + Math.sin(a * 3) * 0.3 : u.armR.rotation.x * 0.9; }
+      for (const K of kids) { K.a += dt * K.sp / K.r; const f = K.f; f.position.set(K.cx + Math.cos(K.a) * K.r, Math.abs(Math.sin(t * 10 + K.cx)) * 0.06, K.cz + Math.sin(K.a) * K.r * 0.5); f.rotation.y = -K.a + Math.PI; const sw = Math.sin(t * 12 + K.cz); f.userData.armL.rotation.x = sw * 0.7; f.userData.armR.rotation.x = -sw * 0.7; }
+      for (const M of smoke) { M.t += dt; if (M.t > 6) M.t -= 6; const u = M.t / 6; M.sp.position.set(Math.sin(u * 5 + M.t) * 0.15 + u * 0.6, 0.6 + u * 3.2, 0.2); M.sp.scale.setScalar(0.4 + u * 1.8); M.sp.material.opacity = 0.35 * Math.sin(u * Math.PI); }
+      if ((goatS.wait -= dt) < 0) { const dx = goatS.tx - goat.position.x, dz = goatS.tz - goat.position.z, l = Math.hypot(dx, dz); if (l < 0.1) { goatS.wait = rnd(2, 6); goatS.tx = rnd(2, 9); goatS.tz = rnd(0.6, 2.6); } else { const st = Math.min(l, 0.5 * dt); goat.position.x += dx / l * st; goat.position.z += dz / l * st; goat.rotation.y = Math.atan2(-dx, -dz); } }
+      for (const L_ of life) { L_.boat.position.y = tide + Math.sin(t * 0.9 + L_.ph) * 0.03; L_.boat.rotation.z = Math.sin(t * 0.7 + L_.ph) * 0.02; } }
+    bazarProps = { j, g, buyer, crowd, len: 6, lifeStep };
+    j.g.updateMatrixWorld(true);
+    warmLight(j.g.localToWorld(new THREE.Vector3(1.0, 3.4, -6.4)), 9, 40); warmLight(g.localToWorld(new THREE.Vector3(0, 2.6, 3.5)), 9, 34);
+  }
+  // pots carried in the boat (forward of the chhoi)
+  const boatPots = []; for (let k = 0; k < POTS; k++) { const p = makePot(); p.position.set((k % 2 ? 0.2 : -0.2), -0.36, -1.0 - Math.floor(k / 2) * 0.42); p.visible = false; boat.add(p); boatPots.push(p); }
+  const showPots = () => boatPots.forEach((p, k) => { p.visible = k < S.pots && (S.stage === 'carry' || ((S.stage === 'cutscene' || S.stage === 'arrive') && k < loadedN)); });
+
+  // ---------- flow ----------
+  let lineQ = [], lineT = 0, crackCool = 0, slowT = 0, nearSaid = false, callT = 0;
+  const say = (bn, en, dur = 4.5, who = '') => { if (bn) lineQ.push([bn, en, dur, who]); };
+  // ---------- mooring: inside MOOR_R the boat glides alongside the jetty and is tied up (controls are held) ----------
+  const V3 = THREE.Vector3; let moor = null;
+  function startMoor(P, done) { const j = P.j, len = P.len; j.g.updateMatrixWorld(true);
+    const a = j.g.localToWorld(new V3(-2.6, 0, -len + 0.5)), b = j.g.localToWorld(new V3(2.6, 0, -len + 0.5)), side = bankD(a.x, a.z) < bankD(b.x, b.z) ? -1 : 1; // the side with more water
+    const p = j.g.localToWorld(new V3(side * 1.6, 0, -len + 0.3)), f = j.g.localToWorld(new V3(side * 1.6, 0, -len - 1)).sub(p); // bow pointing out to the river
+    const q = j.g.localToWorld(new V3(side * 4.8, 0, -len - 2.2));
+    moor = { P, side, gx: q.x, gz: q.z, x: p.x, z: p.z, psi: Math.atan2(-f.x, -f.z), fx: f.x / f.length(), fz: f.z / f.length(), px: null, pz: null, t: 0, tied: false, done, release: false, rt: 0 }; }
+  // approach: the majhi rows in himself (real strokes, real steering) toward a point off the jetty; dock: the last few metres
+  // the boat is eased alongside and turned parallel, as if pulled in on the rope
+  function stepMoor(dt, B) { const M = moor; M.t += dt; M.phase = M.phase || 'approach';
+    if (M.fi != null && M.fi < 1) { M.fi += dt / 0.9; ui.black && ui.black(1 - M.fi); }
+    if (M.release) { M.rt += dt; const sp = Math.min(1.7, M.rt * 0.7), vx = M.fx * sp, vz = M.fz * sp; M.px += vx * dt; M.pz += vz * dt; B.x = M.px; B.z = M.pz; B.vx = vx; B.vz = vz; if (M.rt > 3 && !scn) moor = null; return; }
+    const dx = M.x - B.x, dz = M.z - B.z, dist = Math.hypot(dx, dz), spd = Math.hypot(B.vx, B.vz);
+    if (M.phase === 'approach') { // a soft cut: the screen dips to black while the boat coasts, and the scene opens on the boat drifting the last metres alongside
+      M.ft = (M.ft || 0) + dt; ui.black && ui.black(M.ft / 0.6); B.vx *= Math.exp(-dt * 1.5); B.vz *= Math.exp(-dt * 1.5);
+      if (M.ft >= 0.75) { B.x = M.gx; B.z = M.gz; B.psi = M.psi + M.side * 0.32; B.vx = B.vz = 0; B.r = 0; M.phase = 'dock'; M.glide = true; M.fi = 0; M.px = B.x; M.pz = B.z; M.x0 = B.x; M.z0 = B.z; M.psi0 = B.psi; M.vx0 = 0; M.vz0 = 0; M.dT = 4.6; M.dt = 0; const cb = M.done; M.done = null; cb && cb(); }
+      return; }
+    // dock
+    M.dt += dt; const u = Math.min(1, M.dt / M.dT), e = M.glide ? 1 - (1 - u) * (1 - u) * (1 - u) : u * u * (3 - 2 * u), drift = (1 - u) * (1 - u) * M.dT * 0.35; // carry a little of the incoming speed at first
+    const nx = M.x0 + (M.x - M.x0) * e + M.vx0 * drift * (1 - e), nz = M.z0 + (M.z - M.z0) * e + M.vz0 * drift * (1 - e);
+    let da = M.psi - M.psi0; da = Math.atan2(Math.sin(da), Math.cos(da)); B.psi = M.psi0 + da * Math.min(1, e * 1.15); B.r = 0;
+    B.vx = (nx - M.px) / Math.max(dt, 1e-3); B.vz = (nz - M.pz) / Math.max(dt, 1e-3); M.px = nx; M.pz = nz; B.x = nx; B.z = nz;
+    if (!M.tied && u >= 1) { M.tied = true; B.vx = B.vz = 0; sfx.creak && sfx.creak(1); const cb = M.done; M.done = null; cb && cb(); } }
+
+  // ---------- in-game scenes: shots with a camera move, a spoken line (subtitle + optional voice file) and actions ----------
+  let scn = null, camOut = null, loadedN = 0;
+  const voices = {};
+  function voice(id) { if (sfx.on === false || typeof Audio === 'undefined') return; try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; a.currentTime = 0; a.volume = 0.95; a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
+  const preloadVoices = ids => typeof Audio !== 'undefined' && ids.forEach(id => { if (!voices[id]) { const a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); a.addEventListener('canplaythrough', () => { a.ok = true; }); } });
+  const voiceDbg = () => { const v = Object.values(voices); return v.length ? ' · voices ' + v.filter(a => a.ok).length + '/' + v.length + (v.some(a => a.bad) ? ' (missing ' + v.filter(a => a.bad).length + ')' : '') : ''; };
+  function runScene(shots, frame, fin) { scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); nextShot(); }
+  function endScene() { if (!scn) return; const f = scn.fin; scn = null; camOut = null; ui.cine(false); ui.subtitle(null); f && f(); }
+  function nextShot() { scn.i++; scn.t = 0; if (scn.i >= scn.shots.length) return endScene(); const sh = scn.shots[scn.i];
+    if (sh.line) { ui.subtitle(sh.line[2], sh.line[3], sh.line[1]); voice(sh.line[0]); } else ui.subtitle(null); sh.start && sh.start(); scn.cut = true; }
+  const _p = new V3(), _q = new V3();
+  function spot(spec, fr, out) { if (typeof spec === 'function') return out.copy(spec()); return fr.localToWorld(out.set(spec[0], spec[1], spec[2])); }
+  function stepScene(dt) { const sh = scn.shots[scn.i]; scn.t += dt; const u = Math.min(1, scn.t / sh.dur), e = u * u * (3 - 2 * u), fr = scn.frame;
+    const a0 = spot(sh.cam[0], fr, new V3()), a1 = spot(sh.cam[1] || sh.cam[0], fr, new V3()), b0 = spot(sh.at[0], fr, new V3()), b1 = spot(sh.at[1] || sh.at[0], fr, new V3());
+    camOut = { p: a0.lerp(a1, e), t: b0.lerp(b1, e), cut: !!scn.cut }; scn.cut = false;
+    sh.act && sh.act(u, dt, scn.t); if (scn.t >= sh.dur && scn) nextShot(); }
+  const headOf = f => () => f.localToWorld(_q.set(0, 1.6, 0)).clone();
+  const majhiAt = () => boat.localToWorld(_p.set(0, 1.3, 2.5)).clone();
+  function talk(f, u, t, big) { const ud = f.userData; ud.head.rotation.x = Math.sin(t * 8) * 0.07; if (big) { ud.armR.rotation.z = -0.25 - Math.max(0, Math.sin(t * 2.2)) * 0.9; ud.armR.rotation.x = -0.3; } }
+  function rest(f) { const ud = f.userData; ud.head.rotation.x = 0; ud.armR.rotation.x = 0; ud.armR.rotation.z = -0.25; }
+  // the pots pass from the jetty into the boat, one by one, in little arcs
+  const flying = [];
+  function loadPots() { const st = pickupProps.stack; loadedN = 0; showPots(); for (let k = 0; k < POTS; k++) { const src = st.children[k]; flying.push({ k, src, t: -k * 0.85, pot: null }); } }
+  function stepPots(dt) { for (let i = flying.length - 1; i >= 0; i--) { const F = flying[i]; F.t += dt; if (F.t < 0) continue;
+      if (!F.pot) { F.a = F.src.getWorldPosition(new V3()); F.src.visible = false; F.pot = makePot(); scene.add(F.pot); }
+      const b = boatPots[F.k].getWorldPosition(new V3()), u = Math.min(1, F.t / 0.75); F.pot.position.lerpVectors(F.a, b, u); F.pot.position.y += Math.sin(u * Math.PI) * 0.7;
+      if (u >= 1) { scene.remove(F.pot); flying.splice(i, 1); loadedN = Math.max(loadedN, F.k + 1); showPots(); sfx.plop && sfx.plop(0.15); } } }
+  function finishLoad() { for (const F of flying) if (F.pot) scene.remove(F.pot); flying.length = 0; if (pickupProps) pickupProps.stack.visible = false; loadedN = POTS; showPots(); }
+
+  function startJettyScene() { if (!pickupProps) { setStage('carry'); return; }
+    setStage('cutscene'); lineQ = []; lineT = 0; preloadVoices(JETTY_LINES.map(l => l[0]));
+    const P = pickupProps, s = moor ? moor.side : 1, len = P.len, sard = P.sardar;
+    const shots = [
+      { dur: 5.5, cam: [[s * 13, 3.6, -len - 14], [s * 8.5, 2.7, -len - 9]], at: [[0, 1.9, -3.6]], start: () => sfx.scene && sfx.scene('calm') },
+      { dur: 3.6, line: JETTY_LINES[0], cam: [[s * 4.3, 2.45, -len + 3.8], [s * 4.0, 2.4, -len + 3.3]], at: [headOf(sard)], act: (u, dt, t) => talk(sard, u, t, true) },
+      { dur: 2.8, line: JETTY_LINES[1], cam: [[s * 3.9, 2.1, -len + 1.0], [s * 3.7, 2.1, -len + 1.4]], at: [majhiAt], start: () => rest(sard) },
+      { dur: 4.4, line: JETTY_LINES[2], cam: [[s * 5.2, 1.9, -5.9], [s * 4.5, 1.95, -5.5]], at: [headOf(sard)], act: (u, dt, t) => talk(sard, u, t, true) },
+      { dur: 3.0, line: JETTY_LINES[3], cam: [[-s * 1.4, 4.2, -8.0], [-s * 1.2, 4.0, -7.6]], at: [majhiAt], start: () => rest(sard) },
+      { dur: 6.8, cam: [[s * 7.5, 3.0, -len - 3.5], [s * 6.5, 2.8, -len - 2.5]], at: [[s * 0.9, 1.2, -3.1]], start: () => loadPots(), act: (u, dt) => stepPots(dt) },
+      { dur: 6.0, cam: [[s * 3.6, 3.0, -1.2], [s * 3.1, 3.7, 0.2]], at: [[s * 1.6, 0.9, -len - 3], [s * 1.6, 0.6, -len - 15]], start: () => { finishLoad(); const el = P.crew2.userData; el.armL.rotation.z = 2.6; el.armR.rotation.z = -2.6; if (moor) moor.release = true; sfx.scene && sfx.scene('relief'); } }
+    ];
+    runScene(shots, P.j.g, () => { finishLoad(); rest(sard); if (moor && !moor.release) moor.release = true; S.jump = 0; setStage('carry'); });
+  }
+  function startBazarScene(B) { const P = bazarProps; if (!P) return finishMission();
+    S.stage = 'arrive'; save(); loadedN = S.pots; showPots(); preloadVoices(['b1', 'b2', 'b2x', 'b3', 'b3x', 'b4']);
+    const s = moor ? moor.side : 1, len = P.len, by = P.buyer, from = by.position.clone(), to = new V3(s * 0.55, 0, -len + 2.4 - 2.5), whole = S.pots === POTS, few = S.pots <= POTS / 2, cheer = (t, k) => P.crowd.forEach((f, i) => { const ud = f.userData; ud.armR.rotation.z = -2.4 * k + Math.sin(t * 6 + i) * 0.4 * k - 0.25 * (1 - k); ud.armL.rotation.z = 2.4 * k - Math.sin(t * 6 + i * 1.7) * 0.4 * k + 0.25 * (1 - k); });
+    const shots = [
+      { dur: 6.0, cam: [[s * 15, 4.6, -len - 13], [s * 10.5, 3.4, -len - 8.5]], at: [[0, 2.4, 5.0], [0, 2.2, 4.4]], start: () => { sfx.scene && sfx.scene('wonder'); sfx.bell && sfx.bell(0.8); } },
+      { dur: 4.2, line: BAZAR_LINES.b1, cam: [[s * 4.3, 2.45, -len + 3.8], [s * 4.0, 2.4, -len + 3.3]], at: [headOf(by)], act: (u, dt, t) => { const k = Math.min(1, u * 1.6); by.position.lerpVectors(from, to, k); if (k < 1) by.rotation.y = Math.atan2(-(to.x - from.x), -(to.z - from.z)); else talk(by, u, t, true); } },
+      { dur: 4.6, line: whole ? BAZAR_LINES.b2 : BAZAR_LINES.b2x, cam: [[s * 3.9, 2.1, -len + 1.0], [s * 3.7, 2.1, -len + 1.4]], at: [majhiAt], start: () => rest(by) },
+      { dur: few ? 6.0 : 4.4, line: few ? BAZAR_LINES.b3x : BAZAR_LINES.b3, cam: [[s * 4.8, 2.0, -len + 1.2], [s * 4.2, 2.0, -len + 1.6]], at: [headOf(by)], act: (u, dt, t) => { talk(by, u, t, !few); if (few) by.userData.head.rotation.y = Math.sin(t * 3.2) * 0.35 * Math.max(0, 1 - u * 2.2); /* a slow shake of the head at the few pots */ if (whole) cheer(t, Math.min(1, u * 3)); const n = Math.floor(u * 6); if (n !== scn.coinN) { scn.coinN = n; sfx.coin && sfx.coin(0.8); } loadedN = Math.max(0, Math.round(S.pots * (1 - u))); showPots(); } },
+      { dur: 3.0, line: BAZAR_LINES.b4, cam: [[s * 4.0, 1.9, -len + 4.3], [s * 3.8, 1.95, -len + 3.9]], at: [majhiAt], start: () => { rest(by); by.userData.head.rotation.y = 0; if (whole) { cheer(0, 0); sfx.bell && sfx.bell(1); } } },
+      { dur: 6.5, cam: [[s * 7, 4.0, -len - 5], [s * 12, 8.5, -len - 16]], at: [[0, 2.2, 4.5], [0, 2.0, 5.0]], start: () => sfx.scene && sfx.scene('relief') }
+    ];
+    runScene(shots, P.j.g, finishMission);
+  }
+  function finishMission() { dawn = 1; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: S.pots, total: POTS, pay: S.pots * PRICE, time: S.t }); }
+  const target = () => S.stage === 'pickup' ? PICKUP : S.stage === 'carry' ? BAZAR : null;
+  const objective = () => S.stage === 'pickup' ? 'Row to the mawali waiting on the bank' : S.stage === 'loading' || S.stage === 'cutscene' ? 'Loading the honey…' : S.stage === 'carry' ? 'Carry the honey to Modhu Bazar' : '';
+  function setStage(st) { S.stage = st; save(); showPots(); const t = target(); if (t && t !== fieldFor) buildField(t); }
+  function start() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; if (setWeather) setWeather('night'); setStage('pickup'); say(...LINES.call[0]); }
+  if (S.stage !== 'idle') setStage(S.stage);
+
+  let journey = null, dawn = S.stage === 'done' ? 1 : 0, rainK = 1;
+  // after the opening video the boat has already left the jetty: put it ~70 m down the route, mid-channel, heading on
+  function placeDownstream(B, metres) {
+    let x = B.x + OX, z = B.z + OZ, d0 = fieldAt(x, z); if (d0 == null) return; let d = d0;
+    for (let k = 0; k < 400 && d > d0 - metres; k++) { let bx = x, bz = z, bd = d; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const nd = wet(x + a * 2, z + b * 2) ? fieldAt(x + a * 2, z + b * 2) : null; if (nd != null && nd < bd) { bx = x + a * 2; bz = z + b * 2; bd = nd; } } if (bd >= d) break; x = bx; z = bz; d = bd; }
+    let wx = x - OX, wz = z - OZ, bd = bankD(wx, wz); for (let k = 0; k < 40 && bd > -16; k++) { const [nx, nz] = bankN(wx, wz), x2 = wx - nx * 0.8, z2 = wz - nz * 0.8, b2 = bankD(x2, z2); if (b2 >= bd - 0.05) break; wx = x2; wz = z2; bd = b2; }
+    let ax = wx + OX, az = wz + OZ, ad = fieldAt(ax, az) ?? d; for (let k = 0; k < 6; k++) { let bx = ax, bz = az; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const nd = fieldAt(ax + a * 2, az + b * 2); if (nd != null && nd < ad) { bx = ax + a * 2; bz = az + b * 2; ad = nd; } } ax = bx; az = bz; }
+    const hx = ax - OX - wx, hz = az - OZ - wz; B.x = wx; B.z = wz; B.vx = B.vz = 0; B.r = 0; if (hx || hz) B.psi = Math.atan2(-hx, -hz); const l = Math.hypot(hx, hz) || 1; B.vx = -Math.sin(B.psi) * 1.5; B.vz = -Math.cos(B.psi) * 1.5;
+  }
+  function loseHoney(n, line, crack) { const k = Math.min(n, S.pots); if (k <= 0) return; S.pots -= k; S.cracked += k; save(); showPots(); ui.subtitle(line[0], line[1], 'Majhi'); lineQ = []; lineT = 3.5; }
+  function update(dt, B, spd, env = { tide: 0, t: performance.now() / 1000 }) {
+    lights(dt, env, camera);
+    if (S.stage === 'idle' || S.stage === 'done') { ui.subtitle(null); ui.objective(null); return; }
+    S.t += dt; crackCool -= dt;
+    const mx = B.x + OX, mz = B.z + OZ, tg = target();
+    // subtitles
+    if (lineT > 0) { lineT -= dt; if (lineT <= 0) ui.subtitle(null); }
+    if (lineT <= 0 && lineQ.length) { const [bn, en, d, who] = lineQ.shift(); ui.subtitle(bn, en, who); lineT = d; }
+    if (pickupProps && S.stage === 'pickup') { const a = performance.now() / 1000; pickupProps.sardar.userData.armR.rotation.z = -1.9 + Math.sin(a * 5) * 0.5; if ((callT -= dt) < 0 && Math.hypot(mx - PICKUP[0], mz - PICKUP[1]) > 40) { callT = 14; say(...LINES.call[0], 3); } }
+    if (moor) stepMoor(dt, B);
+    if (scn) stepScene(dt);
+    if (bazarProps && bazarProps.lifeStep) bazarProps.lifeStep(dt, env.t, env.tide);
+    if (S.stage === 'pickup') {
+      const d = Math.hypot(mx - PICKUP[0], mz - PICKUP[1]);
+      ui.objective(objective(), moor ? 'Tying up at the jetty' : Math.round(fieldAt(mx, mz) ?? d) + ' m by water', null);
+      if (!moor && pickupProps && (d < MOOR_R || S.cut)) { S.cut = 0; save(); startMoor(pickupProps, () => startJettyScene()); }
+    } else if (S.stage === 'cutscene' || S.stage === 'arrive') {
+      if (!scn && !moor) setStage('carry'); // a reload mid-scene: back to the river
+    } else if (S.stage === 'carry') {
+      const d = fieldAt(mx, mz), crow = Math.hypot(mx - BAZAR[0], mz - BAZAR[1]);
+      if (S.jump && fieldFor === BAZAR) { S.jump = 0; save(); placeDownstream(B, 70); }
+      if (!journey && fieldFor === BAZAR) journey = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice: id => voice(id) });
+      if (journey) journey.update(dt, B, spd, d, env);
+      const dist = (d == null ? Math.round(crow) + ' m' : (d > 950 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m')) + ' by water';
+      if (!scn) ui.objective(objective(), moor ? 'Tying up at Modhu Bazar' : journey && journey.hint ? journey.hint + ' · ' + dist : dist, S.pots);
+      dawn = Math.max(0, Math.min(1, (190 - (d ?? 999)) / 150));
+      rainK = Math.max(0, Math.min(1, ((d ?? 999) - 420) / 120));
+      if (bazarProps && crow < 80) { const a = performance.now() / 1000; bazarProps.crowd.forEach((f, k) => { if (k % 2 === 0) f.userData.armR.rotation.z = -2.3 + Math.sin(a * 4 + k) * 0.45; }); }
+      if (!moor && bazarProps && crow < MOOR_R) startMoor(bazarProps, () => startBazarScene(B));
+      else if (!moor && !bazarProps && crow < 26 && spd < 1.6) finishMission();
+    }
+    if (S.stage === 'arrive') { dawn = 1; rainK = 0; }
+    if (S.stage === 'pickup' || S.stage === 'cutscene') rainK = 1;
+  }
+  function skip() { if (scn) { if (S.stage === 'cutscene') { scn.i = scn.shots.length - 2; nextShot(); } else endScene(); } }
+  function bump(vn) { // a hard bank hit can crack a pot
+    if (S.stage !== 'carry' || crackCool > 0 || vn < 0.8 || S.pots <= 0) return;
+    if (Math.random() < Math.min(1, (vn - 0.6) * 0.9)) { S.pots--; S.cracked++; crackCool = 1.5; save(); showPots(); ui.subtitle(...LINES.crack); lineT = 2.5; ui.flash(); }
+  }
+  function reset() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; save(); }
+  if (S.stage === 'cutscene' || S.stage === 'loading' || S.stage === 'arrive') setStage('carry'); // a reload mid-scene skips to the river
+  const lamp = off => journey ? journey.lamp(off) : false;
+  // test jumps: map point + heading + mission state for each part of the trip (Tune panel)
+  const JUMPS = { jetty: null, shrine: 1775, tiger: 1470, squall: 1165, croc: 920, pirates: 775, flies: 335, bazar: 70 };
+  const wet = (mx, mz) => { const i = Math.floor((mx + half) / cell), j = Math.floor((mz + half) / cell); return i >= 0 && j >= 0 && i < N && j < N && MAP.bank[j * N + i] <= 0.5; };
+  function testJump(name) {
+    if (name === 'jetty') { if (fieldFor !== PICKUP) buildField(PICKUP); return pointAt(14, { stage: 'pickup', pots: POTS, cracked: 0, t: 0, cut: 1 }, true); } // lands beside the jetty and plays the opening
+    buildField(BAZAR); const want = JUMPS[name], beats = {};
+    if (want < 1700) { beats.shrine = 2; beats.bb1 = 1; } if (want < 1600) beats.hail1 = 1; if (want < 1480) beats.drift = 1; if (want < 155) beats.bb2 = 1; if (want < 1230) beats.tiger = 3; if (want < 560) beats.pir = 2; if (want < 980) { beats.storm = 2; beats.blow = 1; } if (want < 860) beats.croc = 2; if (want < 400) beats.hail3 = 1;
+    return pointAt(want, { stage: 'carry', pots: POTS, cracked: 0, t: 0, beats });
+  }
+  function pointAt(want, st, toPickup) { // walk downhill on the current field from the far end until the distance mark
+    let x = PICKUP[0], z = PICKUP[1];
+    if (toPickup) { x = PICKUP[0] + 60; z = PICKUP[1] + 60; let best = null; for (let r = 20; r < 120 && !best; r += 4) for (let a = 0; a < 32; a++) { const px = PICKUP[0] + Math.cos(a / 32 * 6.283) * r, pz = PICKUP[1] + Math.sin(a / 32 * 6.283) * r, d = wet(px, pz) ? fieldAt(px, pz) : null; if (d != null && d > want - 10 && d < want + 40) { best = [px, pz]; break; } } if (best) [x, z] = best; }
+    x = Math.floor((x + half) / cell) * cell - half + cell / 2; z = Math.floor((z + half) / cell) * cell - half + cell / 2;
+    let d = fieldAt(x, z) ?? 9999, px = x, pz = z;
+    for (let k = 0; k < 2000 && d > want; k++) { let bx = x, bz = z, bd = d; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const nd = wet(x + a * 2, z + b * 2) ? fieldAt(x + a * 2, z + b * 2) : null; if (nd != null && nd < bd) { bx = x + a * 2; bz = z + b * 2; bd = nd; } } if (bd >= d) break; px = x; pz = z; x = bx; z = bz; d = bd; }
+    let nx = x, nz = z, nd = d; for (let k = 0; k < 4; k++) { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const q = fieldAt(nx + a * 2, nz + b * 2); if (q != null && q < nd) { nd = q; nx += a * 2; nz += b * 2; } } }
+    const hx = toPickup ? PICKUP[0] - x : nx - x, hz = toPickup ? PICKUP[1] - z : nz - z;
+    return { mx: x, mz: z, psi: Math.atan2(-hx, -hz), state: st };
+  }
+  return { start, update, bump, reset, skip, lamp, testJump, get lampOff() { return !!(journey && journey.lampOff && S.stage === 'carry'); }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get look() { return S.stage === 'carry' && journey ? journey.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
+}
