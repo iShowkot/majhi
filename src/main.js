@@ -8,15 +8,15 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=53';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=54';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=53';
+import { loadMap } from './worldmap.js?v=54';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=53';
-import { buildNouka } from './nouka.js?v=53';
-import { createMusic } from './music.js?v=53';
-import { createMission } from './mission.js?v=53';
+import { createHud } from './hud.js?v=54';
+import { buildNouka } from './nouka.js?v=54';
+import { createMusic } from './music.js?v=54';
+import { createMission } from './mission.js?v=54';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -437,8 +437,8 @@ const chunkify = m => { const n = m.count, a = m.instanceMatrix.array, col = m.i
     const [cx, cz] = k.split(',').map(Number); c.userData.cx = (cx + 0.5) * CH; c.userData.cz = (cz + 0.5) * CH; g.add(c); chunks.push(c); });
   Object.defineProperty(g, 'material', { get: () => m.material, set: v => { m.material = v; for (const c of g.children) c.material = v; } });
   m._ck = g; return g; };
-let chunkT = 0;
-const cullChunks = dt => { chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + 100, R2 = R * R, px = camera.position.x, pz = camera.position.z;
+let chunkT = 0, warm = 3;
+const cullChunks = dt => { if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + 100, R2 = R * R, px = camera.position.x, pz = camera.position.z;
   for (const c of chunks) { const dx = c.userData.cx - px, dz = c.userData.cz - pz; c.visible = dx * dx + dz * dz < R2; } };
 scene.add(...[trunks, ...rootMeshes, branchM, kneeM, ...cardMeshes].map(chunkify));
 
@@ -513,6 +513,13 @@ const birds = [];
 const boat = new THREE.Group();
 {
   const NK = buildNouka(THREE, { canvasTex, rng, vnoise }); boat.add(NK.boat); boat.userData.lamp = NK.lamp; boat.userData.lampGlass = NK.glass;
+  { const eg = new THREE.Group(), iron = new THREE.MeshStandardMaterial({ color: '#2e3a32', roughness: 0.55, metalness: 0.5 }), rust = new THREE.MeshStandardMaterial({ color: '#6a4a36', roughness: 0.8, metalness: 0.3 });
+    const blk = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.24, 0.34), iron); blk.position.y = 0.12; eg.add(blk);
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.24, 8).rotateZ(Math.PI / 2), rust); tank.position.set(0, 0.31, -0.02); eg.add(tank);
+    const fly = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 12).rotateZ(Math.PI / 2), rust); fly.position.set(-0.16, 0.13, 0); eg.add(fly);
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 6), rust); pipe.position.set(0.08, 0.38, 0.1); eg.add(pipe);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.4, 6).rotateX(Math.PI / 2), iron); shaft.position.set(0, 0.0, 1.25); shaft.rotation.x = 0.33; eg.add(shaft);
+    eg.position.set(-0.4, NK.sheerAt(0.8) + 0.02, 0.8 * NK.L); eg.traverse(o => { if (o.isMesh) o.castShadow = true; }); NK.boat.add(eg); boat.userData.eng = eg; }
   const m = new THREE.Group(); m.position.set(0, -0.28, 2.55);
   const lungi = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.27, 0.75, 10), lam({color:'#2b6a8a'})); lungi.position.y = 0.38;
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.62, 10), lam({color:'#ece4d2'})); torso.position.y = 1.06;
@@ -620,6 +627,12 @@ const Sound = {
   // journey sounds: kept low and dark (no bright noise layers)
   hush(on) { this.hushed = on; }, // the forest goes quiet (crickets and birds stop); the music turns tense instead of stopping
   // the majhi hums a line of a bhatiali to himself in the calm stretches; he stops by himself the moment anything feels wrong
+  engine(on) { if (!this.ctx) return; const ctx = this.ctx, t = ctx.currentTime;
+    if (on && this.on && !this.engN) { const o = ctx.createOscillator(), o2 = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.value = 52; o2.type = 'square'; o2.frequency.value = 26; lfo.type = 'square'; lfo.frequency.setValueAtTime(7, t); lfo.frequency.linearRampToValueAtTime(15, t + 1.4); lg.gain.value = 0.5;
+      f.type = 'lowpass'; f.frequency.value = 380; f.Q.value = 0.8; const am = ctx.createGain(); am.gain.value = 0.5; lfo.connect(lg).connect(am.gain); o.connect(am); o2.connect(am); am.connect(f).connect(g).connect(this.master);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.5); o.start(); o2.start(); lfo.start(); this.engN = { o, o2, lfo, g }; }
+    else if (!on && this.engN) { const n = this.engN; this.engN = null; n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, 0.25); for (const k of [n.o, n.o2, n.lfo]) k.stop(t + 1.5); } },
   hum() { if (!this.on) return; const ctx = this.ctx, N = [146.8, 164.8, 196, 220, 246.9, 293.7], ph = [[3, 4, 3, 2, 1], [1, 2, 3, 3, 2, 0], [4, 3, 2, 3, 1, 0], [0, 2, 3, 2, 1]][Math.floor(Math.random() * 4)]; let t = ctx.currentTime + 0.2;
     const out = ctx.createGain(); out.gain.value = 0.055; const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 420; f1.Q.value = 1.1; const pan = ctx.createStereoPanner(); pan.pan.value = 0.12; f1.connect(out).connect(pan).connect(this.master);
     ph.forEach((n, i) => { const d = (i === ph.length - 1 ? 1.5 : 0.55 + Math.random() * 0.35), o = ctx.createOscillator(), g = ctx.createGain(), v = ctx.createOscillator(), vg = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(N[n] * 0.985, t); o.frequency.linearRampToValueAtTime(N[n], t + 0.12);
@@ -705,7 +718,7 @@ function resize() {
 addEventListener('resize', () => { resize(); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360); });
 
 const keys = {};
-addEventListener('keydown', e => { if (e.key.toLowerCase() === 'l' && !e.repeat) toggleLamp(); keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'l' && !e.repeat) toggleLamp(); if (e.key.toLowerCase() === 'e' && !e.repeat) startEngine(); keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 let yawOff = 0, pitchOff = 0, drag = null;
 canvas.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
@@ -768,10 +781,16 @@ const wake = createWake(THREE, scene); hideInOcc.push(wake.points);
 const glowW = createWake(THREE, scene, 1600); glowW.material.blending = THREE.AdditiveBlending; glowW.material.uniforms.uCol.value.set('#47d4ff'); glowW.material.uniforms.uOp.value = 0; hideInOcc.push(glowW.points);
 { const e0 = wake.emit; wake.emit = (x, y, z, vx, vy, vz, life, s, kind) => { e0(x, y, z, vx, vy, vz, life, s, kind); if (glowW.material.uniforms.uOp.value > 0.05) glowW.emit(x, y, z, vx, vy, vz, life * 1.3, s * 0.8, kind); }; }
 let shake = 0, wakeTimer = 0, tidePh = 0, steerS = 0;
+// emergency engine: a small shallow-engine on the stern, two short runs per trip (E or the Engine button)
+const ENG_T = 12, ENG_F = 1500, eng = { left: 2, t: 0 };
+function engBtn() { const b = document.getElementById('engBtn'); if (!b) return; b.textContent = eng.t > 0 ? 'Engine running' : 'Engine · E · ' + eng.left + ' left'; b.setAttribute('aria-pressed', eng.t > 0); b.disabled = eng.left <= 0 && eng.t <= 0; }
+function startEngine() { if (eng.t > 0 || eng.left <= 0 || posterMode || (mission && mission.hold)) return; eng.left--; eng.t = ENG_T; Sound.engine(true); engBtn(); }
 let autoRow = location.hash.includes('auto') || !!(TILE && TILE.auto);
 function toggleLamp() { if (!mission) return; const off = mission.lamp(); lampBtn(); if (Sound.on && Sound.ctx) Sound.burst(Sound.white, 'bandpass', 3000, 3, 0.04, 0.12); }
 function lampBtn() { const b = document.getElementById('lampBtn'); if (!b || !mission) return; const off = mission.lampOff; b.textContent = off ? 'Lantern off · L' : 'Lantern on · L'; b.setAttribute('aria-pressed', !off); }
 document.getElementById('lampBtn').addEventListener('click', toggleLamp);
+document.getElementById('engBtn').addEventListener('click', startEngine); engBtn();
+{ const fb = document.getElementById('fastBtn'); fb.addEventListener('click', () => { FAST = FAST % 3 + 1; fb.textContent = 'Speed ' + FAST + 'x'; fb.setAttribute('aria-pressed', FAST > 1); }); }
 // test jumps (Tune panel): reload the world centred on a point of the mission route with the mission state set
 function testJump(name) { if (!mission) return; const j = mission.testJump(name); if (!j) return;
   const nox = clampO(j.mx, MAP.half - TW), noz = clampO(j.mz, MAP.half - TH);
@@ -800,8 +819,10 @@ if (!TILE) { // at the start: open water ahead AND behind (so the camera is not 
   for (let k = 0; k < 60 && bankD(B.x, B.z) > -11; k++) { const [nx, nz] = bankN(B.x, B.z), d0 = bankD(B.x, B.z); if (bankD(B.x - nx * 0.5, B.z - nz * 0.5) >= d0) break; B.x -= nx * 0.5; B.z -= nz * 0.5; } // slide out to mid-channel
   let bs = -1e9; for (let k = 0; k < 48; k++) { const a = k / 48 * 6.283, sc = Math.min(clr(a, 40), 25) + Math.min(clr(a + Math.PI, 14), 6) + (mission ? 4 * (-Math.sin(a) * tx - Math.cos(a) * tz) / tl : 0); if (sc > bs) { bs = sc; B.psi = a; } } }
 let lampWas = null;
+let FAST = 1, stepDt = 0.016, simT = 0, noDraw = false; // FAST: 2x / 3x journey speed for testing (extra simulation steps per drawn frame)
+function loop() { stepDt = Math.min(clock.getDelta(), 0.05); for (let i = 0; i < FAST; i++) { noDraw = i < FAST - 1; step(); } }
 function step() {
-  const dt = Math.min(clock.getDelta(), 0.05) * (mission && mission.slow || 1), t = clock.elapsedTime + T0; cullChunks(0.016); // mission.slow: a second of slow motion as the tiger sails over the boat
+  const dt = stepDt * (mission && mission.slow || 1), t = (simT += stepDt) + T0; cullChunks(0.016); // mission.slow: a second of slow motion as the tiger sails over the boat
   let fwd = keys.w || keys.arrowup, back = keys.s || keys.arrowdown, left = keys.a || keys.arrowleft, right = keys.d || keys.arrowright;
   const held = mission && mission.hold; if (held) fwd = back = left = right = false;
   const pil = mission && mission.pilot; if (pil) ({ fwd, back, left, right } = pil); // the majhi rows himself in to the jetty
@@ -818,7 +839,13 @@ function step() {
   // ---- tide and current
   tidePh = t * 0.035 - 1.2; const tide = 0.85 * Math.sin(tidePh);
   const W = flow(B.x, B.z, tidePh, t, TUNE.current);
-  stepBoat(B, { thrust: so.shape * (so.shape > 0 ? TUNE.thrust : TUNE.backThrust), steer: steerS, stroking: strokeS.phase !== 'idle' }, W, dt);
+  // the stroke still pulses, but most of the push is spread over the whole cycle so the boat (and the screen) no longer surges and stalls on every stroke
+  const strokeF = strokeS.phase !== 'idle' ? (0.3 * so.shape + 0.7 * 0.332 * strokeS.dir * strokeS.q) : 0;
+  if (held && eng.t > 0) eng.t = 0.01;
+  if (eng.t > 0) { eng.t -= dt; if (eng.t <= 0) { eng.t = 0; Sound.engine(false); engBtn(); } }
+  const engK = eng.t > 0 ? Math.min(1, (ENG_T - eng.t) / 1.2, eng.t / 0.8) : 0;
+  if (engK > 0) { boat.userData.eng.rotation.z = Math.sin(t * 70) * 0.012; if (Math.random() < dt * 60) { const sx = B.x + Math.sin(B.psi) * 4.6, sz = B.z + Math.cos(B.psi) * 4.6; wake.emit(sx + (Math.random() - 0.5) * 0.5, tide + 0.04, sz + (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 1.4, 0.6 + Math.random() * 1.2, (Math.random() - 0.5) * 1.4, 1.4, 0.14 + Math.random() * 0.1, 1); } }
+  stepBoat(B, { thrust: strokeF * (strokeF > 0 ? TUNE.thrust : TUNE.backThrust) + engK * ENG_F, steer: steerS, stroking: strokeS.phase !== 'idle' || engK > 0 }, W, dt);
   // ---- banks: the hull bumps off mud and roots
   { const d = bankD(B.x, B.z), lim = -1.25;
     if (d > lim) { const [nx, nz] = bankN(B.x, B.z), pen = d - lim; B.x -= nx * pen; B.z -= nz * pen; const vn = B.vx * nx + B.vz * nz;
@@ -903,6 +930,7 @@ function step() {
   // sun, shadows
   sun.position.copy(boat.position).addScaledVector(sunDir, 120); sun.target.position.copy(boat.position); sun.target.updateMatrixWorld();
   camera.updateMatrixWorld(); U.sunView.value.copy(sunDir).transformDirection(camera.matrixWorldInverse);
+  if (noDraw) return;
   // occlusion pass for light shafts
   sunDisc.position.copy(camera.position).addScaledVector(sunDir, 900);
   tmp.copy(sunDisc.position).project(camera); rays.uniforms.sunPos.value.set((tmp.x + 1) / 2, (tmp.y + 1) / 2);
@@ -978,7 +1006,7 @@ function start() {
     if (TILE.snd) { const go = () => { try { if (!Sound.ctx) Sound.start(); } catch (e) {} removeEventListener('keydown', go); removeEventListener('pointerdown', go); }; addEventListener('keydown', go); addEventListener('pointerdown', go); }
   }
   setupMini();
-  renderer.setAnimationLoop(step);
+  renderer.setAnimationLoop(loop);
 }
 start();
 }
