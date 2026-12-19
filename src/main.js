@@ -8,15 +8,15 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=54';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=55';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=54';
+import { loadMap } from './worldmap.js?v=55';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=54';
-import { buildNouka } from './nouka.js?v=54';
-import { createMusic } from './music.js?v=54';
-import { createMission } from './mission.js?v=54';
+import { createHud } from './hud.js?v=55';
+import { buildNouka } from './nouka.js?v=55';
+import { createMusic } from './music.js?v=55';
+import { createMission } from './mission.js?v=55';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -782,7 +782,7 @@ const glowW = createWake(THREE, scene, 1600); glowW.material.blending = THREE.Ad
 { const e0 = wake.emit; wake.emit = (x, y, z, vx, vy, vz, life, s, kind) => { e0(x, y, z, vx, vy, vz, life, s, kind); if (glowW.material.uniforms.uOp.value > 0.05) glowW.emit(x, y, z, vx, vy, vz, life * 1.3, s * 0.8, kind); }; }
 let shake = 0, wakeTimer = 0, tidePh = 0, steerS = 0;
 // emergency engine: a small shallow-engine on the stern, two short runs per trip (E or the Engine button)
-const ENG_T = 12, ENG_F = 1500, eng = { left: 2, t: 0 };
+const ENG_T = 12, ENG_F = 750, eng = { left: 2, t: 0 };
 function engBtn() { const b = document.getElementById('engBtn'); if (!b) return; b.textContent = eng.t > 0 ? 'Engine running' : 'Engine · E · ' + eng.left + ' left'; b.setAttribute('aria-pressed', eng.t > 0); b.disabled = eng.left <= 0 && eng.t <= 0; }
 function startEngine() { if (eng.t > 0 || eng.left <= 0 || posterMode || (mission && mission.hold)) return; eng.left--; eng.t = ENG_T; Sound.engine(true); engBtn(); }
 let autoRow = location.hash.includes('auto') || !!(TILE && TILE.auto);
@@ -840,7 +840,7 @@ function step() {
   tidePh = t * 0.035 - 1.2; const tide = 0.85 * Math.sin(tidePh);
   const W = flow(B.x, B.z, tidePh, t, TUNE.current);
   // the stroke still pulses, but most of the push is spread over the whole cycle so the boat (and the screen) no longer surges and stalls on every stroke
-  const strokeF = strokeS.phase !== 'idle' ? (0.3 * so.shape + 0.7 * 0.332 * strokeS.dir * strokeS.q) : 0;
+  const strokeF = strokeS.phase !== 'idle' ? (0.15 * so.shape + 0.85 * 0.332 * strokeS.dir * strokeS.q) : 0;
   if (held && eng.t > 0) eng.t = 0.01;
   if (eng.t > 0) { eng.t -= dt; if (eng.t <= 0) { eng.t = 0; Sound.engine(false); engBtn(); } }
   const engK = eng.t > 0 ? Math.min(1, (ENG_T - eng.t) / 1.2, eng.t / 0.8) : 0;
