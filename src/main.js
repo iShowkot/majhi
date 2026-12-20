@@ -9,18 +9,18 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=82';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=83';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=82';
+import { loadMap } from './worldmap.js?v=83';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=82';
-import { buildNouka } from './nouka.js?v=82';
-import { createScore } from './score.js?v=82';
-import { createMission } from './mission.js?v=82';
-import { createBirds } from './birds.js?v=82';
-import { createPlaytest } from './playtest.js?v=82';
-import { makeFloats } from './flora.js?v=82';
+import { createHud } from './hud.js?v=83';
+import { buildNouka } from './nouka.js?v=83';
+import { createScore } from './score.js?v=83';
+import { createMission } from './mission.js?v=83';
+import { createBirds } from './birds.js?v=83';
+import { createPlaytest } from './playtest.js?v=83';
+import { makeFloats } from './flora.js?v=83';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -46,7 +46,8 @@ const TW = 500, TH = 500, AK = (TW * TH) / (350 * 320), NK = n => Math.round(n *
 MAP.meta.start = [-103, 345]; // v50: the game opens ~140 m up-river of the new jetty
 const OX = TILE ? TILE.ox : clampO(MAP.meta.start[0], MAP.half - TW), OZ = TILE ? TILE.oz : clampO(MAP.meta.start[1], MAP.half - TH);
 const bankD = (x, z) => MAP.bankD(x + OX, z + OZ) + (vnoise(x * 0.35, z * 0.35) - 0.5) * 0.5;
-const HULLPTS = [[3.5, 0, -0.35], [-3.5, 0, -0.35], [1.8, 0.55, -0.3], [1.8, -0.55, -0.3], [-1.8, 0.55, -0.3], [-1.8, -0.55, -0.3], [0, 0, -0.9]]; // [ahead m, right m, how far inside the water it must stay]
+const HULLPTS = [[3.4, 0, -0.2], [-3.4, 0, -0.2], [1.8, 0.5, -0.15], [1.8, -0.5, -0.15], [-1.8, 0.5, -0.15], [-1.8, -0.5, -0.15], [0, 0, -0.9]]; // [ahead m, right m, how far inside the water it must stay]
+const hullClear = (x, z, psi, m = 0.3) => { const fx = -Math.sin(psi), fz = -Math.cos(psi), rx = Math.cos(psi), rz = -Math.sin(psi); return HULLPTS.every(([a, b, lim]) => bankD(x + fx * a + rx * b, z + fz * a + rz * b) < lim - m); };
 const bedAt = (x, z) => MAP.bedAt(x + OX, z + OZ);
 const bankN = (x, z) => { const e = 1.2, gx = bankD(x + e, z) - bankD(x - e, z), gz = bankD(x, z + e) - bankD(x, z - e), l = Math.hypot(gx, gz) || 1; return [gx / l, gz / l]; };
 const inTile = (x, z) => Math.abs(x) < TW - 5 && Math.abs(z) < TH - 5;
@@ -257,7 +258,7 @@ const BIN0 = -14, NB = 180, bins = Array.from({length:NB}, () => []);
 // open ground where people live: no trees or roots at Modhu Bazar's ghat (map 395,119) or right at the mawali's jetty (map -271,-215)
 // Dec 20 (Shawon): the game starts on foot in the forest; the majhi's boat is tied at the nearest bank to the start (TIE),
 // and a little clearing is kept there so he can walk down to it
-const TIE = TILE ? null : (() => { for (let r = 2; r < 70; r += 1.5) for (let k = 0; k < 48; k++) { const a = k / 48 * 6.283, x = SX + Math.sin(a) * r, z = SZ + Math.cos(a) * r, d = bankD(x, z); if (d > -1.7 && d < -1.1 && inTile(x, z)) { const [nx, nz] = bankN(x, z); return { x, z, nx, nz }; } } return null; })();
+const TIE = TILE ? null : (() => { for (let r = 2; r < 70; r += 1.5) for (let k = 0; k < 48; k++) { const a = k / 48 * 6.283, x = SX + Math.sin(a) * r, z = SZ + Math.cos(a) * r, d = bankD(x, z); if (d > -2.6 && d < -1.1 && inTile(x, z)) { const [nx, nz] = bankN(x, z); if (hullClear(x, z, Math.atan2(-nz, nx))) return { x, z, nx, nz }; } } return null; })();
 const CLEAR = [[395 - OX, 119 - OZ, 22], [-227 - OX, 305 - OZ, 9], ...(TIE ? [[TIE.x + TIE.nx * 5, TIE.z + TIE.nz * 5, 6.5]] : [])];
 for (let gz = 0; gz < MAP.N; gz++) for (let gx = 0; gx < MAP.N; gx++) {
   const x = gx * MAP.cell - MAP.half + 1 - OX, z = gz * MAP.cell - MAP.half + 1 - OZ;
@@ -661,7 +662,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=82').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=83').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -1210,9 +1211,9 @@ function step() {
   // Now seven points along the hull (bow, stern, quarters, both sides of the beam) must stay in the water; the deepest one pushes the boat out and turns it about that point.
   { const sn = Math.sin(B.psi), cs = Math.cos(B.psi), fx = -sn, fz = -cs, rx = cs, rz = -sn; let worst = null;
     for (const [a, b, lim] of HULLPTS) { const px = B.x + fx * a + rx * b, pz = B.z + fz * a + rz * b, d = bankD(px, pz), pen = d - lim; if (pen > 0 && (!worst || pen > worst.pen)) worst = { px, pz, pen }; }
-    if (worst) { const [nx, nz] = bankN(worst.px, worst.pz), pen = Math.min(worst.pen, 0.6); B.x -= nx * pen; B.z -= nz * pen;
+    if (worst && !foot) { const [nx, nz] = bankN(worst.px, worst.pz), pen = Math.min(worst.pen, 0.25); B.x -= nx * pen; B.z -= nz * pen;
       const lx = worst.px - B.x, lz = worst.pz - B.z, vpx = B.vx + B.r * lz, vpz = B.vz - B.r * lx, vn = vpx * nx + vpz * nz; // velocity of the touching point toward the bank
-      if (vn > 0) { B.vx -= 1.2 * vn * nx; B.vz -= 1.2 * vn * nz; const tv = 1 - 0.25 * Math.min(1, vn); B.vx *= tv; B.vz *= tv;
+      if (vn > 0) { B.vx -= 1.2 * vn * nx; B.vz -= 1.2 * vn * nz; if (vn > 0.6) { const tv = 1 - 0.2 * Math.min(1, vn - 0.6); B.vx *= tv; B.vz *= tv; } // only a real knock scrubs speed; brushing the mud lets the boat slide along
         B.r += 0.35 * vn * (lz * -nx - lx * -nz) / 3.6; B.r *= 0.85; // the push at the bow or stern swings the hull away from the bank
         if (vn > 0.15) { Sound.bump(vn); if (mission) mission.bump(vn); shake += Math.min(0.12, vn * 0.08); for (let k = 0; k < 10; k++) wake.emit(worst.px + (Math.random() - 0.5) * 1.2, tide + 0.1, worst.pz + (Math.random() - 0.5) * 1.2, -nx * Math.random() * 0.8, 1 + Math.random() * 1.2, -nz * Math.random() * 0.8, 1.4, 0.25, 1); } } } }
   // tile edge: re-centre the planted tile on the boat (short fade and reload), or stop at the end of the map
