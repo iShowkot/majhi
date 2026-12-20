@@ -9,21 +9,21 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=65';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=66';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=65';
+import { loadMap } from './worldmap.js?v=66';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=65';
-import { buildNouka } from './nouka.js?v=65';
-import { createMusic } from './music.js?v=65';
-import { createMission } from './mission.js?v=65';
+import { createHud } from './hud.js?v=66';
+import { buildNouka } from './nouka.js?v=66';
+import { createMusic } from './music.js?v=66';
+import { createMission } from './mission.js?v=66';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
   noon:{top:'#5b8fc9',hor:'#dfe8ea',sun:[0.35,0.86,-0.37],sunC:'#fff2d8',sunI:2.8,hemiS:'#d3e3ee',hemiG:'#5e5040',hemiI:1.05,fog:'#c9d6da',fn:40,ff:380,mist:0.05,rays:0.3,flies:0,exp:1.0,chop:1.0,mirror:0.55,rain:0},
   dusk:{top:'#29366c',hor:'#ff8646',sun:[-0.22,0.075,-0.97],sunC:'#ff8a42',sunI:2.2,hemiS:'#9888bf',hemiG:'#5a4030',hemiI:1.0,fog:'#d27f5e',fn:18,ff:270,mist:0.2,rays:1.3,flies:1,exp:1.1,chop:0.55,mirror:0.8,rain:0},
-  night:{top:'#141c2a',hor:'#4a5b74',sun:[0.3,0.55,-0.6],sunC:'#9fb4d8',sunI:1.15,hemiS:'#62789a',hemiG:'#2a2620',hemiI:0.95,fog:'#3a4a60',fn:14,ff:190,mist:0.16,rays:0,flies:0,exp:1.05,chop:1.4,mirror:0.6,rain:1},
+  night:{top:'#090d15',hor:'#2c3a50',moon:1,sun:[0.35,0.24,-0.9],sunC:'#7d93bd',sunI:0.72,hemiS:'#3a4964',hemiG:'#12100d',hemiI:0.55,fog:'#1f2a3b',fn:9,ff:150,mist:0.18,rays:0,flies:0,exp:1.05,chop:1.4,mirror:0.6,rain:1},
   dawn:{top:'#34446a',hor:'#f2a88a',sun:[0.62,0.07,-0.78],sunC:'#ffb38a',sunI:1.3,hemiS:'#8c90b2',hemiG:'#4a3a30',hemiI:0.9,fog:'#b79a9c',fn:12,ff:220,mist:0.38,rays:0.9,flies:0,exp:1.0,chop:0.45,mirror:0.85,rain:0},
   rain:{top:'#454f59',hor:'#8a949b',sun:[0.2,0.6,-0.5],sunC:'#b9c4cc',sunI:0.5,hemiS:'#aab7c1',hemiG:'#4c4a44',hemiI:1.35,fog:'#7f898f',fn:6,ff:160,mist:0.3,rays:0,flies:0,exp:1.0,chop:1.5,mirror:0.5,rain:1}
 };
@@ -84,11 +84,11 @@ sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06;
 scene.add(hemi, sun, sun.target);
 
 // sky
-const skyU = {top:{value:new THREE.Color()}, hor:{value:new THREE.Color()}, fogC:{value:new THREE.Color()}, sunDir:{value:sunDir}, sunC:U.sunC, time:U.time};
+const skyU = {top:{value:new THREE.Color()}, hor:{value:new THREE.Color()}, fogC:{value:new THREE.Color()}, sunDir:{value:sunDir}, sunC:U.sunC, time:U.time, moon:{value:0}};
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 48, 24), new THREE.ShaderMaterial({
   uniforms:skyU, side:THREE.BackSide, depthWrite:false, depthTest:false, fog:false,
   vertexShader:`varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:GLSL_NOISE + `uniform vec3 top,hor,fogC,sunDir,sunC;uniform float time;varying vec3 vDir;
+  fragmentShader:GLSL_NOISE + `uniform vec3 top,hor,fogC,sunDir,sunC;uniform float time,moon;varying vec3 vDir;
   void main(){vec3 d=normalize(vDir);float y=d.y;float s=max(dot(d,normalize(sunDir)),0.);
   vec3 c=mix(hor,top,pow(smoothstep(0.,.6,y),.7));
   c=mix(c,hor*1.15+sunC*.25,pow(s,4.)*smoothstep(.4,0.,y)*.8);
@@ -97,6 +97,11 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 48, 24), new THREE.Sha
   float cm=smoothstep(.42,.72,cl)*smoothstep(.015,.22,y);
   vec3 cc=mix(top*1.4+hor*.2,hor*1.3+sunC*.7,pow(s,2.)*.8+.2);cc=mix(cc,sunC*2.2,pow(s,10.)*.7);
   c=mix(c,cc,cm*.85);
+  if(moon>.5){ // Dec 20: a full moon low over the forest, with a halo; clouds drift across it
+    vec3 md=normalize(sunDir),mu=normalize(cross(md,vec3(0.,1.,0.))),mv=cross(mu,md);vec2 mq=vec2(dot(d,mu),dot(d,mv))*70.;float disc=smoothstep(1.02,.98,length(mq));
+    float mare=fbm(mq*1.3+3.)*.55+fbm(mq*3.1)*.25;vec3 mc=vec3(1.,.97,.9)*(1.25-mare*.6);
+    c=mix(c,mc*2.2,disc*(1.-cm*.75));c+=vec3(.55,.62,.75)*(pow(s,700.)*.9+pow(s,90.)*.35+pow(s,12.)*.12)*(1.-cm*.4);
+  } else
   c+=sunC*(pow(s,2200.)*30.+pow(s,60.)*.6+pow(s,6.)*.25)*(1.-cm*.6);
   gl_FragColor=vec4(c,1.);}`
 }));
@@ -140,9 +145,9 @@ terrain.receiveShadow = true; scene.add(terrain);
 
 // water: planar reflection
 const waterShader = {
-  uniforms:{color:{value:null}, tDiffuse:{value:null}, textureMatrix:{value:null}, time:{value:0}, silt:{value:new THREE.Color('#7c7a5c')}, deep:{value:new THREE.Color('#4f4934')}, chop:{value:1}, mirror:{value:0.7}, rain:{value:0}, sunDir:{value:new THREE.Vector3()}, sunC:{value:new THREE.Color()}, fogC:{value:new THREE.Color()}, hemiS:{value:new THREE.Color()}, fogN:{value:20}, fogF:{value:300}, boat:{value:new THREE.Vector3()}, speed:{value:0}},
+  uniforms:{color:{value:null}, tDiffuse:{value:null}, textureMatrix:{value:null}, time:{value:0}, specK:{value:1}, silt:{value:new THREE.Color('#7c7a5c')}, deep:{value:new THREE.Color('#4f4934')}, chop:{value:1}, mirror:{value:0.7}, rain:{value:0}, sunDir:{value:new THREE.Vector3()}, sunC:{value:new THREE.Color()}, fogC:{value:new THREE.Color()}, hemiS:{value:new THREE.Color()}, fogN:{value:20}, fogF:{value:300}, boat:{value:new THREE.Vector3()}, speed:{value:0}},
   vertexShader:`uniform mat4 textureMatrix;varying vec4 vR;varying vec3 vW;void main(){vR=textureMatrix*vec4(position,1.);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:GLSL_NOISE + `uniform sampler2D tDiffuse;uniform float time,fogN,fogF,speed,chop,mirror,rain;uniform vec3 silt,deep,sunDir,sunC,fogC,hemiS,boat;varying vec4 vR;varying vec3 vW;
+  fragmentShader:GLSL_NOISE + `uniform sampler2D tDiffuse;uniform float time,fogN,fogF,speed,chop,mirror,rain,specK;uniform vec3 silt,deep,sunDir,sunC,fogC,hemiS,boat;varying vec4 vR;varying vec3 vW;
   float h(vec2 p){return noise(p*.45+vec2(0.,time*.35))*.5+noise(p*1.4+vec2(time*.5,-time*.3))*.3+noise(p*3.7-vec2(time*.2,time*.6))*.12;}
   void main(){vec2 p=vW.xz;float e=.1;float hx=h(p+vec2(e,0.))-h(p-vec2(e,0.)),hz=h(p+vec2(0.,e))-h(p-vec2(0.,e));
   vec3 n=normalize(vec3(-hx*.5*chop,1.,-hz*.5*chop));
@@ -152,7 +157,7 @@ const waterShader = {
   float fr=mix(.05,mirror,pow(1.-ndv,2.6));
   vec4 rp=vR;rp.xy+=n.xz*vec2(1.,1.)*.9*rp.w*.06;vec3 refl=texture2DProj(tDiffuse,rp).rgb;
   vec3 base=mix(deep,silt,smoothstep(.3,.75,fbm(p*.025+vec2(0.,time*.01))))*(hemiS*.65+sunC*.55);
-  vec3 r=reflect(-v,n);float sp=pow(max(dot(r,normalize(sunDir)),0.),260.)*14.+pow(max(dot(r,normalize(sunDir)),0.),30.)*.25;
+  vec3 r=reflect(-v,n);float sp=(pow(max(dot(r,normalize(sunDir)),0.),260.)*14.+pow(max(dot(r,normalize(sunDir)),0.),30.)*.25)*specK;
   vec3 c=mix(base,refl,fr)+sunC*sp;
   float foam=smoothstep(.55,1.,abs(wake))*.25;c+=foam*hemiS;
   float f=smoothstep(fogN,fogF,length(cameraPosition-vW));gl_FragColor=vec4(mix(c,fogC,f),1.);}`
@@ -614,7 +619,7 @@ const boat = new THREE.Group();
   // the Mission 1 cast (Meshy Pro models made from Shawon's face photos, Humanoid rig, clips Idle_4 / Talk_with_Hands_Open / Walking / Running)
   // window.castClone(name) gives a fresh copy: { g, mix, A: { idle, talk, walking, running }, head, play(name) }
   const castSrc = {};
-  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=65').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=66').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   window.castClone = n => { const src = castSrc[n]; if (!src) return null;
     const g = skClone(src.scene), bn = {};
     g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
@@ -774,15 +779,15 @@ const Sound = {
 // blend two looks (used for the dawn arriving at the end of Mission 1)
 const _ca = new THREE.Color(), _cb = new THREE.Color();
 function blendTimes(a, b, k) { const A = TIMES[a], Bt = TIMES[b], o = {};
-  for (const key in A) { const va = A[key], vb = Bt[key]; o[key] = typeof va === 'number' ? va + (vb - va) * k : Array.isArray(va) ? va.map((x, i) => x + (vb[i] - x) * k) : '#' + _ca.set(va).lerp(_cb.set(vb), k).getHexString(); }
+  for (const key in A) { const va = A[key], vb = Bt[key]; o[key] = typeof va === 'number' ? va + ((vb ?? 0) - va) * k : Array.isArray(va) ? va.map((x, i) => x + (vb[i] - x) * k) : '#' + _ca.set(va).lerp(_cb.set(vb), k).getHexString(); }
   return o; }
 let dawnK = 0;
 function applyTime(name, tObj) {
   const t = tObj || TIMES[name];
-  skyU.top.value.set(t.top); skyU.hor.value.set(t.hor); skyU.fogC.value.set(t.fog); U.sunC.value.set(t.sunC);
+  skyU.top.value.set(t.top); skyU.moon.value = t.moon ? 1 : 0; skyU.hor.value.set(t.hor); skyU.fogC.value.set(t.fog); U.sunC.value.set(t.sunC);
   sunDir.set(...t.sun).normalize();
   scene.fog.color.set(t.fog); scene.fog.near = t.fn; scene.fog.far = t.ff;
-  WU.fogN.value = t.fn; WU.fogF.value = t.ff; WU.fogC.value.set(t.fog); WU.sunC.value.set(t.sunC); WU.sunDir.value.copy(sunDir); WU.hemiS.value.set(t.hemiS);
+  WU.specK.value = 1 - 0.75 * (t.moon || 0); WU.fogN.value = t.fn; WU.fogF.value = t.ff; WU.fogC.value.set(t.fog); WU.sunC.value.set(t.sunC); WU.sunDir.value.copy(sunDir); WU.hemiS.value.set(t.hemiS);
   sun.color.set(t.sunC); sun.intensity = t.sunI;
   { const lv = {fog:0.35, noon:0, dusk:2.2, rain:1.2, night:1.6}[name] ?? 1; boat.userData.lamp.intensity = lv; boat.userData.lampGlass.emissiveIntensity = {fog:0.35, noon:0.15, dusk:1.3, rain:1.0, night:1.5}[name] ?? 1; boat.userData.lampBase = [lv, boat.userData.lampGlass.emissiveIntensity]; }
   hemi.color.set(t.hemiS); hemi.groundColor.set(t.hemiG); hemi.intensity = t.hemiI;

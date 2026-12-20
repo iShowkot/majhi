@@ -4,7 +4,7 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=65';
+import { createJourney } from './journey.js?v=66';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -263,6 +263,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function voice(id) { if (sfx.on === false || typeof Audio === 'undefined') return; try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; tapVoice(a); curVoice = a; a.currentTime = 0; a.volume = 0.95; a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
   const preloadVoices = ids => typeof Audio !== 'undefined' && ids.forEach(id => { if (!voices[id]) { const a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); a.addEventListener('canplaythrough', () => { a.ok = true; }); } });
   const voiceDbg = () => { const v = Object.values(voices); return v.length ? ' · voices ' + v.filter(a => a.ok).length + '/' + v.length + (v.some(a => a.bad) ? ' (missing ' + v.filter(a => a.bad).length + ')' : '') : ''; };
+  window._arriveNow = () => { if (bazarProps && lastB && !scn) startBazarScene(lastB); };
   window._scnNext = () => { if (scn) scn.t = 1e3; }; // test helper: jump to the next shot
   window._dakaitNow = () => journey && journey._catchNow && (lastB ? journey._catchNow() : 0); let lastB = null;
   function runScene(shots, frame, fin) { scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); nextShot(); }
@@ -321,10 +322,21 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function startBazarScene(B) { const P = bazarProps; if (!P) return finishMission();
     S.stage = 'arrive'; save(); loadedN = S.pots; showPots(); preloadVoices(['b1', 'b2', 'b2x', 'b3', 'b3x', 'b4']);
     const s = moor ? moor.side : 1, len = P.len, by = P.buyer, from = by.position.clone(), to = new V3(s * 0.55, 0, -len + 2.4 - 2.5), whole = S.pots === POTS, few = S.pots <= POTS / 2, cheer = (t, k) => P.crowd.forEach((f, i) => { const ud = f.userData; ud.armR.rotation.z = -2.4 * k + Math.sin(t * 6 + i) * 0.4 * k - 0.25 * (1 - k); ud.armL.rotation.z = 2.4 * k - Math.sin(t * 6 + i * 1.7) * 0.4 * k + 0.25 * (1 - k); });
+    const hand = []; const handOver = () => { for (let k = 0; k < POTS; k++) if (boatPots[k].visible) hand.push({ k, t: -hand.length * 0.7, pot: null }); };
+    const stepHand = dt => { for (const F of hand) { F.t += dt; if (F.t < 0 || F.done) continue; if (!F.pot) { F.a = boatPots[F.k].getWorldPosition(new V3()); boatPots[F.k].visible = false; F.pot = makePot(); scene.add(F.pot); sfx.plop && sfx.plop(0.1); }
+        const n = hand.indexOf(F), b = P.j.g.localToWorld(new V3(s * (0.2 + (n % 3) * 0.36) + by.position.x * 0, 1.05 + Math.floor(n / 3) * 0.02, -len + 2.6 + Math.floor(n / 3) * 0.4)), u = Math.min(1, F.t / 0.8);
+        F.pot.position.lerpVectors(F.a, b, u); F.pot.position.y += Math.sin(u * Math.PI) * 0.8; if (u >= 1) { F.done = 1; P.j.g.attach(F.pot); sfx.plop && sfx.plop(0.15); } } };
     const shots = [
       { dur: 6.0, cam: [[s * 15, 4.6, -len - 13], [s * 10.5, 3.4, -len - 8.5]], at: [[0, 2.4, 5.0], [0, 2.2, 4.4]], start: () => { sfx.scene && sfx.scene('wonder'); sfx.bell && sfx.bell(0.8); } },
+      // Dec 20 (Shawon): a long arrival that explores Modhu Bazar before the honey is handed over
+      { dur: 7.5, cam: [[-9.5, 2.3, 2.2], [9.5, 2.3, 2.6]], at: [[-6, 1.9, 7.5], [6, 1.9, 7.5]] }, // walk-by along the ghat front: bulbs, shoppers, kids
+      { dur: 5.5, cam: [[-8.2, 2.1, 3.0], [-8.8, 1.9, 3.6]], at: [[-10.5, 1.7, 5.3], [-10.5, 1.5, 5.4]] }, // the tea stall: chula fire, kettle, smoke, men on the bench
+      { dur: 6.0, cam: [[-3.6, 2.2, 3.4], [3.6, 2.2, 3.6]], at: [[-2.4, 1.9, 6.2], [2.4, 1.9, 6.4]] }, // along the honey and fish stalls, kupi lamps on the tables
+      { dur: 4.5, cam: [[-5.0, 2.0, 5.2], [-5.6, 2.0, 5.8]], at: [[-7.5, 2.1, 7.7], [-7.5, 2.1, 7.7]] }, // old men gossiping
+      { dur: 4.5, cam: [[4.5, 3.2, 0.5], [2.0, 2.6, -1.5]], at: [[0, 1.6, 3.0], [0, 1.4, -len + 1.5]] }, // back down to the ghat where the boat lies
       { dur: 4.2, line: BAZAR_LINES.b1, cam: [[s * 4.3, 2.45, -len + 3.8], [s * 4.0, 2.4, -len + 3.3]], at: [headOf(by)], act: (u, dt, t) => { const k = Math.min(1, u * 1.6); by.position.lerpVectors(from, to, k); if (k < 1) by.rotation.y = Math.atan2(-(to.x - from.x), -(to.z - from.z)); else talk(by, u, t, true); } },
       { dur: 4.6, line: whole ? BAZAR_LINES.b2 : BAZAR_LINES.b2x, cam: [[s * 3.9, 2.1, -len + 1.0], [s * 3.7, 2.1, -len + 1.4]], at: [majhiAt], start: () => rest(by) },
+      { dur: Math.max(5, 1.6 + S.pots * 0.7), cam: [[s * 6.5, 3.0, -len + 0.5], [s * 6.0, 3.2, -len + 2.0]], at: [[s * 0.9, 1.1, -len + 1.4], [s * 0.4, 1.3, -len + 2.6]], start: () => { rest(by); handOver(); }, act: (u, dt) => stepHand(dt) }, // the pots go up the ghat one by one to the bepari
       { dur: few ? 6.0 : 4.4, line: few ? BAZAR_LINES.b3x : BAZAR_LINES.b3, cam: [[s * 4.8, 2.0, -len + 1.2], [s * 4.2, 2.0, -len + 1.6]], at: [headOf(by)], act: (u, dt, t) => { talk(by, u, t, !few); if (few) by.userData.head.rotation.y = Math.sin(t * 3.2) * 0.35 * Math.max(0, 1 - u * 2.2); /* a slow shake of the head at the few pots */ if (whole) cheer(t, Math.min(1, u * 3)); const n = Math.floor(u * 6); if (n !== scn.coinN) { scn.coinN = n; sfx.coin && sfx.coin(0.8); } loadedN = Math.max(0, Math.round(S.pots * (1 - u))); showPots(); } },
       { dur: 3.0, line: BAZAR_LINES.b4, cam: [[s * 4.0, 1.9, -len + 4.3], [s * 3.8, 1.95, -len + 3.9]], at: [majhiAt], start: () => { rest(by); by.userData.head.rotation.y = 0; if (whole) { cheer(0, 0); sfx.bell && sfx.bell(1); } } },
       { dur: 6.5, cam: [[s * 7, 4.0, -len - 5], [s * 12, 8.5, -len - 16]], at: [[0, 2.2, 4.5], [0, 2.0, 5.0]], start: () => sfx.scene && sfx.scene('relief') }

@@ -117,11 +117,26 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
   const glowSprite = (size, k, color = '#ffb866') => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: k })); s.scale.setScalar(size); return s; };
 
   // ---------- fish that jump near the boat (delight) ----------
-  const fishGeo = new THREE.SphereGeometry(1, 10, 6), fishMat = new THREE.MeshStandardMaterial({ color: '#c4c9c2', emissive: '#2c3236', roughness: 0.35, metalness: 0.5 });
+  // Dec 20 (Shawon: "the jumping fishes are not well enough"): a real fish shape (lathe body, dark back, silver belly, forked tail, fins),
+  // the tail beats in the air, the body flexes through the arc, a silver glint at the top, and a spray of drops going in and out.
+  const fishGeo = (() => { const pts = [[0, -1], [0.18, -0.92], [0.34, -0.7], [0.42, -0.4], [0.4, 0], [0.32, 0.35], [0.2, 0.65], [0.1, 0.85], [0.06, 1]].map(p => new THREE.Vector2(p[0], p[1]));
+    const g = new THREE.LatheGeometry(pts, 14).rotateX(Math.PI / 2), P = g.attributes.position, col = []; // nose at -z, tail end at +z
+    for (let i = 0; i < P.count; i++) { P.setX(i, P.getX(i) * 0.55); const y = P.getY(i), k = Math.min(1, Math.max(0, (y + 0.1) / 0.45)); col.push(0.78 - 0.55 * k, 0.8 - 0.5 * k, 0.78 - 0.45 * k); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g; })();
+  const fishMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.55, emissive: '#3a464e' });
+  const finMat = new THREE.MeshStandardMaterial({ color: '#5d6a6c', roughness: 0.5, metalness: 0.2, side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
+  const tailGeo = (() => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0.55, 0.62); sh.quadraticCurveTo(0.42, 0, 0.55, -0.62); sh.lineTo(0, 0); return new THREE.ShapeGeometry(sh).rotateY(-Math.PI / 2); })(); // forked, in the y-z plane
+  const dorsalGeo = (() => { const sh = new THREE.Shape(); sh.moveTo(-0.35, 0); sh.quadraticCurveTo(-0.1, 0.42, 0.3, 0.05); sh.lineTo(0.3, 0); sh.lineTo(-0.35, 0); return new THREE.ShapeGeometry(sh).rotateY(-Math.PI / 2); })();
+  const dropMat = new THREE.PointsMaterial({ color: '#e4ecf0', map: glowTex, size: 0.09, transparent: true, opacity: 0.85, depthWrite: false });
+  function makeFish() { const g = new THREE.Group(), body = new THREE.Mesh(fishGeo, fishMat), tail = new THREE.Group(), tf = new THREE.Mesh(tailGeo, finMat), df = new THREE.Mesh(dorsalGeo, finMat);
+    tf.position.z = 0; tail.position.z = 0.95; tail.add(tf); df.position.set(0, 0.36, -0.05); const gl = glowSprite(1.4, 0, '#dfeaff'); gl.position.y = 0.3; g.add(body, tail, df, gl); g.userData.tail = tail; g.userData.glint = gl; return g; }
+  function spray(x, y, z, n, up) { const pos = new Float32Array(n * 3), vel = []; for (let i = 0; i < n; i++) { pos.set([x, y, z], i * 3); const a = Math.random() * 6.28, r = 0.4 + Math.random() * 1.1; vel.push([Math.cos(a) * r, up * (1.2 + Math.random() * 2.2), Math.sin(a) * r]); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const m = new THREE.Points(g, dropMat.clone()); m.userData.noGround = true; scene.add(m); jumps.push({ drops: m, vel, t: 0 }); }
   const ringGeo = new THREE.RingGeometry(0.85, 1, 28).rotateX(-Math.PI / 2), jumps = []; let fishT = 6 + Math.random() * 6;
   function ring(x, z, y) { const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: '#dfe6ea', transparent: true, opacity: 0.5, depthWrite: false })); m.position.set(x, y + 0.03, z); m.scale.setScalar(0.15); scene.add(m); jumps.push({ ring: m, t: 0 }); }
   const dolMat = new THREE.MeshLambertMaterial({ color: '#8b8f96' });
-  function fishJump(x, z, a, delay, size) { const f = new THREE.Mesh(fishGeo, fishMat); f.scale.set(0.05 * size, 0.045 * size, 0.17 * size); f.visible = false; f.userData.noGround = true; scene.add(f); jumps.push({ f, x, z, a, t: -delay, dur: 0.55 + size * 0.12, h: 0.45 + size * 0.25, len: 0.9 + size * 0.5 }); }
+  function fishJump(x, z, a, delay, size, mat) { const f = mat ? new THREE.Mesh(fishGeo, mat) : makeFish(); f.scale.setScalar(0.17 * size); f.visible = false; f.traverse(o => o.userData.noGround = true); scene.add(f); jumps.push({ f, x, z, a, t: -delay, dur: 0.6 + size * 0.14, h: 0.5 + size * 0.3, len: 1.0 + size * 0.6, size }); }
+  window._fishNow = () => { const B = window.majhiDebug.B, fx = -Math.sin(B.psi), fz = -Math.cos(B.psi); fishJump(B.x + fx * 7, B.z + fz * 7, B.psi + Math.PI / 2, 0, 1.6); }; // test hook
   function updateFish(dt, B, env, calm) {
     if (calm && (fishT -= dt) < 0) { fishT = 7 + Math.random() * 14;
       const fx = -Math.sin(B.psi), fz = -Math.cos(B.psi), r = 7 + Math.random() * 13, side = (Math.random() - 0.5) * 12, x = B.x + fx * r + fz * side, z = B.z + fz * r - fx * side;
@@ -129,12 +144,13 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
         for (let i = 0; i < n; i++) fishJump(x + (Math.random() - 0.5) * 1.5, z + (Math.random() - 0.5) * 1.5, a + (Math.random() - 0.5) * 0.4, i * 0.35, big * (0.8 + Math.random() * 0.4));
          } }
     for (let i = jumps.length - 1; i >= 0; i--) { const J = jumps[i]; J.t += dt;
+      if (J.drops) { const P = J.drops.geometry.attributes.position; for (let k = 0; k < J.vel.length; k++) { const v = J.vel[k]; v[1] -= 9.8 * dt; P.setXYZ(k, P.getX(k) + v[0] * dt, Math.max(env.tide, P.getY(k) + v[1] * dt), P.getZ(k) + v[2] * dt); } P.needsUpdate = true; J.drops.material.opacity = 0.85 * Math.max(0, 1 - J.t / 0.8); if (J.t > 0.8) { scene.remove(J.drops); J.drops.geometry.dispose(); J.drops.material.dispose(); jumps.splice(i, 1); } continue; }
       if (J.ring) { const k = J.t / 1.6; J.ring.scale.setScalar(0.15 + k * 1.6); J.ring.material.opacity = 0.45 * (1 - k); J.ring.position.y = env.tide + 0.03; if (k >= 1) { scene.remove(J.ring); J.ring.material.dispose(); jumps.splice(i, 1); } continue; }
       if (J.t < 0) continue; const u = J.t / J.dur;
-      if (!J.f.visible) { J.f.visible = true; ring(J.x, J.z, env.tide); const dd = Math.hypot(J.x - B.x, J.z - B.z); sfx.plop && sfx.plop(Math.max(0.15, 1 - dd / 30)); }
+      if (!J.f.visible) { J.f.visible = true; ring(J.x, J.z, env.tide); spray(J.x, env.tide, J.z, Math.round(10 * J.size), 1); const dd = Math.hypot(J.x - B.x, J.z - B.z); sfx.plop && sfx.plop(Math.max(0.15, 1 - dd / 30)); }
       const ca = Math.sin(J.a), sa = Math.cos(J.a); J.f.position.set(J.x + ca * J.len * u, env.tide + 4 * J.h * u * (1 - u) - 0.05, J.z + sa * J.len * u);
-      J.f.rotation.set(0, J.a, 0); J.f.rotateX(-(1 - 2 * u) * 1.1);
-      if (u >= 1) { scene.remove(J.f); ring(J.f.position.x, J.f.position.z, env.tide); const dd = Math.hypot(J.f.position.x - B.x, J.f.position.z - B.z); sfx.plop && sfx.plop(Math.max(0.1, 0.8 - dd / 30)); jumps.splice(i, 1); } } }
+      J.f.rotation.set(0, J.a + Math.PI, 0); J.f.rotateX((1 - 2 * u) * 1.15); J.f.rotateZ(Math.sin(J.t * 9) * 0.25); const tl = J.f.userData.tail; if (tl) tl.rotation.y = Math.sin(J.t * 38) * 0.55; const gg = J.f.userData.glint; if (gg) gg.material.opacity = Math.pow(Math.sin(Math.PI * Math.min(1, u)), 6) * 0.9; // the silver flash at the top of the arc // tail beats, body rolls
+      if (u >= 1) { scene.remove(J.f); ring(J.f.position.x, J.f.position.z, env.tide); spray(J.f.position.x, env.tide, J.f.position.z, Math.round(14 * J.size), 0.8); const dd = Math.hypot(J.f.position.x - B.x, J.f.position.z - B.z); sfx.plop && sfx.plop(Math.max(0.1, 0.8 - dd / 30)); jumps.splice(i, 1); } } }
 
   // ---------- Bonbibi's shrine on the bank, and Bonbibi herself: a glowing figure with a lamp who walks the bank and is gone ----------
   let shrine = null;
