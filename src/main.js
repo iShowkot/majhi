@@ -8,15 +8,15 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=55';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=56';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=55';
+import { loadMap } from './worldmap.js?v=56';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=55';
-import { buildNouka } from './nouka.js?v=55';
-import { createMusic } from './music.js?v=55';
-import { createMission } from './mission.js?v=55';
+import { createHud } from './hud.js?v=56';
+import { buildNouka } from './nouka.js?v=56';
+import { createMusic } from './music.js?v=56';
+import { createMission } from './mission.js?v=56';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -527,15 +527,17 @@ const boat = new THREE.Group();
   const gam = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.05, 8, 16).rotateX(Math.PI / 2), lam({color:'#c0392b'})); gam.position.y = 1.62;
   m.add(lungi, torso, head, gam); boat.add(m);
   // real majhi model (free TRELLIS stand-in, rigged in Blender): stands at the stern steering the haal; 'row' clip is scrubbed by stroke phase
-  const mPivot = new THREE.Group(); mPivot.position.set(0, -0.26, 2.5); boat.add(mPivot); boat.userData.majhi = mPivot;
+  const mPivot = new THREE.Group(); mPivot.position.set(0, 0.02, 2.5); boat.add(mPivot); boat.userData.majhi = mPivot;
   const onMajhi = g => {
-    const body = g.scene, bb = new THREE.Box3().setFromObject(body), k = 1.62 / (bb.max.y - bb.min.y);
+    const body = g.scene, bb = new THREE.Box3().setFromObject(body), k = 1.72 / (bb.max.y - bb.min.y);
     body.scale.setScalar(k); body.position.y = -bb.min.y * k; body.rotation.y = Math.PI;
     body.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; } });
     mPivot.add(body); boat.remove(m);
-    const clip = g.animations[0];
-    if (clip) { const mixer = new THREE.AnimationMixer(body), act = mixer.clipAction(clip); act.play(); boat.userData.mixer = mixer; boat.userData.clipDur = clip.duration; }
-    body.traverse(o => { if (o.isBone && /^hand\.?R$/.test(o.name)) boat.userData.hand = o; });
+    // Meshy Pro model (Dec 20): 'majhi_row' is scrubbed by the stroke, 'Idle' plays when the oar rests (wave clip dropped: it smeared the hand)
+    const clip = g.animations.find(a => /row/i.test(a.name)) || g.animations[0], idle = g.animations.find(a => /^idle$/i.test(a.name));
+    if (clip) { const mixer = new THREE.AnimationMixer(body), act = mixer.clipAction(clip); act.play(); boat.userData.mixer = mixer; boat.userData.clipDur = clip.duration; boat.userData.rowA = act;
+      if (idle) { const ia = mixer.clipAction(idle); ia.play(); ia.setEffectiveWeight(0); boat.userData.idleA = ia; } }
+    body.traverse(o => { if (o.isBone && /^(hand\.?R|mixamorig:?RightHand)$/.test(o.name)) boat.userData.hand = o; });
   };
   // model ships as base64 text (the host serves .txt, not .glb); parse it in-page
   fetch('majhi.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', onMajhi, e => console.warn('majhi model', e)); }).catch(e => console.warn('majhi model', e));
@@ -761,7 +763,7 @@ const mission = shot ? null : createMission({ THREE, scene, camera, boat, OX, OZ
 document.getElementById('skip').addEventListener('click', () => mission && mission.skip());
 document.getElementById('again').addEventListener('click', () => { try { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); } catch (e) {} location.reload(); });
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
-window.majhiDebug = { B, OX, OZ, bankD, MAP, mission, chunks }; if (TILE) { B.vx = TILE.vx || 0; B.vz = TILE.vz || 0; }
+window.majhiDebug = { B, OX, OZ, bankD, MAP, mission, chunks, boat }; if (TILE) { B.vx = TILE.vx || 0; B.vz = TILE.vz || 0; }
 const strokeS = createStroke(), hud = createHud(TUNE);
 // tidal current from the real map: flood runs inland (up the distance-to-sea field), ebb runs out to sea.
 // Strongest mid-channel and mid-tide, slack at high and low water. Shallows come from the real bed depth.
@@ -875,8 +877,11 @@ function step() {
   // ---- majhi and haal follow the stroke
   const oar = boat.userData.oar;
   if (boat.userData.mixer) {
-    const ud = boat.userData, p = strokeS.phase === 'idle' ? 0.25 + 0.03 * Math.sin(t * 0.8) : strokeS.p01;
-    ud.mixer.setTime(p * ud.clipDur * 0.999);
+    const ud = boat.userData, rowing = strokeS.phase !== 'idle' || (eng && eng.t > 0);
+    ud.idleW = (ud.idleW || 0) + ((rowing ? 0 : 1) - (ud.idleW || 0)) * Math.min(1, dt * 3);
+    if (ud.rowA) { ud.rowA.time = (strokeS.phase === 'idle' ? 0.25 : strokeS.p01) * ud.clipDur * 0.999; ud.rowA.setEffectiveWeight(ud.idleA ? 1 - ud.idleW : 1); }
+    if (ud.idleA) ud.idleA.setEffectiveWeight(ud.idleW);
+    ud.rowA ? (ud.rowA.paused = true, ud.mixer.update(dt), ud.rowA.paused = false) : ud.mixer.setTime((strokeS.phase === 'idle' ? 0.25 : strokeS.p01) * ud.clipDur * 0.999);
     if (ud.hand) { boat.updateMatrixWorld(true); ud.hand.getWorldPosition(tmpH); boat.worldToLocal(tmpH);
       tmpD.set(0.62 - steerS * 0.35, 0.22, 3.0).sub(tmpH).normalize(); oar.position.copy(tmpH).addScaledVector(tmpD, -0.18); oar.quaternion.setFromUnitVectors(downV, tmpD); feather += ((strokeS.phase === 'recover' ? 1.2 : 0) - feather) * Math.min(1, dt * 8); oar.rotateY(feather); oar.scale.y = 0.85; }
   } else { oar.rotation.x = 0.35 + Math.sin(strokeS.p01 * 6.28) * 0.3; oar.rotation.z = 0.25; }
@@ -925,7 +930,7 @@ function step() {
   if (cf) camTarget.set((B.x + cf.x) / 2, tide + 1.6, (B.z + cf.z) / 2);
   if (sc) camTarget.copy(sc.t);
   if (posterMode) camTarget.set(B.x, tide + 2.9, B.z); // boat centred in the lower third, title in the sky above it
-  camera.lookAt(camTarget);
+  camera.lookAt(camTarget); if (window.majhiDebug && majhiDebug.camOv) majhiDebug.camOv(camera, boat);
   sky.position.copy(camera.position);
   // sun, shadows
   sun.position.copy(boat.position).addScaledVector(sunDir, 120); sun.target.position.copy(boat.position); sun.target.updateMatrixWorld();
