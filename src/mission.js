@@ -4,7 +4,7 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=66';
+import { createJourney } from './journey.js?v=67';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -86,6 +86,22 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     g.add(legs, lungi, torso, armL, armR, head);
     if (hc) { const band = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.04, 6, 14).rotateX(Math.PI / 2), lam({ color: hc })); band.position.y = 1.63; g.add(band); }
     g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.scale.setScalar(s); Object.assign(g.userData, { armR, armL, head, torso, s }); return g; };
+  // a woman in a sari: long pleated skirt to the ground, blouse, the anchal across the chest and over one shoulder, hair in a bun or the sari end over the head
+  const woman = (sc, bc, veil = false, s = 1) => { const g = new THREE.Group(); const sm = lam({ color: sc });
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.25, 0.92, 12), sm); skirt.position.y = 0.46;
+    const border = new THREE.Mesh(new THREE.CylinderGeometry(0.252, 0.255, 0.07, 12, 1, true), lam({ color: '#c9a23a', side: THREE.DoubleSide })); border.position.y = 0.05;
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.48, 10), lam({ color: bc })); torso.position.y = 1.12;
+    const anchal = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.62, 0.34), sm); anchal.position.set(0.02, 1.13, 0.01); anchal.rotation.z = -0.62;
+    const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.52, 6), skin); armL.position.set(-0.2, 1.1, 0); armL.rotation.z = 0.22;
+    const armR = armL.clone(); armR.position.x = 0.2; armR.rotation.z = -0.22;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 9), skin); head.position.y = 1.5;
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.125, 12, 9, 0, 6.283, 0, 1.7), lam({ color: '#15110e' })); hair.position.y = 0.005; head.add(hair);
+    const bun = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), lam({ color: '#15110e' })); bun.position.set(0, -0.02, -0.12); head.add(bun);
+    if (veil) { const v = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 9, 0, 6.283, 0, 1.9), sm); v.position.set(0, 0.01, -0.015); head.add(v); }
+    g.add(skirt, border, torso, anchal, armL, armR, head);
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.scale.setScalar(s); Object.assign(g.userData, { armR, armL, head, torso, s, woman: true }); return g; };
+  window.majhiWoman = woman; // kept for later missions
+  const SARIS = [['#b0263a', '#e9c46a', true], ['#2f6e5a', '#e8d9b5', false], ['#d9772f', '#5a2a3a', true], ['#3d4f9a', '#f0e2c8', false], ['#7a2e6e', '#e9c46a', true], ['#c9b28a', '#8a3324', false]];
   const lantern = () => { const g = new THREE.Group(); const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.16, 8), new THREE.MeshStandardMaterial({ color: '#ffd28a', emissive: '#ffb24d', emissiveIntensity: 1.6 })); g.add(glass); const cap = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.06, 8), tin); cap.position.y = 0.11; g.add(cap); return g; };
   // ---------- warm light kit: halos that read through rain, light streaks on the water, flicker ----------
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -177,8 +193,12 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     // children running about, a tea stall with a smoking chula, a goat, and a few boats tied up along the bank
     const COLS = [['#6e2f34', '#d9cdb4', '#c0392b'], ['#3f6b45', '#7a4e33', null], ['#2e4a6e', '#e8e0cc', null], ['#8a5a2e', '#c56a6a', '#e8e0cc'], ['#5a4a6e', '#d9772f', null], ['#6b4a2e', '#ece6d6', '#3f6b45'], ['#28504a', '#b8a27a', null], ['#7a3b2a', '#5f8a8f', '#e8e0cc'], ['#3c3c50', '#e0d6c0', null], ['#9a6a3a', '#3f5f8a', '#c0392b']];
     const rnd = (a, b) => a + Math.random() * (b - a), pick = k => COLS[k % COLS.length], life = [];
-    const walkers = []; for (let k = 0; k < 9; k++) { const c = pick(k + 3), f = figure(c[0], c[1], c[2], rnd(0.88, 1.05)); const z = rnd(0.6, 2.2), x0 = rnd(-9, -2), x1 = rnd(2, 9); f.position.set(rnd(x0, x1), 0, z); g.add(f); walkers.push({ f, x0, x1, z, dir: Math.random() < 0.5 ? 1 : -1, sp: rnd(0.6, 1.1), ph: Math.random() * 9, wait: 0 }); }
+    const walkers = []; for (let k = 0; k < 11; k++) { const c = pick(k + 3), w = SARIS[k % SARIS.length], f = k % 3 === 1 ? woman(w[0], w[1], w[2], rnd(0.9, 1.0)) : figure(c[0], c[1], c[2], rnd(0.88, 1.05)); const z = rnd(0.6, 2.2), x0 = rnd(-9, -2), x1 = rnd(2, 9); f.position.set(rnd(x0, x1), 0, z); g.add(f); walkers.push({ f, x0, x1, z, dir: Math.random() < 0.5 ? 1 : -1, sp: rnd(0.6, 1.1), ph: Math.random() * 9, wait: 0 }); }
     const talkers = []; [[-7.5, 5.2], [7.2, 4.6], [-2.2, 6.6], [3.4, 0.8]].forEach(([cx, cz], q) => { const n = 2 + (q % 2); for (let k = 0; k < n; k++) { const c = pick(q * 3 + k), f = figure(c[0], c[1], c[2], rnd(0.9, 1.04)), a = k / n * 6.283 + q; f.position.set(cx + Math.cos(a) * 0.55, 0, cz + Math.sin(a) * 0.55); f.rotation.y = Math.atan2(cx - f.position.x, cz - f.position.z) + Math.PI; g.add(f); talkers.push({ f, ph: Math.random() * 20, k: Math.random() }); } });
+    [[1.2, 7.4], [4.6, 8.6]].forEach(([cx, cz], q) => { for (let k = 0; k < 3; k++) { const w = SARIS[(q * 3 + k) % SARIS.length], f = woman(w[0], w[1], w[2], rnd(0.9, 1.0)), a = k / 3 * 6.283 + q; f.position.set(cx + Math.cos(a) * 0.5, 0, cz + Math.sin(a) * 0.5); f.rotation.y = Math.atan2(cx - f.position.x, cz - f.position.z) + Math.PI; g.add(f); talkers.push({ f, ph: Math.random() * 20, k: Math.random() }); } }); // women chatting at the back of the bazar
+    { const w = SARIS[1], f = woman(w[0], w[1], true, 0.95); f.scale.y = 0.6; f.position.set(6.6, 0, 3.0); f.rotation.y = Math.PI; g.add(f); talkers.push({ f, ph: 7, k: 0.7 }); // a woman selling greens on a mat
+      const mat = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.02, 0.7), lam({ color: '#a08452' })); mat.position.set(6.6, 0.01, 2.4); g.add(mat);
+      for (let k = 0; k < 7; k++) { const h = new THREE.Mesh(new THREE.SphereGeometry(rnd(0.06, 0.1), 7, 5), lam({ color: k % 2 ? '#4f7a2a' : '#6d9a35' })); h.scale.y = 0.6; h.position.set(6.6 + rnd(-0.4, 0.4), 0.05, 2.4 + rnd(-0.25, 0.25)); g.add(h); } }
     for (let k = 0; k < 4; k++) { const c = pick(k + 6), f = figure(c[0], c[1], c[2], 0.95); f.scale.y = 0.62; f.position.set((k - 1.5) * 3.2 + rnd(-0.4, 0.4), 0, 3 + (k % 2) * 1.2 - 1.3); f.rotation.y = Math.PI; g.add(f); talkers.push({ f, ph: Math.random() * 20, k: 0.3 }); } // sellers squatting in front of their stalls
     const kids = []; for (let k = 0; k < 3; k++) { const c = pick(k + 1), f = figure(c[0], c[1], null, 0.6); f.position.set(rnd(-5, 5), 0, rnd(0.5, 2)); g.add(f); kids.push({ f, a: Math.random() * 6.28, cx: rnd(-4, 4), cz: rnd(0.8, 2), r: rnd(1, 2.2), sp: rnd(1.4, 2.2) }); }
     // tea stall: bench, kettle on a clay chula, and smoke
@@ -329,10 +349,10 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const shots = [
       { dur: 6.0, cam: [[s * 15, 4.6, -len - 13], [s * 10.5, 3.4, -len - 8.5]], at: [[0, 2.4, 5.0], [0, 2.2, 4.4]], start: () => { sfx.scene && sfx.scene('wonder'); sfx.bell && sfx.bell(0.8); } },
       // Dec 20 (Shawon): a long arrival that explores Modhu Bazar before the honey is handed over
-      { dur: 7.5, cam: [[-9.5, 2.3, 2.2], [9.5, 2.3, 2.6]], at: [[-6, 1.9, 7.5], [6, 1.9, 7.5]] }, // walk-by along the ghat front: bulbs, shoppers, kids
-      { dur: 5.5, cam: [[-8.2, 2.1, 3.0], [-8.8, 1.9, 3.6]], at: [[-10.5, 1.7, 5.3], [-10.5, 1.5, 5.4]] }, // the tea stall: chula fire, kettle, smoke, men on the bench
-      { dur: 6.0, cam: [[-3.6, 2.2, 3.4], [3.6, 2.2, 3.6]], at: [[-2.4, 1.9, 6.2], [2.4, 1.9, 6.4]] }, // along the honey and fish stalls, kupi lamps on the tables
-      { dur: 4.5, cam: [[-5.0, 2.0, 5.2], [-5.6, 2.0, 5.8]], at: [[-7.5, 2.1, 7.7], [-7.5, 2.1, 7.7]] }, // old men gossiping
+      { dur: 7.5, cam: [[-9.5, 2.9, -1.6], [9.5, 2.9, -1.2]], at: [[-6, 1.4, 5.5], [6, 1.4, 5.5]] }, // walk-by along the ghat front: bulbs, shoppers, kids
+      { dur: 5.5, cam: [[-8.0, 2.7, 2.2], [-8.6, 2.6, 2.6]], at: [[-10.7, 1.9, 5.0], [-10.7, 1.8, 5.1]] }, // the tea stall: chula fire, kettle, smoke, men on the bench
+      { dur: 6.0, cam: [[-4.0, 4.2, 1.4], [4.0, 4.2, 1.6]], at: [[-2.6, 1.9, 6.2], [2.6, 1.9, 6.4]] }, // along the honey and fish stalls, kupi lamps on the tables
+      { dur: 4.5, cam: [[-5.9, 2.75, 9.6], [-6.3, 2.7, 9.8]], at: [[-7.5, 2.3, 7.7], [-7.5, 2.3, 7.7]] }, // old men gossiping
       { dur: 4.5, cam: [[4.5, 3.2, 0.5], [2.0, 2.6, -1.5]], at: [[0, 1.6, 3.0], [0, 1.4, -len + 1.5]] }, // back down to the ghat where the boat lies
       { dur: 4.2, line: BAZAR_LINES.b1, cam: [[s * 4.3, 2.45, -len + 3.8], [s * 4.0, 2.4, -len + 3.3]], at: [headOf(by)], act: (u, dt, t) => { const k = Math.min(1, u * 1.6); by.position.lerpVectors(from, to, k); if (k < 1) by.rotation.y = Math.atan2(-(to.x - from.x), -(to.z - from.z)); else talk(by, u, t, true); } },
       { dur: 4.6, line: whole ? BAZAR_LINES.b2 : BAZAR_LINES.b2x, cam: [[s * 3.9, 2.1, -len + 1.0], [s * 3.7, 2.1, -len + 1.4]], at: [majhiAt], start: () => rest(by) },
