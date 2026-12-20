@@ -9,17 +9,17 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=73';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=74';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=73';
+import { loadMap } from './worldmap.js?v=74';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=73';
-import { buildNouka } from './nouka.js?v=73';
-import { createMusic } from './music.js?v=73';
-import { createMission } from './mission.js?v=73';
-import { createBirds } from './birds.js?v=73';
-import { createPlaytest } from './playtest.js?v=73';
+import { createHud } from './hud.js?v=74';
+import { buildNouka } from './nouka.js?v=74';
+import { createMusic } from './music.js?v=74';
+import { createMission } from './mission.js?v=74';
+import { createBirds } from './birds.js?v=74';
+import { createPlaytest } from './playtest.js?v=74';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -142,6 +142,13 @@ tMat.onBeforeCompile = sh => {
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(.18, .95, smoothstep(.3, 1.3, vWp.y + (dn - .5)*.35));');
 };
 const terrain = new THREE.Mesh(tGeo, tMat);
+// ground height exactly as the terrain mesh draws it (its ~3 m grid flattens the steep bank, so height() can sit above or below the drawn mud)
+const groundY = (() => { const N = 354, Wd = 2 * TW + 60, Hd = 2 * TH + 60, sx = Wd / N, sz = Hd / N, P = tGeo.attributes.position, hv = (ix, iz) => P.getY(Math.max(0, Math.min(N, iz)) * (N + 1) + Math.max(0, Math.min(N, ix)));
+  return (x, z) => { const fx = (x + Wd / 2) / sx, fz = (z + Hd / 2) / sz, ix = Math.floor(fx), iz = Math.floor(fz), u = fx - ix, v = fz - iz;
+    const ha = hv(ix, iz), hb = hv(ix, iz + 1), hc = hv(ix + 1, iz + 1), hd = hv(ix + 1, iz);
+    return u + v <= 1 ? ha + (hd - ha) * u + (hb - ha) * v : hc + (hb - hc) * (1 - u) + (hd - hc) * (1 - v); }; })();
+window.majhiGroundY = groundY;
+
 terrain.receiveShadow = true; scene.add(terrain);
 
 
@@ -618,7 +625,7 @@ const boat = new THREE.Group();
   // the Mission 1 cast (Meshy Pro models made from Shawon's face photos, Humanoid rig, clips Idle_4 / Talk_with_Hands_Open / Walking / Running)
   // window.castClone(name) gives a fresh copy: { g, mix, A: { idle, talk, walking, running }, head, play(name) }
   const castSrc = {};
-  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=73').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=74').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   window.castClone = n => { const src = castSrc[n]; if (!src) return null;
     const g = skClone(src.scene), bn = {};
     g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
@@ -1013,8 +1020,8 @@ function stepAshore() {
   if (boatSpeed(B) > 1.3) { footMsg('Slow down to step ashore'); return; }
   const p = landNear(); if (!p) { footMsg('Row closer to the bank to step ashore'); return; }
   const W = window.makeWalker && window.makeWalker(); if (!W) { footMsg('The majhi is still getting ready…', 2); return; }
-  const [nx, nz] = bankN(p.x, p.z); foot = Object.assign(W, { x: p.x, z: p.z, y: height(p.x, p.z), yaw: Math.atan2(-nx, -nz), spd: 0, bx: B.x, bz: B.z });
-  W.g.position.set(foot.x, foot.y, foot.z); W.g.rotation.y = foot.yaw; scene.add(W.g); boat.userData.majhi.visible = false;
+  const [nx, nz] = bankN(p.x, p.z); foot = Object.assign(W, { x: p.x, z: p.z, y: groundY(p.x, p.z), yaw: Math.atan2(-nx, -nz), spd: 0, bx: B.x, bz: B.z });
+  W.g.position.set(foot.x, foot.y, foot.z); W.g.rotation.y = foot.yaw; scene.add(W.g); boat.userData.majhi.visible = false; window._foot = foot;
   footMsg('<kbd>W</kbd> walk · <kbd>Shift</kbd> run · <kbd>A</kbd> <kbd>D</kbd> turn · <kbd>F</kbd> back to the boat', 6);
 }
 function footStep(dt) { const k = keys, run = !!k.shift, fw = k.w || k.arrowup, bk = k.s || k.arrowdown;
@@ -1022,7 +1029,7 @@ function footStep(dt) { const k = keys, run = !!k.shift, fw = k.w || k.arrowup, 
   foot.yaw += (((k.a || k.arrowleft) ? 1 : 0) - ((k.d || k.arrowright) ? 1 : 0)) * 2.1 * dt;
   const nx = foot.x - Math.sin(foot.yaw) * foot.spd * dt, nz = foot.z - Math.cos(foot.yaw) * foot.spd * dt;
   if (bankD(nx, nz) > 0.2 && inTile(nx, nz)) { foot.x = nx; foot.z = nz; } else foot.spd *= 0.3; // the water's edge stops him
-  foot.y += (height(foot.x, foot.z) - foot.y) * Math.min(1, dt * 10); foot.g.position.set(foot.x, foot.y, foot.z); foot.g.rotation.y = foot.yaw;
+  foot.y += (groundY(foot.x, foot.z) - foot.y) * Math.min(1, dt * 10); foot.g.position.set(foot.x, foot.y, foot.z); foot.g.rotation.y = foot.yaw;
   const sp = Math.abs(foot.spd), wr = Math.min(1, Math.max(0, (sp - 1.6) / 1.4)), ww = Math.min(1, sp / 1.2) * (1 - wr), A = foot.A;
   A.walking && (A.walking.setEffectiveWeight(ww), A.walking.timeScale = (foot.spd < 0 ? -0.8 : Math.max(0.7, sp / 1.35)));
   A.running && (A.running.setEffectiveWeight(wr), A.running.timeScale = Math.max(0.8, sp / 3.2)); A.idle && A.idle.setEffectiveWeight(Math.max(0, 1 - ww - wr));
@@ -1033,10 +1040,18 @@ function footStep(dt) { const k = keys, run = !!k.shift, fw = k.w || k.arrowup, 
 function startOnFoot(tries = 0) { // Begin: the boat waits at the bank, the majhi stands a few metres up in the forest
   if (!TIE) return; const W = window.makeWalker && window.makeWalker(); if (!W) { if (tries < 60) setTimeout(() => startOnFoot(tries + 1), 500); return; }
   B.x = TIE.x; B.z = TIE.z; B.vx = B.vz = 0; B.r = 0; B.psi = Math.atan2(-TIE.nz, TIE.nx);
-  let p = null; for (let r = 3; r < 14; r += 0.5) { const x = TIE.x + TIE.nx * r, z = TIE.z + TIE.nz * r; if (bankD(x, z) > 2.6) { p = { x, z }; break; } } if (!p) return;
-  foot = Object.assign(W, { x: p.x, z: p.z, y: height(p.x, p.z), yaw: Math.atan2(TIE.nx, TIE.nz), spd: 0, bx: B.x, bz: B.z, intro: true });
-  W.g.position.set(foot.x, foot.y, foot.z); W.g.rotation.y = foot.yaw; scene.add(W.g); boat.userData.majhi.visible = false;
-  camera.position.set(foot.x + Math.sin(foot.yaw) * 3.6, foot.y + 2, foot.z + Math.cos(foot.yaw) * 3.6);
+  let p = null, p2 = null; for (let r = 3; r < 14; r += 0.5) { const x = TIE.x + TIE.nx * r, z = TIE.z + TIE.nz * r, d = bankD(x, z); if (!p2 && d > 2.6) p2 = { x, z }; if (d > 5.2) { p = { x, z }; break; } } p = p || p2; if (!p) return;
+  if (!window._landing) { // a little plank landing from the forest floor down to the tied boat, and the bamboo post it is tied to
+    const L = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: '#5b4733', roughness: 0.92 }), bam = new THREE.MeshStandardMaterial({ color: '#8a7a52', roughness: 0.8 });
+    const tx = -TIE.nz, tz = TIE.nx, at = (r, s = 0) => { const x = TIE.x + TIE.nx * r + tx * s, z = TIE.z + TIE.nz * r + tz * s; return new THREE.Vector3(x, Math.max(groundY(x, z), -0.25) + 0.06, z); };
+    let r0 = 0.9; for (let r = 0.9; r < 6; r += 0.2) { if (bankD(TIE.x + TIE.nx * r, TIE.z + TIE.nz * r) > 2.6) { r0 = r; break; } }
+    for (const s of [-0.2, 0.2]) { const a = at(0.7, s), b = at(r0 + 0.4, s); a.y = Math.max(a.y, 0.12); const len = a.distanceTo(b), m = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.05, len), wood); m.position.copy(a).add(b).multiplyScalar(0.5); m.lookAt(b); m.castShadow = m.receiveShadow = true; L.add(m); }
+    for (let k = 0; k < 4; k++) { const f = (k + 0.5) / 4, a = at(0.7 + f * (r0 - 0.3)); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 1.6, 6), bam); m.position.set(a.x, a.y - 0.6, a.z); m.rotation.z = 0.05 * (k - 1.5); L.add(m); }
+    const pa = at(0.5, 1.1); const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.6, 7), bam); post.position.set(pa.x, 0.3, pa.z); post.rotation.x = 0.08; L.add(post);
+    scene.add(L); window._landing = L; }
+  foot = Object.assign(W, { x: p.x, z: p.z, y: groundY(p.x, p.z), yaw: Math.atan2(TIE.nx, TIE.nz), spd: 0, bx: B.x, bz: B.z, intro: true });
+  W.g.position.set(foot.x, foot.y, foot.z); W.g.rotation.y = foot.yaw; scene.add(W.g); boat.userData.majhi.visible = false; window._foot = foot;
+  camera.position.set(foot.x + Math.sin(foot.yaw) * 4.4, foot.y + 2.5, foot.z + Math.cos(foot.yaw) * 4.4);
   footMsg('Walk down to your boat · <kbd>W</kbd> walk · <kbd>A</kbd> <kbd>D</kbd> turn', 7);
 }
 function step() {
