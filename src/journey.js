@@ -216,7 +216,10 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
 
   // ---------- crocodile: a log that is not a log ----------
   let croc = null;
-  function makeCroc(x, z) { const g = new THREE.Group(), skin = lam({ color: '#2c2b22' });
+  function makeCroc(x, z) { const R = window.crocClone && window.crocClone(); // the real crocodile when loaded; the old stand-in otherwise
+    if (R) { const g = R.g; const em = new THREE.MeshBasicMaterial({ color: '#ffcf5a', toneMapped: false }); for (const sx of [-0.075, 0.075]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 5), em); e.position.set(sx, 0.19, -1.54); g.add(e); const eg = glowSprite(0.4, 0.7, '#ffc04a'); eg.position.set(sx, 0.2, -1.54); g.add(eg); }
+      g.position.set(x, 0, z); g.rotation.y = Math.random() * 6.28; g.traverse(o => o.userData.noGround = true); scene.add(g); return { g, x, z, mode: 'log', t: 0, real: R, at: 0 }; }
+    const g = new THREE.Group(), skin = lam({ color: '#2c2b22' });
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 2.4, 4, 10).rotateX(Math.PI / 2), skin); body.scale.set(1, 0.55, 1); g.add(body);
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.9), skin); head.position.set(0, 0.02, -1.75); g.add(head);
     const tail = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.8, 8).rotateX(-Math.PI / 2), skin); tail.position.z = 2.2; tail.scale.y = 0.5; g.add(tail);
@@ -317,6 +320,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     if (croc) { const c = croc, dx = B.x - c.g.position.x, dz = B.z - c.g.position.z, dd = Math.hypot(dx, dz); c.t += dt; if (c.mode !== 'gone') c.g.position.y = env.tide - 0.12 + Math.sin(env.t * 1.3) * 0.02;
       // two eyes at the waterline -> they sink -> a line of bubbles comes for the boat -> a bump under the hull -> it surfaces alongside:
       // strike the water with the oar (two strokes) and it goes; do nothing and its tail takes a pot
+      if (c.real) { c.at += dt; const m = c.mode; c.real.pose(c.at, m === 'under' ? 0.32 : m === 'beside' ? 0.4 : m === 'gone' ? 0.3 : 0.06, m === 'under' ? 7 : m === 'beside' ? 9 : m === 'gone' ? 6 : 1.2, m === 'beside' ? 0.3 + 0.25 * Math.max(0, Math.sin(c.at * 3)) : 0); }
       if (c.mode === 'log') { c.g.rotation.y += dt * 0.03; if (dd < 34 && !c.f1) { c.f1 = true; focus(c.g.position.x, env.tide + 0.2, c.g.position.z, 3.5); }
         if (dd < 24) { c.mode = 'sink'; c.t = 0; say(...SAY.log, 2.5, 'Majhi'); sfx.plop && sfx.plop(0.8); ring(c.g.position.x, c.g.position.z, env.tide); } }
       else if (c.mode === 'sink') { c.dep = Math.min(0.9, (c.dep || 0) + dt * 0.7); c.g.position.y -= c.dep; if (c.t > 1.4) { c.mode = 'under'; c.t = 0; } }

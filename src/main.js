@@ -9,15 +9,15 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=61';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=62';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=61';
+import { loadMap } from './worldmap.js?v=62';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=61';
-import { buildNouka } from './nouka.js?v=61';
-import { createMusic } from './music.js?v=61';
-import { createMission } from './mission.js?v=61';
+import { createHud } from './hud.js?v=62';
+import { buildNouka } from './nouka.js?v=62';
+import { createMusic } from './music.js?v=62';
+import { createMission } from './mission.js?v=62';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -571,6 +571,23 @@ const boat = new THREE.Group();
     for (const sx of [-0.048, 0.048]) { const p = new THREE.Vector3(sx, 0.655, 0.615).applyMatrix4(inner.matrixWorld); hb.worldToLocal(p); const e = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), eyeM); e.position.copy(p); hb.add(e); }
     const mix = new THREE.AnimationMixer(inner), A = {}; for (const c of tigerSrc.animations) { A[c.name] = mix.clipAction(c); A[c.name].play(); A[c.name].setEffectiveWeight(0); }
     return { g, inner, mix, A, mats, eyeM }; };
+  // the crocodile (Meshy Smart Rig, no clips): tail sway and jaw are posed in code; journey.js asks for copies
+  let crocSrc = null;
+  fetch('croc.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { crocSrc = g; }, e => console.warn('croc model', e)); }).catch(e => console.warn('croc model', e));
+  window.crocClone = () => { if (!crocSrc) return null;
+    const inner = skClone(crocSrc.scene); inner.updateMatrixWorld(true); // model faces +z, 15.4 units nose to tail; the game's croc faces -z, ~4.5 m
+    const bone = n => inner.getObjectByName(n), q = new THREE.Quaternion(), J = [];
+    const joint = (n, ax) => { const b = bone(n); if (!b) return null; b.parent.getWorldQuaternion(q); const a = new THREE.Vector3(...ax).applyQuaternion(q.clone().invert()).normalize(); const j = { b, a, bind: b.quaternion.clone() }; J.push(j); return j; };
+    const tail = ['Bone_004', 'Bone_003', 'Bone_002'].map(n => joint(n, [0, 1, 0])).filter(Boolean), neck = joint('Bone_013', [0, 1, 0]), jaw = joint('Bone_024', [1, 0, 0]);
+    inner.rotation.y = Math.PI; inner.scale.setScalar(0.29); inner.position.y = -0.28;
+    const g = new THREE.Group(); g.add(inner);
+    inner.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.frustumCulled = false; o.castShadow = true; } });
+    const tq = new THREE.Quaternion();
+    const pose = (t, sway, freq, open) => { for (const j of J) j.b.quaternion.copy(j.bind);
+      tail.forEach((j, i) => { tq.setFromAxisAngle(j.a, Math.sin(t * freq - i * 0.9) * sway * (0.6 + i * 0.35)); j.b.quaternion.premultiply(tq); });
+      if (neck) { tq.setFromAxisAngle(neck.a, -Math.sin(t * freq) * sway * 0.25); neck.b.quaternion.premultiply(tq); }
+      if (jaw && open) { tq.setFromAxisAngle(jaw.a, open); jaw.b.quaternion.premultiply(tq); } };
+    return { g, inner, pose }; };
   boat.userData.oar = NK.haal;
   boat.traverse(o => { if (o.isMesh) o.castShadow = true; });
 }
