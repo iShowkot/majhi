@@ -9,17 +9,18 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=78';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=79';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=78';
+import { loadMap } from './worldmap.js?v=79';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=78';
-import { buildNouka } from './nouka.js?v=78';
-import { createMusic } from './music.js?v=78';
-import { createMission } from './mission.js?v=78';
-import { createBirds } from './birds.js?v=78';
-import { createPlaytest } from './playtest.js?v=78';
+import { createHud } from './hud.js?v=79';
+import { buildNouka } from './nouka.js?v=79';
+import { createMusic } from './music.js?v=79';
+import { createMission } from './mission.js?v=79';
+import { createBirds } from './birds.js?v=79';
+import { createPlaytest } from './playtest.js?v=79';
+import { makeFloats } from './flora.js?v=79';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -222,17 +223,24 @@ const texGolpata = canvasTex(256, g => {
     for (const sd of [-1, 1]) { g.strokeStyle = `hsl(${78 + rng() * 14},${45 + rng() * 15}%,${27 + rng() * 16}%)`; g.lineWidth = 3.2; g.beginPath(); g.moveTo(128, y); g.quadraticCurveTo(128 + sd * w * 0.5, y - w * 0.3, 128 + sd * w, y - w * 0.55); g.stroke(); }
   }
 });
-function foliageMat(map, sway, trans) {
-  const m = new THREE.MeshLambertMaterial({map, alphaTest:0.5, side:THREE.DoubleSide});
+function foliageMat(map, sway, trans, vol = false) {
+  const m = new THREE.MeshLambertMaterial({map, alphaTest:0.5, side:THREE.DoubleSide}); if (vol) m.defines = { VOL: '' };
   m.onBeforeCompile = sh => {
     sh.uniforms.uTime = U.time; sh.uniforms.uSunV = U.sunView; sh.uniforms.uSunC = U.sunC;
-    sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = 'uniform float uTime;\n#ifdef VOL\nattribute vec4 aN; varying float vIn;\n#endif\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec4 iw = modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.);
       float k = (position.y + .5) * ${sway.toFixed(3)};
       transformed.x += sin(uTime*1.7 + iw.x*.35 + iw.z*.27) * k;
       transformed.z += cos(uTime*1.3 + iw.x*.21 - iw.z*.3) * k * .7;`).replace('#include <defaultnormal_vertex>', `#include <defaultnormal_vertex>
-      transformedNormal = normalize(mix(transformedNormal, normalize(mat3(viewMatrix) * vec3(0.,1.,0.)), .75));`);
-    sh.fragmentShader = 'uniform vec3 uSunV; uniform vec3 uSunC;\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>', `float faceDirection = gl_FrontFacing ? 1.0 : -1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      #ifdef VOL
+      transformedNormal = normalize(mix(normalize(mat3(viewMatrix) * mat3(modelMatrix) * aN.xyz), normalize(mat3(viewMatrix) * vec3(0.,1.,0.)), .22)); vIn = aN.w;
+      #else
+      transformedNormal = normalize(mix(transformedNormal, normalize(mat3(viewMatrix) * vec3(0.,1.,0.)), .75));
+      #endif`);
+    sh.fragmentShader = 'uniform vec3 uSunV; uniform vec3 uSunC;\n#ifdef VOL\nvarying float vIn;\n#endif\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      #ifdef VOL
+      diffuseColor.rgb *= mix(.55, 1.0, smoothstep(.1, .95, vIn));
+      #endif`).replace('#include <normal_fragment_begin>', `float faceDirection = gl_FrontFacing ? 1.0 : -1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       totalEmissiveRadiance += diffuseColor.rgb * uSunC * ${trans.toFixed(2)} * pow(max(dot(normalize(-vViewPosition), uSunV), 0.), 5.);`);
   };
   return m;
@@ -321,19 +329,25 @@ const nTrunks = keora.length + sundari.length + garjan.length + snags.length;
 const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.24, 1, 7).translate(0, 0.5, 0), stain(new THREE.MeshStandardMaterial({map:barkPhoto, normalMap:barkPhotoN, normalScale:new THREE.Vector2(1.2, 1.2), color:new THREE.Color(1 / 0.219 * 0.75, 1 / 0.219 * 0.75, 1 / 0.219 * 0.75), roughness:0.92})), nTrunks);
 let ti = 0;
 const trunk = (x, y, z, h, r, lean, dir, col = '#5e554b') => { tc.set(col).offsetHSL(0, 0, (rng() - 0.5) * 0.08); trunks.setColorAt(ti, tc); dummy.position.set(x, y, z); dummy.rotation.set(Math.sin(dir) * lean, 0, Math.cos(dir) * lean); dummy.scale.set(r, h, r); dummy.updateMatrix(); trunks.setMatrixAt(ti++, dummy.matrix); };
+// Dec 20 (Shawon: "the forest still feels not well created"): crowns are no longer a few big cards round one centre (lollipops).
+// Each crown is 3-5 lumps of smaller cards with sky between them, and every card carries the direction out from the crown
+// centre (aN) so the shader lights a crown as a volume: sunlit side, shaded side, dark inside.
 const cardsFor = (mesh, start, cx_, cy_, cz_, R, Ry, n, sMin, sMax, col, vertical) => {
+  const aN = mesh.userData.aN, lumps = vertical ? 1 : 3 + Math.floor(rng() * 3), Lc = [];
+  for (let q = 0; q < lumps; q++) { const a = rng() * 6.28, r = vertical ? 0 : (0.22 + rng() * 0.45) * R; Lc.push([cx_ + Math.cos(a) * r, cy_ + (vertical ? 0 : (rng() - 0.3) * Ry * 0.9), cz_ + Math.sin(a) * r]); }
   for (let k = 0; k < n; k++) {
-    const a = rng() * 6.28, rr = Math.sqrt(rng()) * R;
-    dummy.position.set(cx_ + Math.cos(a) * rr, cy_ + (rng() - 0.35) * Ry, cz_ + Math.sin(a) * rr);
+    const c = Lc[k % lumps], a = rng() * 6.28, lr = vertical ? R : R * (0.55 + rng() * 0.25), rr = Math.sqrt(rng()) * lr;
+    dummy.position.set(c[0] + Math.cos(a) * rr, c[1] + (rng() - 0.4) * (vertical ? Ry : Ry * 0.7), c[2] + Math.sin(a) * rr);
+    if (aN) { let nx = dummy.position.x - cx_, ny = (dummy.position.y - cy_) * 1.2 + R * 0.12, nz = dummy.position.z - cz_; const l = Math.hypot(nx, ny, nz) || 1; aN[(start + k) * 4] = nx / l; aN[(start + k) * 4 + 1] = ny / l; aN[(start + k) * 4 + 2] = nz / l; aN[(start + k) * 4 + 3] = Math.min(1, l / (R * 1.1)); }
     dummy.rotation.set(vertical ? (rng() - 0.5) * 0.3 : (rng() - 0.5) * 1.2, rng() * 6.28, (rng() - 0.5) * (vertical ? 0.2 : 0.6), 'YXZ');
     const s = sMin + rng() * (sMax - sMin); dummy.scale.set(s, s, s); dummy.updateMatrix(); mesh.setMatrixAt(start + k, dummy.matrix);
     tc.set(col).offsetHSL((rng() - 0.5) * 0.02, 0, (rng() - 0.5) * 0.06 + (dummy.position.y - cy_) * 0.012); mesh.setColorAt(start + k, tc);
   }
 };
 // one instanced card mesh per species; crowns are appended and count trimmed at the end
-const leafSet = (tex, sway, trans, max) => ({mesh:new THREE.InstancedMesh(card, foliageMat(tex, sway, trans), max), i:0});
-const crown = (L, x, y, z, R, Ry, n, sMin, sMax, col, vert = false) => { n = Math.min(n, L.mesh.instanceMatrix.count - L.i); if (n <= 0) return; cardsFor(L.mesh, L.i, x, y, z, R, Ry, n, sMin, sMax, col, vert); L.i += n; };
-const BAEN = leafSet(texBaen, 0.06, 0.9, NK(60000)), GEWA = leafSet(texGewa, 0.08, 0.8, NK(60000)), GORAN = leafSet(texGoran, 0.06, 0.7, NK(60000)), SUND = leafSet(texSundari, 0.07, 0.75, NK(34000)), SNAG = leafSet(texSnag, 0.03, 0.1, NK(5000));
+const leafSet = (tex, sway, trans, max, vol = true) => { const g = card.clone(), aN = vol ? new Float32Array(max * 4) : null; if (vol) g.setAttribute('aN', new THREE.InstancedBufferAttribute(aN, 4)); const mesh = new THREE.InstancedMesh(g, foliageMat(tex, sway, trans, vol), max); mesh.userData.aN = aN; return { mesh, i:0, aN }; };
+const crown = (L, x, y, z, R, Ry, n, sMin, sMax, col, vert = false) => { if (!vert && L.aN) { n = Math.round(n * 2.3); sMin *= 0.8; sMax *= 0.8; } n = Math.min(n, L.mesh.instanceMatrix.count - L.i); if (n <= 0) return; cardsFor(L.mesh, L.i, x, y, z, R, Ry, n, sMin, sMax, col, vert); L.i += n; };
+const BAEN = leafSet(texBaen, 0.06, 0.9, NK(140000)), GEWA = leafSet(texGewa, 0.08, 0.8, NK(140000)), GORAN = leafSet(texGoran, 0.06, 0.7, NK(140000)), SUND = leafSet(texSundari, 0.07, 0.75, NK(80000)), SNAG = leafSet(texSnag, 0.03, 0.1, NK(5000), false);
 const SPECIES = [BAEN, GEWA, GORAN, SUND];
 const TINT = [['#eef0e6', '#e2e6da', '#f6f4ea'], ['#f2efdc', '#e6e8d0', '#fbf3dc'], ['#f0f2d8', '#e4ead0', '#f8f6dc'], ['#e8ecdf', '#dde4d6', '#f0f0e4']];
 const tint = (sp, i) => TINT[sp][i % 3];
@@ -404,11 +418,12 @@ keora.forEach((p, i) => {
 });
 // inner canopy: sundari (some with dead grey tops, "top dying"), gewa and baen trees mixed in
 sundari.forEach((p, i) => {
-  const sp = p.sp, h = sp === 3 ? 5 + rng() * 5 : sp === 1 ? 4 + rng() * 3 : 3.5 + rng() * 3, lean = (rng() - 0.5) * 0.14;
+  const sp = p.sp, h = sp === 3 ? 7 + rng() * 7 : sp === 1 ? 5 + rng() * 4 : 4 + rng() * 3.5, lean = (rng() - 0.5) * 0.14;
   trunk(p.x, p.y - 0.2, p.z, h, sp === 3 ? 1 : 0.8, lean, rng() * 6.28, sp === 0 ? '#8f897d' : sp === 1 ? '#6b6157' : '#5e554b');
-  const R = (sp === 0 ? 2.6 : 2) + rng() * 1.6, cy = p.y + h * 0.9;
+  const R = (sp === 0 ? 2.8 : 2.4) + rng() * 1.8, cy = p.y + h * 0.84;
   for (let k = 0; k < 3; k++) branch(p.x, p.y + h * (0.55 + rng() * 0.2), p.z, R * 0.9, rng() * 6.28, 0.7 + rng() * 0.4, sp === 0 ? '#9a9488' : '#6e655a', 1.8);
-  crown(SPECIES[sp], p.x + (rng() - 0.5) * 1.2, cy, p.z, R, 2, sp === 3 ? 8 : 7, 2.4, 4.4, tint(sp, i));
+  crown(SPECIES[sp], p.x + (rng() - 0.5) * 1.2, cy, p.z, R, Math.max(2, h * 0.3), sp === 3 ? 9 : 7, 2.4, 4.4, tint(sp, i));
+  if (rng() < 0.6) crown(SPECIES[sp], p.x + (rng() - 0.5) * 1.6, p.y + h * (0.5 + rng() * 0.12), p.z + (rng() - 0.5) * 1.6, R * 0.7, 1.4, 4, 2, 3.4, tint(sp, i + 1)); // a lower tier of leaves on the side branches
   if (sp === 3 && rng() < 0.16) { crown(SNAG, p.x, cy + 1.6, p.z, 0.8, 0.8, 3, 2.4, 3.6, '#ffffff', true); for (let k = 0; k < 3; k++) branch(p.x, cy - 0.5, p.z, 2.2 + rng(), rng() * 6.28, 0.25 + rng() * 0.3, '#b3ac9f', 1.2); }
 });
 // dead snags: bleached grey trunks with bare branches, scattered in the bank and forest
@@ -460,6 +475,7 @@ const chunkify = m => { const n = m.count, a = m.instanceMatrix.array, col = m.i
   bk.forEach((ids, k) => { const c = new THREE.InstancedMesh(m.geometry, m.material, ids.length);
     ids.forEach((id, j) => c.instanceMatrix.array.set(a.subarray(id * 16, id * 16 + 16), j * 16));
     if (col) { c.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(ids.length * 3), 3); ids.forEach((id, j) => c.instanceColor.array.set(col.subarray(id * 3, id * 3 + 3), j * 3)); }
+    if (m.userData.aN) { const an = new Float32Array(ids.length * 4), src = m.userData.aN; ids.forEach((id, j) => an.set(src.subarray(id * 4, id * 4 + 4), j * 4)); c.geometry = m.geometry.clone(); c.geometry.setAttribute('aN', new THREE.InstancedBufferAttribute(an, 4)); }
     c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; if (m.customDepthMaterial) c.customDepthMaterial = m.customDepthMaterial; c.computeBoundingSphere();
     const [cx, cz] = k.split(',').map(Number); c.userData.cx = (cx + 0.5) * CH; c.userData.cz = (cz + 0.5) * CH; g.add(c); chunks.push(c); });
   Object.defineProperty(g, 'material', { get: () => m.material, set: v => { m.material = v; for (const c of g.children) c.material = v; } });
@@ -496,16 +512,10 @@ rainLines.frustumCulled = false; scene.add(rainLines);
 
 // floating water hyacinth (kochuripana), rides the tide
 const floatG = new THREE.Group(); scene.add(floatG);
-const pad = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 5), lam({color:'#ffffff', emissive:'#1d2a10'}), hyac.length * 3);
-const bloom = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 6, 4), lam({color:'#b78ad8', emissive:'#2a1638'}), hyac.length);
-hyac.forEach(([x, z], i) => {
-  for (let k = 0; k < 3; k++) { dummy.position.set(x + (rng() - 0.5) * 0.7, 0.02, z + (rng() - 0.5) * 0.7); dummy.rotation.set(0, rng() * 6, 0); const s = 0.16 + rng() * 0.2; dummy.scale.set(s, s * 0.35, s); dummy.updateMatrix(); pad.setMatrixAt(i * 3 + k, dummy.matrix); tc.set('#79a548').offsetHSL((rng() - 0.5) * 0.04, 0, (rng() - 0.5) * 0.1); pad.setColorAt(i * 3 + k, tc); }
-  dummy.position.set(x, 0.2, z); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1.4, 1); dummy.updateMatrix(); bloom.setMatrixAt(i, dummy.matrix);
-});
-floatG.add(pad, bloom);
+// Dec 20: real kochuripana rosettes with flower spikes, and shapla (water lily) patches with pads, flowers and buds (src/flora.js)
+const flora = makeFloats(hyac, rng); floatG.add(flora); window._flora = flora.userData.counts;
 // drifting hyacinth rafts: they ride the tidal current, so the player can read the flow
-{ const gm = lam({color:'#4f7a2a', emissive:'#10200a'}), bm = lam({color:'#b78ad8', emissive:'#2a1638'}), lg = new THREE.SphereGeometry(0.22, 7, 4), bg = new THREE.SphereGeometry(0.06, 6, 4);
-  for (let i = 0; i < 40; i++) { const c = new THREE.Group(); for (let k = 0; k < 3 + (i % 3); k++) { const m = new THREE.Mesh(lg, gm); m.position.set((rng() - 0.5) * 0.5, 0, (rng() - 0.5) * 0.5); m.scale.set(1, 0.35, 1); c.add(m); } if (i % 2) { const b = new THREE.Mesh(bg, bm); b.position.y = 0.1; c.add(b); } const w = waterNear(SX, SZ, 110) || [SX, SZ]; c.position.set(w[0], 0.02, w[1]); c.userData.fl = 1; floatG.add(c); } }
+{ for (let i = 0; i < 40; i++) { const c = flora.userData.raft(); const w = waterNear(SX, SZ, 110) || [SX, SZ]; c.position.set(w[0], 0.02, w[1]); c.userData.fl = 1; floatG.add(c); } }
 
 // mist
 const mistTex = canvasTex(128, (g, S) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
@@ -631,7 +641,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=78').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=79').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -747,7 +757,7 @@ const Sound = {
     o.type = 'sawtooth'; o.frequency.setValueAtTime(70 + Math.random() * 30, t); o.frequency.linearRampToValueAtTime(55 + Math.random() * 20, t + 0.35);
     f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 500; f.Q.value = 7; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.025 * k, t + 0.06); g.gain.linearRampToValueAtTime(0.018 * k, t + 0.25); g.gain.linearRampToValueAtTime(0, t + 0.4);
     o.connect(f).connect(g).connect(this.master); o.start(t); o.stop(t + 0.45); },
-  rush(v) { if (this.rushG) this.rushG.gain.setTargetAtTime(Math.min(0.04, v * 0.015), this.ctx.currentTime, 0.3); },
+  rush(v) { if (this.rushG) this.rushG.gain.setTargetAtTime(Math.min(0.04 + Math.max(0, v - 4) * 0.007, v * 0.015), this.ctx.currentTime, 0.3); }, // the hiss of speed grows on the engine
   burst(buf, type, f, q, peak, dur, delay = 0) { if (!this.on) return; const ctx = this.ctx, s = ctx.createBufferSource(); s.buffer = buf; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ctx.createGain(), t = ctx.currentTime + delay; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl).connect(g).connect(this.master); s.start(t, Math.random() * 3, dur + 0.05); },
   stroke(q, dir) { // a soft swish of the blade through water: slow attack, no knock (the old wooden 'dhop' was tiring over a long trip)
     if (!this.on) return; const ctx = this.ctx, t = ctx.currentTime + 0.03, s = ctx.createBufferSource(); s.buffer = this.white;
@@ -941,7 +951,7 @@ function compassMarks() {
 window.majhiUI = UI;
 function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document.getElementById('gsLamp').classList.toggle('on', lampOn); document.querySelector('#gsLamp .fl').style.opacity = lampOn ? 1 : 0;
   const cans = document.querySelectorAll('#gsEng .can'); cans.forEach((c, i) => { const used = i >= eng.left + (eng.t > 0 ? 1 : 0); c.classList.toggle('used', used); const f = c.querySelector('.fill'); const run = eng.t > 0 && i === eng.left; f.setAttribute('y', run ? 7 + 25 * (1 - eng.t / ENG_T) : 7); f.setAttribute('height', run ? 25 * eng.t / ENG_T : 25); });
-  document.getElementById('gsEng').classList.toggle('on', eng.t > 0);
+  document.getElementById('gsEng').classList.toggle('on', eng.t > 0); alarmUI();
   if (tide != null) { const rising = Math.cos(tidePh) > 0; document.getElementById('gsTideT').textContent = rising ? 'RISING' : 'FALLING'; document.querySelector('#gsTide .ar').style.transform = rising ? '' : 'rotate(180deg)'; document.querySelector('#gsTide .ar').style.transformOrigin = '15px 9px'; } }
 document.getElementById('again').addEventListener('click', () => { try { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); } catch (e) {} location.reload(); });
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
@@ -965,24 +975,34 @@ const wake = createWake(THREE, scene); hideInOcc.push(wake.points);
 // glowing water at night: a second, additive blue copy of every ripple and splash (like the plankton that lights up in the Sundarbans)
 const glowW = createWake(THREE, scene, 1600); glowW.material.blending = THREE.AdditiveBlending; glowW.material.uniforms.uCol.value.set('#47d4ff'); glowW.material.uniforms.uOp.value = 0; hideInOcc.push(glowW.points);
 { const e0 = wake.emit; wake.emit = (x, y, z, vx, vy, vz, life, s, kind) => { e0(x, y, z, vx, vy, vz, life, s, kind); if (glowW.material.uniforms.uOp.value > 0.05) glowW.emit(x, y, z, vx, vy, vz, life * 1.3, s * 0.8, kind); }; }
-let shake = 0, wakeTimer = 0, tidePh = 0, steerS = 0, engVib = 0;
+let shake = 0, wakeTimer = 0, tidePh = 0, steerS = 0, engVib = 0, speedK = 0;
 // grey-blue exhaust puffs from the engine pipe while it runs
 const smokeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 2, 32, 32, 30); r.addColorStop(0, 'rgba(255,255,255,0.8)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 const puffs = []; function smokePuff(t) { const e = boat.userData.eng; if (!e) return; let p = puffs.find(q => q.life <= 0); if (!p) { if (puffs.length > 24) return; p = { sp: new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: '#7d8590', transparent: true, depthWrite: false })) }; scene.add(p.sp); puffs.push(p); }
   e.updateMatrixWorld(); p.sp.position.copy(e.localToWorld(new THREE.Vector3(0.08, 0.55, 0.1))); p.life = 1; p.v = new THREE.Vector3((Math.random() - 0.5) * 0.3, 0.5 + Math.random() * 0.3, (Math.random() - 0.5) * 0.3); }
 function stepPuffs(dt) { for (const p of puffs) { if (p.life <= 0) { p.sp.visible = false; continue; } p.life -= dt / 1.8; p.sp.visible = true; p.sp.position.addScaledVector(p.v, dt); const u = 1 - p.life; p.sp.scale.setScalar(0.25 + u * 1.1); p.sp.material.opacity = 0.35 * p.life; } }
-// emergency engine: a small shallow-engine on the stern, two short runs per trip (E or the Engine button)
-const ENG_T = 12, ENG_F = 750, eng = { left: 2, t: 0 }; window.majhiEngineOn = () => eng.t > 0;
+// emergency engine: a small shallow-engine on the stern, two short runs per trip (Shift or the Engine button). Shawon (Dec 20): at least 3x rowing speed, ~12 m/s, and it must FEEL fast
+const ENG_T = 12, ENG_F = 3100, eng = { left: 2, t: 0 }; window.majhiEngineOn = () => eng.t > 0;
 function engBtn() { const b = document.getElementById('engBtn'); if (!b) return; b.textContent = eng.t > 0 ? 'Engine running' : 'Engine · Shift · ' + eng.left + ' left'; b.setAttribute('aria-pressed', eng.t > 0); b.disabled = eng.left <= 0 && eng.t <= 0; }
 function startEngine() { if (eng.t > 0 || eng.left <= 0 || posterMode || (mission && mission.hold)) return; eng.left--; eng.t = ENG_T; eng.kick = 1; Sound.engine(true); engBtn();
   // the start has to be felt: a pull-cord cough, a shove forward, the bow lifting, a short shudder
   if (Sound.on && Sound.ctx) { Sound.burst(Sound.white, 'lowpass', 300, 1.2, 0.16, 0.18); Sound.burst(Sound.white, 'lowpass', 220, 1.5, 0.2, 0.22, 0.28); Sound.burst(Sound.white, 'bandpass', 900, 2, 0.06, 0.12, 0.3); }
-  B.vx -= Math.sin(B.psi) * 1.1; B.vz -= Math.cos(B.psi) * 1.1; shake += 0.06; }
+  B.vx -= Math.sin(B.psi) * 2.2; B.vz -= Math.cos(B.psi) * 2.2; shake += 0.1; }
+// wind streaks: faint chalk lines rushing past the edges of the screen while the engine drives the boat fast
+const stC = document.createElement('canvas'); stC.id = 'streaks'; stC.setAttribute('aria-hidden', 'true'); document.body.appendChild(stC); const stX = stC.getContext('2d'), stL = [];
+function streaks(dt, k) { if (k < 0.03 && !stL.length) { if (stC.width) { stC.width = 0; } return; } const W = innerWidth, H = innerHeight; if (stC.width !== W) { stC.width = W; stC.height = H; } stX.clearRect(0, 0, W, H);
+  if (k > 0.03 && Math.random() < dt * 40 * k) { const a = Math.random() * 6.283; stL.push({ a, r: 0.32 + Math.random() * 0.1, v: 0.9 + Math.random() * 0.8, l: 0.05 + Math.random() * 0.08 }); }
+  stX.lineCap = 'round'; for (let i = stL.length - 1; i >= 0; i--) { const L = stL[i]; L.r += L.v * dt; if (L.r > 0.85) { stL.splice(i, 1); continue; } const R = Math.hypot(W, H) * 0.5, cx = W / 2, cy = H * 0.45, c = Math.cos(L.a), s2 = Math.sin(L.a);
+    stX.strokeStyle = 'rgba(240,232,214,' + (0.22 * k * Math.sin(Math.min(1, (L.r - 0.32) / 0.5) * Math.PI)).toFixed(3) + ')'; stX.lineWidth = 1.4; stX.beginPath(); stX.moveTo(cx + c * L.r * R, cy + s2 * L.r * R * 0.8); stX.lineTo(cx + c * (L.r + L.l) * R, cy + s2 * (L.r + L.l) * R * 0.8); stX.stroke(); } }
 let autoRow = location.hash.includes('auto') || !!(TILE && TILE.auto);
 function toggleLamp() { if (!mission) return; const off = mission.lamp(); lampBtn(); if (Sound.on && Sound.ctx) Sound.burst(Sound.white, 'bandpass', 3000, 3, 0.04, 0.12); }
 function lampBtn() { const b = document.getElementById('lampBtn'); if (!b || !mission) return; const off = mission.lampOff; b.textContent = off ? 'Lantern off · L' : 'Lantern on · L'; b.setAttribute('aria-pressed', !off); }
 document.getElementById('lampBtn').addEventListener('click', toggleLamp);
 document.getElementById('engBtn').addEventListener('click', startEngine); engBtn();
+// Shawon (Dec 20): when the dakaits come there must be a clear clue to run on the engine
+function alarmUI() { const el = document.getElementById('alarm'), al = mission && mission.alarm; const lampNeed = al && al.lamp, engNeed = al && al.eng && eng.left > 0 && eng.t <= 0;
+  el.hidden = !(lampNeed || engNeed); if (!el.hidden) { el.querySelector('.al-l').hidden = !lampNeed; el.querySelector('.al-e').hidden = !engNeed; }
+  document.getElementById('gsLamp').classList.toggle('alert', !!lampNeed); document.getElementById('gsEng').classList.toggle('alert', !!engNeed); }
 { const fb = document.getElementById('fastBtn'); fb.addEventListener('click', () => { FAST = FAST % 3 + 1; fb.textContent = 'Speed ' + FAST + 'x'; fb.setAttribute('aria-pressed', FAST > 1); }); }
 // test jumps (Tune panel): reload the world centred on a point of the mission route with the mission state set
 function testJump(name) { if (!mission) return; const j = mission.testJump(name); if (!j) return;
@@ -1136,6 +1156,9 @@ function step() {
   if (eng.t > 0) { eng.t -= dt; if (eng.t <= 0) { eng.t = 0; Sound.engine(false); engBtn(); } }
   const engK = eng.t > 0 ? Math.min(1, (ENG_T - eng.t) / 1.2, eng.t / 0.8) : 0;
   { const ud = boat.userData; if (ud.engBulb) { ud.engBulb.visible = engK > 0; ud.engLight.intensity = engK > 0 ? 1.4 * (0.85 + 0.15 * Math.sin(t * 31)) : 0; } }
+  if (speedK > 0.05) { const n = Math.floor(dt * 90 * speedK + Math.random()), fx = -Math.sin(B.psi), fz = -Math.cos(B.psi); for (let q = 0; q < n; q++) { const sd = Math.random() < 0.5 ? 1 : -1, bx = B.x + fx * 2.3 + fz * sd * 0.35, bz = B.z + fz * 2.3 - fx * sd * 0.35, out = 1.6 + Math.random() * 2.2;
+    wake.emit(bx, tide + 0.08, bz, fz * sd * out + fx * spd * 0.25, 0.9 + Math.random() * 1.6 * speedK, -fx * sd * out + fz * spd * 0.25, 1.1, 0.12 + Math.random() * 0.12, 1); } }
+  streaks(dt, speedK);
   if (eng.kick > 0) eng.kick = Math.max(0, eng.kick - dt / 1.6); engVib = engK;
   if (engK > 0) { boat.userData.eng.rotation.z = Math.sin(t * 70) * 0.012; if (Math.random() < dt * 8) smokePuff(t); if (Math.random() < dt * 60) { const sx = B.x + Math.sin(B.psi) * 4.6, sz = B.z + Math.cos(B.psi) * 4.6; wake.emit(sx + (Math.random() - 0.5) * 0.5, tide + 0.04, sz + (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 1.4, 0.6 + Math.random() * 1.2, (Math.random() - 0.5) * 1.4, 1.4, 0.14 + Math.random() * 0.1, 1); } }
   stepBoat(B, { thrust: strokeF * (strokeF > 0 ? TUNE.thrust : TUNE.backThrust) + engK * ENG_F, steer: steerS, stroking: strokeS.phase !== 'idle' || engK > 0 }, W, dt);
@@ -1166,7 +1189,7 @@ function step() {
   boat.position.set(B.x, tide + 0.2 + Math.sin(t * 1.3) * 0.035, B.z);
   stepPuffs(dt);
   const kick = eng.kick || 0, lift = Math.sin(Math.min(1, 1 - kick) * Math.PI) * 0.055 * (kick > 0 ? 1 : 0); // the bow rises as the engine bites, then settles
-  boat.rotation.set(B.pitch + Math.sin(t * 0.9) * 0.015 - lift - engVib * 0.012 + engVib * Math.sin(t * 43) * 0.0035, B.psi, B.roll + Math.sin(t * 1.1) * 0.015 + engVib * Math.sin(t * 57) * 0.004, 'YXZ');
+  boat.rotation.set(B.pitch + Math.sin(t * 0.9) * 0.015 - lift - engVib * 0.012 - speedK * 0.07 + engVib * Math.sin(t * 43) * 0.0035, B.psi, B.roll + Math.sin(t * 1.1) * 0.015 + engVib * Math.sin(t * 57) * 0.004, 'YXZ');
   if (engVib > 0) boat.position.y += Math.sin(t * 39) * 0.006 * engVib;
   // ---- majhi and haal follow the stroke
   const oar = boat.userData.oar;
@@ -1203,12 +1226,12 @@ function step() {
   if (Sound.cricketRate && !Sound.hushed && (cricketTimer -= dt * Sound.cricketRate * (Sound.placeK || 1)) < 0) { cricketTimer = 1.5 + Math.random() * 3; Sound.cricket(); }
   if (!drag) yawOff *= 1 - 0.35 * dt;
   if ((placeT -= dt) < 0) { placeT = 0.3; let cl = 0; for (let k = 0; k < 8; k++) { const q = k / 8 * 6.283; cl += Math.min(25, Math.max(0, -bankD(B.x + Math.cos(q) * 12, B.z + Math.sin(q) * 12))); } openK += (Math.min(1, cl / 8 / 12) - openK) * 0.3; Sound.place(openK); }
-  fovKick *= 1 - Math.min(1, dt * 2.5); { const fv = 50 + Math.min(3, spd * 0.6) + fovKick; if (Math.abs(camera.fov - fv) > 0.05) { camera.fov = fv; camera.updateProjectionMatrix(); } }
+  fovKick *= 1 - Math.min(1, dt * 2.5); { const fast = Math.max(0, Math.min(1, (spd - 4.5) / 7)), fv = 50 + Math.min(3, spd * 0.6) + fast * 13 + fovKick; speedK = fast; if (Math.abs(camera.fov - fv) > 0.05) { camera.fov = fv; camera.updateProjectionMatrix(); } }
   // cinematic help from the story: turn to frame the boat and what matters (look), or crane up and back (crane)
   const lk = mission && mission.look, cr = mission ? mission.crane : 0; if (lk) lookP.copy(lk); lookW += ((lk ? 1 : 0) - lookW) * Math.min(1, dt * (lk ? 1.2 : 0.6));
-  let a = B.psi + yawOff; const dist = ((7.5 + 3 * openK) + spd * 0.7) * (1 + 0.45 * cr); shake *= 1 - Math.min(1, dt * 5);
+  let a = B.psi + yawOff; const dist = ((7.5 + 3 * openK) + Math.min(spd, 4.5) * 0.7 - speedK * 2.2) * (1 + 0.45 * cr); shake *= 1 - Math.min(1, dt * 5);
   if (lookW > 0.01) { let la = Math.atan2(B.x - lookP.x, B.z - lookP.z), da = la - a; da = Math.atan2(Math.sin(da), Math.cos(da)); da -= Math.sign(da) * Math.min(Math.abs(da), 0.55); a += da * lookW * 0.9; } // keep the subject a little off-centre
-  camPos.set(B.x + Math.sin(a) * dist, tide + 3.7 + pitchOff * 8 + Math.sin(t * 0.5) * 0.08 + cr * 2.6, B.z + Math.cos(a) * dist);
+  camPos.set(B.x + Math.sin(a) * dist, tide + 3.7 - speedK * 1.3 + (speedK > 0 ? Math.sin(t * 23) * 0.025 * speedK : 0) + pitchOff * 8 + Math.sin(t * 0.5) * 0.08 + cr * 2.6, B.z + Math.cos(a) * dist);
   const cf = mission && mission.cine; if (cf) { const ca = Math.atan2(B.x - cf.x, B.z - cf.z) + 0.9 + Math.sin(t * 0.05) * 0.3, mx = (B.x + cf.x) / 2, mz = (B.z + cf.z) / 2; camPos.set(mx + Math.sin(ca) * 11, tide + 2.4, mz + Math.cos(ca) * 11); }
   if (posterMode) { if (posterA === null) { const base = Math.atan2(-sunDir.x, -sunDir.z); let best = -1e9; for (let k = -7; k <= 7; k++) { const a = base + k * 0.14; let m = 1e9; for (const r of [3, 6, 9, 12, 15, 18, 22]) m = Math.min(m, -bankD(B.x + Math.sin(a) * r, B.z + Math.cos(a) * r)); const sc2 = Math.min(m, 9) - Math.abs(k) * 0.3; if (sc2 > best) { best = sc2; posterA = a; } } } const pa = posterA + Math.sin(t * 0.05) * 0.1; camPos.set(B.x + Math.sin(pa) * 13.5, tide + 2.3 + Math.sin(t * 0.2) * 0.15, B.z + Math.cos(pa) * 13.5); }
   { const cd = bankD(camPos.x, camPos.z); if (cd > -2.5) { const [nx, nz] = bankN(camPos.x, camPos.z); camPos.x -= nx * (cd + 2.5); camPos.z -= nz * (cd + 2.5); camPos.y += sstep(-2.5, 6, cd) * 3; } }

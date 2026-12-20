@@ -4,9 +4,9 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=78';
-import { makeHurricane } from './lantern.js?v=78';
-import { makeMashal } from './fire.js?v=78';
+import { createJourney } from './journey.js?v=79';
+import { makeHurricane } from './lantern.js?v=79';
+import { makeMashal } from './fire.js?v=79';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -501,5 +501,5 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const hx = toPickup ? PICKUP[0] - x : nx - x, hz = toPickup ? PICKUP[1] - z : nz - z;
     return { mx: x, mz: z, psi: Math.atan2(-hx, -hz), state: st };
   }
-  return { start, explore, update, bump, reset, skip, lamp, testJump, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get look() { return S.stage === 'carry' && journey ? journey.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
+  return { start, explore, update, bump, reset, skip, lamp, testJump, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get look() { return S.stage === 'carry' && journey ? journey.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
 }

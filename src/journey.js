@@ -1,5 +1,5 @@
-import { makeHurricane } from './lantern.js?v=78';
-import { makeFire } from './fire.js?v=78';
+import { makeHurricane } from './lantern.js?v=79';
+import { makeFire } from './fire.js?v=79';
 // Mission 1 journey beats between the mawali jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -10,14 +10,14 @@ const SAY = { // no narration: the majhi only mutters a word or two (an empty li
   hush: ['', ''], eyes: ['চুপ…', 'Hush…'], roar: ['আল্লাহ! হাঁড়ি গেল!', 'A pot is gone!'], miss: ['ইয়া আল্লাহ…', 'Ya Allah…'], close: ['', ''],
   tigerGone: ['মা বনবিবি…', 'Ma Bonbibi…'], tigerLeft: ['', ''], shrine: ['মা, পথ দেখাও।', 'Ma, show the way.'], shrineSeen: ['', ''], fish: ['', ''], flies: ['', ''],
   storm: ['ঝড়!', 'Squall!'], stormEnd: ['', ''], log: ['কুমির!', 'Crocodile!'], crocHit: ['হাঁড়ি ফাটল!', 'A pot cracked!'], crocGone: ['', ''],
-  pirates: ['ডাকাত… বাতি নেভাও।', 'Pirates… douse the lantern.'], seen: ['দেখে ফেলেছে! বাও!', 'They saw us! Row!'], robbed: ['সব নিয়ে গেল…', 'They took it…'], passed: ['', ''], lost: ['', '']
+  pirates: ['ডাকাত… বাতি নেভাও।', 'Pirates… douse the lantern.'], seen: ['দেখে ফেলেছে! ইঞ্জিন চালাও!', 'They saw us! Start the engine!'], robbed: ['সব নিয়ে গেল…', 'They took it…'], passed: ['', ''], lost: ['', '']
 };
 
 export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice, caught }) {
   const L = (mx, mz) => [mx - OX, mz - OZ];
   const inTile = (x, z) => Math.abs(x) < 495 && Math.abs(z) < 495;
   S.beats = S.beats || {}; const B_ = S.beats;
-  let lastTide = 0, slow = 1, pugs = null, bbAfter = 0, blowT = 0, dolT = 0, ghost = null; let hint = null, force = null, lampOff = !!S.lampOff, reliefT = 0, scn = null;
+  let lastTide = 0, slow = 1, pugs = null, bbAfter = 0, blowT = 0, dolT = 0, ghost = null; let hint = null, alarm = null, force = null, lampOff = !!S.lampOff, reliefT = 0, scn = null;
   // cinematic help: the camera turns to frame the boat and what matters for a few seconds (focus), or cranes up (crane)
   const lookP = new THREE.Vector3(); let lookT = 0, crane = 0, craneWant = 0;
   const focus = (x, y, z, secs = 4) => { lookP.set(x, y, z); lookT = Math.max(lookT, secs); };
@@ -321,7 +321,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
   function setLamp(off) { lampOff = off; S.lampOff = off; save(); }
 
   function update(dt, B, spd, d, env) {
-    hint = null; force = null; slow = 1; lastTide = env.tide; if (d == null) return; lastD = d; lastB = B;
+    hint = null; alarm = null; force = null; slow = 1; lastTide = env.tide; if (d == null) return; lastD = d; lastB = B;
     const mx = B.x + OX, mz = B.z + OZ;
     // she is why it missed: a moment after the tiger sails over, Bonbibi's light shows in the trees
     if (bbAfter > 0 && (bbAfter -= dt) <= 0 && !gl) { const g_ = makeGlimpse(d + 40, 1) || makeGlimpse(d + 40, -1); if (g_) { gl = g_; sfx.chime && sfx.chime(); } }
@@ -428,7 +428,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
       const dx = B.x - p.g.position.x, dz = B.z - p.g.position.z, dd = Math.hypot(dx, dz);
       if (p.fT != null && (p.fT -= dt) < 0) { p.fT = null; focus(p.g.position.x, env.tide + 1.4, p.g.position.z, 4); }
       p.g.position.y = env.tide + Math.sin(env.t * 1.1) * 0.04; p.anim && p.anim(dt, env.t, p.mode);
-      if (p.mode === 'search') { hint = lampOff ? null : 'Lantern · L';
+      if (p.mode === 'search') { hint = lampOff ? null : 'Lantern · L'; if (dd < 90 && !lampOff) alarm = { lamp: true, eng: false };
         const seeR = lampOff ? (spd < 1.2 ? 6 : 15) : 55;
         if (dd < 24 && !p.sp) { p.sp = 1; p.spT = 3.4; say('এই, এদিকে কেউ আছে নাকি?', 'Hey, anyone over here?', 3, 'Dakat'); voice && voice('p1'); }
         if (p.sp === 1 && (p.spT -= dt) < 0) { p.sp = 2; say('না রে, কিছু দেখি না। চল, সামনে যাই।', 'No, nothing. Come on, move.', 3.2, 'Dakat'); voice && voice('p2'); }
@@ -436,7 +436,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
         else if (p.d > d + 25) { p.mode = 'leave'; say(...SAY.passed, 4, 'Majhi'); reliefT = 10; } }
       else if (p.mode === 'chase') { // Shawon (Dec 20): once seen, the dakaits follow. Only the engine WITH the lantern out shakes them off; otherwise they close in and catch him.
         const eng = window.majhiEngineOn && window.majhiEngineOn(), flee = eng && lampOff, sp = flee ? 3.0 : Math.max(3.8, spd + 1.0);
-        hint = flee ? null : !lampOff ? 'Lantern · L   Engine · Shift' : 'Engine · Shift';
+        hint = flee ? null : !lampOff ? 'Lantern · L   Engine · Shift' : 'Engine · Shift'; alarm = flee ? null : { lamp: !lampOff, eng: !eng };
         p.g.position.x += dx / dd * sp * dt; p.g.position.z += dz / dd * sp * dt; p.g.rotation.y = Math.atan2(-dx, -dz);
         if (dd < 4.5) { p.mode = 'caught'; p.t = 0; p.d = d + 10; hint = null; if (caught) caught(p); else { p.mode = 'leave'; p.d = d + 10; sfx.bump && sfx.bump(0.8); ui.flash(); loseHoney(3, SAY.robbed); reliefT = 6; } }
         else if ((flee && dd > 55) || d < 110) { p.mode = 'leave'; p.d = d + 30; say(...SAY.lost, 3, 'Majhi'); reliefT = 8; } }
@@ -459,5 +459,5 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     let lastD = 0, lastB = { x: 0, z: 0 }; const debug = () => 'd ' + Math.round(lastD) + ' · route ' + route.length + ' · shrine ' + (shrine ? Math.round(Math.hypot(shrine.wx - lastB.x, shrine.wz - lastB.z)) + ' m' : (B_.shrine === 2 ? 'done' : 'none')) + ' · bonbibi ' + (gl ? gl.mode + ' ' + Math.round(gl.Bb.op * 100) + '% at ' + Math.round(Math.hypot(gl.Bb.g.position.x - lastB.x, gl.Bb.g.position.z - lastB.z)) + ' m, inland ' + bankD(gl.Bb.g.position.x, gl.Bb.g.position.z).toFixed(1) : (B_.bb1 ? 'seen1' : '-') + (B_.bb2 ? ' seen2' : '')) + ' · tiger ' + (B_.tiger || 0) + (eyes ? ' f' + (eyes.f || 0).toFixed(1) : '') + ' · flies ' + (fly ? 'on' : B_.flies || 0) + ' · look ' + (lookT > 0 ? 'on' : 'off');
   // Dec 20 (Shawon): the firefly reach is there on every trip, mission or not. Free roaming runs only this part of the journey.
   function free(dt, B, d, env) { if (d == null) return; updateFlies(dt, B, d, env, true); if (fly && fly.inside && scn !== 'wonder') { scn = 'wonder'; sfx.scene && sfx.scene('wonder'); } else if (!(fly && fly.inside) && scn === 'wonder') { scn = 'calm'; sfx.scene && sfx.scene('calm'); } }
-  return { free, _catchNow() { pir = makePirates(); pir.d = 500; pir.mode = 'caught'; B_.pir = 1; caught && caught(pir); }, update, debug, stroke() { if (croc && croc.mode === 'beside') { croc.slaps++; sfx.splash && sfx.splash(0.9); ring(croc.g.position.x, croc.g.position.z, lastTide); } }, get look() { return lookT > 0 ? lookP : null; }, get crane() { return crane; }, get hint() { return hint; }, get slow() { return slow; }, get force() { return force; }, get lampOff() { return lampOff; }, lamp(off = !lampOff) { setLamp(off); return lampOff; }, route };
+  return { free, _catchNow() { pir = makePirates(); pir.d = 500; pir.mode = 'caught'; B_.pir = 1; caught && caught(pir); }, update, debug, stroke() { if (croc && croc.mode === 'beside') { croc.slaps++; sfx.splash && sfx.splash(0.9); ring(croc.g.position.x, croc.g.position.z, lastTide); } }, get look() { return lookT > 0 ? lookP : null; }, get crane() { return crane; }, get hint() { return hint; }, get alarm() { return alarm; }, get slow() { return slow; }, get force() { return force; }, get lampOff() { return lampOff; }, lamp(off = !lampOff) { setLamp(off); return lampOff; }, route };
 }
