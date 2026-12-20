@@ -14,7 +14,7 @@ export function createMusic(ctx, dest) {
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
   const rev = ctx.createConvolver(); rev.buffer = ir; const wet = ctx.createGain(); wet.gain.value = 0.6; rev.connect(wet).connect(out);
   const dry = ctx.createGain(); dry.gain.value = 0.45; dry.connect(out);
-  const padF = ctx.createBiquadFilter(); padF.type = 'lowpass'; padF.frequency.value = 750; padF.Q.value = 0.3; const padG = ctx.createGain(); padF.connect(padG); padG.connect(dry); padG.connect(rev);
+  const padF = ctx.createBiquadFilter(); padF.type = 'lowpass'; padF.frequency.value = 750; padF.Q.value = 0.3; const padG = ctx.createGain(); padG.gain.value = 0; padF.connect(padG); padG.connect(dry); padG.connect(rev);
   // tension layer: a low drone (D1/A1, slow tremolo) and a soft heartbeat. Silent unless the scene asks for it.
   const tens = ctx.createGain(); tens.gain.value = 0; tens.connect(out); const dF = ctx.createBiquadFilter(); dF.type = 'lowpass'; dF.frequency.value = 180; dF.Q.value = 0.7; const trem = ctx.createGain(); trem.gain.value = 0.7; dF.connect(trem).connect(tens);
   for (const [f, ty, a] of [[36.71, 'sawtooth', 0.05], [55.0, 'sine', 0.09], [73.4, 'triangle', 0.025]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = ty; o.frequency.value = f; o.detune.value = Math.random() * 8 - 4; g.gain.value = a; o.connect(g).connect(dF); o.start(); }
@@ -26,7 +26,7 @@ export function createMusic(ctx, dest) {
     for (const [m, a, ty] of [[1, 1, 'sine'], [2, 0.25, 'sine'], [3.01, 0.08, 'triangle']]) { const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner(); o.type = ty; o.frequency.value = hz(semi) * m; p.pan.value = Math.random() * 1.2 - 0.6;
       g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(amp * a, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0004, t0 + 3.2 / m); o.connect(g).connect(p); p.connect(dry); p.connect(rev); o.start(t0); o.stop(t0 + 3.4); } }
   const SCENES = { // pad level, drone level, heartbeat level, beats per minute, flute chance
-    calm: [1, 0, 0, 0, 0.8], wonder: [1.3, 0, 0, 0, 1], tense: [0.35, 0.55, 0.05, 58, 0], danger: [0.12, 1, 0.1, 92, 0], relief: [1.1, 0, 0, 0, 1], storm: [0.55, 0.3, 0, 0, 0.2] };
+    calm: [0, 0, 0, 0, 0.8], wonder: [1.1, 0, 0, 0, 1], tense: [0, 0, 0.05, 58, 0], danger: [0, 0.6, 0.1, 92, 0], relief: [0.6, 0, 0, 0, 1], storm: [0, 0, 0, 0, 0.2] }; // Dec 20: Shawon found the held pad/drone a constant siren-like 'woooo'; the pad now only swells for wonder/relief, the drone only under real danger
   const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
 
   let nextPad = ctx.currentTime + 0.5, step = 0, nextMel = ctx.currentTime + 7, idx = 2, mood = 'dusk', on = true, level = 3.5; // voices are quiet by design; this lifts the whole bed to sit just under the water sound

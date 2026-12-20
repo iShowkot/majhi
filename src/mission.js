@@ -4,7 +4,7 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=56';
+import { createJourney } from './journey.js?v=57';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -226,7 +226,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function runScene(shots, frame, fin) { scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); nextShot(); }
   function endScene() { if (!scn) return; const f = scn.fin; scn = null; camOut = null; ui.cine(false); ui.subtitle(null); f && f(); }
   function nextShot() { scn.i++; scn.t = 0; if (scn.i >= scn.shots.length) return endScene(); const sh = scn.shots[scn.i];
-    if (sh.line) { ui.subtitle(sh.line[2], sh.line[3], sh.line[1]); voice(sh.line[0]); } else ui.subtitle(null); sh.start && sh.start(); scn.cut = true; }
+    if (sh.line) { ui.subtitle(sh.line[2], sh.line[3], sh.line[1]); voice(sh.line[0]); if (/^(j2|b1)$/.test(sh.line[0])) window.majhiWave && window.majhiWave(); } else ui.subtitle(null); sh.start && sh.start(); scn.cut = true; }
   const _p = new V3(), _q = new V3();
   function spot(spec, fr, out) { if (typeof spec === 'function') return out.copy(spec()); return fr.localToWorld(out.set(spec[0], spec[1], spec[2])); }
   function stepScene(dt) { const sh = scn.shots[scn.i]; scn.t += dt; const u = Math.min(1, scn.t / sh.dur), e = u * u * (3 - 2 * u), fr = scn.frame;
@@ -324,7 +324,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     if (S.stage === 'arrive') { dawn = 1; rainK = 0; }
     if (S.stage === 'pickup' || S.stage === 'cutscene') rainK = 1;
   }
-  function skip() { if (scn) { if (S.stage === 'cutscene') { scn.i = scn.shots.length - 2; nextShot(); } else endScene(); } }
+  function skip() { if (scn) endScene(); } // Dec 20: Skip ends the whole scene at once (it used to jump to the pot-loading shot and still play ~13 s)
   function bump(vn) { // a hard bank hit can crack a pot
     if (S.stage !== 'carry' || crackCool > 0 || vn < 0.8 || S.pots <= 0) return;
     if (Math.random() < Math.min(1, (vn - 0.6) * 0.9)) { S.pots--; S.cracked++; crackCool = 1.5; save(); showPots(); ui.subtitle(...LINES.crack); lineT = 2.5; ui.flash(); }

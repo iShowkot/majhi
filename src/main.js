@@ -8,15 +8,15 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=56';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=57';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=56';
+import { loadMap } from './worldmap.js?v=57';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=56';
-import { buildNouka } from './nouka.js?v=56';
-import { createMusic } from './music.js?v=56';
-import { createMission } from './mission.js?v=56';
+import { createHud } from './hud.js?v=57';
+import { buildNouka } from './nouka.js?v=57';
+import { createMusic } from './music.js?v=57';
+import { createMission } from './mission.js?v=57';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -526,18 +526,26 @@ const boat = new THREE.Group();
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), lam({color:'#7d5136'})); head.position.y = 1.55;
   const gam = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.05, 8, 16).rotateX(Math.PI / 2), lam({color:'#c0392b'})); gam.position.y = 1.62;
   m.add(lungi, torso, head, gam); boat.add(m);
-  // real majhi model (free TRELLIS stand-in, rigged in Blender): stands at the stern steering the haal; 'row' clip is scrubbed by stroke phase
+  // real majhi model: sits on a plank at the stern working the haal
   const mPivot = new THREE.Group(); mPivot.position.set(0, 0.02, 2.5); boat.add(mPivot); boat.userData.majhi = mPivot;
+  { const sZ = 2.5, sY = NK.sheerAt(sZ / NK.L) - 0.16; boat.userData.seatY = sY; const pl = new THREE.Mesh(new THREE.BoxGeometry(NK.wAt(sZ / NK.L) * 1.9, 0.05, 0.42), new THREE.MeshStandardMaterial({ color: '#5a4430', roughness: 0.9 })); pl.position.set(0, sY - 0.03, sZ + 0.05); pl.castShadow = pl.receiveShadow = true; boat.add(pl); boat.userData.floorY = NK.keelAt ? NK.keelAt(sZ / NK.L) + 0.12 : 0; }
   const onMajhi = g => {
     const body = g.scene, bb = new THREE.Box3().setFromObject(body), k = 1.72 / (bb.max.y - bb.min.y);
     body.scale.setScalar(k); body.position.y = -bb.min.y * k; body.rotation.y = Math.PI;
     body.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; } });
     mPivot.add(body); boat.remove(m);
-    // Meshy Pro model (Dec 20): 'majhi_row' is scrubbed by the stroke, 'Idle' plays when the oar rests (wave clip dropped: it smeared the hand)
-    const clip = g.animations.find(a => /row/i.test(a.name)) || g.animations[0], idle = g.animations.find(a => /^idle$/i.test(a.name));
-    if (clip) { const mixer = new THREE.AnimationMixer(body), act = mixer.clipAction(clip); act.play(); boat.userData.mixer = mixer; boat.userData.clipDur = clip.duration; boat.userData.rowA = act;
-      if (idle) { const ia = mixer.clipAction(idle); ia.play(); ia.setEffectiveWeight(0); boat.userData.idleA = ia; } }
-    body.traverse(o => { if (o.isBone && /^(hand\.?R|mixamorig:?RightHand)$/.test(o.name)) boat.userData.hand = o; });
+    // Meshy Pro model (Dec 20). Shawon: majhis sit and work the oar comfortably; the Meshy row/idle clips were too harsh.
+    // So the body is posed in code: seated on the stern plank, legs and arms solved by 2-bone IK onto the haal grip, a slow breath;
+    // only 'Wave_One_Hand' (hand re-weighted in Blender, characters/majhi-fix-wave.py) comes from a clip, on window.majhiWave().
+    const ud = boat.userData, bn = {}; body.traverse(o => { if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
+    if (bn.Hips && bn.RightHand && bn.LeftFoot) {
+      ud.rig = bn; ud.bind = Object.values(bn).map(b => [b, b.quaternion.clone()]);
+      const mixer = new THREE.AnimationMixer(body); ud.mixer = mixer;
+      const wave = g.animations.find(a => /wave/i.test(a.name)); if (wave) { const wa = mixer.clipAction(wave); wa.setLoop(THREE.LoopOnce); wa.setEffectiveWeight(0); ud.waveA = wa; ud.waveDur = wave.duration; }
+      boat.updateMatrixWorld(true); const hp = boat.worldToLocal(bn.Hips.getWorldPosition(new THREE.Vector3()));
+      mPivot.position.y += ud.seatY + 0.09 - hp.y; mPivot.position.z += 2.5 - hp.z;
+      ud.hand = bn.RightHand;
+    }
   };
   // model ships as base64 text (the host serves .txt, not .glb); parse it in-page
   fetch('majhi.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', onMajhi, e => console.warn('majhi model', e)); }).catch(e => console.warn('majhi model', e));
@@ -760,9 +768,11 @@ const UI = {
   flash() { const f = document.getElementById('hit'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 };
 const mission = shot ? null : createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, bankN, ui: UI, sfx: Sound, groundAt: height, setWeather: w => { state.time = w; applyState(); } });
-document.getElementById('skip').addEventListener('click', () => mission && mission.skip());
+document.getElementById('skip').addEventListener('click', e => { e.stopPropagation(); mission && mission.skip(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('cine') && mission) mission.skip(); });
 document.getElementById('again').addEventListener('click', () => { try { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); } catch (e) {} location.reload(); });
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
+window.majhiWave = () => { const ud = boat.userData; if (!ud.waveA || ud.waveT > 0.8) return; ud.waveA.reset().play(); ud.waveA.setEffectiveWeight(0); ud.waveT = ud.waveDur; };
 window.majhiDebug = { B, OX, OZ, bankD, MAP, mission, chunks, boat }; if (TILE) { B.vx = TILE.vx || 0; B.vz = TILE.vz || 0; }
 const strokeS = createStroke(), hud = createHud(TUNE);
 // tidal current from the real map: flood runs inland (up the distance-to-sea field), ebb runs out to sea.
@@ -822,6 +832,52 @@ if (!TILE) { // at the start: open water ahead AND behind (so the camera is not 
   let bs = -1e9; for (let k = 0; k < 48; k++) { const a = k / 48 * 6.283, sc = Math.min(clr(a, 40), 25) + Math.min(clr(a + Math.PI, 14), 6) + (mission ? 4 * (-Math.sin(a) * tx - Math.cos(a) * tz) / tl : 0); if (sc > bs) { bs = sc; B.psi = a; } } }
 let lampWas = null;
 let FAST = 1, stepDt = 0.016, simT = 0, noDraw = false; // FAST: 2x / 3x journey speed for testing (extra simulation steps per drawn frame)
+// ---- seated majhi: world-space 2-bone IK (no assumptions about the rig's local axes)
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _e = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion();
+const mH = new THREE.Vector3(), mF = new THREE.Vector3(), mL = new THREE.Vector3(), mT = new THREE.Vector3(), mP = new THREE.Vector3(), mAx = new THREE.Vector3();
+function aimBone(bone, child, want) { // turn bone so that child's world position moves toward want
+  bone.getWorldPosition(_a); child.getWorldPosition(_b); _c.subVectors(_b, _a).normalize(); _d.subVectors(want, _a).normalize();
+  _q.setFromUnitVectors(_c, _d); bone.getWorldQuaternion(_q2); _q2.premultiply(_q); bone.parent.getWorldQuaternion(_q3); bone.quaternion.copy(_q3.invert().multiply(_q2)); bone.updateMatrixWorld(true); }
+function ik2(A, B, C, target, pole) {
+  A.getWorldPosition(_a); B.getWorldPosition(_b); C.getWorldPosition(_c); const la = _a.distanceTo(_b), lb = _b.distanceTo(_c);
+  _d.subVectors(target, _a); const dist = Math.min(Math.max(_d.length(), Math.abs(la - lb) + 1e-3), la + lb - 1e-3); _d.normalize();
+  _e.subVectors(pole, _a); _e.addScaledVector(_d, -_e.dot(_d)).normalize(); const x = (la * la - lb * lb + dist * dist) / (2 * dist), h = Math.sqrt(Math.max(0, la * la - x * x));
+  const knee = _a.clone().addScaledVector(_d, x).addScaledVector(_e, h); aimBone(A, B, knee); aimBone(B, C, target); }
+function turnBone(bone, axisW, ang) { _q.setFromAxisAngle(axisW, ang); bone.getWorldQuaternion(_q2); _q2.premultiply(_q); bone.parent.getWorldQuaternion(_q3); bone.quaternion.copy(_q3.invert().multiply(_q2)); bone.updateMatrixWorld(true); }
+const L2W = (x, y, z, out) => boat.localToWorld(out.set(x, y, z));
+function poseMajhi(dt, t, oar) {
+  const ud = boat.userData, R = ud.rig, rowing = strokeS.phase !== 'idle' && !(eng && eng.t > 0);
+  ud.rowW = (ud.rowW || 0) + ((rowing ? 1 : 0) - (ud.rowW || 0)) * Math.min(1, dt * 2.2); const rw = ud.rowW;
+  for (const [b, q] of ud.bind) b.quaternion.copy(q);
+  let ww = 0; if (ud.waveA && ud.waveT > 0) { ud.waveT -= dt; ww = Math.max(0, Math.min(1, (ud.waveDur - ud.waveT) / 0.5, ud.waveT / 0.7)); ud.waveA.setEffectiveWeight(ww); if (ud.waveT <= 0) { ud.waveA.stop(); ww = 0; } }
+  ud.mixer.update(dt); const wq = ww > 0 ? [R.RightArm, R.RightForeArm, R.RightHand, R.RightShoulder].map(b => b.quaternion.clone()) : null;
+  for (const n of ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot']) { const e = ud.bind.find(x => x[0] === R[n]); if (e) R[n].quaternion.copy(e[1]); }
+  boat.updateMatrixWorld(true);
+  // stroke: a slow, round loop of the grip in front of his right hip (u = 0 reach forward, 0.5 pulled in)
+  const u = strokeS.p01 * 6.2832, sY = ud.seatY, st = steerS;
+  const gx = 0.3 - st * 0.08, gz = 2.27 + (-0.15 * Math.cos(u)) * rw, gy = sY + 0.34 + (0.05 * Math.max(0, -Math.sin(u))) * rw + Math.sin(t * 0.7) * 0.006;
+  L2W(gx, gy, gz, mH); L2W(0.62 - st * 0.35, 0.18, 3.05, mF); mAx.subVectors(mF, mH).normalize();
+  // the haal: grip in the right hand, loom over the fulcrum, blade feathers on the way back
+  boat.worldToLocal(_e.copy(mH)); _b.copy(mF); boat.worldToLocal(_b); _d.subVectors(_b, _e).normalize(); oar.position.copy(_e).addScaledVector(_d, -0.1); oar.quaternion.setFromUnitVectors(downV, _d);
+  feather += ((rowing && strokeS.phase === 'recover' ? 1.0 : 0) - feather) * Math.min(1, dt * 5); oar.rotateY(feather); oar.scale.y = 0.85;
+  // body: sits upright with a small forward lean that follows the reach; breathing; head looks ahead and drifts
+  L2W(1, 0, 0, mAx).sub(boat.getWorldPosition(_c)).normalize();
+  const breathe = Math.sin(t * 1.6) * 0.012, lean = -0.1 - 0.07 * Math.cos(u) * rw + breathe;
+  turnBone(R.Spine, mAx, lean * 0.6); turnBone(R.Spine1, mAx, lean * 0.4);
+  if (R.Neck) turnBone(R.Neck, mAx, -lean * 0.7);
+  if (R.Head) { L2W(0, 1, 0, _e).sub(boat.getWorldPosition(_c)).normalize(); turnBone(R.Head, _e.clone(), Math.sin(t * 0.21) * 0.18 * (1 - rw * 0.6) + Math.sin(t * 0.53) * 0.04); }
+  // legs: knees up, feet flat on the floorboards ahead of the plank
+  for (const [sd, U, Lg, F] of [[1, R.RightUpLeg, R.RightLeg, R.RightFoot], [-1, R.LeftUpLeg, R.LeftLeg, R.LeftFoot]]) {
+    U.getWorldPosition(_c); L2W(sd * 0.17, ud.floorY + 0.09, 2.5 - 0.5, mT); mP.copy(_c); L2W(sd * 0.25, 1.2, 1.2, _e); mP.add(_e.sub(boat.getWorldPosition(_b)));
+    ik2(U, Lg, F, mT, mP); }
+  // arms: right hand on the grip, left hand further down the loom; elbows down and out
+  R.RightArm.getWorldPosition(_c); L2W(0.6, -0.5, 0.4, _e); mP.copy(_c).add(_e.sub(boat.getWorldPosition(_b)));
+  ik2(R.RightArm, R.RightForeArm, R.RightHand, mH, mP);
+  if (wq) { [R.RightArm, R.RightForeArm, R.RightHand, R.RightShoulder].forEach((b, i) => b.quaternion.slerp(wq[i], ww)); R.RightShoulder.updateMatrixWorld(true); }
+  mL.copy(mH).addScaledVector(mAx.subVectors(mF, mH).normalize(), 0.42);
+  R.LeftArm.getWorldPosition(_c); L2W(-0.3, -0.6, 0.4, _e); mP.copy(_c).add(_e.sub(boat.getWorldPosition(_b)));
+  ik2(R.LeftArm, R.LeftForeArm, R.LeftHand, mL, mP);
+}
 function loop() { stepDt = Math.min(clock.getDelta(), 0.05); for (let i = 0; i < FAST; i++) { noDraw = i < FAST - 1; step(); } }
 function step() {
   const dt = stepDt * (mission && mission.slow || 1), t = (simT += stepDt) + T0; cullChunks(0.016); // mission.slow: a second of slow motion as the tiger sails over the boat
@@ -876,15 +932,8 @@ function step() {
   boat.rotation.set(B.pitch + Math.sin(t * 0.9) * 0.015, B.psi, B.roll + Math.sin(t * 1.1) * 0.015, 'YXZ');
   // ---- majhi and haal follow the stroke
   const oar = boat.userData.oar;
-  if (boat.userData.mixer) {
-    const ud = boat.userData, rowing = strokeS.phase !== 'idle' || (eng && eng.t > 0);
-    ud.idleW = (ud.idleW || 0) + ((rowing ? 0 : 1) - (ud.idleW || 0)) * Math.min(1, dt * 3);
-    if (ud.rowA) { ud.rowA.time = (strokeS.phase === 'idle' ? 0.25 : strokeS.p01) * ud.clipDur * 0.999; ud.rowA.setEffectiveWeight(ud.idleA ? 1 - ud.idleW : 1); }
-    if (ud.idleA) ud.idleA.setEffectiveWeight(ud.idleW);
-    ud.rowA ? (ud.rowA.paused = true, ud.mixer.update(dt), ud.rowA.paused = false) : ud.mixer.setTime((strokeS.phase === 'idle' ? 0.25 : strokeS.p01) * ud.clipDur * 0.999);
-    if (ud.hand) { boat.updateMatrixWorld(true); ud.hand.getWorldPosition(tmpH); boat.worldToLocal(tmpH);
-      tmpD.set(0.62 - steerS * 0.35, 0.22, 3.0).sub(tmpH).normalize(); oar.position.copy(tmpH).addScaledVector(tmpD, -0.18); oar.quaternion.setFromUnitVectors(downV, tmpD); feather += ((strokeS.phase === 'recover' ? 1.2 : 0) - feather) * Math.min(1, dt * 8); oar.rotateY(feather); oar.scale.y = 0.85; }
-  } else { oar.rotation.x = 0.35 + Math.sin(strokeS.p01 * 6.28) * 0.3; oar.rotation.z = 0.25; }
+  if (boat.userData.rig) poseMajhi(dt, t, oar);
+  else { oar.rotation.x = 0.35 + Math.sin(strokeS.p01 * 6.28) * 0.3; oar.rotation.z = 0.25; }
   // ---- wake, bow ripples, stroke splash
   oar.updateMatrixWorld(true); bladeP.set(0, -2.9, 0); oar.localToWorld(bladeP);
   for (const e of so.events) if (e.type === 'catch') for (let k = 0; k < 14 * e.q; k++) wake.emit(bladeP.x, tide + 0.05, bladeP.z, (Math.random() - 0.5) * 1.2, 1.2 + Math.random() * 1.6, (Math.random() - 0.5) * 1.2, 1.2, 0.12 + Math.random() * 0.1, 1);

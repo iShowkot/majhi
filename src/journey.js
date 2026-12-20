@@ -243,7 +243,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     const gp = f.g.position; if (!f.placed) { gp.x = px; gp.z = pz; f.placed = true; } const k = Math.min(1, dt * 1.5); gp.x += (px - gp.x) * k; gp.z += (pz - gp.z) * k; gp.y = env.tide + Math.sin(env.t * 1.2) * 0.04; f.g.rotation.y = Math.atan2(-ux, -uz);
     const dd = Math.hypot(B.x - gp.x, B.z - gp.z);
     if (dd < 26 && !f.h) { f.h = 1; f.ht = 0; B_[f.key] = 1; save(); say('কি ও মাঝি, কি খবর?', 'Hey majhi, what news?', 2.8, 'Jele'); voice && voice('h1'); focus(gp.x, env.tide + 1.2, gp.z, 3.5); }
-    if (f.h) { f.ht += dt; f.arm.rotation.z = f.ht < 4.5 ? 2.5 + Math.sin(f.ht * 7) * 0.35 : Math.max(0, 2.5 - (f.ht - 4.5) * 3); if (f.h === 1 && f.ht > 2.9) { f.h = 2; say('এই তো ভাই, ভালোই!', 'All good, brother!', 2.4, 'Majhi'); voice && voice('h2'); } }
+    if (f.h) { f.ht += dt; f.arm.rotation.z = f.ht < 4.5 ? 2.5 + Math.sin(f.ht * 7) * 0.35 : Math.max(0, 2.5 - (f.ht - 4.5) * 3); if (f.h === 1 && f.ht > 1.2 && !f.mw) { f.mw = 1; window.majhiWave && window.majhiWave(); } if (f.h === 1 && f.ht > 2.9) { f.h = 2; say('এই তো ভাই, ভালোই!', 'All good, brother!', 2.4, 'Majhi'); voice && voice('h2'); } }
     if (f.d > d + 75 || f.t > 90 || !inTile(gp.x, gp.z)) { if (!f.h && f.d > d + 30) { B_[f.key] = 1; save(); } scene.remove(f.g); friend = null; } }
 
   function setLamp(off) { lampOff = off; S.lampOff = off; save(); }
