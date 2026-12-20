@@ -8,15 +8,15 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=57';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=58';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=57';
+import { loadMap } from './worldmap.js?v=58';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=57';
-import { buildNouka } from './nouka.js?v=57';
-import { createMusic } from './music.js?v=57';
-import { createMission } from './mission.js?v=57';
+import { createHud } from './hud.js?v=58';
+import { buildNouka } from './nouka.js?v=58';
+import { createMusic } from './music.js?v=58';
+import { createMission } from './mission.js?v=58';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -576,12 +576,17 @@ const RaysShader = {
 const GradeShader = {
   uniforms:{tDiffuse:{value:null}, time:{value:0}},
   vertexShader:passVS,
+  // Dec 20 lens finish (Salmon Run reference): soft focus falloff and a hint of colour fringing toward the frame edge,
+  // filmic grain that is stronger in the shadows, then the existing grade and vignette
   fragmentShader:`uniform sampler2D tDiffuse;uniform float time;varying vec2 vUv;
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-  void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(.299,.587,.114));
+  void main(){vec2 d=vUv-.5;float r=length(d*vec2(1.,.8));float e=smoothstep(.28,.75,r);
+  vec2 ca=d*e*.0035;vec3 c=vec3(texture2D(tDiffuse,vUv+ca).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-ca).b);
+  if(e>.01){vec2 o=d*e*.006;vec3 b=texture2D(tDiffuse,vUv+o.yx*vec2(1.,-1.)).rgb+texture2D(tDiffuse,vUv-o.yx*vec2(1.,-1.)).rgb+texture2D(tDiffuse,vUv+o).rgb+texture2D(tDiffuse,vUv-o).rgb;c=mix(c,b*.25,e*.7);}
+  float l=dot(c,vec3(.299,.587,.114));
   c=mix(vec3(l),c,1.03);c+=mix(vec3(-.012,.004,.03),vec3(.03,.012,-.02),smoothstep(.1,.8,l));
-  float v=smoothstep(1.05,.3,length((vUv-.5)*vec2(1.,.8))*1.25);c*=mix(.7,1.,v);
-  c+=(h(vUv*943.+fract(time))-.5)*.02;gl_FragColor=vec4(c,1.);}`
+  float v=smoothstep(1.05,.3,r*1.25);c*=mix(.7,1.,v);
+  float g=h(floor(vUv*vec2(1600.,900.))/vec2(1600.,900.)+fract(time*7.3))-.5;c+=g*mix(.035,.012,smoothstep(.05,.5,l));gl_FragColor=vec4(c,1.);}`
 };
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, {type:THREE.HalfFloatType, samples:4}));
 composer.addPass(new RenderPass(scene, camera));
@@ -616,7 +621,7 @@ const Sound = {
   place(k) { if (this.windBus && !this.stormOn) this.windBus.gain.setTargetAtTime(0.1 + 0.15 * k, this.ctx.currentTime, 1.5); this.placeK = 0.6 + 0.8 * (1 - k); },
   // the bed level: low by default, lower still in 'wonder' (fireflies) and under any special sound (duck), back up after
   duck(k = 0.6, secs = 2.5) { if (!this.ctx) return; this.duckK = Math.max(this.duckK, k); this.duckT = Math.max(this.duckT, secs); },
-  mixStep(dt) { if (!this.bed) return; if (this.sceneN === 'calm' && this.on) { if ((this.humT = (this.humT ?? 8) - dt) < 0) { this.humT = 12 + Math.random() * 10; this.hum(); } } else this.humT = 6; if (this.duckT > 0) this.duckT -= dt; else this.duckK = Math.max(0, this.duckK - dt * 0.5); this.bed.gain.setTargetAtTime(this.bedBase * (1 - this.duckK), this.ctx.currentTime, 0.25); },
+  mixStep(dt) { if (!this.bed) return; if (false && this.sceneN === 'calm' && this.on) { // synth hum off (Dec 20, siren-like); real recorded humming later if ((this.humT = (this.humT ?? 8) - dt) < 0) { this.humT = 12 + Math.random() * 10; this.hum(); } } else this.humT = 6; if (this.duckT > 0) this.duckT -= dt; else this.duckK = Math.max(0, this.duckK - dt * 0.5); this.bed.gain.setTargetAtTime(this.bedBase * (1 - this.duckK), this.ctx.currentTime, 0.25); },
   rain(k) { if (!this.rainG || Math.abs(k - (this.rainKs ?? -1)) < 0.01) return; this.rainKs = k; this.rainK = k; this.rainSet(); },
   rainSet() { const c = this.ctx.currentTime, k = this.rainK * (this.rainOn ? 1 : 0); this.rainG.gain.setTargetAtTime((this.stormOn ? 0.075 : 0.035) * k, c, 1.5); this.rumbleG.gain.setTargetAtTime((this.stormOn ? 0.22 : 0.1) * k, c, 1.5); },
   creak(k) { // rope lashing and wood of the haal post taking the load
