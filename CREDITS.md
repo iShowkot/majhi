@@ -19,3 +19,6 @@ Majhi is a free, non-commercial game.
 
 ## Photo textures
 Mud, leaf litter and bark photo textures from Poly Haven (polyhaven.com), CC0. See tex/CREDITS.md.
+
+## Loading painting
+brand/title-painting.jpg was generated with Google Gemini for this project.

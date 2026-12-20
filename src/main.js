@@ -8,15 +8,15 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=59';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=60';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=59';
+import { loadMap } from './worldmap.js?v=60';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=59';
-import { buildNouka } from './nouka.js?v=59';
-import { createMusic } from './music.js?v=59';
-import { createMission } from './mission.js?v=59';
+import { createHud } from './hud.js?v=60';
+import { buildNouka } from './nouka.js?v=60';
+import { createMusic } from './music.js?v=60';
+import { createMission } from './mission.js?v=60';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -1065,7 +1065,7 @@ function start() {
   if (!shot && !TILE) state.time = 'dusk'; // the title always opens on the golden creek
   resize(); applyState();
   camera.position.set(B.x + Math.sin(B.psi) * 11, 4, B.z + Math.cos(B.psi) * 11); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360);
-  document.getElementById('load').remove(); musBtn();
+  { const ld = document.getElementById('load'); ld.classList.add('out'); setTimeout(() => ld.remove(), 1500); } musBtn(); // the painted still fades into the live world
   if (!shot && !TILE) { posterMode = true; document.body.classList.add('poster'); const it = document.getElementById('intro'), show = () => it.classList.add('in'); it.addEventListener('click', e => { if (!e.target.closest('#go')) document.getElementById('go').click(); }); Promise.race([document.fonts ? document.fonts.load('300 100px "Noto Serif Bengali"', 'মাঝি') : 0, new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(show, 700), show); }
   if (shot) { document.getElementById('intro').remove(); document.getElementById('hint').remove(); }
   else if (TILE) { // arriving on a new tile: no intro; sound resumes on the first key or click (browsers need a gesture)
