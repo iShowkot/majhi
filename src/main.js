@@ -9,15 +9,15 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=64';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=65';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=64';
+import { loadMap } from './worldmap.js?v=65';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=64';
-import { buildNouka } from './nouka.js?v=64';
-import { createMusic } from './music.js?v=64';
-import { createMission } from './mission.js?v=64';
+import { createHud } from './hud.js?v=65';
+import { buildNouka } from './nouka.js?v=65';
+import { createMusic } from './music.js?v=65';
+import { createMission } from './mission.js?v=65';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -547,17 +547,19 @@ const boat = new THREE.Group();
       const bin = 0.005 * sc, prof = new Map(), cx = hp.x; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (Math.abs(x - cx) > 0.025 * sc || y < hp.y - 0.06 * sc || y > hp.y + 0.25 * sc) continue; const k = Math.round(y / bin); if (!(prof.get(k) > z)) prof.set(k, z); }
       const ks = [...prof.keys()].sort((a, b) => a - b); if (ks.length < 10) return; let nose = ks[0]; for (const k of ks) if (k * bin < hp.y + 0.16 * sc && prof.get(k) > prof.get(nose)) nose = k;
       let mouth = null; for (const k of ks) { const y = k * bin; if (y > nose * bin - 0.07 * sc && y < nose * bin - 0.035 * sc && prof.get(k) > prof.get(nose) - 0.05 * sc && (mouth == null || prof.get(k) < prof.get(mouth))) mouth = k; } if (mouth == null) return;
-      const my = mouth * bin, fz = prof.get(mouth), py = my + 0.012 * sc, pz = fz - 0.085 * sc, th = 0.17, c = Math.cos(th), sn = Math.sin(th), arr = new Float32Array(P.count * 3);
+      const my = mouth * bin, fz = prof.get(mouth), arr = new Float32Array(P.count * 3);
       const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-      for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (y > my || y < my - 0.09 * sc) continue;
-        const w = ss(my - 0.001 * sc, my - 0.012 * sc, y) * ss(0.075 * sc, 0.035 * sc, Math.abs(x - cx)) * ss(fz - 0.075 * sc, fz - 0.035 * sc, z) * ss(my - 0.09 * sc, my - 0.06 * sc, y); if (w <= 0) continue;
-        const dy = y - py, dz = z - pz; arr[i * 3 + 1] = (dy * c - dz * sn - dy) * w; arr[i * 3 + 2] = (dy * sn + dz * c - dz) * w; }
+      // Dec 20 (Shawon: "weirdly moving the jaw"): lips only. The lower lip drops ~5 mm and the upper lip lifts ~2 mm; chin and jaw stay still.
+      for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (y > my + 0.012 * sc || y < my - 0.026 * sc) continue;
+        const xf = ss(0.032 * sc, 0.014 * sc, Math.abs(x - cx)), ff = ss(fz - 0.028 * sc, fz - 0.01 * sc, z); if (xf * ff <= 0) continue;
+        if (y <= my) { const w = ss(my, my - 0.006 * sc, y) * ss(my - 0.026 * sc, my - 0.014 * sc, y); arr[i * 3 + 1] = -0.0055 * sc * w * xf * ff; arr[i * 3 + 2] = -0.0015 * sc * w * xf * ff; }
+        else { const w = ss(my, my + 0.003 * sc, y) * ss(my + 0.012 * sc, my + 0.006 * sc, y); arr[i * 3 + 1] = 0.002 * sc * w * xf * ff; } }
       const lip = new Float32Array(P.count); for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); lip[i] = (1 - ss(0, 0.0075 * sc, Math.abs(y - my + 0.002 * sc))) * ss(0.034 * sc, 0.016 * sc, Math.abs(x - cx)) * ss(fz - 0.03 * sc, fz - 0.012 * sc, z); }
       g.setAttribute('aLip', new THREE.BufferAttribute(lip, 1)); // the lip line darkens as the mouth opens, so the gap reads as a mouth
       g.morphAttributes.position = [new THREE.BufferAttribute(arr, 3)]; g.morphTargetsRelative = true; o.updateMorphTargets(); o.userData.jawAt = [my, fz]; }); };
   const lipMat = m => { if (m.userData.lip) return; m.userData.lip = 1; const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev && prev.call(m, sh, r);
       sh.vertexShader = 'attribute float aLip;\nvarying float vLip;\n' + sh.vertexShader.replace('#include <morphtarget_vertex>', '#include <morphtarget_vertex>\n#ifdef USE_MORPHTARGETS\n vLip = aLip * morphTargetInfluences[0];\n#else\n vLip = 0.;\n#endif');
-      sh.fragmentShader = 'varying float vLip;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= 1. - .88 * clamp(vLip * 1.8, 0., 1.);'); };
+      sh.fragmentShader = 'varying float vLip;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= 1. - .88 * clamp(vLip * 2.4, 0., 1.);'); };
     m.customProgramCacheKey = () => 'lip' + (prev ? prev.toString().length : 0); m.needsUpdate = true; };
   window.setMouth = (root, k) => root && root.traverse(o => { if (o.morphTargetInfluences && o.morphTargetInfluences.length) { if (o.geometry.attributes.aLip) (Array.isArray(o.material) ? o.material : [o.material]).forEach(lipMat); o.morphTargetInfluences[0] = k; } });
   const onMajhi = g => { window.addJaw(g.scene);
@@ -612,7 +614,7 @@ const boat = new THREE.Group();
   // the Mission 1 cast (Meshy Pro models made from Shawon's face photos, Humanoid rig, clips Idle_4 / Talk_with_Hands_Open / Walking / Running)
   // window.castClone(name) gives a fresh copy: { g, mix, A: { idle, talk, walking, running }, head, play(name) }
   const castSrc = {};
-  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=64').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=65').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   window.castClone = n => { const src = castSrc[n]; if (!src) return null;
     const g = skClone(src.scene), bn = {};
     g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
