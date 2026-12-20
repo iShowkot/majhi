@@ -8,15 +8,15 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=58';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=59';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=58';
+import { loadMap } from './worldmap.js?v=59';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=58';
-import { buildNouka } from './nouka.js?v=58';
-import { createMusic } from './music.js?v=58';
-import { createMission } from './mission.js?v=58';
+import { createHud } from './hud.js?v=59';
+import { buildNouka } from './nouka.js?v=59';
+import { createMusic } from './music.js?v=59';
+import { createMission } from './mission.js?v=59';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -118,11 +118,19 @@ tGeo.rotateX(-Math.PI / 2);
   tGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   tGeo.computeVertexNormals();
 }
-const tMat = new THREE.MeshStandardMaterial({vertexColors:true, roughness:1, metalness:0});
+// Dec 20: CC0 photo detail from Poly Haven (tex/CREDITS.md): wet mud on the banks, leaf litter under the trees.
+// The photos are divided by their own average colour, so they add real grain without changing the palette above.
+const texL = new THREE.TextureLoader(), rptTex = (u, rep, srgb = true) => { const t = texL.load(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep, rep); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+const mudT = rptTex('tex/mud.jpg'), litT = rptTex('tex/litter.jpg'), mudN = rptTex('tex/mudN.jpg', (2 * TW + 60) / 3.2, false);
+const tMat = new THREE.MeshStandardMaterial({vertexColors:true, roughness:1, metalness:0, normalMap:mudN, normalScale:new THREE.Vector2(0.9, 0.9)});
 tMat.onBeforeCompile = sh => {
+  sh.uniforms.tMud = { value: mudT }; sh.uniforms.tLit = { value: litT };
   sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
-  sh.fragmentShader = 'varying vec3 vWp;\n' + sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GLSL_NOISE)
-    .replace('#include <color_fragment>', '#include <color_fragment>\n float dn = noise(vWp.xz*1.7)*.55 + noise(vWp.xz*6.3)*.3 + noise(vWp.xz*19.)*.15; diffuseColor.rgb *= .8 + .4*dn;')
+  sh.fragmentShader = 'varying vec3 vWp;\nuniform sampler2D tMud;\nuniform sampler2D tLit;\n' + sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GLSL_NOISE)
+    .replace('#include <color_fragment>', '#include <color_fragment>\n float dn = noise(vWp.xz*1.7)*.55 + noise(vWp.xz*6.3)*.3 + noise(vWp.xz*19.)*.15; diffuseColor.rgb *= .88 + .24*dn;'
+      + ' vec3 mdT = texture2D(tMud, vWp.xz/3.2).rgb/vec3(.302,.267,.217), ltT = texture2D(tLit, vWp.xz/2.6).rgb/vec3(.395,.329,.201);'
+      + ' float hm = smoothstep(1.15, 1.55, vWp.y + (dn-.5)*.3), far = 1. - smoothstep(45., 170., length(vViewPosition));'
+      + ' diffuseColor.rgb *= mix(vec3(1.), clamp(mix(mdT, ltT, hm), 0., 2.2), .8*far);')
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(.18, .95, smoothstep(.3, 1.3, vWp.y + (dn - .5)*.35));');
 };
 const terrain = new THREE.Mesh(tGeo, tMat);
@@ -281,6 +289,7 @@ const barkTex = canvasTex(256, g => {
 barkTex.wrapS = barkTex.wrapT = THREE.RepeatWrapping; barkTex.repeat.set(6, 1); barkTex.anisotropy = 4;
 const barkTrunk = barkTex.clone(); barkTrunk.center.set(0.5, 0.5); barkTrunk.rotation = Math.PI / 2; barkTrunk.repeat.set(3, 2);
 const barkStem = barkTex.clone(); barkStem.repeat.set(3, 1);
+const barkPhoto = rptTex('tex/bark.jpg'), barkPhotoN = rptTex('tex/barkN.jpg', 0, false); barkPhoto.repeat.set(2, 3); barkPhotoN.repeat.set(2, 3); // Poly Haven bark_willow (CC0), greyscale so the per-tree tint stays
 // tube with a radius that tapers from r0 to r1 along the curve
 const taperTube = (curve, segs, r0, r1, rad, knob = 0) => { const ph = rng() * 6;
   const g = new THREE.TubeGeometry(curve, segs, 1, rad, false), pos = g.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3();
@@ -291,7 +300,7 @@ const paint = (g, col, patch) => { const n = g.attributes.position.count, a = ne
 const smoothstep01 = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const card = new THREE.PlaneGeometry(1, 1);
 const nTrunks = keora.length + sundari.length + garjan.length + snags.length;
-const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.24, 1, 7).translate(0, 0.5, 0), stain(new THREE.MeshStandardMaterial({map:barkTrunk, bumpMap:barkTrunk, bumpScale:2, roughness:0.9})), nTrunks);
+const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.24, 1, 7).translate(0, 0.5, 0), stain(new THREE.MeshStandardMaterial({map:barkPhoto, normalMap:barkPhotoN, normalScale:new THREE.Vector2(1.2, 1.2), color:new THREE.Color(1 / 0.219 * 0.75, 1 / 0.219 * 0.75, 1 / 0.219 * 0.75), roughness:0.92})), nTrunks);
 let ti = 0;
 const trunk = (x, y, z, h, r, lean, dir, col = '#5e554b') => { tc.set(col).offsetHSL(0, 0, (rng() - 0.5) * 0.08); trunks.setColorAt(ti, tc); dummy.position.set(x, y, z); dummy.rotation.set(Math.sin(dir) * lean, 0, Math.cos(dir) * lean); dummy.scale.set(r, h, r); dummy.updateMatrix(); trunks.setMatrixAt(ti++, dummy.matrix); };
 const cardsFor = (mesh, start, cx_, cy_, cz_, R, Ry, n, sMin, sMax, col, vertical) => {

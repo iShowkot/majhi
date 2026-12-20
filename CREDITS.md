@@ -16,3 +16,6 @@ Majhi is a free, non-commercial game.
 - Wordmark drawn from Tiro Bangla outlines (SIL Open Font License).
 - Fonts: Noto Serif Bengali, Cormorant Garamond, Hind Siliguri (SIL Open Font License).
 - Rendering: three.js (MIT).
+
+## Photo textures
+Mud, leaf litter and bark photo textures from Poly Haven (polyhaven.com), CC0. See tex/CREDITS.md.
