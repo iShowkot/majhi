@@ -9,17 +9,17 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=75';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=76';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=75';
+import { loadMap } from './worldmap.js?v=76';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=75';
-import { buildNouka } from './nouka.js?v=75';
-import { createMusic } from './music.js?v=75';
-import { createMission } from './mission.js?v=75';
-import { createBirds } from './birds.js?v=75';
-import { createPlaytest } from './playtest.js?v=75';
+import { createHud } from './hud.js?v=76';
+import { buildNouka } from './nouka.js?v=76';
+import { createMusic } from './music.js?v=76';
+import { createMission } from './mission.js?v=76';
+import { createBirds } from './birds.js?v=76';
+import { createPlaytest } from './playtest.js?v=76';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -625,7 +625,10 @@ const boat = new THREE.Group();
   // the Mission 1 cast (Meshy Pro models made from Shawon's face photos, Humanoid rig, clips Idle_4 / Talk_with_Hands_Open / Walking / Running)
   // window.castClone(name) gives a fresh copy: { g, mix, A: { idle, talk, walking, running }, head, play(name) }
   const castSrc = {};
-  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=75').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
+  const castLoad = n => fetch('cast/' + n + '.txt?v=76').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
+  setTimeout(() => { for (const n of ['elder', 'bepari', 'fishseller', 'boatman']) castLoad(n); }, 6000);
   window.castClone = n => { const src = castSrc[n]; if (!src) return null;
     const g = skClone(src.scene), bn = {};
     g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
@@ -634,7 +637,17 @@ const boat = new THREE.Group();
     const R = { g, mix, A, head: bn.Head || g, cur: null };
     R.play = (k, fade = 0.4) => { const a = A[k]; if (!a || R.cur === a) return; a.reset().setEffectiveWeight(1).play(); if (R.cur) R.cur.crossFadeTo(a, fade, false); R.cur = a; };
     R.play('idle', 0); if (R.cur) R.cur.time = Math.random() * 5;
+    if (n === 'boatman') addGlasses(g, R.head); // his photo has clear glasses; the 3D model lost them
     return R; };
+  // thin clear-rimmed glasses, built in the model's own space (it faces +z) and then parented to the head bone so they move with it
+  function addGlasses(g, head) { if (!head || head === g) return; g.updateMatrixWorld(true);
+    const hp = g.worldToLocal(head.getWorldPosition(new THREE.Vector3())), G = new THREE.Group(), rim = new THREE.MeshStandardMaterial({ color: '#c9c2b4', metalness: 0.2, roughness: 0.35, transparent: true, opacity: 0.85 }),
+      lens = new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 0, roughness: 0.05, transparent: true, opacity: 0.12, depthWrite: false });
+    const E = window._glassFit || { y: 0.115, z: 0.152, w: 0.030, s: 1, tx: -0.18 };
+    for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(E.w, 0.0021, 6, 24), rim); r.scale.y = 0.78; r.position.set(sx * E.w * 1.12, 0, -0.004); r.rotation.y = sx * 0.32; G.add(r); const l = new THREE.Mesh(new THREE.CircleGeometry(E.w, 16), lens); l.scale.y = 0.78; l.position.copy(r.position); l.rotation.y = r.rotation.y; G.add(l);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.0028, 0.0028, 0.11), rim); arm.position.set(sx * E.w * 2.1, 0.004, -0.07); G.add(arm); }
+    const br = new THREE.Mesh(new THREE.BoxGeometry(E.w * 0.55, 0.004, 0.004), rim); br.position.y = 0.006; G.add(br);
+    G.scale.setScalar(E.s); G.rotation.x = E.tx || 0; G.position.set(hp.x, hp.y + E.y, hp.z + E.z); g.add(G); g.updateMatrixWorld(true); head.attach(G); }
   // Dec 20 (Shawon): free exploring on foot. A walking copy of the majhi, driven by the cast's Walking / Running / Idle clips
   // (same Meshy humanoid skeleton, so the rotation tracks retarget by bone name; position tracks are dropped).
   window.makeWalker = () => { const G = window._majhiG, src = castSrc.sardar || castSrc.crew1; if (!G || !src) return null;

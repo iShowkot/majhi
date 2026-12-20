@@ -4,9 +4,9 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=75';
-import { makeHurricane } from './lantern.js?v=75';
-import { makeMashal } from './fire.js?v=75';
+import { createJourney } from './journey.js?v=76';
+import { makeHurricane } from './lantern.js?v=76';
+import { makeMashal } from './fire.js?v=76';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -188,7 +188,13 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       for (const sx of [-6.4, 6.4]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.4, 6), bamboo); p.position.set(sx, 1.3, 1.2); g.add(p); }
       for (let k = 0; k <= 16; k++) { const u = k / 16, x = -6.4 + u * 12.8, y = 2.95 - Math.sin(u * Math.PI) * 0.55; const b = new THREE.Mesh(bg, bulbMat); b.position.set(x, y, 1.2); g.add(b); glow(g, x, y, 1.2, 0.8, 0.8, k % 4 === 2); } }
     lampPole(j.g, 0.8, -6.6, 4.2); glow(j.g, 1.22, 3.52, -6.6, 7, 0.55); // the ghat lamp and its big halo
-    const buyer = figure('#5f8a8f', '#ece6d6', null); buyer.position.set(0, 0, -3.5); g.add(buyer);
+    const buyer = figure('#5f8a8f', '#ece6d6', null); buyer.position.set(0, 0, -3.5); g.add(buyer); castWant.push([buyer, 'bepari']);
+    // Dec 20: the ghat boatman (Meshy model from Shawon's photo) waits by the tied boats; the fish seller stands at his tray of fish
+    const ghatMan = figure('#3f6b45', '#e8e0cc', '#c0392b'); ghatMan.position.set(-5.2, 0, -3.0); ghatMan.rotation.y = Math.PI * 0.85; g.add(ghatMan); castWant.push([ghatMan, 'boatman']);
+    const fishMan = figure('#2e4a6e', '#e8e0cc', null); fishMan.position.set(3.9, 0, 2.3); fishMan.rotation.y = Math.PI; g.add(fishMan); castWant.push([fishMan, 'fishseller']);
+    { const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.08, 16), lam({ color: '#9c7a45' })); tray.position.set(3.9, 0.04, 1.6); g.add(tray);
+      const fm = new THREE.MeshStandardMaterial({ color: '#b9c3c8', metalness: 0.55, roughness: 0.3 });
+      for (let k = 0; k < 9; k++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 5), fm); f.scale.set(1, 0.45, 3.2); f.position.set(3.9 + (Math.random() - 0.5) * 0.5, 0.1, 1.6 + (Math.random() - 0.5) * 0.4); f.rotation.y = Math.random() * 6.28; g.add(f); } }
     // people waiting on the ghat at dawn: they wave you in
     const crowd = []; [['#6e2f34', '#d9cdb4', '#c0392b'], ['#3f6b45', '#7a4e33', null], ['#2e4a6e', '#e8e0cc', null], ['#8a5a2e', '#c56a6a', '#e8e0cc'], ['#5a4a6e', '#d9772f', null], ['#6b4a2e', '#ece6d6', '#3f6b45']].forEach((c, k) => { const f = figure(c[0], c[1], c[2], 0.9 + Math.random() * 0.15); f.position.set(-4 + k * 1.6 + (Math.random() - 0.5) * 0.6, 0, -1.2 - (k % 2) * 0.9); f.rotation.y = Math.PI + (Math.random() - 0.5) * 0.6; g.add(f); crowd.push(f); });
     // a busy morning ghat: shoppers walking between the stalls, people gossiping in twos and threes, sellers squatting by their goods,
@@ -360,7 +366,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       { dur: 6.0, cam: [[-4.0, 4.2, 1.4], [4.0, 4.2, 1.6]], at: [[-2.6, 1.9, 6.2], [2.6, 1.9, 6.4]] }, // along the honey and fish stalls, kupi lamps on the tables
       { dur: 4.5, cam: [[-5.9, 2.75, 9.6], [-6.3, 2.7, 9.8]], at: [[-7.5, 2.3, 7.7], [-7.5, 2.3, 7.7]] }, // old men gossiping
       { dur: 4.5, cam: [[4.5, 3.2, 0.5], [2.0, 2.6, -1.5]], at: [[0, 1.6, 3.0], [0, 1.4, -len + 1.5]] }, // back down to the ghat where the boat lies
-      { dur: 4.2, line: BAZAR_LINES.b1, cam: [[s * 4.3, 2.45, -len + 3.8], [s * 4.0, 2.4, -len + 3.3]], at: [headOf(by)], act: (u, dt, t) => { const k = Math.min(1, u * 1.6); by.position.lerpVectors(from, to, k); if (k < 1) by.rotation.y = Math.atan2(-(to.x - from.x), -(to.z - from.z)); else talk(by, u, t, true); } },
+      { dur: 4.2, line: BAZAR_LINES.b1, cam: [[s * 4.3, 2.45, -len + 3.8], [s * 4.0, 2.4, -len + 3.3]], at: [headOf(by)], act: (u, dt, t) => { const k = Math.min(1, u * 1.6); by.position.lerpVectors(from, to, k); if (k < 1) by.rotation.y = Math.atan2(-(to.x - from.x), -(to.z - from.z)); else talk(by, u, t, true); if (k < 1 && by.userData.real) by.userData.real.play('walking', 0.2); } },
       { dur: 4.6, line: whole ? BAZAR_LINES.b2 : BAZAR_LINES.b2x, cam: [[s * 3.9, 2.1, -len + 1.0], [s * 3.7, 2.1, -len + 1.4]], at: [majhiAt], start: () => rest(by) },
       { dur: Math.max(5, 1.6 + S.pots * 0.7), cam: [[s * 6.5, 3.0, -len + 0.5], [s * 6.0, 3.2, -len + 2.0]], at: [[s * 0.9, 1.1, -len + 1.4], [s * 0.4, 1.3, -len + 2.6]], start: () => { rest(by); handOver(); }, act: (u, dt) => stepHand(dt) }, // the pots go up the ghat one by one to the bepari
       { dur: few ? 6.0 : 4.4, line: few ? BAZAR_LINES.b3x : BAZAR_LINES.b3, cam: [[s * 4.8, 2.0, -len + 1.2], [s * 4.2, 2.0, -len + 1.6]], at: [headOf(by)], act: (u, dt, t) => { talk(by, u, t, !few); if (few) by.userData.head.rotation.y = Math.sin(t * 3.2) * 0.35 * Math.max(0, 1 - u * 2.2); /* a slow shake of the head at the few pots */ if (whole) cheer(t, Math.min(1, u * 3)); const n = Math.floor(u * 6); if (n !== scn.coinN) { scn.coinN = n; sfx.coin && sfx.coin(0.8); } loadedN = Math.max(0, Math.round(S.pots * (1 - u))); showPots(); } },
