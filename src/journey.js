@@ -1,5 +1,5 @@
-import { makeHurricane } from './lantern.js?v=76';
-import { makeFire } from './fire.js?v=76';
+import { makeHurricane } from './lantern.js?v=77';
+import { makeFire } from './fire.js?v=77';
 // Mission 1 journey beats between the mawali jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -228,10 +228,10 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
           vec4 mv = modelViewMatrix*vec4(p,1.0); gl_PointSize = clamp(150.0/-mv.z, 2.0, 18.0); gl_Position = projectionMatrix*mv; }`,
       fragmentShader: `uniform float k; varying float vA; varying float vH; void main(){ float d = length(gl_PointCoord-0.5); float a = smoothstep(0.5,0.0,d); vec3 c = mix(vec3(0.72,1.0,0.38), vec3(1.0,0.92,0.45), step(0.8,vH)); gl_FragColor = vec4(c, a*a*vA*k); }` });
     const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 3; pts.userData.noGround = true; scene.add(pts); return { pts, mat }; }
-  function updateFlies(dt, B, d, env) { if (B_.flies === 2) return; if (!fly && d < FL0 + 120 && d > FL1) fly = makeFlies(); if (!fly) return;
+  function updateFlies(dt, B, d, env, free) { if (B_.flies === 2 && !free) return; if (!fly && d < FL0 + 120 && d > FL1) fly = makeFlies(); if (!fly) return;
     const inside = d < FL0 + 15 && d > FL1 - 5 && !pir, kw = d < FL0 + 40 && d > FL1 - 40 && !pir ? 1 : 0; fly.mat.uniforms.t.value = env.t; const k = fly.mat.uniforms.k; k.value += (kw - k.value) * Math.min(1, dt * 0.35);
     if (inside) { craneWant = 1; if (!fly.said) { fly.said = true; sfx.chime && sfx.chime(); } }
-    fly.inside = inside; if (d < FL1 - 90 && k.value < 0.02) { scene.remove(fly.pts); fly = null; B_.flies = 2; save(); } }
+    fly.inside = inside; if ((d < FL1 - 90 || (free && d > FL0 + 160)) && k.value < 0.02) { scene.remove(fly.pts); fly.pts.geometry.dispose(); fly = null; if (!free) { B_.flies = 2; save(); } } }
 
   // ---------- crocodile: a log that is not a log ----------
   let croc = null, pool = null, poolCr = 0, poolSaid = 0;
@@ -296,7 +296,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     const man = new THREE.Group(); man.position.set(0, 0.28, 1.5); const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.95, 8), cloth); body.position.y = 0.5; const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), skin); head.position.y = 1.12;
     const arm = new THREE.Group(); arm.position.set(0.2, 0.9, 0); const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.6, 6), skin); fore.position.y = -0.3; arm.add(fore); man.add(body, head, arm); g.add(man); man.visible = !empty; if (!empty && window.missionCast) window.missionCast(man, 'elder'); // the elder majhi (Meshy model from Shawon's photos)
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.1, 5), wood); pole.position.set(0, 0.8, -2.2); const glass = new THREE.Group(), HL = makeHurricane(THREE, { tone: empty ? 'tin' : 'red', rust: 0.6 }); HL.g.scale.setScalar(1.3); HL.g.position.y = -0.18; glass.add(HL.g); glass.position.set(0, 1.35, -2.2); { const hk = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.25, 4), wood); hk.position.set(0, 1.42, -2.2); g.add(hk); } pole.scale.y = 0.9; const gl = glowSprite(2.6, 0.85); gl.position.copy(glass.position); g.add(pole, glass, gl);
-    g.traverse(o => o.userData.noGround = true); g.position.y = -60; scene.add(g); return { g, arm, man, d: fd, t: 0, placed: false }; }
+    g.traverse(o => o.userData.noGround = true); g.position.y = -60; scene.add(g); return { g, arm, man, hullParts: g.children.slice(0, 3), d: fd, t: 0, placed: false }; }
   function updateFriend(dt, B, d, env) { const f = friend; f.t += dt; f.d += 2.3 * dt; const a = at(f.d), b = at(f.d + 6); let [px, pz] = centre(...L(a[0], a[1]), 20); const [bx, bz] = centre(...L(b[0], b[1]), 20);
     let ux = bx - px, uz = bz - pz; const ul = Math.hypot(ux, uz) || 1; ux /= ul; uz /= ul; if (f.sgn == null) f.sgn = bankD(px - uz * 3.4, pz + ux * 3.4) < bankD(px + uz * 3.4, pz - ux * 3.4) ? 1 : -1; // Dec 20 (Shawon: the boat "feels like jumping"): pick ONE side and keep it
     for (const off of [3.4, 2.4, 1.4, 0]) { const qx = px - uz * off * f.sgn, qz = pz + ux * off * f.sgn; if (off === 0 || bankD(qx, qz) < -1.6) { px = qx; pz = qz; break; } } // narrows toward the middle instead of hopping sides
@@ -307,6 +307,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     f.g.rotation.y = f.hd; f.g.rotation.z = Math.sin(env.t * 0.9 + 1) * 0.02;
     const dd = Math.hypot(B.x - gp.x, B.z - gp.z);
     if (dd < 26 && !f.h) { f.h = 1; f.ht = 0; B_[f.key] = 1; save(); say('কি ও মাঝি, কি খবর?', 'Hey majhi, what news?', 2.8, 'Jele'); voice && voice('h1'); focus(gp.x, env.tide + 1.2, gp.z, 3.5); }
+    if (!f.real && window.boatModel) { const m = window.boatModel(); if (m) { f.real = m; for (const o of f.hullParts) o.visible = false; f.g.add(m); } } // the Meshy community boat replaces the box hull
     if (f.h) { f.ht += dt; const RR = f.man && f.man.userData.real; if (RR) RR.play(f.ht < 5 ? 'talk' : 'idle', 0.4); f.arm.rotation.z = f.ht < 4.5 ? 2.5 + Math.sin(f.ht * 7) * 0.35 : Math.max(0, 2.5 - (f.ht - 4.5) * 3); if (f.h === 1 && f.ht > 1.2 && !f.mw) { f.mw = 1; window.majhiWave && window.majhiWave(); } if (f.h === 1 && f.ht > 2.9) { f.h = 2; say('এই তো ভাই, ভালোই!', 'All good, brother!', 2.4, 'Majhi'); voice && voice('h2'); } }
     if (f.d > d + 75 || f.t > 90 || !inTile(gp.x, gp.z)) { if (!f.h && f.d > d + 30) { B_[f.key] = 1; save(); } scene.remove(f.g); friend = null; } }
 
@@ -428,7 +429,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
         else if (p.d > d + 25) { p.mode = 'leave'; say(...SAY.passed, 4, 'Majhi'); reliefT = 10; } }
       else if (p.mode === 'chase') { // Shawon (Dec 20): once seen, the dakaits follow. Only the engine WITH the lantern out shakes them off; otherwise they close in and catch him.
         const eng = window.majhiEngineOn && window.majhiEngineOn(), flee = eng && lampOff, sp = flee ? 3.0 : Math.max(3.8, spd + 1.0);
-        hint = flee ? null : !lampOff ? 'Lantern · L   Engine · E' : 'Engine · E';
+        hint = flee ? null : !lampOff ? 'Lantern · L   Engine · Shift' : 'Engine · Shift';
         p.g.position.x += dx / dd * sp * dt; p.g.position.z += dz / dd * sp * dt; p.g.rotation.y = Math.atan2(-dx, -dz);
         if (dd < 4.5) { p.mode = 'caught'; p.t = 0; p.d = d + 10; hint = null; if (caught) caught(p); else { p.mode = 'leave'; p.d = d + 10; sfx.bump && sfx.bump(0.8); ui.flash(); loseHoney(3, SAY.robbed); reliefT = 6; } }
         else if ((flee && dd > 55) || d < 110) { p.mode = 'leave'; p.d = d + 30; say(...SAY.lost, 3, 'Majhi'); reliefT = 8; } }
@@ -449,5 +450,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     updateFish(dt, B, env, sc === 'calm' || sc === 'relief' || sc === 'wonder');
   }
     let lastD = 0, lastB = { x: 0, z: 0 }; const debug = () => 'd ' + Math.round(lastD) + ' · route ' + route.length + ' · shrine ' + (shrine ? Math.round(Math.hypot(shrine.wx - lastB.x, shrine.wz - lastB.z)) + ' m' : (B_.shrine === 2 ? 'done' : 'none')) + ' · bonbibi ' + (gl ? gl.mode + ' ' + Math.round(gl.Bb.op * 100) + '% at ' + Math.round(Math.hypot(gl.Bb.g.position.x - lastB.x, gl.Bb.g.position.z - lastB.z)) + ' m, inland ' + bankD(gl.Bb.g.position.x, gl.Bb.g.position.z).toFixed(1) : (B_.bb1 ? 'seen1' : '-') + (B_.bb2 ? ' seen2' : '')) + ' · tiger ' + (B_.tiger || 0) + (eyes ? ' f' + (eyes.f || 0).toFixed(1) : '') + ' · flies ' + (fly ? 'on' : B_.flies || 0) + ' · look ' + (lookT > 0 ? 'on' : 'off');
-  return { _catchNow() { pir = makePirates(); pir.d = 500; pir.mode = 'caught'; B_.pir = 1; caught && caught(pir); }, update, debug, stroke() { if (croc && croc.mode === 'beside') { croc.slaps++; sfx.splash && sfx.splash(0.9); ring(croc.g.position.x, croc.g.position.z, lastTide); } }, get look() { return lookT > 0 ? lookP : null; }, get crane() { return crane; }, get hint() { return hint; }, get slow() { return slow; }, get force() { return force; }, get lampOff() { return lampOff; }, lamp(off = !lampOff) { setLamp(off); return lampOff; }, route };
+  // Dec 20 (Shawon): the firefly reach is there on every trip, mission or not. Free roaming runs only this part of the journey.
+  function free(dt, B, d, env) { if (d == null) return; updateFlies(dt, B, d, env, true); if (fly && fly.inside && scn !== 'wonder') { scn = 'wonder'; sfx.scene && sfx.scene('wonder'); } else if (!(fly && fly.inside) && scn === 'wonder') { scn = 'calm'; sfx.scene && sfx.scene('calm'); } }
+  return { free, _catchNow() { pir = makePirates(); pir.d = 500; pir.mode = 'caught'; B_.pir = 1; caught && caught(pir); }, update, debug, stroke() { if (croc && croc.mode === 'beside') { croc.slaps++; sfx.splash && sfx.splash(0.9); ring(croc.g.position.x, croc.g.position.z, lastTide); } }, get look() { return lookT > 0 ? lookP : null; }, get crane() { return crane; }, get hint() { return hint; }, get slow() { return slow; }, get force() { return force; }, get lampOff() { return lampOff; }, lamp(off = !lampOff) { setLamp(off); return lampOff; }, route };
 }

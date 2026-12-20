@@ -24,3 +24,12 @@ Mud, leaf litter and bark photo textures from Poly Haven (polyhaven.com), CC0. S
 brand/title-painting.jpg was generated with Google Gemini for this project.
 
 - Hurricane lantern model: "Lantern 01" by Poly Haven (https://polyhaven.com/a/Lantern_01), CC0.
+
+## Meshy community models (CC0)
+Downloaded from Meshy's free community library (CC0), then remeshed, rigged and animated with Meshy's free steps:
+- Clay pot with cloth cover (honey pot), by joespadaford
+- Old fishing boat, by Spectra
+- Village Person (lungi and gamcha), by grokstargames
+- Floral saree woman, by pkpraveer6397
+- Open Arms Saree Pose (woman with ghomta), by Itopian
+- Goat, by D-Ash
