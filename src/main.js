@@ -8,15 +8,16 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=60';
+import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=61';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=60';
+import { loadMap } from './worldmap.js?v=61';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=60';
-import { buildNouka } from './nouka.js?v=60';
-import { createMusic } from './music.js?v=60';
-import { createMission } from './mission.js?v=60';
+import { createHud } from './hud.js?v=61';
+import { buildNouka } from './nouka.js?v=61';
+import { createMusic } from './music.js?v=61';
+import { createMission } from './mission.js?v=61';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -558,6 +559,18 @@ const boat = new THREE.Group();
   };
   // model ships as base64 text (the host serves .txt, not .glb); parse it in-page
   fetch('majhi.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', onMajhi, e => console.warn('majhi model', e)); }).catch(e => console.warn('majhi model', e));
+  // the Bengal tiger (Meshy model, rigged quadruped, clips cat_idle/cat_idle2/cat_walk/cat_run/horse_Jump_Canter); journey.js asks for copies
+  let tigerSrc = null;
+  fetch('tiger.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { tigerSrc = g; }, e => console.warn('tiger model', e)); }).catch(e => console.warn('tiger model', e));
+  window.tigerClone = () => { if (!tigerSrc) return null;
+    const inner = skClone(tigerSrc.scene); inner.rotation.y = Math.PI; inner.scale.setScalar(1.55); // model faces +z and is 1.36 m long; the game's tiger faces -z, ~2.1 m nose to rump
+    const g = new THREE.Group(); g.add(inner); const mats = [];
+    inner.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); const m = o.material; m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = 0.1; m.transparent = true; m.opacity = 0; mats.push(m); o.frustumCulled = false; o.castShadow = true; } });
+    inner.updateMatrixWorld(true); const ear = inner.getObjectByName('head_02'), hb = ear ? ear.parent : inner;
+    const eyeM = new THREE.MeshBasicMaterial({ color: '#ffd35a', transparent: true, opacity: 0 });
+    for (const sx of [-0.048, 0.048]) { const p = new THREE.Vector3(sx, 0.655, 0.615).applyMatrix4(inner.matrixWorld); hb.worldToLocal(p); const e = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), eyeM); e.position.copy(p); hb.add(e); }
+    const mix = new THREE.AnimationMixer(inner), A = {}; for (const c of tigerSrc.animations) { A[c.name] = mix.clipAction(c); A[c.name].play(); A[c.name].setEffectiveWeight(0); }
+    return { g, inner, mix, A, mats, eyeM }; };
   boat.userData.oar = NK.haal;
   boat.traverse(o => { if (o.isMesh) o.castShadow = true; });
 }
