@@ -26,11 +26,11 @@ export function createHud(TUNE) {
   const markEl = (i) => { while (marks.length <= i) { const m = document.createElement('div'); m.className = 'mk hide'; m.innerHTML = '<b></b><span></span>'; cmp.appendChild(m); marks.push(m); } return marks[i]; };
 
   const panel = $('tune');
-  const sliders = [['thrust', 'Stroke power', 200, 1400, 10], ['dragF', 'Water drag', 10, 80, 1], ['rudder', 'Haal steering', 10, 120, 1], ['scull', 'Turn when slow', 20, 300, 5], ['mass', 'Boat weight', 200, 800, 10], ['current', 'Tide current', 0, 1.5, 0.05]];
+  const sliders = [['thrust', 'Stroke power', 200, 3000, 10], ['dragF', 'Water drag', 10, 80, 1], ['rudder', 'Haal steering', 10, 120, 1], ['scull', 'Turn when slow', 20, 300, 5], ['mass', 'Boat weight', 200, 800, 10], ['current', 'Tide current', 0, 1.5, 0.05]];
   const def = { ...TUNE };
-  try { Object.assign(TUNE, JSON.parse(localStorage.getItem('majhi-tune-2') || '{}')); } catch (e) {}
+  try { Object.assign(TUNE, JSON.parse(localStorage.getItem('majhi-tune-3') || '{}')); } catch (e) {}
   panel.querySelector('.sl').innerHTML = sliders.map(([k, label, a, b, st]) => `<label>${label}<span id="tv-${k}"></span><input type="range" id="t-${k}" min="${a}" max="${b}" step="${st}" value="${TUNE[k]}"></label>`).join('');
-  const save = () => { try { localStorage.setItem('majhi-tune-2', JSON.stringify(Object.fromEntries(sliders.map(([k]) => [k, TUNE[k]])))); } catch (e) {} };
+  const save = () => { try { localStorage.setItem('majhi-tune-3', JSON.stringify(Object.fromEntries(sliders.map(([k]) => [k, TUNE[k]])))); } catch (e) {} };
   const show = () => sliders.forEach(([k]) => { $('tv-' + k).textContent = (+TUNE[k]).toFixed(TUNE[k] < 2 ? 2 : 0); $('t-' + k).value = TUNE[k]; });
   panel.addEventListener('input', e => { const k = e.target.id.slice(2); if (k in TUNE) { TUNE[k] = +e.target.value; show(); save(); } });
   $('tReset').addEventListener('click', () => { sliders.forEach(([k]) => TUNE[k] = def[k]); show(); save(); });
@@ -40,7 +40,7 @@ export function createHud(TUNE) {
     pulse(good) { flash = good ? 1 : 0.5; },
     update(dt, { speed, flow, relAngle, p01, phase, shallow }) {
       const kmh = speed * 3.6; spd.textContent = kmh.toFixed(1);
-      const k = Math.min(1, kmh / 16); if (Math.abs(k - shownK) > 0.004) { shownK = k; setBar('bSpd', k); }
+      const k = Math.min(1, kmh / 30); if (Math.abs(k - shownK) > 0.004) { shownK = k; setBar('bSpd', k); }
       flash = Math.max(0, flash - dt * 1.6);
       rhyK += ((phase === 'idle' ? 0 : 0.25 + 0.55 * p01) + flash * 0.45 - rhyK) * Math.min(1, dt * 8); setBar('bRhy', rhyK);
       setBar('bCur', flow.speed / 1.2);

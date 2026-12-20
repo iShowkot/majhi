@@ -5,8 +5,8 @@
 export const TUNE = {
   mass: 380,        // kg, boat + majhi + load
   inertia: 1500,    // kg m^2 about the vertical axis (a 7 m nouka)
-  thrust: 1150,     // N, peak of one forward haal stroke
-  backThrust: 700,  // N, peak of a back-water stroke
+  thrust: 2100,     // N, peak of one forward haal stroke (Dec 21: cruise ~5.5 m/s, Shawon wanted the river to pass faster)
+  backThrust: 1100, // N, peak of a back-water stroke
   dragF: 21,        // forward quadratic drag (hull is slim along its length)
   linF: 6,          // forward linear drag
   dragL: 900,       // sideways quadratic drag (the keel grips the water)

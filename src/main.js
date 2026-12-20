@@ -9,18 +9,18 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=81';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=82';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=81';
+import { loadMap } from './worldmap.js?v=82';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=81';
-import { buildNouka } from './nouka.js?v=81';
-import { createScore } from './score.js?v=81';
-import { createMission } from './mission.js?v=81';
-import { createBirds } from './birds.js?v=81';
-import { createPlaytest } from './playtest.js?v=81';
-import { makeFloats } from './flora.js?v=81';
+import { createHud } from './hud.js?v=82';
+import { buildNouka } from './nouka.js?v=82';
+import { createScore } from './score.js?v=82';
+import { createMission } from './mission.js?v=82';
+import { createBirds } from './birds.js?v=82';
+import { createPlaytest } from './playtest.js?v=82';
+import { makeFloats } from './flora.js?v=82';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -46,6 +46,7 @@ const TW = 500, TH = 500, AK = (TW * TH) / (350 * 320), NK = n => Math.round(n *
 MAP.meta.start = [-103, 345]; // v50: the game opens ~140 m up-river of the new jetty
 const OX = TILE ? TILE.ox : clampO(MAP.meta.start[0], MAP.half - TW), OZ = TILE ? TILE.oz : clampO(MAP.meta.start[1], MAP.half - TH);
 const bankD = (x, z) => MAP.bankD(x + OX, z + OZ) + (vnoise(x * 0.35, z * 0.35) - 0.5) * 0.5;
+const HULLPTS = [[3.5, 0, -0.35], [-3.5, 0, -0.35], [1.8, 0.55, -0.3], [1.8, -0.55, -0.3], [-1.8, 0.55, -0.3], [-1.8, -0.55, -0.3], [0, 0, -0.9]]; // [ahead m, right m, how far inside the water it must stay]
 const bedAt = (x, z) => MAP.bedAt(x + OX, z + OZ);
 const bankN = (x, z) => { const e = 1.2, gx = bankD(x + e, z) - bankD(x - e, z), gz = bankD(x, z + e) - bankD(x, z - e), l = Math.hypot(gx, gz) || 1; return [gx / l, gz / l]; };
 const inTile = (x, z) => Math.abs(x) < TW - 5 && Math.abs(z) < TH - 5;
@@ -69,7 +70,12 @@ const canvasTex = (size, draw) => { const c = document.createElement('canvas'); 
 // ---------- renderer ----------
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({canvas, powerPreference:'high-performance'});
-const dpr = Math.min(devicePixelRatio || 1, 1.5);
+let dpr = Math.min(devicePixelRatio || 1, 1.5);
+// adaptive quality (Dec 21, Shawon: "too laggy"): the game watches its own frame rate and steps down until it runs smoothly; the level is remembered for the next visit
+const QLEV = [{ dpr: 1.5, refl: 0.6, shadow: 2048, rays: true, bloom: true, cull: 100 }, { dpr: 1.25, refl: 0.45, shadow: 2048, rays: true, bloom: true, cull: 60 },
+  { dpr: 1.0, refl: 0.38, shadow: 1024, rays: false, bloom: true, cull: 35 }, { dpr: 0.8, refl: 0.3, shadow: 1024, rays: false, bloom: false, cull: 15 }];
+let qLev = (() => { try { return Math.min(3, +localStorage.getItem('majhi-q') || 0); } catch (e) { return 0; } })(), QUAL = QLEV[qLev];
+dpr = Math.min(devicePixelRatio || 1, QUAL.dpr);
 renderer.setPixelRatio(dpr);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
@@ -81,7 +87,7 @@ const U = {time:{value:0}, sunView:{value:new THREE.Vector3()}, sunC:{value:new 
 const sunDir = new THREE.Vector3();
 const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
 const sun = new THREE.DirectionalLight(0xffffff, 2);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+sun.castShadow = true; sun.shadow.mapSize.set(QUAL.shadow, QUAL.shadow);
 Object.assign(sun.shadow.camera, {left:-55, right:55, top:55, bottom:-55, near:1, far:260});
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06;
 scene.add(hemi, sun, sun.target);
@@ -481,7 +487,7 @@ const chunkify = m => { const n = m.count, a = m.instanceMatrix.array, col = m.i
   Object.defineProperty(g, 'material', { get: () => m.material, set: v => { m.material = v; for (const c of g.children) c.material = v; } });
   m._ck = g; return g; };
 let chunkT = 0, warm = 3;
-const cullChunks = dt => { if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + 100, R2 = R * R, px = camera.position.x, pz = camera.position.z;
+const cullChunks = dt => { if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + QUAL.cull, R2 = R * R, px = camera.position.x, pz = camera.position.z;
   for (const c of chunks) { const dx = c.userData.cx - px, dz = c.userData.cz - pz; c.visible = dx * dx + dz * dz < R2; } };
 scene.add(...[trunks, ...rootMeshes, branchM, kneeM, ...cardMeshes].map(chunkify));
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
@@ -655,7 +661,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=81').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=82').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -734,7 +740,7 @@ const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, 
 composer.addPass(new RenderPass(scene, camera));
 const rays = new ShaderPass(RaysShader); rays.uniforms.tOcc.value = occRT.texture; composer.addPass(rays);
 const bloomPass = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.5, 0.75, 0.92); composer.addPass(bloomPass);
-composer.addPass(new OutputPass());
+composer.addPass(new OutputPass()); rays.enabled = QUAL.rays; bloomPass.enabled = QUAL.bloom;
 const grade = new ShaderPass(GradeShader); composer.addPass(grade);
 
 // ---------- sound ----------
@@ -890,9 +896,17 @@ function resize() {
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   composer.setPixelRatio(dpr); composer.setSize(w, h);
   occRT.setSize(Math.floor(w * dpr / 2), Math.floor(h * dpr / 2));
-  water.getRenderTarget().setSize(Math.floor(w * dpr * 0.6), Math.floor(h * dpr * 0.6));
+  water.getRenderTarget().setSize(Math.floor(w * dpr * QUAL.refl), Math.floor(h * dpr * QUAL.refl));
 }
 addEventListener('resize', () => { resize(); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360); });
+function setQuality(l) { qLev = Math.max(0, Math.min(QLEV.length - 1, l)); QUAL = QLEV[qLev]; try { localStorage.setItem('majhi-q', String(qLev)); } catch (e) {}
+  dpr = Math.min(devicePixelRatio || 1, QUAL.dpr); renderer.setPixelRatio(dpr); resize(); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360);
+  if (sun.shadow.mapSize.x !== QUAL.shadow) { sun.shadow.mapSize.set(QUAL.shadow, QUAL.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  rays.enabled = QUAL.rays; bloomPass.enabled = QUAL.bloom; }
+window.majhiQuality = l => l === undefined ? qLev : setQuality(l);
+let shF = 0, qAcc = 0, qN = 0, qWait = 8; // seconds of play to ignore (shader warm-up), then 3 s windows
+function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) return; if ((qWait -= raw) > 0) return; qAcc += raw; qN++;
+  if (qAcc >= 3) { const fps = qN / qAcc; qAcc = 0; qN = 0; if (fps < 42 && qLev < QLEV.length - 1) { setQuality(qLev + 1); qWait = 4; } } }
 
 const keys = {};
 addEventListener('keydown', e => { if (e.key.toLowerCase() === 'l' && !e.repeat) toggleLamp(); if (e.key === 'Shift' && !e.repeat && !foot) startEngine(); if (e.key.toLowerCase() === 'f' && !e.repeat) stepAshore(); keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
@@ -1010,7 +1024,7 @@ function smokePuff(t) { const e = boat.userData.eng; if (!e) return; let p = puf
   e.updateMatrixWorld(); p.sp.position.copy(e.localToWorld(new THREE.Vector3(0.08, 0.55, 0.1))); p.life = 1; p.v = new THREE.Vector3((Math.random() - 0.5) * 0.3, 0.5 + Math.random() * 0.3, (Math.random() - 0.5) * 0.3); }
 function stepPuffs(dt) { for (const p of puffs) { if (p.life <= 0) { p.sp.visible = false; continue; } p.life -= dt / 1.8; p.sp.visible = true; p.sp.position.addScaledVector(p.v, dt); const u = 1 - p.life; p.sp.scale.setScalar(0.25 + u * 1.1); p.sp.material.opacity = 0.35 * p.life; } }
 // emergency engine: a small shallow-engine on the stern, two short runs per trip (Shift or the Engine button). Shawon (Dec 20): at least 3x rowing speed, ~12 m/s, and it must FEEL fast
-const ENG_T = 12, ENG_F = 3100, eng = { left: 2, t: 0 }; window.majhiEngineOn = () => eng.t > 0;
+const ENG_T = 12, ENG_F = 4400, eng = { left: 2, t: 0 }; window.majhiEngineOn = () => eng.t > 0;
 function engBtn() { const b = document.getElementById('engBtn'); if (!b) return; b.textContent = eng.t > 0 ? 'Engine running' : 'Engine · Shift · ' + eng.left + ' left'; b.setAttribute('aria-pressed', eng.t > 0); b.disabled = eng.left <= 0 && eng.t <= 0; }
 function startEngine() { if (eng.t > 0 || eng.left <= 0 || posterMode || (mission && mission.hold)) return; eng.left--; eng.t = ENG_T; eng.kick = 1; Sound.engine(true); engBtn();
   // the start has to be felt: a pull-cord cough, a shove forward, the bow lifting, a short shudder
@@ -1109,7 +1123,8 @@ function poseMajhi(dt, t, oar) {
   R.LeftArm.getWorldPosition(_c); L2W(-0.45, -0.6, 0.1, _e); mP.copy(_c).add(_e.sub(boat.getWorldPosition(_b)));
   ik2(R.LeftArm, R.LeftForeArm, R.LeftHand, mL, mP);
 }
-function loop() { const raw = clock.getDelta(); stepDt = Math.min(raw, 0.05); PT && PT.tick(raw); if (paused) return; for (let i = 0; i < FAST; i++) { noDraw = i < FAST - 1; step(); } }
+function loop() { const raw = clock.getDelta(); PT && PT.tick(raw); qWatch(raw); if (paused) return; const sub = raw > 0.05 ? Math.min(3, Math.ceil(raw / 0.05)) : 1; stepDt = Math.min(raw, 0.15) / sub; // below 20 fps the world still moves at real speed (it used to slow down)
+  const n = FAST * sub; for (let i = 0; i < n; i++) { noDraw = i < n - 1; step(); } }
 // ---------- on foot (Dec 20, Shawon: "the land can be explorable by the Majhi, the land, the Modhubajar as well") ----------
 let foot = null, footHintT = 0, footWas = false;
 const footEl = () => document.getElementById('foot');
@@ -1191,11 +1206,15 @@ function step() {
   if (engK > 0) { boat.userData.eng.rotation.z = Math.sin(t * 70) * 0.012; if (Math.random() < dt * 8) smokePuff(t); if (Math.random() < dt * 60) { const sx = B.x + Math.sin(B.psi) * 4.6, sz = B.z + Math.cos(B.psi) * 4.6; wake.emit(sx + (Math.random() - 0.5) * 0.5, tide + 0.04, sz + (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 1.4, 0.6 + Math.random() * 1.2, (Math.random() - 0.5) * 1.4, 1.4, 0.14 + Math.random() * 0.1, 1); } }
   stepBoat(B, { thrust: strokeF * (strokeF > 0 ? TUNE.thrust : TUNE.backThrust) + engK * ENG_F, steer: steerS, stroking: strokeS.phase !== 'idle' || engK > 0 }, W, dt);
   // ---- banks: the hull bumps off mud and roots
-  { const d = bankD(B.x, B.z), lim = -1.25;
-    if (d > lim) { const [nx, nz] = bankN(B.x, B.z), pen = d - lim; B.x -= nx * pen; B.z -= nz * pen; const vn = B.vx * nx + B.vz * nz;
-      if (vn > 0) { B.vx -= 1.35 * vn * nx; B.vz -= 1.35 * vn * nz; const tv = 1 - 0.25 * Math.min(1, vn); B.vx *= tv; B.vz *= tv;
-        B.r -= 0.25 * vn * Math.sign(Math.cos(B.psi) * nx - Math.sin(B.psi) * nz); // turn away from the bank
-        if (vn > 0.15) { Sound.bump(vn); if (mission) mission.bump(vn); shake += Math.min(0.12, vn * 0.08); for (let k = 0; k < 10; k++) wake.emit(B.x + nx * 1.0 + (Math.random() - 0.5) * 2, tide + 0.1, B.z + nz * 1.0 + (Math.random() - 0.5) * 2, -nx * Math.random() * 0.8, 1 + Math.random() * 1.2, -nz * Math.random() * 0.8, 1.4, 0.25, 1); } } } }
+  // bank collision (Dec 21, Shawon: "the boat and the area get inside each other"): the old test used only the boat's centre, so the 7 m hull's bow and stern ran into the mud.
+  // Now seven points along the hull (bow, stern, quarters, both sides of the beam) must stay in the water; the deepest one pushes the boat out and turns it about that point.
+  { const sn = Math.sin(B.psi), cs = Math.cos(B.psi), fx = -sn, fz = -cs, rx = cs, rz = -sn; let worst = null;
+    for (const [a, b, lim] of HULLPTS) { const px = B.x + fx * a + rx * b, pz = B.z + fz * a + rz * b, d = bankD(px, pz), pen = d - lim; if (pen > 0 && (!worst || pen > worst.pen)) worst = { px, pz, pen }; }
+    if (worst) { const [nx, nz] = bankN(worst.px, worst.pz), pen = Math.min(worst.pen, 0.6); B.x -= nx * pen; B.z -= nz * pen;
+      const lx = worst.px - B.x, lz = worst.pz - B.z, vpx = B.vx + B.r * lz, vpz = B.vz - B.r * lx, vn = vpx * nx + vpz * nz; // velocity of the touching point toward the bank
+      if (vn > 0) { B.vx -= 1.2 * vn * nx; B.vz -= 1.2 * vn * nz; const tv = 1 - 0.25 * Math.min(1, vn); B.vx *= tv; B.vz *= tv;
+        B.r += 0.35 * vn * (lz * -nx - lx * -nz) / 3.6; B.r *= 0.85; // the push at the bow or stern swings the hull away from the bank
+        if (vn > 0.15) { Sound.bump(vn); if (mission) mission.bump(vn); shake += Math.min(0.12, vn * 0.08); for (let k = 0; k < 10; k++) wake.emit(worst.px + (Math.random() - 0.5) * 1.2, tide + 0.1, worst.pz + (Math.random() - 0.5) * 1.2, -nx * Math.random() * 0.8, 1 + Math.random() * 1.2, -nz * Math.random() * 0.8, 1.4, 0.25, 1); } } } }
   // tile edge: re-centre the planted tile on the boat (short fade and reload), or stop at the end of the map
   if (!leaving && (tileT -= dt) < 0) { tileT = 0.5;
     if (Math.abs(B.x) > TW - 50 || Math.abs(B.z) > TH - 50) {
@@ -1284,7 +1303,7 @@ function step() {
   camera.getWorldDirection(fwdV); const facing = Math.max(0, fwdV.dot(sunDir));
   const onScreen = 1 - Math.min(1, Math.max(0, Math.max(Math.abs(tmp.x), Math.abs(tmp.y)) - 1) * 1.5);
   rays.uniforms.strength.value = TIMES[state.time].rays * Math.pow(facing, 2) * (tmp.z < 1 ? onScreen : 0);
-  if (rays.uniforms.strength.value > 0.01) {
+  if (QUAL.rays && rays.uniforms.strength.value > 0.01) {
     const vis = hideInOcc.map(o => o.visible); hideInOcc.forEach(o => o.visible = false);
     const mats = occSwap.map(([m, b]) => { const o = m.material; m.material = b; return o; });
     renderer.setRenderTarget(occRT); renderer.setClearColor(0x000000, 1); renderer.clear();
@@ -1292,7 +1311,7 @@ function step() {
     renderer.setRenderTarget(null);
     occSwap.forEach(([m], i) => m.material = mats[i]); hideInOcc.forEach((o, i) => o.visible = vis[i]);
   }
-  renderer.shadowMap.needsUpdate = true;
+  shF = (shF + 1) & 1023; renderer.shadowMap.needsUpdate = qLev < 2 || (shF & 1) === 0; // lower levels redraw the shadows every second frame
   grade.uniforms.time.value = t;
   warmPre(); composer.render(dt); warmPost(); PT && PT.afterDraw();
 }
