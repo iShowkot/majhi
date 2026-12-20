@@ -22,3 +22,5 @@ Mud, leaf litter and bark photo textures from Poly Haven (polyhaven.com), CC0. S
 
 ## Loading painting
 brand/title-painting.jpg was generated with Google Gemini for this project.
+
+- Hurricane lantern model: "Lantern 01" by Poly Haven (https://polyhaven.com/a/Lantern_01), CC0.

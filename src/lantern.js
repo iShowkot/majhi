@@ -2,7 +2,17 @@
 // bottom, two air tubes up the sides, a bulging glass globe inside a wire guard, a vented chimney cap on top,
 // a wire bail handle, a wick burner and a live flame. Origin = bottom of the fount, about 0.36 m tall.
 // Returns { g, glass, flame, globe }: set flame.emissiveIntensity (0 = out); the globe glow follows it.
-const cache = {};
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+// Dec 20: Shawon found the hand-built lantern "can be better", so the look now comes from Poly Haven's CC0 photo-scanned
+// "Lantern 01" (lantern.txt, base64 glb). Lanterns are built with the procedural parts first and swapped when the scan arrives.
+const cache = {}, live = []; let scan = null, T3 = null;
+const MS = 1.2; // scan scale, so it matches the old size
+function useScan(L) { if (!scan || L.done) return; L.done = true; const lod = new T3.LOD(); L.g.add(lod); // the scan only up close; the light hand-built one beyond 14 m
+  const s = scan.clone(true); s.scale.setScalar(MS); s.traverse(o => { if (!o.isMesh) return; o.castShadow = false;
+    if (/glass/i.test(o.material.name)) { o.material = L.globe; o.castShadow = false; o.renderOrder = 3; } }); lod.addLevel(s, 0); lod.addLevel(L.proc, 14); L.fl.position.y = 0.03; L.fl.userData.fs = 0.8; }
+function loadScan(THREE) { if (T3) return; T3 = THREE;
+  fetch('lantern.txt?v=69').then(r => r.text()).then(t => { const b = Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0));
+    new GLTFLoader().parse(b.buffer, '', g => { scan = g.scene; scan.traverse(o => { if (o.isMesh && !/glass/i.test(o.material.name)) { o.material.envMapIntensity = 0.5; o.material.color.set('#8f8476'); o.material.roughness = Math.min(1, (o.material.roughness ?? 1) * 1.25); /* weathered, less shiny copper */ } }); live.forEach(useScan); }, e => console.warn('lantern scan', e)); }).catch(e => console.warn('lantern scan', e)); }
 export function makeHurricane(THREE, { tone = 'red', rust = 0.5 } = {}) {
   const key = tone + rust;
   if (!cache[key]) {
@@ -27,24 +37,25 @@ export function makeHurricane(THREE, { tone = 'red', rust = 0.5 } = {}) {
       flameG: lathe([[0.001, 0.088], [0.009, 0.096], [0.012, 0.108], [0.008, 0.126], [0.001, 0.142]], 10),
     };
   }
-  const C = cache[key], M = (geo, mat) => new THREE.Mesh(geo, mat);
-  const g = new THREE.Group();
+  loadScan(THREE); const C = cache[key], M = (geo, mat) => new THREE.Mesh(geo, mat);
+  const g = new THREE.Group(), proc = new THREE.Group(); g.add(proc);
   const flame = new THREE.MeshStandardMaterial({ color: '#fff0c8', emissive: '#ffb347', emissiveIntensity: 2.2, toneMapped: false });
-  const glass = new THREE.MeshStandardMaterial({ color: '#ffe6b8', emissive: '#ff9c3a', emissiveIntensity: 0.5, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide });
-  g.add(M(C.fount, C.paint), M(C.cap, C.paint), M(C.chim, C.wire), M(C.vent, C.paint), M(C.burner, C.brass));
-  for (const s of [1, -1]) { const t = M(C.tube, C.paint); t.rotation.y = s > 0 ? 0 : Math.PI; g.add(t); }
-  for (let k = 0; k < 4; k++) { const w = M(C.guard, C.wire); w.rotation.y = Math.PI / 4 + k * Math.PI / 2; g.add(w); }
-  { const r = M(C.ring, C.wire); r.position.y = 0.145; g.add(r); }
-  const bail = M(C.bail, C.wire); bail.rotation.y = Math.PI / 2; g.add(bail);
-  { const kn = M(C.knob, C.brass); kn.position.set(0, 0.08, 0.036); kn.rotation.y = Math.PI / 2; g.add(kn); }
-  const globe = M(C.globeG, glass); globe.renderOrder = 3; g.add(globe);
+  const glass = new THREE.MeshStandardMaterial({ color: '#2a2018', emissive: '#ffa040', emissiveIntensity: 0.5, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
+  proc.add(M(C.fount, C.paint), M(C.cap, C.paint), M(C.chim, C.wire), M(C.vent, C.paint), M(C.burner, C.brass));
+  for (const s of [1, -1]) { const t = M(C.tube, C.paint); t.rotation.y = s > 0 ? 0 : Math.PI; proc.add(t); }
+  for (let k = 0; k < 4; k++) { const w = M(C.guard, C.wire); w.rotation.y = Math.PI / 4 + k * Math.PI / 2; proc.add(w); }
+  { const r = M(C.ring, C.wire); r.position.y = 0.145; proc.add(r); }
+  const bail = M(C.bail, C.wire); bail.rotation.y = Math.PI / 2; proc.add(bail);
+  { const kn = M(C.knob, C.brass); kn.position.set(0, 0.08, 0.036); kn.rotation.y = Math.PI / 2; proc.add(kn); }
+  const globe = M(C.globeG, glass); globe.renderOrder = 3; proc.add(globe);
   const fl = M(C.flameG, flame); g.add(fl);
   // the flame breathes and the globe glow follows whatever the flame is set to (0 = put out)
   let ph = Math.random() * 50;
   fl.onBeforeRender = () => { const t = performance.now() * 0.001 + ph, on = flame.emissiveIntensity > 0.01;
-    const f = on ? 1 + Math.sin(t * 17) * 0.06 + Math.sin(t * 7.3) * 0.05 : 0.001; fl.scale.set(on ? 1 / Math.sqrt(f) : 0.001, f, on ? 1 / Math.sqrt(f) : 0.001); fl.rotation.z = Math.sin(t * 3.1) * 0.06;
-    glass.emissiveIntensity = flame.emissiveIntensity * 0.28 * (0.92 + 0.08 * Math.sin(t * 11)); };
+    const f = on ? 1 + Math.sin(t * 17) * 0.06 + Math.sin(t * 7.3) * 0.05 : 0.001; const fs = fl.userData.fs || 1; fl.scale.set(on ? fs / Math.sqrt(f) : 0.001, on ? f * fs : 0.001, on ? fs / Math.sqrt(f) : 0.001); fl.rotation.z = Math.sin(t * 3.1) * 0.06;
+    glass.emissiveIntensity = flame.emissiveIntensity * 0.35 * (0.92 + 0.08 * Math.sin(t * 11)); };
   globe.onBeforeRender = () => { if (flame.emissiveIntensity <= 0.01) glass.emissiveIntensity = 0; };
-  g.traverse(o => { if (o.isMesh && o !== globe && o !== fl) o.castShadow = true; });
+  proc.traverse(o => { if (o.isMesh && o !== globe) o.castShadow = true; });
+  const L = { g, proc, globe: glass, fl, done: false }; live.push(L); useScan(L);
   return { g, glass: flame, globe: glass, flame };
 }
