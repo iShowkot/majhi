@@ -2,6 +2,7 @@
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
 // v50: the jetty moved up-river, the run is ~1850 m by water (was 1180), so every fright has a real rest after it
+const T_POOL = [850, 790]; // Shawon (Dec 20): a crocodile pool, many crocs surface and lunge; weave through them
 const T_TIGER = [1440, 1230], T_STORM = [1150, 980], T_CROC = 880, T_PIRATE = 760, T_SHRINE = 1730, T_FLIES = 250; // the firefly reach starts only after the pirates are gone // the jetty is ~1180 m by water from the bazar; the boat starts ~1110 after the opening
 const SAY = { // no narration: the majhi only mutters a word or two (an empty line means nothing is said; picture and sound carry it)
   hush: ['', ''], eyes: ['চুপ…', 'Hush…'], roar: ['আল্লাহ! হাঁড়ি গেল!', 'A pot is gone!'], miss: ['ইয়া আল্লাহ…', 'Ya Allah…'], close: ['', ''],
@@ -215,7 +216,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     fly.inside = inside; if (d < FL1 - 90 && k.value < 0.02) { scene.remove(fly.pts); fly = null; B_.flies = 2; save(); } }
 
   // ---------- crocodile: a log that is not a log ----------
-  let croc = null;
+  let croc = null, pool = null, poolCr = 0, poolSaid = 0;
   function makeCroc(x, z) { const R = window.crocClone && window.crocClone(); // the real crocodile when loaded; the old stand-in otherwise
     if (R) { const g = R.g; const em = new THREE.MeshBasicMaterial({ color: '#ffcf5a', toneMapped: false }); for (const sx of [-0.075, 0.075]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 5), em); e.position.set(sx, 0.19, -1.54); g.add(e); const eg = glowSprite(0.4, 0.7, '#ffc04a'); eg.position.set(sx, 0.2, -1.54); g.add(eg); }
       g.position.set(x, 0, z); g.rotation.y = Math.random() * 6.28; g.traverse(o => o.userData.noGround = true); scene.add(g); return { g, x, z, mode: 'log', t: 0, real: R, at: 0 }; }
@@ -231,16 +232,41 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
   let pir = null, pirG = null;
   function makePirates() { if (pirG) { pirG.g.position.y = 0; pirG.light.intensity = 7; Object.assign(pirG, { s: 0, mode: 'search', t: 0, d: 0 }); return pirG; } // built once (a new light would recompile every material)
     pirG = buildPirates(); return makePirates(); }
-  function buildPirates() { const g = new THREE.Group(), tar = lam({ color: '#17130f' }), cloth = lam({ color: '#3a2c24' });
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.5, 7), tar); hull.position.y = 0.05; g.add(hull);
-    const bow = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.6, 4).rotateX(-Math.PI / 2).rotateZ(Math.PI / 4), tar); bow.position.set(0, 0.05, -4.2); bow.scale.y = 0.45; g.add(bow);
+  // Shawon (Dec 20): the dakait boat must look frightening. A long tarred trawler-style hull with a high hooked bow, a torn black tarp,
+  // red rags, a burning mashal, blades and guns along the gunwale, and a searchlight that sweeps the banks.
+  function buildPirates() { const g = new THREE.Group(), tar = lam({ color: '#0d0b09' }), rib = lam({ color: '#2a1d14' }), rust = lam({ color: '#5a2c18' }), steel = lam({ color: '#6d6a66' }), rag = lam({ color: '#7a0f0b', side: THREE.DoubleSide }), tarp = lam({ color: '#15130f', side: THREE.DoubleSide }), cloth = lam({ color: '#2a201a' });
+    const hg = new THREE.BoxGeometry(2.0, 0.9, 9.2, 4, 2, 24), P = hg.attributes.position;
+    for (let i = 0; i < P.count; i++) { const z = P.getZ(i), t = z / 4.6, w = Math.max(0.08, Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(t), 3.2)))), y = P.getY(i);
+      P.setX(i, P.getX(i) * w * (y > 0 ? 1 : 0.72)); const up = t < 0 ? Math.pow(Math.max(0, -t - 0.45), 2) * 3.6 : Math.pow(Math.max(0, t - 0.6), 2) * 1.6; P.setY(i, y + up); }
+    hg.computeVertexNormals(); const hull = new THREE.Mesh(hg, tar); hull.position.y = 0.12; g.add(hull);
+    for (let k = -3; k <= 3; k++) { const r = new THREE.Mesh(new THREE.BoxGeometry(2.02 * Math.sqrt(1 - Math.pow(Math.abs(k * 1.2 / 4.6), 3.2)), 0.05, 0.12), rib); r.position.set(0, 0.6, k * 1.2); g.add(r); } // gunwale ribs
+    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 6, 12, Math.PI * 1.1), tar); hook.position.set(0, 2.15, -4.75); hook.rotation.y = Math.PI / 2; g.add(hook); // curled stem post
+    const skull = new THREE.Group(); { const c = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), lam({ color: '#cfc6b0' })); c.scale.set(1, 0.85, 1.25); const h1 = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.42, 5), lam({ color: '#d8cfb8' })); h1.position.set(0.15, 0.12, 0); h1.rotation.z = -0.9; const h2 = h1.clone(); h2.position.x = -0.15; h2.rotation.z = 0.9; skull.add(c, h1, h2); }
+    skull.position.set(0, 1.92, -4.55); g.add(skull); // a buffalo skull lashed to the bow
+    const rags = []; for (const [x, y, z, l] of [[0, 2.55, -4.7, 1.1], [0.9, 1.25, -1.8, 0.7], [-0.9, 1.25, 1.5, 0.8], [0, 2.4, 3.6, 0.9]]) { const r = new THREE.Mesh(new THREE.PlaneGeometry(0.32, l, 1, 4), rag); r.geometry.translate(0, -l / 2, 0); r.position.set(x, y, z); g.add(r); rags.push(r);
+      if (y < 2) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.3, 5), rib); pl.position.set(x, y - 0.6, z); g.add(pl); } }
+    const tg = new THREE.CylinderGeometry(1.05, 1.05, 3.4, 12, 3, true, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2), TP = tg.attributes.position; // torn tarp over the middle
+    for (let i = 0; i < TP.count; i++) { if (TP.getY(i) < 0.15) TP.setY(i, TP.getY(i) - Math.random() * 0.35); TP.setX(i, TP.getX(i) + (Math.random() - 0.5) * 0.06); }
+    tg.computeVertexNormals(); const tp = new THREE.Mesh(tg, tarp); tp.position.set(0, 0.95, 0.9); tp.scale.y = 0.8; g.add(tp);
+    for (const [x, z, r] of [[0.85, -2.6, 0.5], [-0.85, -0.6, -0.4], [0.85, 2.0, 0.3]]) { const gun = new THREE.Group(), bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.1, 5), steel), st = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.35, 0.12), rib); bar.position.y = 0.55; st.position.y = -0.05; gun.add(bar, st); gun.position.set(x, 0.75, z); gun.rotation.set(0.25, 0, r); g.add(gun); } // rifles leaning on the gunwale
+    for (const [x, z] of [[-0.82, -2.2], [0.8, 0.4]]) { const dao = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.62, 0.1), steel); dao.position.set(x, 0.95, z); dao.rotation.z = x > 0 ? -0.4 : 0.4; g.add(dao); } // ramdao blades
+    const eng = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.6), rust); eng.position.set(0, 0.75, 4.0); const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.2, 5), rust); shaft.rotation.x = 1.15; shaft.position.set(0, 0.35, 4.9); g.add(eng, shaft); // smoky shallow engine
     const men = [];
-    for (const [px, pz] of [[0, -1.6], [-0.3, 0.6], [0.3, 2.4]]) { const f = new THREE.Group(); f.position.set(px, 0.3, pz); f.rotation.y = Math.PI; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 1.1, 8), cloth); b.position.y = 0.55; const hd = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), cloth); hd.position.y = 1.2; f.add(b, hd); g.add(f); men.push(f); }
+    for (const [px, pz] of [[0, -2.4], [-0.3, 0.2], [0.3, 2.8]]) { const f = new THREE.Group(); f.position.set(px, 0.42, pz); f.rotation.y = Math.PI; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 1.1, 8), cloth); b.position.y = 0.55; const hd = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), cloth); hd.position.y = 1.2; f.add(b, hd); g.add(f); men.push(f); }
     // Shawon's cast: Monir Dakait at the bow, the young pirate at the stern (mission.js swaps the stand-ins when the models are parsed)
     window.missionCast && (window.missionCast(men[0], 'monir'), window.missionCast(men[2], 'pcrew'));
-    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.2, 8), new THREE.MeshBasicMaterial({ color: '#ffd38a' })); glass.position.set(0, 1.3, -3); g.add(glass);
-    const light = new THREE.PointLight('#ffae55', 7, 45, 1.3); light.position.set(0, 1.6, -3); g.add(light);
-    g.traverse(o => o.userData.noGround = true); g.position.y = -60; light.intensity = 0; scene.add(g); return { g, light, men }; }
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.7, 5), rib); pole.position.set(-0.55, 1.35, -3.3); pole.rotation.z = 0.12; g.add(pole); // burning mashal at the bow
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.5, 7), new THREE.MeshBasicMaterial({ color: '#ff7a2a', toneMapped: false })); flame.position.set(-0.65, 2.42, -3.3); g.add(flame);
+    const fglow = glowSprite(3.4, 0.95, '#ff6a2a'); fglow.position.copy(flame.position); g.add(fglow);
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.2, 8), new THREE.MeshBasicMaterial({ color: '#ff9a6a' })); glass.position.set(0.3, 1.4, 1.0); g.add(glass);
+    const light = new THREE.PointLight('#ff7a3a', 7, 45, 1.3); light.position.set(-0.6, 2.5, -3.2); g.add(light);
+    const beamM = new THREE.MeshBasicMaterial({ color: '#fff0c8', transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const beam = new THREE.Group(), cone = new THREE.Mesh(new THREE.ConeGeometry(3.2, 34, 16, 1, true).translate(0, -17, 0).rotateX(Math.PI / 2 + 0.06), beamM); beam.add(cone); beam.position.set(0.4, 1.9, -3.6); g.add(beam); // sweeping searchlight
+    const lampH = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.22, 10), steel); lampH.rotation.x = Math.PI / 2; beam.add(lampH);
+    g.traverse(o => o.userData.noGround = true); g.position.y = -60; light.intensity = 0; scene.add(g);
+    const anim = (dt, t, mode) => { const fl = 0.8 + 0.2 * Math.sin(t * 23) * Math.sin(t * 7.3); flame.scale.set(fl, 0.8 + 0.4 * fl, fl); fglow.material.opacity = 0.7 + 0.25 * fl; if (light.intensity > 0) light.intensity = 6 + 2 * fl;
+      beam.rotation.y = mode === 'caught' ? 0.6 : Math.sin(t * 0.55) * 1.1; beamM.opacity = mode === 'caught' ? 0.03 : 0.07; rags.forEach((r, k) => { r.rotation.y = Math.sin(t * 2.6 + k) * 0.5; r.rotation.x = 0.15 + Math.sin(t * 3.4 + k * 2) * 0.12; }); };
+    return { g, light, men, anim }; }
   if (!S.beats.pir || S.beats.pir === 1) pirG = buildPirates();
 
   // ---------- a fisherman's boat coming the other way: he lifts an arm and hails the majhi, the majhi answers (Shawon's line) ----------
@@ -336,6 +362,31 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
         if (c.slaps >= 2) { c.mode = 'gone'; sfx.splash && sfx.splash(1.3); for (let q = 0; q < 4; q++) ring(c.g.position.x + (Math.random() - 0.5) * 2, c.g.position.z + (Math.random() - 0.5) * 2, env.tide); reliefT = 8; }
         else if (c.t > 4.5) { c.mode = 'gone'; sfx.splash && sfx.splash(1.2); sfx.bump && sfx.bump(1); ui.flash(); loseHoney(1, SAY.crocHit, true); B.vx -= fz * c.side * 1.6; B.vz += fx * c.side * 1.6; B.r += 0.6; } }
       else { c.g.position.y -= dt * 0.6; if (c.g.position.y < env.tide - 2) { scene.remove(c.g); croc = null; B_.croc = 2; save(); reliefT = 8; } } }
+    // ---- crocodile pool: 6 crocs lie hidden across the channel; near the boat they surface (hiss), and close in front they lunge.
+    // A hit shoves the boat off its line and swings the bow; a hard one can crack a pot (at most 2 in the pool). Weave between them.
+    if (B_.pool === 1 && !pool) B_.pool = 0; // reloaded mid-pool: lay it again
+    if (!B_.pool && (B_.croc === 2 || d < T_POOL[0] - 5) && d < T_POOL[0] + 40 && d > T_POOL[1]) { pool = []; for (let k = 0; k < 6; k++) { const dd0 = T_POOL[0] - 6 - k * ((T_POOL[0] - T_POOL[1]) / 6), a = at(dd0), b = at(dd0 - 6); const [ax, az] = L(a[0], a[1]), [bx, bz] = L(b[0], b[1]); if (!inTile(ax, az)) continue;
+        const [cx, cz] = centre(ax, az); let ux = bx - ax, uz = bz - az; const ul = Math.hypot(ux, uz) || 1; ux /= ul; uz /= ul; const sg = k % 2 ? 1 : -1; let px = cx, pz = cz; for (let o = 4.5; o > 0.5; o -= 0.5) { const qx = cx - uz * o * sg, qz = cz + ux * o * sg; if (bankD(qx, qz) < -1.5) { px = qx; pz = qz; break; } }
+        const c = makeCroc(px, pz); c.mode = 'hid'; c.g.visible = false; c.g.rotation.y = Math.atan2(-(cx - px) - ux * 2, -(cz - pz) - uz * 2); pool.push(c); }
+      B_.pool = 1; save(); poolCr = 0; }
+    if (pool) { let live = 0; for (const c of pool) { if (c.mode === 'done') continue; live++; const dx = B.x - c.g.position.x, dz = B.z - c.g.position.z, dd = Math.hypot(dx, dz); c.t += dt;
+        if (c.real) { c.at += dt; const m = c.mode; c.real.pose(c.at, m === 'lunge' ? 0.45 : m === 'up' ? 0.1 : 0.25, m === 'lunge' ? 10 : 1.5, m === 'lunge' ? 0.55 : m === 'up' && dd < 12 ? 0.2 : 0); }
+        const fwd = (-Math.sin(B.psi)) * (-dx) + (-Math.cos(B.psi)) * (-dz); // >0: the croc is ahead of the bow
+        if (c.mode === 'hid') { c.g.position.y = env.tide - 1.6; if (dd < 30) { c.mode = 'rise'; c.t = 0; c.g.visible = true; ring(c.g.position.x, c.g.position.z, env.tide); if (!poolSaid) { poolSaid = 1; say(...SAY.log, 2.2, 'Majhi'); focus(c.g.position.x, env.tide + 0.2, c.g.position.z, 3); } sfx.hiss && sfx.hiss(Math.max(0.3, 1 - dd / 35)); } }
+        else if (c.mode === 'rise') { const u = Math.min(1, c.t / 1.6); c.g.position.y = env.tide - 1.6 + (1.48) * u; if ((c.bub = (c.bub || 0) - dt) < 0) { c.bub = 0.25; ring(c.g.position.x + (Math.random() - 0.5), c.g.position.z + (Math.random() - 0.5), env.tide); } if (u >= 1) { c.mode = 'up'; c.t = 0; } }
+        else if (c.mode === 'up') { c.g.position.y = env.tide - 0.12 + Math.sin(env.t * 1.3 + c.x) * 0.02; const want = Math.atan2(-dx, -dz); let da = want - c.g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); c.g.rotation.y += da * Math.min(1, dt * 1.2);
+          if (dd < 8.5 && fwd > -1 && c.t > 0.6 && !(c.tries >= 2)) { c.mode = 'lunge'; c.t = 0; c.tries = (c.tries || 0) + 1; c.lx = dx / dd; c.lz = dz / dd; sfx.bellow && sfx.bellow(1); sfx.splash && sfx.splash(0.9); focus(c.g.position.x, env.tide + 0.3, c.g.position.z, 1.8); }
+          else if (dd > 45 && fwd < 0) c.mode = 'sink'; }
+        else if (c.mode === 'lunge') { const sp = c.t < 0.9 ? 6.2 : 0; c.g.position.x += c.lx * sp * dt; c.g.position.z += c.lz * sp * dt; c.g.rotation.y = Math.atan2(-c.lx, -c.lz); c.g.position.y = env.tide - 0.05 + Math.sin(Math.min(1, c.t / 0.9) * Math.PI) * 0.35;
+          if ((c.bub = (c.bub || 0) - dt) < 0) { c.bub = 0.12; ring(c.g.position.x, c.g.position.z, env.tide); }
+          if (dd < 2.4) { // the strike: the boat is knocked off its line
+            const side = (c.lx * Math.cos(B.psi) - c.lz * Math.sin(B.psi)) > 0 ? 1 : -1; B.vx += c.lx * 2.6; B.vz += c.lz * 2.6; B.r = (B.r || 0) + side * 1.1; B.vx *= 0.75; B.vz *= 0.75;
+            sfx.bump && sfx.bump(1.3); sfx.splash && sfx.splash(1.4); sfx.bellow && sfx.bellow(0.7); ui.flash(); for (let q = 0; q < 5; q++) ring(B.x + (Math.random() - 0.5) * 3, B.z + (Math.random() - 0.5) * 3, env.tide);
+            if (poolCr < 2 && Math.random() < 0.45) { poolCr++; loseHoney(1, SAY.crocHit, true); }
+            c.mode = 'sink'; c.t = 0; }
+          else if (c.t > 1.6) { c.mode = 'up'; c.t = 0; } }
+        else if (c.mode === 'sink') { c.g.position.y -= dt * 0.8; if (c.g.position.y < env.tide - 1.8) { c.mode = 'done'; scene.remove(c.g); } } }
+      if (!live || d < T_POOL[1] - 40) { pool.forEach(c => scene.remove(c.g)); pool = null; B_.pool = 2; save(); reliefT = 8; } }
     // ---- pirates
     if (!B_.pir && d < T_PIRATE) { pir = makePirates(); pir.d = Math.max(30, d - 75); B_.pir = 1; save(); say(...SAY.pirates, 6, 'Majhi'); pir.fT = 0.5; }
     if (B_.pir === 1 && !pir) { pir = makePirates(); pir.d = Math.max(30, d - 75); }
@@ -345,7 +396,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
         const k = Math.min(1, dt * 1.5); p.g.position.x += (px - p.g.position.x) * k; p.g.position.z += (pz - p.g.position.z) * k; p.g.rotation.y = Math.atan2(-(bx - px), -(bz - pz)); }
       const dx = B.x - p.g.position.x, dz = B.z - p.g.position.z, dd = Math.hypot(dx, dz);
       if (p.fT != null && (p.fT -= dt) < 0) { p.fT = null; focus(p.g.position.x, env.tide + 1.4, p.g.position.z, 4); }
-      p.g.position.y = env.tide + Math.sin(env.t * 1.1) * 0.04;
+      p.g.position.y = env.tide + Math.sin(env.t * 1.1) * 0.04; p.anim && p.anim(dt, env.t, p.mode);
       if (p.mode === 'search') { hint = lampOff ? null : 'Lantern · L';
         const seeR = lampOff ? (spd < 1.2 ? 6 : 15) : 55;
         if (dd < 24 && !p.sp) { p.sp = 1; p.spT = 3.4; say('এই, এদিকে কেউ আছে নাকি?', 'Hey, anyone over here?', 3, 'Dakat'); voice && voice('p1'); }
@@ -369,6 +420,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     { const bt = updateBankTiger(dt, B, d, env, B_.tiger === 1 || B_.tiger === 2); if (bt) sc = bt; }
     if ((B_.tiger === 1 || B_.tiger === 2) && eyes && eyes.atk) sc = 'danger';
     if (croc) { const cd = Math.hypot(B.x - croc.g.position.x, B.z - croc.g.position.z); if (croc.mode === 'beside') sc = 'danger'; else if (croc.mode !== 'gone' && cd < 50) sc = 'tense'; }
+    if (pool) sc = pool.some(c => c.mode === 'lunge') ? 'danger' : 'tense';
     if (pir) sc = pir.mode === 'chase' ? 'danger' : pir.mode === 'search' ? 'tense' : sc;
     if (sc !== scn) { scn = sc; sfx.scene && sfx.scene(sc); }
     updateFish(dt, B, env, sc === 'calm' || sc === 'relief' || sc === 'wonder');

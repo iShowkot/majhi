@@ -9,21 +9,21 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=63';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=64';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=63';
+import { loadMap } from './worldmap.js?v=64';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=63';
-import { buildNouka } from './nouka.js?v=63';
-import { createMusic } from './music.js?v=63';
-import { createMission } from './mission.js?v=63';
+import { createHud } from './hud.js?v=64';
+import { buildNouka } from './nouka.js?v=64';
+import { createMusic } from './music.js?v=64';
+import { createMission } from './mission.js?v=64';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
   noon:{top:'#5b8fc9',hor:'#dfe8ea',sun:[0.35,0.86,-0.37],sunC:'#fff2d8',sunI:2.8,hemiS:'#d3e3ee',hemiG:'#5e5040',hemiI:1.05,fog:'#c9d6da',fn:40,ff:380,mist:0.05,rays:0.3,flies:0,exp:1.0,chop:1.0,mirror:0.55,rain:0},
   dusk:{top:'#29366c',hor:'#ff8646',sun:[-0.22,0.075,-0.97],sunC:'#ff8a42',sunI:2.2,hemiS:'#9888bf',hemiG:'#5a4030',hemiI:1.0,fog:'#d27f5e',fn:18,ff:270,mist:0.2,rays:1.3,flies:1,exp:1.1,chop:0.55,mirror:0.8,rain:0},
-  night:{top:'#10151d',hor:'#2a333d',sun:[0.3,0.55,-0.6],sunC:'#323b4b',sunI:0.5,hemiS:'#3a4658',hemiG:'#1a1815',hemiI:0.5,fog:'#222a33',fn:4,ff:120,mist:0.22,rays:0,flies:0,exp:1.05,chop:1.4,mirror:0.6,rain:1},
+  night:{top:'#141c2a',hor:'#4a5b74',sun:[0.3,0.55,-0.6],sunC:'#9fb4d8',sunI:1.15,hemiS:'#62789a',hemiG:'#2a2620',hemiI:0.95,fog:'#3a4a60',fn:14,ff:190,mist:0.16,rays:0,flies:0,exp:1.05,chop:1.4,mirror:0.6,rain:1},
   dawn:{top:'#34446a',hor:'#f2a88a',sun:[0.62,0.07,-0.78],sunC:'#ffb38a',sunI:1.3,hemiS:'#8c90b2',hemiG:'#4a3a30',hemiI:0.9,fog:'#b79a9c',fn:12,ff:220,mist:0.38,rays:0.9,flies:0,exp:1.0,chop:0.45,mirror:0.85,rain:0},
   rain:{top:'#454f59',hor:'#8a949b',sun:[0.2,0.6,-0.5],sunC:'#b9c4cc',sunI:0.5,hemiS:'#aab7c1',hemiG:'#4c4a44',hemiI:1.35,fog:'#7f898f',fn:6,ff:160,mist:0.3,rays:0,flies:0,exp:1.0,chop:1.5,mirror:0.5,rain:1}
 };
@@ -130,7 +130,7 @@ tMat.onBeforeCompile = sh => {
   sh.fragmentShader = 'varying vec3 vWp;\nuniform sampler2D tMud;\nuniform sampler2D tLit;\n' + sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GLSL_NOISE)
     .replace('#include <color_fragment>', '#include <color_fragment>\n float dn = noise(vWp.xz*1.7)*.55 + noise(vWp.xz*6.3)*.3 + noise(vWp.xz*19.)*.15; diffuseColor.rgb *= .88 + .24*dn;'
       + ' vec3 mdT = texture2D(tMud, vWp.xz/3.2).rgb/vec3(.302,.267,.217), ltT = texture2D(tLit, vWp.xz/2.6).rgb/vec3(.395,.329,.201);'
-      + ' float hm = smoothstep(1.15, 1.55, vWp.y + (dn-.5)*.3), far = 1. - smoothstep(45., 170., length(vViewPosition));'
+      + ' float hm = smoothstep(1.15, 1.55, vWp.y + (dn-.5)*.3), far = 1. - smoothstep(70., 240., length(vViewPosition));'
       + ' diffuseColor.rgb *= mix(vec3(1.), clamp(mix(mdT, ltT, hm), 0., 2.2), .8*far);')
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(.18, .95, smoothstep(.3, 1.3, vWp.y + (dn - .5)*.35));');
 };
@@ -539,7 +539,28 @@ const boat = new THREE.Group();
   // real majhi model: sits on a plank at the stern working the haal
   const mPivot = new THREE.Group(); mPivot.position.set(0, 0.02, 2.5); boat.add(mPivot); boat.userData.majhi = mPivot;
   { const sZ = 2.5, sY = NK.sheerAt(sZ / NK.L) - 0.16; boat.userData.seatY = sY; const pl = new THREE.Mesh(new THREE.BoxGeometry(NK.wAt(sZ / NK.L) * 1.9, 0.05, 0.42), new THREE.MeshStandardMaterial({ color: '#5a4430', roughness: 0.9 })); pl.position.set(0, sY - 0.03, sZ + 0.05); pl.castShadow = pl.receiveShadow = true; boat.add(pl); boat.userData.floorY = NK.keelAt ? NK.keelAt(sZ / NK.L) + 0.12 : 0; }
-  const onMajhi = g => {
+  // Dec 20 (Shawon: "no lip movement"): the Meshy faces have no mouth rig, so each head gets a jaw morph target made here.
+  // The face profile (front-most points near the middle line) gives the nose tip; the mouth is the dip just below it.
+  // Lower-face points in front rotate down and back about a pivot behind the mouth, so the lips part when the morph is driven.
+  window.addJaw = root => { root.traverse(o => { if (!o.isSkinnedMesh || o.geometry.morphAttributes.position) return; const g = o.geometry, P = g.attributes.position; g.computeBoundingBox(); const bb = g.boundingBox, sc = (bb.max.y - bb.min.y) / 1.9;
+      let hb = o.skeleton.bones.findIndex(b => /Head$/.test(b.name)); if (hb < 0) return; const hp = new THREE.Vector3().setFromMatrixPosition(o.skeleton.boneInverses[hb].clone().invert()).applyMatrix4(o.bindMatrixInverse);
+      const bin = 0.005 * sc, prof = new Map(), cx = hp.x; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (Math.abs(x - cx) > 0.025 * sc || y < hp.y - 0.06 * sc || y > hp.y + 0.25 * sc) continue; const k = Math.round(y / bin); if (!(prof.get(k) > z)) prof.set(k, z); }
+      const ks = [...prof.keys()].sort((a, b) => a - b); if (ks.length < 10) return; let nose = ks[0]; for (const k of ks) if (k * bin < hp.y + 0.16 * sc && prof.get(k) > prof.get(nose)) nose = k;
+      let mouth = null; for (const k of ks) { const y = k * bin; if (y > nose * bin - 0.07 * sc && y < nose * bin - 0.035 * sc && prof.get(k) > prof.get(nose) - 0.05 * sc && (mouth == null || prof.get(k) < prof.get(mouth))) mouth = k; } if (mouth == null) return;
+      const my = mouth * bin, fz = prof.get(mouth), py = my + 0.012 * sc, pz = fz - 0.085 * sc, th = 0.17, c = Math.cos(th), sn = Math.sin(th), arr = new Float32Array(P.count * 3);
+      const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (y > my || y < my - 0.09 * sc) continue;
+        const w = ss(my - 0.001 * sc, my - 0.012 * sc, y) * ss(0.075 * sc, 0.035 * sc, Math.abs(x - cx)) * ss(fz - 0.075 * sc, fz - 0.035 * sc, z) * ss(my - 0.09 * sc, my - 0.06 * sc, y); if (w <= 0) continue;
+        const dy = y - py, dz = z - pz; arr[i * 3 + 1] = (dy * c - dz * sn - dy) * w; arr[i * 3 + 2] = (dy * sn + dz * c - dz) * w; }
+      const lip = new Float32Array(P.count); for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); lip[i] = (1 - ss(0, 0.0075 * sc, Math.abs(y - my + 0.002 * sc))) * ss(0.034 * sc, 0.016 * sc, Math.abs(x - cx)) * ss(fz - 0.03 * sc, fz - 0.012 * sc, z); }
+      g.setAttribute('aLip', new THREE.BufferAttribute(lip, 1)); // the lip line darkens as the mouth opens, so the gap reads as a mouth
+      g.morphAttributes.position = [new THREE.BufferAttribute(arr, 3)]; g.morphTargetsRelative = true; o.updateMorphTargets(); o.userData.jawAt = [my, fz]; }); };
+  const lipMat = m => { if (m.userData.lip) return; m.userData.lip = 1; const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev && prev.call(m, sh, r);
+      sh.vertexShader = 'attribute float aLip;\nvarying float vLip;\n' + sh.vertexShader.replace('#include <morphtarget_vertex>', '#include <morphtarget_vertex>\n#ifdef USE_MORPHTARGETS\n vLip = aLip * morphTargetInfluences[0];\n#else\n vLip = 0.;\n#endif');
+      sh.fragmentShader = 'varying float vLip;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= 1. - .88 * clamp(vLip * 1.8, 0., 1.);'); };
+    m.customProgramCacheKey = () => 'lip' + (prev ? prev.toString().length : 0); m.needsUpdate = true; };
+  window.setMouth = (root, k) => root && root.traverse(o => { if (o.morphTargetInfluences && o.morphTargetInfluences.length) { if (o.geometry.attributes.aLip) (Array.isArray(o.material) ? o.material : [o.material]).forEach(lipMat); o.morphTargetInfluences[0] = k; } });
+  const onMajhi = g => { window.addJaw(g.scene);
     const body = g.scene, bb = new THREE.Box3().setFromObject(body), k = 1.72 / (bb.max.y - bb.min.y);
     body.scale.setScalar(k); body.position.y = -bb.min.y * k; body.rotation.y = Math.PI;
     body.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; } });
@@ -591,7 +612,7 @@ const boat = new THREE.Group();
   // the Mission 1 cast (Meshy Pro models made from Shawon's face photos, Humanoid rig, clips Idle_4 / Talk_with_Hands_Open / Walking / Running)
   // window.castClone(name) gives a fresh copy: { g, mix, A: { idle, talk, walking, running }, head, play(name) }
   const castSrc = {};
-  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=63').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=64').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   window.castClone = n => { const src = castSrc[n]; if (!src) return null;
     const g = skClone(src.scene), bn = {};
     g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
@@ -711,6 +732,10 @@ const Sound = {
   bell(k = 1) { if (!this.on) return; this.duck(0.5, 3); const ctx = this.ctx, t = ctx.currentTime; [[392, 1], [784.6, 0.35], [1053, 0.25], [1567, 0.12]].forEach(([f, a]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * (0.995 + Math.random() * 0.01); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05 * a * k, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0003, t + 4.5); o.connect(g).connect(this.master); o.start(t); o.stop(t + 4.6); }); },
   coin(k = 1) { if (!this.on) return; const ctx = this.ctx, t = ctx.currentTime; [2600, 3900, 5200].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f + Math.random() * 200; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03 * k / (i + 1), t + 0.002); g.gain.exponentialRampToValueAtTime(0.0002, t + 0.35); o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.4); }); },
   rustle(pan = 0, k = 1) { if (!this.on) return; const ctx = this.ctx, t = ctx.currentTime; for (let i = 0; i < 3 + Math.floor(Math.random() * 3); i++) { const s = ctx.createBufferSource(); s.buffer = this.white; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400 + Math.random() * 1800; f.Q.value = 0.8; const g = ctx.createGain(), p = ctx.createStereoPanner(), t0 = t + i * (0.08 + Math.random() * 0.12); p.pan.value = Math.max(-1, Math.min(1, pan)); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.05 * k, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18); s.connect(f).connect(g).connect(p).connect(this.master); s.start(t0, Math.random() * 3, 0.2); } },
+  hiss(k = 1) { if (!this.on) return; this.duck(0.4 * k, 1.2); this.burst(this.white, 'bandpass', 2600, 1.1, 0.11 * k, 1.0); this.burst(this.white, 'highpass', 5200, 0.7, 0.05 * k, 0.7, 0.08); }, // crocodile hiss
+  bellow(k = 1) { if (!this.on) return; this.duck(0.55 * k, 2); const ctx = this.ctx, t = ctx.currentTime, o = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(), l = ctx.createBiquadFilter(), g = ctx.createGain(); // a low, throbbing croc growl
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(52, t); o.frequency.linearRampToValueAtTime(39, t + 1.1); m.frequency.value = 11; mg.gain.value = 0.5; l.type = 'lowpass'; l.frequency.value = 210; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.32 * k, t + 0.12); g.gain.setTargetAtTime(0, t + 0.85, 0.22);
+    const am = ctx.createGain(); am.gain.value = 0.5; m.connect(mg).connect(am.gain); o.connect(l).connect(am).connect(g).connect(this.master); o.start(t); m.start(t); o.stop(t + 1.8); m.stop(t + 1.8); this.burst(this.brown, 'lowpass', 140, 0.8, 0.25 * k, 0.9); },
   plop(k = 1) { if (!this.on) return; this.duck(0.35 * k, 0.8); const ctx = this.ctx, o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(260, t + 0.09); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.06 * k, t + 0.005); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14); o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.16); this.splash(0.35 * k); },
   chime() { if (!this.on) return; this.duck(0.6, 3); const ctx = this.ctx, t = ctx.currentTime; [1174.7, 1568, 1760].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(), t0 = t + i * 0.35; o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.025, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 2.8); o.connect(g).connect(this.master); o.start(t0); o.stop(t0 + 3); }); },
   storm(on) { if (!this.ctx) return; const c = this.ctx.currentTime; this.stormOn = on; this.rainSet(); if (this.windBus) this.windBus.gain.setTargetAtTime(on ? 1.0 : 0.15, c, 2); },
@@ -931,8 +956,10 @@ function poseMajhi(dt, t, oar) {
   R.RightArm.getWorldPosition(_c); L2W(0.6, -0.5, 0.4, _e); mP.copy(_c).add(_e.sub(boat.getWorldPosition(_b)));
   ik2(R.RightArm, R.RightForeArm, R.RightHand, mH, mP);
   if (wq) { [R.RightArm, R.RightForeArm, R.RightHand, R.RightShoulder].forEach((b, i) => b.quaternion.slerp(wq[i], ww)); R.RightShoulder.updateMatrixWorld(true); }
-  mL.copy(mH).addScaledVector(mAx.subVectors(mF, mH).normalize(), 0.42);
-  R.LeftArm.getWorldPosition(_c); L2W(-0.3, -0.6, 0.4, _e); mP.copy(_c).add(_e.sub(boat.getWorldPosition(_b)));
+  // Dec 20 (Shawon: the hand looked broken): the haal's loom runs back to the stern post behind him, so the left hand on the loom twisted behind his back.
+  // Now the left hand rests on his left thigh just behind the knee, like a boatman steering one-handed.
+  R.LeftLeg.updateWorldMatrix(true, false); R.LeftLeg.getWorldPosition(mL); R.LeftUpLeg.getWorldPosition(_c); mL.lerp(_c, 0.32); mL.y += 0.07;
+  R.LeftArm.getWorldPosition(_c); L2W(-0.45, -0.6, 0.1, _e); mP.copy(_c).add(_e.sub(boat.getWorldPosition(_b)));
   ik2(R.LeftArm, R.LeftForeArm, R.LeftHand, mL, mP);
 }
 function loop() { stepDt = Math.min(clock.getDelta(), 0.05); for (let i = 0; i < FAST; i++) { noDraw = i < FAST - 1; step(); } }

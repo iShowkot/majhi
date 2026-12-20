@@ -4,7 +4,7 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=63';
+import { createJourney } from './journey.js?v=64';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -227,9 +227,16 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     moor = { P, side, gx: q.x, gz: q.z, x: p.x, z: p.z, psi: Math.atan2(-f.x, -f.z), fx: f.x / f.length(), fz: f.z / f.length(), px: null, pz: null, t: 0, tied: false, done, release: false, rt: 0 }; }
   // approach: the majhi rows in himself (real strokes, real steering) toward a point off the jetty; dock: the last few metres
   // the boat is eased alongside and turned parallel, as if pulled in on the rope
+  function routeHeading(B) { if (fieldFor !== BAZAR) buildField(BAZAR); const x0 = B.x + OX, z0 = B.z + OZ; let best = null, bv = fieldAt(x0, z0) ?? 1e9;
+    for (let a = 0; a < 32; a++) { const t = a / 32 * Math.PI * 2, x = x0 + Math.sin(t) * 14, z = z0 + Math.cos(t) * 14; if (!wet(x, z)) continue; const v = fieldAt(x, z); if (v != null && v < bv) { bv = v; best = t; } }
+    return best == null ? B.psi : Math.atan2(Math.sin(best), Math.cos(best)) + Math.PI; }
   function stepMoor(dt, B) { const M = moor; M.t += dt; M.phase = M.phase || 'approach';
     if (M.fi != null && M.fi < 1) { M.fi += dt / 0.9; ui.black && ui.black(1 - M.fi); }
-    if (M.release) { M.rt += dt; const sp = Math.min(1.7, M.rt * 0.7), vx = M.fx * sp, vz = M.fz * sp; M.px += vx * dt; M.pz += vz * dt; B.x = M.px; B.z = M.pz; B.vx = vx; B.vz = vz; if (M.rt > 3 && !scn) moor = null; return; }
+    if (M.release) { M.rt += dt;
+      if (M.rpsi == null) M.rpsi = M.fromPickup ? routeHeading(B) : B.psi; // Dec 20: push off, then swing the bow round to face down the mission route
+      const k = Math.min(1, M.rt / 4.5), kk = k * k * (3 - 2 * k); if (M.psiR == null) M.psiR = B.psi; let da = M.rpsi - M.psiR; da = Math.atan2(Math.sin(da), Math.cos(da)); B.psi = M.psiR + da * kk; B.r = 0;
+      const fx = -Math.sin(B.psi), fz = -Math.cos(B.psi), sp = Math.min(1.7, M.rt * 0.7), w = Math.min(1, M.rt / 3), vx = (M.fx * (1 - w) + fx * w) * sp, vz = (M.fz * (1 - w) + fz * w) * sp;
+      M.px += vx * dt; M.pz += vz * dt; B.x = M.px; B.z = M.pz; B.vx = vx; B.vz = vz; if (M.rt > 4.6 && !scn) moor = null; return; }
     const dx = M.x - B.x, dz = M.z - B.z, dist = Math.hypot(dx, dz), spd = Math.hypot(B.vx, B.vz);
     if (M.phase === 'approach') { // a soft cut: the screen dips to black while the boat coasts, and the scene opens on the boat drifting the last metres alongside
       M.ft = (M.ft || 0) + dt; ui.black && ui.black(M.ft / 0.6); B.vx *= Math.exp(-dt * 1.5); B.vz *= Math.exp(-dt * 1.5);
@@ -245,13 +252,21 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   // ---------- in-game scenes: shots with a camera move, a spoken line (subtitle + optional voice file) and actions ----------
   let scn = null, camOut = null, loadedN = 0;
   const voices = {};
-  function voice(id) { if (sfx.on === false || typeof Audio === 'undefined') return; try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; a.currentTime = 0; a.volume = 0.95; a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
+  // lip movement: the voice runs through an analyser; its loudness opens the speaker's jaw morph (window.addJaw in main.js)
+  let curVoice = null, speakR = null, mouthK = 0; const tbuf = new Float32Array(256);
+  function tapVoice(a) { if (a.an || !sfx.ctx) return; try { const src = sfx.ctx.createMediaElementSource(a), an = sfx.ctx.createAnalyser(); an.fftSize = 256; src.connect(an); an.connect(sfx.ctx.destination); a.an = an; } catch (e) { a.an = null; } }
+  function mouthLevel(t) { const a = curVoice; if (a && !a.paused && !a.ended && a.an) { a.an.getFloatTimeDomainData(tbuf); let r = 0; for (let i = 0; i < tbuf.length; i++) r += tbuf[i] * tbuf[i]; return Math.min(1, Math.max(0, (Math.sqrt(r / tbuf.length) - 0.012) * 7)); }
+    if (scn && scn.shots[scn.i] && scn.shots[scn.i].line && (!a || a.paused || a.ended || !a.an) && scn.t < (scn.shots[scn.i].dur - 0.5)) { const v = Math.sin(t * 15.7) * Math.sin(t * 6.1 + 1) ; return Math.max(0, v) * 0.8; } return 0; } // no sound: a plain talking flap
+  function speakRoot(f) { return f === 'majhi' ? boat.userData.majhi : f && f.userData && f.userData.real ? f.userData.real.g : null; }
+  function mouthTick(dt) { const k = speakR ? mouthLevel(performance.now() / 1000) : 0; mouthK += (k - mouthK) * Math.min(1, dt * 22); const r = speakRoot(speakR); r && window.setMouth && window.setMouth(r, mouthK); }
+  function setSpeaker(f) { if (speakR && speakR !== f) { const r = speakRoot(speakR); r && window.setMouth && window.setMouth(r, 0); } speakR = f; mouthK = 0; }
+  function voice(id) { if (sfx.on === false || typeof Audio === 'undefined') return; try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; tapVoice(a); curVoice = a; a.currentTime = 0; a.volume = 0.95; a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
   const preloadVoices = ids => typeof Audio !== 'undefined' && ids.forEach(id => { if (!voices[id]) { const a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); a.addEventListener('canplaythrough', () => { a.ok = true; }); } });
   const voiceDbg = () => { const v = Object.values(voices); return v.length ? ' · voices ' + v.filter(a => a.ok).length + '/' + v.length + (v.some(a => a.bad) ? ' (missing ' + v.filter(a => a.bad).length + ')' : '') : ''; };
   window._scnNext = () => { if (scn) scn.t = 1e3; }; // test helper: jump to the next shot
   window._dakaitNow = () => journey && journey._catchNow && (lastB ? journey._catchNow() : 0); let lastB = null;
   function runScene(shots, frame, fin) { scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); nextShot(); }
-  function endScene() { glowWant = 1; if (!scn) return; const f = scn.fin; scn = null; camOut = null; ui.cine(false); ui.subtitle(null); f && f(); }
+  function endScene() { glowWant = 1; setSpeaker(null); if (!scn) return; const f = scn.fin; scn = null; camOut = null; ui.cine(false); ui.subtitle(null); f && f(); }
   function nextShot() { const pv = scn.shots[scn.i]; pv && pv.end && pv.end(); scn.i++; scn.t = 0; if (scn.i >= scn.shots.length) return endScene(); const sh = scn.shots[scn.i];
     if (sh.line) { ui.subtitle(sh.line[2], sh.line[3], sh.line[1]); voice(sh.line[0]); if (/^(j2|b1)$/.test(sh.line[0])) window.majhiWave && window.majhiWave(); } else ui.subtitle(null); sh.start && sh.start(); scn.cut = true; }
   const _p = new V3(), _q = new V3();
@@ -269,8 +284,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const majhiCam = (dist, side, toward) => () => { const fw = new V3(0, 0, -1).transformDirection(boat.matrixWorld); fw.y = 0; fw.normalize();
     const pp = new V3(fw.z, 0, -fw.x), w = toward ? toward() : null, sg = w && pp.dot(w.sub(boat.position)) < 0 ? -1 : 1;
     return majhiHead().addScaledVector(fw, dist).addScaledVector(pp, side * sg).add(_q.set(0, 0.02, 0)); };
-  const faceShot = (f, line, dur, act) => ({ dur, line, cam: [faceCam(f, 1.35), faceCam(f, 1.0, 0.22)], at: [headOf(f)], start: () => { talkStart(f); glowWant = 0.3; }, act: (u, dt, t) => { talk(f, u, t, true); act && act(u, dt, t); }, end: () => { rest(f); glowWant = 1; } });
-  const majhiShot = (line, dur, toward) => ({ dur, line, cam: [majhiCam(1.0, 1.05, toward), majhiCam(0.8, 0.85, toward)], at: [majhiHead] });
+  const faceShot = (f, line, dur, act) => ({ dur, line, cam: [faceCam(f, 1.35), faceCam(f, 1.0, 0.22)], at: [headOf(f)], start: () => { talkStart(f); glowWant = 0.3; setSpeaker(f); }, act: (u, dt, t) => { talk(f, u, t, true); act && act(u, dt, t); }, end: () => { rest(f); glowWant = 1; setSpeaker(null); } });
+  const majhiShot = (line, dur, toward) => ({ dur, line, cam: [majhiCam(1.0, 1.05, toward), majhiCam(0.8, 0.85, toward)], at: [majhiHead], start: () => setSpeaker(line ? 'majhi' : null), end: () => setSpeaker(null) });
   function faceBoat(fs, grp) { const b = grp.worldToLocal(boat.position.clone()); for (const f of fs) if (f.userData.real) f.rotation.y = Math.atan2(b.x - f.position.x, b.z - f.position.z); }
   function talkStart(f) { const R = f.userData.real; R && R.play('talk'); }
   const majhiAt = () => boat.localToWorld(_p.set(0, 1.3, 2.5)).clone();
@@ -299,9 +314,9 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       faceShot(sard, JETTY_LINES[6], 5.2),
       majhiShot(JETTY_LINES[7], 2.6, headOf(sard)),
       { dur: 6.8, cam: [[s * 7.5, 3.0, -len - 3.5], [s * 6.5, 2.8, -len - 2.5]], at: [[s * 0.9, 1.2, -3.1]], start: () => loadPots(), act: (u, dt) => stepPots(dt) },
-      { dur: 6.0, cam: [[s * 3.6, 3.0, -1.2], [s * 3.1, 3.7, 0.2]], at: [[s * 1.6, 0.9, -len - 3], [s * 1.6, 0.6, -len - 15]], start: () => { finishLoad(); const el = P.crew2.userData; el.armL.rotation.z = 2.6; el.armR.rotation.z = -2.6; if (moor) moor.release = true; sfx.scene && sfx.scene('relief'); } }
+      { dur: 6.0, cam: [[s * 3.6, 3.0, -1.2], [s * 3.1, 3.7, 0.2]], at: [[s * 1.6, 0.9, -len - 3], [s * 1.6, 0.6, -len - 15]], start: () => { finishLoad(); const el = P.crew2.userData; el.armL.rotation.z = 2.6; el.armR.rotation.z = -2.6; if (moor) { moor.release = true; moor.fromPickup = true; } sfx.scene && sfx.scene('relief'); } }
     ];
-    runScene(shots, P.j.g, () => { finishLoad(); rest(sard); if (moor && !moor.release) moor.release = true; S.jump = 0; setStage('carry'); });
+    runScene(shots, P.j.g, () => { finishLoad(); rest(sard); if (moor && !moor.release) { moor.release = true; moor.fromPickup = true; } S.jump = 0; setStage('carry'); });
   }
   function startBazarScene(B) { const P = bazarProps; if (!P) return finishMission();
     S.stage = 'arrive'; save(); loadedN = S.pots; showPots(); preloadVoices(['b1', 'b2', 'b2x', 'b3', 'b3x', 'b4']);
@@ -321,7 +336,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     preloadVoices(DAKAIT_LINES.map(l => l[0])); lineQ = []; lineT = 0; ui.subtitle(null);
     const [monir, , pc] = p.men, side = -1, mj = boat.userData.majhi;
     const glue = () => { // keep their boat tied alongside, bow to bow, and hold ours still
-      boat.updateMatrixWorld(true); const fw = new V3(0, 0, -1).transformDirection(boat.matrixWorld), w = boat.localToWorld(new V3(side * 2.4, 0, -0.6));
+      boat.updateMatrixWorld(true); const fw = new V3(0, 0, -1).transformDirection(boat.matrixWorld), w = boat.localToWorld(new V3(side * 2.75, 0, -0.6));
       p.g.position.x = w.x; p.g.position.z = w.z; p.g.rotation.y = Math.atan2(-fw.x, -fw.z); B.vx *= 0.85; B.vz *= 0.85; B.r = (B.r || 0) * 0.85; p.g.updateMatrixWorld(true); };
     const faceMajhi = f => { const h = p.g.worldToLocal(majhiHead()); f.rotation.y = Math.atan2(h.x - f.position.x, h.z - f.position.z); };
     glue(); p.light.intensity = 7; sfx.scene && sfx.scene('danger'); sfx.bump && sfx.bump(0.9);
@@ -366,7 +381,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   }
   function loseHoney(n, line, crack) { const k = Math.min(n, S.pots); if (k <= 0) return; S.pots -= k; S.cracked += k; save(); showPots(); ui.subtitle(line[0], line[1], 'Majhi'); lineQ = []; lineT = 3.5; }
   function update(dt, B, spd, env = { tide: 0, t: performance.now() / 1000 }) {
-    castTick(dt); lastB = B;
+    castTick(dt); lastB = B; mouthTick(dt);
     lights(dt, env, camera);
     if (S.stage === 'idle' || S.stage === 'done') { ui.subtitle(null); ui.objective(null); return; }
     S.t += dt; crackCool -= dt;
@@ -414,7 +429,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function testJump(name) {
     if (name === 'jetty') { if (fieldFor !== PICKUP) buildField(PICKUP); return pointAt(14, { stage: 'pickup', pots: POTS, cracked: 0, t: 0, cut: 1 }, true); } // lands beside the jetty and plays the opening
     buildField(BAZAR); const want = JUMPS[name], beats = {};
-    if (want < 1700) { beats.shrine = 2; beats.bb1 = 1; } if (want < 1600) beats.hail1 = 1; if (want < 1480) beats.drift = 1; if (want < 155) beats.bb2 = 1; if (want < 1230) beats.tiger = 3; if (want < 560) beats.pir = 2; if (want < 980) { beats.storm = 2; beats.blow = 1; } if (want < 860) beats.croc = 2; if (want < 400) beats.hail3 = 1;
+    if (want < 1700) { beats.shrine = 2; beats.bb1 = 1; } if (want < 1600) beats.hail1 = 1; if (want < 1480) beats.drift = 1; if (want < 155) beats.bb2 = 1; if (want < 1230) beats.tiger = 3; if (want < 560) beats.pir = 2; if (want < 980) { beats.storm = 2; beats.blow = 1; } if (want < 860) beats.croc = 2; if (want < 760) beats.pool = 2; if (want < 400) beats.hail3 = 1;
     return pointAt(want, { stage: 'carry', pots: POTS, cracked: 0, t: 0, beats });
   }
   function pointAt(want, st, toPickup) { // walk downhill on the current field from the far end until the distance mark
