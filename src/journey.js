@@ -1,5 +1,5 @@
-import { makeHurricane } from './lantern.js?v=77';
-import { makeFire } from './fire.js?v=77';
+import { makeHurricane } from './lantern.js?v=78';
+import { makeFire } from './fire.js?v=78';
 // Mission 1 journey beats between the mawali jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -170,7 +170,14 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     const lampM = new THREE.MeshBasicMaterial({ color: '#ffd890', transparent: true, opacity: 0, toneMapped: false }); const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), lampM); lamp.position.set(0.28, 1.52, -0.36); g.add(lamp);
     const lampGlow = glowSprite(1.6, 0, '#ffcf80'); lampGlow.position.copy(lamp.position); g.add(lampGlow);
     const aura = glowSprite(7, 0, '#ffe2ad'); aura.position.y = 0.95; g.add(aura);
-    g.traverse(o => o.userData.noGround = true); scene.add(g); return { g, mats, lampM, lampGlow, aura, arm, op: 0 }; }
+    // Dec 20: the Meshy Bonbibi (made from her face photo, Humanoid rig) replaces the lathe figure once loaded; she keeps the soft glow, the lamp and the aura
+    const R = window.castClone && window.castClone('bonbibi');
+    if (R) { for (const c of [...g.children]) if (c !== lamp && c !== lampGlow && c !== aura) c.visible = false;
+      R.g.rotation.y = Math.PI; g.add(R.g); R.play(R.A.walking ? 'walking' : 'idle', 0); if (R.A.walking) R.A.walking.timeScale = 0.7; // a slow, unhurried walk
+      R.g.traverse(o => { if (o.isMesh) { const m = o.material; m.transparent = true; m.opacity = 0; m.fog = false; m.emissive = new THREE.Color('#ffd9a0'); m.emissiveMap = m.map; m.emissiveIntensity = 0.5; m.needsUpdate = true; mats.push(m); o.castShadow = false; } });
+      let hand = null; R.g.traverse(o => { if (!hand && o.isBone && /RightHand$/.test(o.name)) hand = o; });
+      if (hand) { g.updateMatrixWorld(true); const hp = g.worldToLocal(hand.getWorldPosition(new THREE.Vector3())); lamp.position.set(hp.x, hp.y - 0.12, hp.z); lampGlow.position.copy(lamp.position); hand.attach(lamp); hand.attach(lampGlow); } }
+    g.traverse(o => o.userData.noGround = true); scene.add(g); return { g, mats, lampM, lampGlow, aura, arm, R, op: 0 }; }
   function setBonbibi(Bb, o, t) { Bb.op = o; for (const m of Bb.mats) m.opacity = o; Bb.lampM.opacity = o; Bb.lampGlow.material.opacity = o * (0.85 + 0.15 * Math.sin(t * 9)); Bb.aura.material.opacity = o * (Bb.auraK || 0.45); Bb.g.visible = o > 0.005; }
   function makeShrine(dNow) { const d0 = dNow - 50, p = at(d0); let [x, z] = L(p[0], p[1]); if (!inTile(x, z)) return null; // always ahead of the boat, in view
     const [nx, nz] = bankN(x, z); for (let k = 0; k < 80 && bankD(x, z) < 0.3; k++) { x += nx * 0.5; z += nz * 0.5; } x += nx * 1.2; z += nz * 1.2; // on the open mud at the forest edge, where it can be seen
@@ -205,7 +212,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     if (B_.shrine !== 2 && !shrine && d < T_SHRINE + 40 && d > T_SHRINE - 150) shrine = makeShrine(d);
     if (shrine) { shrine.dg.material.opacity = 0.8 + 0.15 * Math.sin(env.t * 11) * Math.sin(env.t * 4.3); if (d < T_SHRINE - 120 && B_.shrine !== 2) { B_.shrine = 2; save(); } }
     if ((glT -= dt) < 0) { glT = 0.7; for (const G of glimpses) if (!gl && !B_[G.key] && d < G.at && d > G.at - 70) { const g_ = makeGlimpse(d, G.side) || makeGlimpse(d, -G.side); if (g_) { gl = g_; B_[G.key] = 1; save(); } } }
-    if (!gl) return; const Bb = gl.Bb, bp = Bb.g.position, t = env.t; gl.t += dt; const dd = Math.hypot(bp.x - B.x, bp.z - B.z);
+    if (!gl) return; const Bb = gl.Bb, bp = Bb.g.position, t = env.t; gl.t += dt; if (Bb.R) Bb.R.mix.update(dt); const dd = Math.hypot(bp.x - B.x, bp.z - B.z);
     if (gl.mode === 'appear') { setBonbibi(Bb, Math.min(0.9, Bb.op + dt * 0.3), t); if (dd < 26 || gl.t > 18) gl.mode = 'fade'; }
     else { setBonbibi(Bb, Math.max(0, Bb.op - dt * 0.45), t); if (Bb.op <= 0) { scene.remove(Bb.g); gl = null; return; } }
     const tgt = gl.path[Math.min(gl.path.length - 1, gl.pi + 1)], dx = tgt[0] - bp.x, dz = tgt[1] - bp.z, l = Math.hypot(dx, dz);
