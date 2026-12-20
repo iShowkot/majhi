@@ -4,14 +4,19 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=62';
+import { createJourney } from './journey.js?v=63';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
   ['j1', 'Mawali', 'কি মাঝি, কি খবর?', 'Hey majhi, what’s the news?'],
   ['j2', 'Majhi', 'ভালোই তো!', 'All good!'],
   ['j3', 'Mawali', 'কি মিয়া, পারবা তো মধু পৌঁছায় দিতে?', 'So, can you get the honey there?'],
-  ['j4', 'Majhi', 'হ হ, পারবো না কেন!', 'Sure, why wouldn’t I!']
+  ['j4', 'Majhi', 'হ হ, পারবো না কেন!', 'Sure, why wouldn’t I!'],
+  // Shawon (Dec 20): the mawali warn the majhi about dakait, kumir and tiger; on seeing dakait: lantern off, run on the engine
+  ['j5', 'Mawali', 'পাড় ঘেঁইষা যাইও না, বাঘ আছে।', 'Don’t hug the bank. There are tigers.'],
+  ['j6', 'Mawali', 'পানিতে হাত দিও না। কুমির।', 'Keep your hands out of the water. Crocs.'],
+  ['j7', 'Mawali', 'ডাকাত দেখলে হারিকেন নিভায় দিবা, ইঞ্জিন চালায় পালাইবা।', 'See dakaits? Put out the lantern and run on the engine.'],
+  ['j8', 'Majhi', 'আচ্ছা, মনে থাকবো।', 'Alright. I’ll remember.']
 ];
 const BAZAR_LINES = {
   b1: ['b1', 'Bepari', 'আইছো মাঝি? পথে কোনো ঝামেলা হয় নাই তো?', 'You made it, majhi? No trouble on the way?'],
@@ -21,6 +26,15 @@ const BAZAR_LINES = {
   b3x: ['b3x', 'Bepari', 'মাত্র এই কয়ডা? যাক, জান তো বাঁচছে। লও, তোমার পাওনা।', 'Only these few? Well, you came back alive. Here, your due.'],
   b4: ['b4', 'Majhi', 'বনবিবির দয়া।', 'Bonbibi’s mercy.']
 };
+// caught by the dakaits (Shawon, Dec 20): Monir Dakait threatens, his man hits the majhi, they take the honey
+const DAKAIT_LINES = [
+  ['d1', 'Monir Dakait', 'থাম! নড়বি না!', 'Stop! Don’t move!'],
+  ['d2', 'Monir Dakait', 'নৌকায় কী? মধু? সব দে।', 'What’s in the boat? Honey? Hand it all over.'],
+  ['d3', 'Majhi', 'ভাই, এইটা মৌয়ালগো মধু, আমার না…', 'Brother, it’s the mawali’s honey, not mine…'],
+  ['d4', 'Dakat', 'চুপ! বেশি কথা কইস না।', 'Shut up! No back talk.'],
+  ['d5', 'Monir Dakait', 'মনির ডাকাইতের গাঙে মুখ খুলিস না। নিয়া ল সব।', 'Nobody talks back on Monir Dakait’s river. Take it all.'],
+  ['d6', 'Monir Dakait', 'জান নিয়া ফির, এইটাই বেশি।', 'Go home with your life. That’s plenty.']
+];
 const MOOR_R = 26; // inside this radius of the jetty or the ghat the boat glides in and is tied up by itself
 const LINES = {
   call: [['মাঝি ভাই! এদিকে!', 'Majhi bhai! Over here!']],
@@ -100,11 +114,14 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     return litLantern(parent, x + 0.42, h - 0.68, z, 2.2, streak); }
   function flame(parent, x, y, z, s = 1) { const f = new THREE.Mesh(flameGeo, flameMat); f.position.set(x, y, z); f.scale.setScalar(s); parent.add(f); flick.push({ f, s, ph: Math.random() * 50 }); glow(parent, x, y + 0.06 * s, z, 0.9 * s, 0.9); return f; }
   const warmLight = (pos, i, d) => { const l = new THREE.PointLight('#ffa350', i, d, 1.5); l.position.copy(pos); scene.add(l); flick.push({ l, base: i, ph: Math.random() * 50 }); return l; };
-  function lights(dt, env, cam) { // flicker + aim the water streaks at the camera
+  let glowK = 1, glowWant = 1; // halos dim during face close-ups so the faces don't wash out
+  const faceL = new THREE.PointLight(0xffc890, 0, 3.2, 1.6); scene.add(faceL); // soft lantern-warm key on faces in close-ups
+  function lights(dt, env, cam) { glowK += (glowWant - glowK) * Math.min(1, dt * 4);
+    if (cam) { faceL.intensity = Math.max(0, (1 - glowK) / 0.7) * 2.2; faceL.position.copy(cam.position); faceL.position.y += 0.35; } // flicker + aim the water streaks at the camera
     const t = performance.now() / 1000;
     for (const F of flick) { const n = 0.82 + 0.1 * Math.sin(t * 9 + F.ph) + 0.08 * Math.sin(t * 23.7 + F.ph * 2);
       if (F.l) F.l.intensity = F.base * n; if (F.f) { F.f.scale.set(F.s * (0.9 + 0.15 * n), F.s * (0.7 + 0.5 * n), F.s * (0.9 + 0.15 * n)); } }
-    for (const G of glows) { const n = 0.9 + 0.06 * Math.sin(t * 7 + G.ph) + 0.04 * Math.sin(t * 19 + G.ph); G.s.material.opacity = G.k * n;
+    for (const G of glows) { const n = 0.9 + 0.06 * Math.sin(t * 7 + G.ph) + 0.04 * Math.sin(t * 19 + G.ph); G.s.material.opacity = G.k * n * glowK;
       if (G.st && cam) { const dx = cam.position.x - G.w.x, dz = cam.position.z - G.w.z, dd = Math.hypot(dx, dz); G.st.rotation.y = Math.atan2(dx, dz);
         const L = Math.min(28, 3 + dd * 0.45), h = G.w.y - (env ? env.tide : 0); G.st.scale.set(0.5 + h * 0.25, 1, L); G.st.position.y = (env ? env.tide : 0) + 0.04; G.st.material.opacity = G.k * n * 0.85; } } }
   // a bamboo jetty from the bank out over the water at map point (mx,mz), pointing toward the water
@@ -118,16 +135,24 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   }
   const local = (mx, mz) => { const [x, z] = L(mx, mz); return Math.abs(x) < 496 && Math.abs(z) < 496; };
   let pickupProps = null, bazarProps = null, light = null;
+  // stand-in figures are swapped for the real cast models (main.js window.castClone) as soon as those are parsed
+  const castWant = [], castLive = [];
+  function castTick(dt) {
+    for (let i = castWant.length - 1; i >= 0 && window.castClone; i--) { const [f, n] = castWant[i], R = window.castClone(n); if (!R) continue;
+      for (const c of f.children) c.visible = false; f.add(R.g); f.userData.real = R; castLive.push(R); castWant.splice(i, 1); }
+    for (const R of castLive) R.mix.update(dt); }
+  window.missionCast = (f, n) => castWant.push([f, n]);
   if (local(...PICKUP)) { // the mawali waiting at the khal mouth with their pots and lanterns
     const j = jettyAt(...PICKUP, 5); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, -3.2);
     const sardar = figure('#3f6b45', '#e8e0cc', '#c0392b'), crew1 = figure('#6b4a2e', '#d9772f', null, 0.95), crew2 = figure('#6e2f34', '#7a4e33', '#c56a6a');
     sardar.position.set(0, 0, -1.2); crew1.position.set(-0.5, 0, 0.2); crew2.position.set(0.5, 0, 0.3); g.add(sardar, crew1, crew2);
     litLantern(g, 0.32, 1.05, -1.1, 1.4); // the sardar's lantern at his feet
     lampPole(j.g, 0.78, -5.2, 3.0); lampPole(j.g, -0.78, -1.6, 2.7); // hanging lanterns at the jetty tip and middle
-    { const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.75, 5), bamboo); tb.position.set(-0.36, 1.45, 0.25); tb.rotation.z = 0.35; g.add(tb); const rag = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), clayDark); rag.position.set(-0.49, 1.8, 0.25); g.add(rag); flame(g, -0.49, 1.83, 0.25, 2.2); crew1.userData.armR.rotation.z = -0.9; } // a mashal held up by a crewman
+    { const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 2.1, 5), bamboo); tb.position.set(-1.05, 1.0, 0.8); tb.rotation.z = 0.08; g.add(tb); const rag = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), clayDark); rag.position.set(-1.13, 2.05, 0.8); g.add(rag); flame(g, -1.13, 2.08, 0.8, 2.2); } // a mashal planted in the deck behind the crew
     { const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.2, 10, 1, true), clay); ch.position.set(0, 1.1, 0.9); j.g.add(ch); flame(j.g, -0.05, 1.12, 0.9, 2.6); flame(j.g, 0.07, 1.12, 0.85, 1.8); } // a cooking fire in a clay chula at the bank end
     const stack = new THREE.Group(); for (let k = 0; k < POTS; k++) { const p = makePot(); p.position.set((k % 3 - 1) * 0.36, 0, 0.9 + Math.floor(k / 3) * 0.36); stack.add(p); } g.add(stack);
     pickupProps = { j, g, sardar, crew1, crew2, stack, len: 5 };
+    castWant.push([sardar, 'sardar'], [crew1, 'crew1'], [crew2, 'crew2']);
     j.g.updateMatrixWorld(true);
     light = warmLight(j.g.localToWorld(new THREE.Vector3(0.5, 2.6, -4.6)), 7, 30); // the tip lantern lights the water where the boat comes in
     warmLight(j.g.localToWorld(new THREE.Vector3(-0.3, 2.0, 0.3)), 5, 22); // torch + fire light the people
@@ -223,9 +248,11 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function voice(id) { if (sfx.on === false || typeof Audio === 'undefined') return; try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; a.currentTime = 0; a.volume = 0.95; a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
   const preloadVoices = ids => typeof Audio !== 'undefined' && ids.forEach(id => { if (!voices[id]) { const a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); a.addEventListener('canplaythrough', () => { a.ok = true; }); } });
   const voiceDbg = () => { const v = Object.values(voices); return v.length ? ' · voices ' + v.filter(a => a.ok).length + '/' + v.length + (v.some(a => a.bad) ? ' (missing ' + v.filter(a => a.bad).length + ')' : '') : ''; };
+  window._scnNext = () => { if (scn) scn.t = 1e3; }; // test helper: jump to the next shot
+  window._dakaitNow = () => journey && journey._catchNow && (lastB ? journey._catchNow() : 0); let lastB = null;
   function runScene(shots, frame, fin) { scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); nextShot(); }
-  function endScene() { if (!scn) return; const f = scn.fin; scn = null; camOut = null; ui.cine(false); ui.subtitle(null); f && f(); }
-  function nextShot() { scn.i++; scn.t = 0; if (scn.i >= scn.shots.length) return endScene(); const sh = scn.shots[scn.i];
+  function endScene() { glowWant = 1; if (!scn) return; const f = scn.fin; scn = null; camOut = null; ui.cine(false); ui.subtitle(null); f && f(); }
+  function nextShot() { const pv = scn.shots[scn.i]; pv && pv.end && pv.end(); scn.i++; scn.t = 0; if (scn.i >= scn.shots.length) return endScene(); const sh = scn.shots[scn.i];
     if (sh.line) { ui.subtitle(sh.line[2], sh.line[3], sh.line[1]); voice(sh.line[0]); if (/^(j2|b1)$/.test(sh.line[0])) window.majhiWave && window.majhiWave(); } else ui.subtitle(null); sh.start && sh.start(); scn.cut = true; }
   const _p = new V3(), _q = new V3();
   function spot(spec, fr, out) { if (typeof spec === 'function') return out.copy(spec()); return fr.localToWorld(out.set(spec[0], spec[1], spec[2])); }
@@ -233,10 +260,22 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const a0 = spot(sh.cam[0], fr, new V3()), a1 = spot(sh.cam[1] || sh.cam[0], fr, new V3()), b0 = spot(sh.at[0], fr, new V3()), b1 = spot(sh.at[1] || sh.at[0], fr, new V3());
     camOut = { p: a0.lerp(a1, e), t: b0.lerp(b1, e), cut: !!scn.cut }; scn.cut = false;
     sh.act && sh.act(u, dt, scn.t); if (scn.t >= sh.dur && scn) nextShot(); }
-  const headOf = f => () => f.localToWorld(_q.set(0, 1.6, 0)).clone();
+  const headOf = f => () => f.userData.real ? f.userData.real.head.getWorldPosition(new V3()).add(_q.set(0, 0.06, 0)) : f.localToWorld(_q.set(0, 1.6, 0)).clone();
+  // close-ups (Shawon, Dec 20: every face must be seen closely while they talk): camera in front of the speaker's face, a slow push in
+  const faceCam = (f, dist, side = 0.3) => () => { const h = headOf(f)(), fw = new V3(0, 0, 1).applyQuaternion(f.getWorldQuaternion(new THREE.Quaternion())); fw.y = 0; fw.normalize();
+    return h.addScaledVector(fw, dist).add(new V3(fw.z, 0, -fw.x).multiplyScalar(side)).add(_q.set(0, -0.04, 0)); };
+  const majhiHead = () => { const r = boat.userData.rig; return r && r.Head ? r.Head.getWorldPosition(new V3()).add(_q.set(0, 0.05, 0)) : majhiAt(); };
+  // the majhi sits at the stern facing the bow: film him from the front quarter on the side of whoever he answers (the chhoi stays out of frame)
+  const majhiCam = (dist, side, toward) => () => { const fw = new V3(0, 0, -1).transformDirection(boat.matrixWorld); fw.y = 0; fw.normalize();
+    const pp = new V3(fw.z, 0, -fw.x), w = toward ? toward() : null, sg = w && pp.dot(w.sub(boat.position)) < 0 ? -1 : 1;
+    return majhiHead().addScaledVector(fw, dist).addScaledVector(pp, side * sg).add(_q.set(0, 0.02, 0)); };
+  const faceShot = (f, line, dur, act) => ({ dur, line, cam: [faceCam(f, 1.35), faceCam(f, 1.0, 0.22)], at: [headOf(f)], start: () => { talkStart(f); glowWant = 0.3; }, act: (u, dt, t) => { talk(f, u, t, true); act && act(u, dt, t); }, end: () => { rest(f); glowWant = 1; } });
+  const majhiShot = (line, dur, toward) => ({ dur, line, cam: [majhiCam(1.0, 1.05, toward), majhiCam(0.8, 0.85, toward)], at: [majhiHead] });
+  function faceBoat(fs, grp) { const b = grp.worldToLocal(boat.position.clone()); for (const f of fs) if (f.userData.real) f.rotation.y = Math.atan2(b.x - f.position.x, b.z - f.position.z); }
+  function talkStart(f) { const R = f.userData.real; R && R.play('talk'); }
   const majhiAt = () => boat.localToWorld(_p.set(0, 1.3, 2.5)).clone();
-  function talk(f, u, t, big) { const ud = f.userData; ud.head.rotation.x = Math.sin(t * 8) * 0.07; if (big) { ud.armR.rotation.z = -0.25 - Math.max(0, Math.sin(t * 2.2)) * 0.9; ud.armR.rotation.x = -0.3; } }
-  function rest(f) { const ud = f.userData; ud.head.rotation.x = 0; ud.armR.rotation.x = 0; ud.armR.rotation.z = -0.25; }
+  function talk(f, u, t, big) { const ud = f.userData; if (ud.real) { ud.real.play('talk'); return; } if (!ud.head) return; ud.head.rotation.x = Math.sin(t * 8) * 0.07; if (big) { ud.armR.rotation.z = -0.25 - Math.max(0, Math.sin(t * 2.2)) * 0.9; ud.armR.rotation.x = -0.3; } }
+  function rest(f) { const ud = f.userData; if (ud.real) ud.real.play('idle', 0.6); if (!ud.head) return; ud.head.rotation.x = 0; ud.armR.rotation.x = 0; ud.armR.rotation.z = -0.25; }
   // the pots pass from the jetty into the boat, one by one, in little arcs
   const flying = [];
   function loadPots() { const st = pickupProps.stack; loadedN = 0; showPots(); for (let k = 0; k < POTS; k++) { const src = st.children[k]; flying.push({ k, src, t: -k * 0.85, pot: null }); } }
@@ -250,11 +289,15 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     setStage('cutscene'); lineQ = []; lineT = 0; preloadVoices(JETTY_LINES.map(l => l[0]));
     const P = pickupProps, s = moor ? moor.side : 1, len = P.len, sard = P.sardar;
     const shots = [
-      { dur: 5.5, cam: [[s * 13, 3.6, -len - 14], [s * 8.5, 2.7, -len - 9]], at: [[0, 1.9, -3.6]], start: () => sfx.scene && sfx.scene('calm') },
-      { dur: 3.6, line: JETTY_LINES[0], cam: [[s * 4.3, 2.45, -len + 3.8], [s * 4.0, 2.4, -len + 3.3]], at: [headOf(sard)], act: (u, dt, t) => talk(sard, u, t, true) },
-      { dur: 2.8, line: JETTY_LINES[1], cam: [[s * 3.9, 2.1, -len + 1.0], [s * 3.7, 2.1, -len + 1.4]], at: [majhiAt], start: () => rest(sard) },
-      { dur: 4.4, line: JETTY_LINES[2], cam: [[s * 5.2, 1.9, -5.9], [s * 4.5, 1.95, -5.5]], at: [headOf(sard)], act: (u, dt, t) => talk(sard, u, t, true) },
-      { dur: 3.0, line: JETTY_LINES[3], cam: [[-s * 1.4, 4.2, -8.0], [-s * 1.2, 4.0, -7.6]], at: [majhiAt], start: () => rest(sard) },
+      { dur: 5.5, cam: [[s * 13, 3.6, -len - 14], [s * 8.5, 2.7, -len - 9]], at: [[0, 1.9, -3.6]], start: () => { sfx.scene && sfx.scene('calm'); faceBoat([sard, P.crew1, P.crew2], P.g); } },
+      faceShot(sard, JETTY_LINES[0], 3.6),
+      majhiShot(JETTY_LINES[1], 2.8, headOf(sard)),
+      faceShot(sard, JETTY_LINES[2], 4.4),
+      majhiShot(JETTY_LINES[3], 3.0, headOf(sard)),
+      faceShot(P.crew1, JETTY_LINES[4], 3.6),
+      faceShot(P.crew2, JETTY_LINES[5], 3.4),
+      faceShot(sard, JETTY_LINES[6], 5.2),
+      majhiShot(JETTY_LINES[7], 2.6, headOf(sard)),
       { dur: 6.8, cam: [[s * 7.5, 3.0, -len - 3.5], [s * 6.5, 2.8, -len - 2.5]], at: [[s * 0.9, 1.2, -3.1]], start: () => loadPots(), act: (u, dt) => stepPots(dt) },
       { dur: 6.0, cam: [[s * 3.6, 3.0, -1.2], [s * 3.1, 3.7, 0.2]], at: [[s * 1.6, 0.9, -len - 3], [s * 1.6, 0.6, -len - 15]], start: () => { finishLoad(); const el = P.crew2.userData; el.armL.rotation.z = 2.6; el.armR.rotation.z = -2.6; if (moor) moor.release = true; sfx.scene && sfx.scene('relief'); } }
     ];
@@ -273,6 +316,38 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     ];
     runScene(shots, P.j.g, finishMission);
   }
+  // ---------- caught by the dakaits: their boat comes alongside, threats, a blow, the pots are taken ----------
+  function startDakaitScene(p, B) {
+    preloadVoices(DAKAIT_LINES.map(l => l[0])); lineQ = []; lineT = 0; ui.subtitle(null);
+    const [monir, , pc] = p.men, side = -1, mj = boat.userData.majhi;
+    const glue = () => { // keep their boat tied alongside, bow to bow, and hold ours still
+      boat.updateMatrixWorld(true); const fw = new V3(0, 0, -1).transformDirection(boat.matrixWorld), w = boat.localToWorld(new V3(side * 2.4, 0, -0.6));
+      p.g.position.x = w.x; p.g.position.z = w.z; p.g.rotation.y = Math.atan2(-fw.x, -fw.z); B.vx *= 0.85; B.vz *= 0.85; B.r = (B.r || 0) * 0.85; p.g.updateMatrixWorld(true); };
+    const faceMajhi = f => { const h = p.g.worldToLocal(majhiHead()); f.rotation.y = Math.atan2(h.x - f.position.x, h.z - f.position.z); };
+    glue(); p.light.intensity = 7; sfx.scene && sfx.scene('danger'); sfx.bump && sfx.bump(0.9);
+    const out = []; let hit = 0;
+    const takePots = () => { for (let k = 0; k < POTS; k++) if (boatPots[k].visible) out.push({ k, t: -out.length * 0.55, pot: null }); };
+    const stepOut = dt => { for (let i = out.length - 1; i >= 0; i--) { const F = out[i]; F.t += dt; if (F.t < 0) continue;
+        if (!F.pot) { F.a = boatPots[F.k].getWorldPosition(new V3()); boatPots[F.k].visible = false; F.pot = makePot(); scene.add(F.pot); }
+        const b = p.g.localToWorld(new V3(0.1 * (F.k % 3 - 1), 0.45, 0.4 + 0.3 * Math.floor(F.k / 3))), u = Math.min(1, F.t / 0.7); F.pot.position.lerpVectors(F.a, b, u); F.pot.position.y += Math.sin(u * Math.PI) * 0.6;
+        if (u >= 1) { F.pot.position.copy(b); p.g.attach(F.pot); out.splice(i, 1); sfx.plop && sfx.plop(0.12); } } };
+    const keep = (u, dt) => { glue(); stepOut(dt); if (hit > 0) { hit -= dt; if (mj) { mj.rotation.z = Math.sin(Math.max(0, hit) * 9) * 0.25 * Math.max(0, hit) / 0.8; } } };
+    const shots = [
+      { dur: 3.2, cam: [() => boat.localToWorld(new V3(4.5, 2.6, 6)), () => boat.localToWorld(new V3(3.2, 2.2, 4.5))], at: [() => p.g.localToWorld(new V3(0, 1.2, -1))], start: () => { faceMajhi(monir); faceMajhi(pc); }, act: keep },
+      { ...faceShot(monir, DAKAIT_LINES[0], 2.6), act: (u, dt, t) => { talk(monir, u, t, true); keep(u, dt); } },
+      { ...faceShot(monir, DAKAIT_LINES[1], 3.6), act: (u, dt, t) => { talk(monir, u, t, true); keep(u, dt); } },
+      { ...majhiShot(DAKAIT_LINES[2], 4.0, () => monir.getWorldPosition(new V3())), act: keep },
+      { ...faceShot(pc, DAKAIT_LINES[3], 2.6), act: (u, dt, t) => { talk(pc, u, t, true); keep(u, dt); if (u > 0.72 && !scn.hitDone) { scn.hitDone = 1; hit = 0.8; ui.flash(); sfx.bump && sfx.bump(1.4); sfx.duck && sfx.duck(0.3, 1.5); } } },
+      { ...majhiShot(null, 1.6, () => pc.getWorldPosition(new V3())), act: keep },
+      { ...faceShot(monir, DAKAIT_LINES[4], 4.6), act: (u, dt, t) => { talk(monir, u, t, true); keep(u, dt); } },
+      { dur: 5.0, cam: [() => boat.localToWorld(new V3(1.6, 3.4, 5.5)), () => boat.localToWorld(new V3(1.0, 3.8, 4.6))], at: [() => boat.localToWorld(new V3(-1.2, 0.6, 0.6))], start: () => { takePots(); rest(monir); }, act: keep },
+      { ...faceShot(monir, DAKAIT_LINES[5], 3.4), act: (u, dt, t) => { talk(monir, u, t, false); keep(u, dt); } },
+      { dur: 5.5, cam: [() => boat.localToWorld(new V3(0.6, 2.2, 3.2)), () => boat.localToWorld(new V3(0.4, 2.6, 3.6))], at: [() => p.g.getWorldPosition(new V3()).add(new V3(0, 1, 0))],
+        start: () => { rest(monir); rest(pc); p.mode = 'leave'; p.t = 0; sfx.scene && sfx.scene('tense'); }, act: (u, dt) => { stepOut(dt); const fw = new V3(0, 0, -1).applyQuaternion(p.g.quaternion); p.g.position.addScaledVector(fw, 3 * u * dt); if (mj) mj.rotation.z *= 0.9; } }
+    ];
+    runScene(shots, boat, () => { out.forEach(F => F.pot && scene.remove(F.pot)); if (mj) mj.rotation.z = 0; const k = S.pots; S.pots = 0; S.cracked += 0; S.robbed = k; save(); showPots(); p.g.position.y = -60; p.light.intensity = 0; robbedEnd(); });
+  }
+  function robbedEnd() { dawn = 0; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: POTS, pay: 0, time: S.t, robbed: true }); }
   function finishMission() { dawn = 1; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: S.pots, total: POTS, pay: S.pots * PRICE, time: S.t }); }
   const target = () => S.stage === 'pickup' ? PICKUP : S.stage === 'carry' ? BAZAR : null;
   const objective = () => S.stage === 'pickup' ? 'Row to the mawali waiting on the bank' : S.stage === 'loading' || S.stage === 'cutscene' ? 'Loading the honey…' : S.stage === 'carry' ? 'Carry the honey to Modhu Bazar' : '';
@@ -291,6 +366,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   }
   function loseHoney(n, line, crack) { const k = Math.min(n, S.pots); if (k <= 0) return; S.pots -= k; S.cracked += k; save(); showPots(); ui.subtitle(line[0], line[1], 'Majhi'); lineQ = []; lineT = 3.5; }
   function update(dt, B, spd, env = { tide: 0, t: performance.now() / 1000 }) {
+    castTick(dt); lastB = B;
     lights(dt, env, camera);
     if (S.stage === 'idle' || S.stage === 'done') { ui.subtitle(null); ui.objective(null); return; }
     S.t += dt; crackCool -= dt;
@@ -311,7 +387,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     } else if (S.stage === 'carry') {
       const d = fieldAt(mx, mz), crow = Math.hypot(mx - BAZAR[0], mz - BAZAR[1]);
       if (S.jump && fieldFor === BAZAR) { S.jump = 0; save(); placeDownstream(B, 70); }
-      if (!journey && fieldFor === BAZAR) journey = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice: id => voice(id) });
+      if (!journey && fieldFor === BAZAR) journey = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice: id => voice(id), caught: p => startDakaitScene(p, lastB) });
       if (journey) journey.update(dt, B, spd, d, env);
       const dist = (d == null ? Math.round(crow) + ' m' : (d > 950 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m')) + ' by water';
       if (!scn) ui.objective(objective(), moor ? 'Tying up at Modhu Bazar' : journey && journey.hint ? journey.hint + ' · ' + dist : dist, S.pots);

@@ -9,15 +9,15 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=62';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=63';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=62';
+import { loadMap } from './worldmap.js?v=63';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=62';
-import { buildNouka } from './nouka.js?v=62';
-import { createMusic } from './music.js?v=62';
-import { createMission } from './mission.js?v=62';
+import { createHud } from './hud.js?v=63';
+import { buildNouka } from './nouka.js?v=63';
+import { createMusic } from './music.js?v=63';
+import { createMission } from './mission.js?v=63';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -588,6 +588,19 @@ const boat = new THREE.Group();
       if (neck) { tq.setFromAxisAngle(neck.a, -Math.sin(t * freq) * sway * 0.25); neck.b.quaternion.premultiply(tq); }
       if (jaw && open) { tq.setFromAxisAngle(jaw.a, open); jaw.b.quaternion.premultiply(tq); } };
     return { g, inner, pose }; };
+  // the Mission 1 cast (Meshy Pro models made from Shawon's face photos, Humanoid rig, clips Idle_4 / Talk_with_Hands_Open / Walking / Running)
+  // window.castClone(name) gives a fresh copy: { g, mix, A: { idle, talk, walking, running }, head, play(name) }
+  const castSrc = {};
+  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=63').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  window.castClone = n => { const src = castSrc[n]; if (!src) return null;
+    const g = skClone(src.scene), bn = {};
+    g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
+    const mix = new THREE.AnimationMixer(g), A = {};
+    for (const c of src.animations) A[c.name.split('_')[0].toLowerCase()] = mix.clipAction(c);
+    const R = { g, mix, A, head: bn.Head || g, cur: null };
+    R.play = (k, fade = 0.4) => { const a = A[k]; if (!a || R.cur === a) return; a.reset().setEffectiveWeight(1).play(); if (R.cur) R.cur.crossFadeTo(a, fade, false); R.cur = a; };
+    R.play('idle', 0); if (R.cur) R.cur.time = Math.random() * 5;
+    return R; };
   boat.userData.oar = NK.haal;
   boat.traverse(o => { if (o.isMesh) o.castShadow = true; });
 }
@@ -783,7 +796,7 @@ const B = createBoat(SX, SZ, SPSI);
 const UI = {
   subtitle(bn, en, who) { const el = document.getElementById('sub'); if (!bn) { el.classList.remove('on'); return; } el.querySelector('.who').textContent = who || ''; el.querySelector('.bn').textContent = bn; el.querySelector('.en').textContent = en || ''; el.classList.add('on'); },
   objective(title, detail, pots) { const el = document.getElementById('obj'); if (!title) { el.hidden = true; return; } el.hidden = false; el.querySelector('b').textContent = title; el.querySelector('span').textContent = detail || ''; const pe = el.querySelector('i'); pe.textContent = pots == null ? '' : '🍯 ' + pots + ' of 6 pots'; },
-  result(r) { const el = document.getElementById('result'); el.hidden = false; el.querySelector('.n').textContent = r.pots + ' of ' + r.total; { const pe = el.querySelector('.pay'); let shown = 0; pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; el.querySelector('.note').textContent = r.pots === r.total ? 'Every pot arrived whole. The sardar will ask for you again.' : (r.total - r.pots) + ' pot' + (r.total - r.pots > 1 ? 's' : '') + ' cracked on the banks. Keep to the middle of the river.'; },
+  result(r) { const el = document.getElementById('result'); el.hidden = false; el.querySelector('.n').textContent = r.pots + ' of ' + r.total; { const pe = el.querySelector('.pay'); let shown = 0; pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; el.querySelector('h2').textContent = r.robbed ? 'The dakaits took the honey' : 'Honey delivered to Modhu Bazar'; el.querySelector('.note').textContent = r.robbed ? 'Monir Dakait took every pot. Next time put the lantern out, start the engine and run.' : r.pots === r.total ? 'Every pot arrived whole. The sardar will ask for you again.' : (r.total - r.pots) + ' pot' + (r.total - r.pots > 1 ? 's' : '') + ' cracked on the banks. Keep to the middle of the river.'; },
   cine(on) { document.body.classList.toggle('cine', !!on); },
   black(k) { const el = document.getElementById('blk'); if (el) el.style.opacity = Math.max(0, Math.min(1, k)); },
   // play the Flow video if it exists (plain mp4, or base64 in a .txt when the host won't serve video); resolves false if there is none
@@ -838,7 +851,7 @@ const glowW = createWake(THREE, scene, 1600); glowW.material.blending = THREE.Ad
 { const e0 = wake.emit; wake.emit = (x, y, z, vx, vy, vz, life, s, kind) => { e0(x, y, z, vx, vy, vz, life, s, kind); if (glowW.material.uniforms.uOp.value > 0.05) glowW.emit(x, y, z, vx, vy, vz, life * 1.3, s * 0.8, kind); }; }
 let shake = 0, wakeTimer = 0, tidePh = 0, steerS = 0;
 // emergency engine: a small shallow-engine on the stern, two short runs per trip (E or the Engine button)
-const ENG_T = 12, ENG_F = 750, eng = { left: 2, t: 0 };
+const ENG_T = 12, ENG_F = 750, eng = { left: 2, t: 0 }; window.majhiEngineOn = () => eng.t > 0;
 function engBtn() { const b = document.getElementById('engBtn'); if (!b) return; b.textContent = eng.t > 0 ? 'Engine running' : 'Engine · E · ' + eng.left + ' left'; b.setAttribute('aria-pressed', eng.t > 0); b.disabled = eng.left <= 0 && eng.t <= 0; }
 function startEngine() { if (eng.t > 0 || eng.left <= 0 || posterMode || (mission && mission.hold)) return; eng.left--; eng.t = ENG_T; Sound.engine(true); engBtn(); }
 let autoRow = location.hash.includes('auto') || !!(TILE && TILE.auto);

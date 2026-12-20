@@ -10,7 +10,7 @@ const SAY = { // no narration: the majhi only mutters a word or two (an empty li
   pirates: ['ডাকাত… বাতি নেভাও।', 'Pirates… douse the lantern.'], seen: ['দেখে ফেলেছে! বাও!', 'They saw us! Row!'], robbed: ['সব নিয়ে গেল…', 'They took it…'], passed: ['', ''], lost: ['', '']
 };
 
-export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice }) {
+export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice, caught }) {
   const L = (mx, mz) => [mx - OX, mz - OZ];
   const inTile = (x, z) => Math.abs(x) < 495 && Math.abs(z) < 495;
   S.beats = S.beats || {}; const B_ = S.beats;
@@ -234,10 +234,13 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
   function buildPirates() { const g = new THREE.Group(), tar = lam({ color: '#17130f' }), cloth = lam({ color: '#3a2c24' });
     const hull = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.5, 7), tar); hull.position.y = 0.05; g.add(hull);
     const bow = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.6, 4).rotateX(-Math.PI / 2).rotateZ(Math.PI / 4), tar); bow.position.set(0, 0.05, -4.2); bow.scale.y = 0.45; g.add(bow);
-    for (const [px, pz] of [[0, -1.6], [-0.3, 0.6], [0.3, 2.4]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 1.1, 8), cloth); b.position.set(px, 0.85, pz); const hd = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), cloth); hd.position.set(px, 1.5, pz); g.add(b, hd); }
+    const men = [];
+    for (const [px, pz] of [[0, -1.6], [-0.3, 0.6], [0.3, 2.4]]) { const f = new THREE.Group(); f.position.set(px, 0.3, pz); f.rotation.y = Math.PI; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 1.1, 8), cloth); b.position.y = 0.55; const hd = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), cloth); hd.position.y = 1.2; f.add(b, hd); g.add(f); men.push(f); }
+    // Shawon's cast: Monir Dakait at the bow, the young pirate at the stern (mission.js swaps the stand-ins when the models are parsed)
+    window.missionCast && (window.missionCast(men[0], 'monir'), window.missionCast(men[2], 'pcrew'));
     const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.2, 8), new THREE.MeshBasicMaterial({ color: '#ffd38a' })); glass.position.set(0, 1.3, -3); g.add(glass);
     const light = new THREE.PointLight('#ffae55', 7, 45, 1.3); light.position.set(0, 1.6, -3); g.add(light);
-    g.traverse(o => o.userData.noGround = true); g.position.y = -60; light.intensity = 0; scene.add(g); return { g, light }; }
+    g.traverse(o => o.userData.noGround = true); g.position.y = -60; light.intensity = 0; scene.add(g); return { g, light, men }; }
   if (!S.beats.pir || S.beats.pir === 1) pirG = buildPirates();
 
   // ---------- a fisherman's boat coming the other way: he lifts an arm and hails the majhi, the majhi answers (Shawon's line) ----------
@@ -349,9 +352,13 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
         if (p.sp === 1 && (p.spT -= dt) < 0) { p.sp = 2; say('না রে, কিছু দেখি না। চল, সামনে যাই।', 'No, nothing. Come on, move.', 3.2, 'Dakat'); voice && voice('p2'); }
         if (dd < seeR) { p.mode = 'chase'; p.t = 0; p.sp = 3; say('ওই যে নৌকা! ধর ওরে!', 'There, a boat! Get him!', 2.4, 'Dakat'); voice && voice('p3'); say(...SAY.seen, 3, 'Majhi'); }
         else if (p.d > d + 25) { p.mode = 'leave'; say(...SAY.passed, 4, 'Majhi'); reliefT = 10; } }
-      else if (p.mode === 'chase') { const sp = 3.6; p.g.position.x += dx / dd * sp * dt; p.g.position.z += dz / dd * sp * dt; p.g.rotation.y = Math.atan2(-dx, -dz);
-        if (dd < 3.5) { p.mode = 'leave'; p.d = d + 10; sfx.bump && sfx.bump(0.8); ui.flash(); loseHoney(3, SAY.robbed); reliefT = 6; }
-        else if (p.t > 28 || d < 110 || dd > 80) { p.mode = 'leave'; p.d = d + 30; say(...SAY.lost, 3, 'Majhi'); reliefT = 8; } }
+      else if (p.mode === 'chase') { // Shawon (Dec 20): once seen, the dakaits follow. Only the engine WITH the lantern out shakes them off; otherwise they close in and catch him.
+        const eng = window.majhiEngineOn && window.majhiEngineOn(), flee = eng && lampOff, sp = flee ? 3.0 : Math.max(3.8, spd + 1.0);
+        hint = flee ? null : !lampOff ? 'Lantern · L   Engine · E' : 'Engine · E';
+        p.g.position.x += dx / dd * sp * dt; p.g.position.z += dz / dd * sp * dt; p.g.rotation.y = Math.atan2(-dx, -dz);
+        if (dd < 4.5) { p.mode = 'caught'; p.t = 0; p.d = d + 10; hint = null; if (caught) caught(p); else { p.mode = 'leave'; p.d = d + 10; sfx.bump && sfx.bump(0.8); ui.flash(); loseHoney(3, SAY.robbed); reliefT = 6; } }
+        else if ((flee && dd > 55) || d < 110) { p.mode = 'leave'; p.d = d + 30; say(...SAY.lost, 3, 'Majhi'); reliefT = 8; } }
+      else if (p.mode === 'caught') { p.light.intensity = 7; }
       else if (p.mode === 'leave' && (dd > 80 || p.t > 25)) { p.g.position.y = -60; p.light.intensity = 0; pir = null; B_.pir = 2; save(); } }
     // ---- shrine, fish, and the music that follows the story
     updateShrine(dt, B, d, env); updateFlies(dt, B, d, env);
@@ -367,5 +374,5 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     updateFish(dt, B, env, sc === 'calm' || sc === 'relief' || sc === 'wonder');
   }
     let lastD = 0, lastB = { x: 0, z: 0 }; const debug = () => 'd ' + Math.round(lastD) + ' · route ' + route.length + ' · shrine ' + (shrine ? Math.round(Math.hypot(shrine.wx - lastB.x, shrine.wz - lastB.z)) + ' m' : (B_.shrine === 2 ? 'done' : 'none')) + ' · bonbibi ' + (gl ? gl.mode + ' ' + Math.round(gl.Bb.op * 100) + '% at ' + Math.round(Math.hypot(gl.Bb.g.position.x - lastB.x, gl.Bb.g.position.z - lastB.z)) + ' m, inland ' + bankD(gl.Bb.g.position.x, gl.Bb.g.position.z).toFixed(1) : (B_.bb1 ? 'seen1' : '-') + (B_.bb2 ? ' seen2' : '')) + ' · tiger ' + (B_.tiger || 0) + (eyes ? ' f' + (eyes.f || 0).toFixed(1) : '') + ' · flies ' + (fly ? 'on' : B_.flies || 0) + ' · look ' + (lookT > 0 ? 'on' : 'off');
-  return { update, debug, stroke() { if (croc && croc.mode === 'beside') { croc.slaps++; sfx.splash && sfx.splash(0.9); ring(croc.g.position.x, croc.g.position.z, lastTide); } }, get look() { return lookT > 0 ? lookP : null; }, get crane() { return crane; }, get hint() { return hint; }, get slow() { return slow; }, get force() { return force; }, get lampOff() { return lampOff; }, lamp(off = !lampOff) { setLamp(off); return lampOff; }, route };
+  return { _catchNow() { pir = makePirates(); pir.d = 500; pir.mode = 'caught'; B_.pir = 1; caught && caught(pir); }, update, debug, stroke() { if (croc && croc.mode === 'beside') { croc.slaps++; sfx.splash && sfx.splash(0.9); ring(croc.g.position.x, croc.g.position.z, lastTide); } }, get look() { return lookT > 0 ? lookP : null; }, get crane() { return crane; }, get hint() { return hint; }, get slow() { return slow; }, get force() { return force; }, get lampOff() { return lampOff; }, lamp(off = !lampOff) { setLamp(off); return lampOff; }, route };
 }
