@@ -1,4 +1,5 @@
-import { makeHurricane } from './lantern.js?v=69';
+import { makeHurricane } from './lantern.js?v=70';
+import { makeFire } from './fire.js?v=70';
 // Mission 1 journey beats between the mawali jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -273,7 +274,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     // Shawon's cast: Monir Dakait at the bow, the young pirate at the stern (mission.js swaps the stand-ins when the models are parsed)
     window.missionCast && (window.missionCast(men[0], 'monir'), window.missionCast(men[2], 'pcrew'));
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.7, 5), rib); pole.position.set(-0.55, 1.35, -3.3); pole.rotation.z = 0.12; g.add(pole); // burning mashal at the bow
-    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.5, 7), new THREE.MeshBasicMaterial({ color: '#ff7a2a', toneMapped: false })); flame.position.set(-0.65, 2.42, -3.3); g.add(flame);
+    const flame = new THREE.Group(); flame.position.set(-0.65, 2.42, -3.3); { const F = makeFire(THREE, 1.25); F.position.set(-0.65, 2.18, -3.3); g.add(F); const rag = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshStandardMaterial({ color: '#22170f', roughness: 1 })); rag.scale.y = 1.4; rag.position.set(-0.64, 2.2, -3.3); g.add(rag); } // a real burning rag head (fire.js); flame stays as a handle for anim()
     const fglow = glowSprite(3.4, 0.95, '#ff6a2a'); fglow.position.copy(flame.position); g.add(fglow);
     const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.2, 8), new THREE.MeshBasicMaterial({ color: '#ff9a6a' })); glass.position.set(0.3, 1.4, 1.0); g.add(glass);
     const light = new THREE.PointLight('#ff7a3a', 7, 45, 1.3); light.position.set(-0.6, 2.5, -3.2); g.add(light);

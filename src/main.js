@@ -9,15 +9,15 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=69';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=70';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=69';
+import { loadMap } from './worldmap.js?v=70';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=69';
-import { buildNouka } from './nouka.js?v=69';
-import { createMusic } from './music.js?v=69';
-import { createMission } from './mission.js?v=69';
+import { createHud } from './hud.js?v=70';
+import { buildNouka } from './nouka.js?v=70';
+import { createMusic } from './music.js?v=70';
+import { createMission } from './mission.js?v=70';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -566,8 +566,10 @@ const boat = new THREE.Group();
       sh.vertexShader = 'attribute float aLip;\nvarying float vLip;\n' + sh.vertexShader.replace('#include <morphtarget_vertex>', '#include <morphtarget_vertex>\n#ifdef USE_MORPHTARGETS\n vLip = aLip * morphTargetInfluences[0];\n#else\n vLip = 0.;\n#endif');
       sh.fragmentShader = 'varying float vLip;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= 1. - .88 * clamp(vLip * 2.4, 0., 1.);'); };
     m.customProgramCacheKey = () => 'lip' + (prev ? prev.toString().length : 0); m.needsUpdate = true; };
-  window.setMouth = (root, k) => root && root.traverse(o => { if (o.morphTargetInfluences && o.morphTargetInfluences.length) { if (o.geometry.attributes.aLip) (Array.isArray(o.material) ? o.material : [o.material]).forEach(lipMat); o.morphTargetInfluences[0] = k; } });
-  const onMajhi = g => { window.addJaw(g.scene);
+  // Dec 20: Shawon: lip sync not needed if the quality is poor -> mouths stay still (the code is kept, switched off)
+  const LIPS = false;
+  window.setMouth = (root, k) => LIPS && root && root.traverse(o => { if (o.morphTargetInfluences && o.morphTargetInfluences.length) { if (o.geometry.attributes.aLip) (Array.isArray(o.material) ? o.material : [o.material]).forEach(lipMat); o.morphTargetInfluences[0] = k; } });
+  const onMajhi = g => { window.addJaw(g.scene); window._majhiG = g;
     const body = g.scene, bb = new THREE.Box3().setFromObject(body), k = 1.72 / (bb.max.y - bb.min.y);
     body.scale.setScalar(k); body.position.y = -bb.min.y * k; body.rotation.y = Math.PI;
     body.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; } });
@@ -619,7 +621,7 @@ const boat = new THREE.Group();
   // the Mission 1 cast (Meshy Pro models made from Shawon's face photos, Humanoid rig, clips Idle_4 / Talk_with_Hands_Open / Walking / Running)
   // window.castClone(name) gives a fresh copy: { g, mix, A: { idle, talk, walking, running }, head, play(name) }
   const castSrc = {};
-  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=69').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=70').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   window.castClone = n => { const src = castSrc[n]; if (!src) return null;
     const g = skClone(src.scene), bn = {};
     g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
@@ -629,6 +631,14 @@ const boat = new THREE.Group();
     R.play = (k, fade = 0.4) => { const a = A[k]; if (!a || R.cur === a) return; a.reset().setEffectiveWeight(1).play(); if (R.cur) R.cur.crossFadeTo(a, fade, false); R.cur = a; };
     R.play('idle', 0); if (R.cur) R.cur.time = Math.random() * 5;
     return R; };
+  // Dec 20 (Shawon): free exploring on foot. A walking copy of the majhi, driven by the cast's Walking / Running / Idle clips
+  // (same Meshy humanoid skeleton, so the rotation tracks retarget by bone name; position tracks are dropped).
+  window.makeWalker = () => { const G = window._majhiG, src = castSrc.sardar || castSrc.crew1; if (!G || !src) return null;
+    const inner = skClone(G.scene), bones = {}; inner.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o.name; });
+    const g = new THREE.Group(); g.add(inner); const mix = new THREE.AnimationMixer(inner), A = {};
+    for (const c of src.animations) { const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), node = t.name.slice(0, i).replace(/^mixamorig:?/, ''), prop = t.name.slice(i + 1); if (prop !== 'quaternion' || !bones[node]) continue; const t2 = t.clone(); t2.name = bones[node] + '.quaternion'; tr.push(t2); }
+      const k = c.name.split('_')[0].toLowerCase(); A[k] = mix.clipAction(new THREE.AnimationClip(k, c.duration, tr)); A[k].play(); A[k].setEffectiveWeight(k === 'idle' ? 1 : 0); }
+    return { g, mix, A }; };
   boat.userData.oar = NK.haal;
   boat.traverse(o => { if (o.isMesh) o.castShadow = true; });
 }
@@ -805,7 +815,9 @@ document.getElementById('times').addEventListener('click', e => { const b = e.ta
 document.getElementById('snd').addEventListener('click', () => { if (!Sound.ctx) Sound.start(); else Sound.set(!Sound.on); });
 function musBtn() { const b = document.getElementById('mus'), on = state.music !== false; b.textContent = on ? 'Music on' : 'Music off'; b.setAttribute('aria-pressed', on); }
 document.getElementById('mus').addEventListener('click', () => { state.music = state.music === false; musBtn(); applyState(); if (!Sound.ctx) Sound.start(); else if (Sound.music) Sound.music.set(state.music); });
-document.getElementById('go').addEventListener('click', () => { try { Sound.start(); } catch (e) {} posterMode = false; document.body.classList.remove('poster'); if (mission) { mission.start(); } const i = document.getElementById('intro'); i.style.opacity = 0; i.style.pointerEvents = 'none'; setTimeout(() => i.remove(), 1700); setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 9000); });
+document.getElementById('explore') && document.getElementById('explore').addEventListener('click', e => { e.stopPropagation(); exploreMode = true; document.getElementById('go').click(); });
+let exploreMode = false;
+document.getElementById('go').addEventListener('click', () => { try { Sound.start(); } catch (e) {} posterMode = false; document.body.classList.remove('poster'); if (mission) { exploreMode ? mission.explore() : mission.start(); } const i = document.getElementById('intro'); i.style.opacity = 0; i.style.pointerEvents = 'none'; setTimeout(() => i.remove(), 1700); setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 9000); });
 
 function resize() {
   const w = innerWidth, h = innerHeight;
@@ -817,7 +829,7 @@ function resize() {
 addEventListener('resize', () => { resize(); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360); });
 
 const keys = {};
-addEventListener('keydown', e => { if (e.key.toLowerCase() === 'l' && !e.repeat) toggleLamp(); if (e.key.toLowerCase() === 'e' && !e.repeat) startEngine(); keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'l' && !e.repeat) toggleLamp(); if (e.key.toLowerCase() === 'e' && !e.repeat && !foot) startEngine(); if (e.key.toLowerCase() === 'f' && !e.repeat) stepAshore(); keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 let yawOff = 0, pitchOff = 0, drag = null;
 canvas.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
@@ -970,11 +982,42 @@ function poseMajhi(dt, t, oar) {
   ik2(R.LeftArm, R.LeftForeArm, R.LeftHand, mL, mP);
 }
 function loop() { stepDt = Math.min(clock.getDelta(), 0.05); for (let i = 0; i < FAST; i++) { noDraw = i < FAST - 1; step(); } }
+// ---------- on foot (Dec 20, Shawon: "the land can be explorable by the Majhi, the land, the Modhubajar as well") ----------
+let foot = null, footHintT = 0;
+const footEl = () => document.getElementById('foot');
+function footMsg(html, sec = 3.5) { const el = footEl(); if (!el) return; el.innerHTML = html; el.style.opacity = 1; footHintT = sec; }
+function landNear() { for (const r of [1.6, 2.4, 3.2, 4.2, 5.4, 7]) { let best = null; for (let k = 0; k < 32; k++) { const a = k / 32 * 6.283, x = B.x + Math.sin(a) * r, z = B.z + Math.cos(a) * r, d = bankD(x, z); if (d > 0.7 && inTile(x, z) && (!best || d < best.d)) best = { x, z, d }; } if (best) return best; } return null; }
+function stepAshore() {
+  if (foot) { const dd = Math.hypot(foot.x - B.x, foot.z - B.z); if (dd > 6) { footMsg('Walk back to the boat to get in · <kbd>F</kbd>'); return; }
+    scene.remove(foot.g); foot = null; boat.userData.majhi.visible = true; footMsg('Back in the boat', 2); return; }
+  if (posterMode || (mission && (mission.hold || mission.cam || mission.pilot))) return;
+  if (boatSpeed(B) > 1.3) { footMsg('Slow down to step ashore'); return; }
+  const p = landNear(); if (!p) { footMsg('Row closer to the bank to step ashore'); return; }
+  const W = window.makeWalker && window.makeWalker(); if (!W) { footMsg('The majhi is still getting ready…', 2); return; }
+  const [nx, nz] = bankN(p.x, p.z); foot = Object.assign(W, { x: p.x, z: p.z, y: height(p.x, p.z), yaw: Math.atan2(-nx, -nz), spd: 0, bx: B.x, bz: B.z });
+  W.g.position.set(foot.x, foot.y, foot.z); W.g.rotation.y = foot.yaw; scene.add(W.g); boat.userData.majhi.visible = false;
+  footMsg('<kbd>W</kbd> walk · <kbd>Shift</kbd> run · <kbd>A</kbd> <kbd>D</kbd> turn · <kbd>F</kbd> back to the boat', 6);
+}
+function footStep(dt) { const k = keys, run = !!k.shift, fw = k.w || k.arrowup, bk = k.s || k.arrowdown;
+  const want = fw ? (run ? 3.4 : 1.45) : bk ? -0.8 : 0; foot.spd += (want - foot.spd) * Math.min(1, dt * 4);
+  foot.yaw += (((k.a || k.arrowleft) ? 1 : 0) - ((k.d || k.arrowright) ? 1 : 0)) * 2.1 * dt;
+  const nx = foot.x - Math.sin(foot.yaw) * foot.spd * dt, nz = foot.z - Math.cos(foot.yaw) * foot.spd * dt;
+  if (bankD(nx, nz) > 0.2 && inTile(nx, nz)) { foot.x = nx; foot.z = nz; } else foot.spd *= 0.3; // the water's edge stops him
+  foot.y += (height(foot.x, foot.z) - foot.y) * Math.min(1, dt * 10); foot.g.position.set(foot.x, foot.y, foot.z); foot.g.rotation.y = foot.yaw;
+  const sp = Math.abs(foot.spd), wr = Math.min(1, Math.max(0, (sp - 1.6) / 1.4)), ww = Math.min(1, sp / 1.2) * (1 - wr), A = foot.A;
+  A.walking && (A.walking.setEffectiveWeight(ww), A.walking.timeScale = (foot.spd < 0 ? -0.8 : Math.max(0.7, sp / 1.35)));
+  A.running && (A.running.setEffectiveWeight(wr), A.running.timeScale = Math.max(0.8, sp / 3.2)); A.idle && A.idle.setEffectiveWeight(Math.max(0, 1 - ww - wr));
+  foot.mix.update(dt);
+  B.x = foot.bx; B.z = foot.bz; B.vx = B.vz = 0; B.r = 0; // the boat waits, tied up at the bank
+}
 function step() {
   const dt = stepDt * (mission && mission.slow || 1), t = (simT += stepDt) + T0; cullChunks(0.016); // mission.slow: a second of slow motion as the tiger sails over the boat
   let fwd = keys.w || keys.arrowup, back = keys.s || keys.arrowdown, left = keys.a || keys.arrowleft, right = keys.d || keys.arrowright;
   const held = mission && mission.hold; if (held) fwd = back = left = right = false;
   const pil = mission && mission.pilot; if (pil) ({ fwd, back, left, right } = pil); // the majhi rows himself in to the jetty
+  if (foot) { fwd = back = left = right = false; footStep(dt); }
+  if (footHintT > 0 && (footHintT -= dt) <= 0) { const el = footEl(); if (el) el.style.opacity = 0; }
+  else if (!foot && footHintT <= 0 && !posterMode && boatSpeed(B) < 1.0 && bankD(B.x, B.z) > -4.5 && !(mission && (mission.hold || mission.cam))) footMsg('<kbd>F</kbd> step ashore', 0.6);
   if (autoRow && !held) { // #auto in the address: the majhi rows himself and follows the channel (demo and testing)
     fwd = true; stuckT = boatSpeed(B) < 0.25 ? stuckT + dt : 0; if (stuckT > 2.5) { unstickT = 1.8; stuckT = 0; autoWant = B.psi + Math.PI * 0.6; } if (unstickT > 0) { unstickT -= dt; fwd = false; back = true; } else if ((autoT -= dt) < 0) { autoT = 0.25; autoWant = pickHeading(); } let e = autoWant - B.psi; e = Math.atan2(Math.sin(e), Math.cos(e)); left = e > 0.06; right = e < -0.06;
     if (mission && mission.stage === 'carry') { const bx = mission.BAZAR[0] - (B.x + OX), bz = mission.BAZAR[1] - (B.z + OZ), bd = Math.hypot(bx, bz); if (bd < 55) { autoWant = Math.atan2(-bx, -bz); let e2 = autoWant - B.psi; e2 = Math.atan2(Math.sin(e2), Math.cos(e2)); left = e2 > 0.06; right = e2 < -0.06; fwd = boatSpeed(B) < (bd < 30 ? 0.9 : 2.2); back = false; } } }
@@ -1063,6 +1106,7 @@ function step() {
   const cf = mission && mission.cine; if (cf) { const ca = Math.atan2(B.x - cf.x, B.z - cf.z) + 0.9 + Math.sin(t * 0.05) * 0.3, mx = (B.x + cf.x) / 2, mz = (B.z + cf.z) / 2; camPos.set(mx + Math.sin(ca) * 11, tide + 2.4, mz + Math.cos(ca) * 11); }
   if (posterMode) { if (posterA === null) { const base = Math.atan2(-sunDir.x, -sunDir.z); let best = -1e9; for (let k = -7; k <= 7; k++) { const a = base + k * 0.14; let m = 1e9; for (const r of [3, 6, 9, 12, 15, 18, 22]) m = Math.min(m, -bankD(B.x + Math.sin(a) * r, B.z + Math.cos(a) * r)); const sc2 = Math.min(m, 9) - Math.abs(k) * 0.3; if (sc2 > best) { best = sc2; posterA = a; } } } const pa = posterA + Math.sin(t * 0.05) * 0.1; camPos.set(B.x + Math.sin(pa) * 13.5, tide + 2.3 + Math.sin(t * 0.2) * 0.15, B.z + Math.cos(pa) * 13.5); }
   { const cd = bankD(camPos.x, camPos.z); if (cd > -2.5) { const [nx, nz] = bankN(camPos.x, camPos.z); camPos.x -= nx * (cd + 2.5); camPos.z -= nz * (cd + 2.5); camPos.y += sstep(-2.5, 6, cd) * 3; } }
+  if (foot) { camPos.set(foot.x + Math.sin(foot.yaw + yawOff) * 3.6, foot.y + 2.0 + pitchOff * 6, foot.z + Math.cos(foot.yaw + yawOff) * 3.6); }
   const sc = mission && mission.cam; if (sc) { camPos.copy(sc.p); if (sc.cut) camera.position.copy(sc.p); }
   camera.position.lerp(camPos, 1 - Math.exp(-(sc ? 6 : 3) * dt)); if (shake > 0.002) camera.position.add(tmp.set(Math.sin(t * 47) * shake, Math.sin(t * 61) * shake * 0.6, Math.cos(t * 53) * shake));
   camTarget.set(B.x - Math.sin(B.psi) * 8, tide + 1.9, B.z - Math.cos(B.psi) * 8);
@@ -1070,10 +1114,11 @@ function step() {
   if (cf) camTarget.set((B.x + cf.x) / 2, tide + 1.6, (B.z + cf.z) / 2);
   if (sc) camTarget.copy(sc.t);
   if (posterMode) camTarget.set(B.x, tide + 2.9, B.z); // boat centred in the lower third, title in the sky above it
+  if (foot && !sc) camTarget.set(foot.x - Math.sin(foot.yaw) * 2.2, foot.y + 1.3, foot.z - Math.cos(foot.yaw) * 2.2);
   camera.lookAt(camTarget); if (window.majhiDebug && majhiDebug.camOv) majhiDebug.camOv(camera, boat);
   sky.position.copy(camera.position);
   // sun, shadows
-  sun.position.copy(boat.position).addScaledVector(sunDir, 120); sun.target.position.copy(boat.position); sun.target.updateMatrixWorld();
+  { const fp = foot ? foot.g.position : boat.position; sun.position.copy(fp).addScaledVector(sunDir, 120); sun.target.position.copy(fp); } sun.target.updateMatrixWorld();
   camera.updateMatrixWorld(); U.sunView.value.copy(sunDir).transformDirection(camera.matrixWorldInverse);
   if (noDraw) return;
   // occlusion pass for light shafts

@@ -4,8 +4,9 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=69';
-import { makeHurricane } from './lantern.js?v=69';
+import { createJourney } from './journey.js?v=70';
+import { makeHurricane } from './lantern.js?v=70';
+import { makeMashal } from './fire.js?v=70';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -165,7 +166,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     sardar.position.set(0, 0, -1.2); crew1.position.set(-0.5, 0, 0.2); crew2.position.set(0.5, 0, 0.3); g.add(sardar, crew1, crew2);
     litLantern(g, 0.32, 1.05, -1.1, 1.4); // the sardar's lantern at his feet
     lampPole(j.g, 0.78, -5.2, 3.0); lampPole(j.g, -0.78, -1.6, 2.7); // hanging lanterns at the jetty tip and middle
-    { const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 2.1, 5), bamboo); tb.position.set(-1.05, 1.0, 0.8); tb.rotation.z = 0.08; g.add(tb); const rag = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), clayDark); rag.position.set(-1.13, 2.05, 0.8); g.add(rag); flame(g, -1.13, 2.08, 0.8, 2.2); } // a mashal planted in the deck behind the crew
+    { const MS = makeMashal(THREE, { h: 2.0 }); MS.g.position.set(-1.05, -0.05, 0.8); MS.g.rotation.z = 0.05; g.add(MS.g); glow(g, -1.15, 2.3, 0.8, 2.4, 0.9); } // a mashal planted in the deck behind the crew
     { const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.2, 10, 1, true), clay); ch.position.set(0, 1.1, 0.9); j.g.add(ch); flame(j.g, -0.05, 1.12, 0.9, 2.6); flame(j.g, 0.07, 1.12, 0.85, 1.8); } // a cooking fire in a clay chula at the bank end
     const stack = new THREE.Group(); for (let k = 0; k < POTS; k++) { const p = makePot(); p.position.set((k % 3 - 1) * 0.36, 0, 0.9 + Math.floor(k / 3) * 0.36); stack.add(p); } g.add(stack);
     pickupProps = { j, g, sardar, crew1, crew2, stack, len: 5 };
@@ -404,6 +405,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const target = () => S.stage === 'pickup' ? PICKUP : S.stage === 'carry' ? BAZAR : null;
   const objective = () => S.stage === 'pickup' ? 'Row to the mawali waiting on the bank' : S.stage === 'loading' || S.stage === 'cutscene' ? 'Loading the honey…' : S.stage === 'carry' ? 'Carry the honey to Modhu Bazar' : '';
   function setStage(st) { S.stage = st; save(); showPots(); const t = target(); if (t && t !== fieldFor) buildField(t); }
+  function explore() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; save(); showPots(); ui.subtitle(null); ui.objective(null); } // free roaming: no beats, no objective
   function start() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; if (setWeather) setWeather('night'); setStage('pickup'); say(...LINES.call[0]); }
   if (S.stage !== 'idle') setStage(S.stage);
 
@@ -479,5 +481,5 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const hx = toPickup ? PICKUP[0] - x : nx - x, hz = toPickup ? PICKUP[1] - z : nz - z;
     return { mx: x, mz: z, psi: Math.atan2(-hx, -hz), state: st };
   }
-  return { start, update, bump, reset, skip, lamp, testJump, get lampOff() { return !!(journey && journey.lampOff && S.stage === 'carry'); }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get look() { return S.stage === 'carry' && journey ? journey.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
+  return { start, explore, update, bump, reset, skip, lamp, testJump, get lampOff() { return !!(journey && journey.lampOff && S.stage === 'carry'); }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get look() { return S.stage === 'carry' && journey ? journey.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
 }
