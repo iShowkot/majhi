@@ -116,6 +116,21 @@ body.poster #obj{opacity:0}
 @media(max-width:600px){.mark{font-size:24px}.hint{white-space:normal;width:90%;text-align:center}}
 @media(prefers-reduced-motion:reduce){#intro,.hint{transition:none}}
 #alarm{position:fixed;left:50%;top:26%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 60px;background:radial-gradient(closest-side,rgba(60,8,4,.62),rgba(60,8,4,0));font:700 22px/1.1 var(--hud-f);letter-spacing:.08em;text-transform:uppercase;color:var(--chalk);text-shadow:0 2px 8px rgba(0,0,0,.9);pointer-events:none;z-index:30;animation:alP 1.1s ease-in-out infinite}#alarm b{font:700 40px/1 "Hind Siliguri",var(--hud-f);color:#ff7a5c;letter-spacing:0;text-transform:none;filter:url(#rough)}#alarm kbd{font:700 18px/1 var(--hud-f);padding:3px 9px;margin-right:8px;border:2px solid var(--chalk);border-radius:4px;background:rgba(0,0,0,.35)}#alarm[hidden],#alarm span[hidden]{display:none}@keyframes alP{0%,100%{opacity:1}50%{opacity:.62}}#gs .chip.alert{animation:chA .7s ease-in-out infinite;color:#ff8a6a}@keyframes chA{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}#streaks{position:fixed;inset:0;pointer-events:none;z-index:5}@media(prefers-reduced-motion:reduce){#alarm,#gs .chip.alert{animation:none}}
+#load{background:#0b0806;font:600 13px/1 var(--hud-f);letter-spacing:.34em;color:var(--chalk);gap:0;align-content:end;padding-bottom:13vh}
+#load .lp{position:absolute;inset:-4%;background:url(brand/title-painting.jpg) center/cover;filter:saturate(.9) brightness(.62);animation:lpZ 18s ease-out forwards}
+#load::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 60% at 50% 45%,rgba(10,7,5,0) 0%,rgba(10,7,5,.55) 70%,rgba(10,7,5,.92) 100%),linear-gradient(180deg,rgba(10,7,5,.5),rgba(10,7,5,0) 30%,rgba(10,7,5,0) 60%,rgba(10,7,5,.85))}
+#load .lw{position:relative;z-index:1;width:min(30vw,380px);height:auto;filter:drop-shadow(0 4px 24px rgba(0,0,0,.7));animation:lBr 3s ease-in-out infinite}
+#load .lb{position:relative;z-index:1;display:grid;justify-items:center;gap:12px;margin-top:26px}
+#load .lt{filter:url(#chalk);text-shadow:0 1px 6px rgba(0,0,0,.9)}
+#load .lt::after{content:"";display:inline-block;width:1.6em;text-align:left;animation:lDots 1.6s steps(4) infinite}
+#load .lbar{width:min(34vw,360px);height:9px;background:url(brand/crack.svg) 0 0/120px 30px,rgba(243,236,224,.14);filter:url(#rough);overflow:hidden}
+#load .lbar i{display:block;height:100%;width:6%;background:url(brand/crack.svg) 0 0/120px 30px,var(--amber);animation:lFill 9s cubic-bezier(.2,.7,.3,1) forwards}
+#load.out .lbar i{width:100%!important;animation:none;transition:width .4s}
+@keyframes lBr{50%{opacity:.8}}@keyframes lpZ{from{transform:scale(1.08)}to{transform:scale(1)}}@keyframes lFill{to{width:88%}}@keyframes lDots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+@media(prefers-reduced-motion:reduce){#load .lp,#load .lw,#load .lbar i{animation:none}#load .lbar i{width:60%}}
+/* Dec 20 (Shawon: "things overlap"): one hint line at a time, and subtitles always sit above the hint band */
+body.onfoot #hint,body.fmsg #hint{opacity:0!important;transition:opacity .3s}
+#sub{bottom:max(13vh,128px)}
 </style>
 <style>
 /* ===== Dec 20 (Shawon): game HUD in a chalk-and-paint style (hand-made, rough, no glassy web panels) ===== */
@@ -232,7 +247,7 @@ body.poster #miniRing,body.cine #miniRing{opacity:0}
 <filter id="rough" x="-3%" y="-30%" width="106%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.06 0.3" numOctaves="3" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
 <symbol id="potI" viewBox="0 0 24 28"><path d="M8.2 3.2 H15.8 L15.6 5.6 Q16.2 6.6 18.2 7.8 Q22.2 10.6 22 16 Q21.6 25.6 12 25.8 Q2.4 25.6 2 16 Q1.8 10.6 5.8 7.8 Q7.8 6.6 8.4 5.6Z"/><path class="b" d="M4.6 10.4 Q12 12.6 19.4 10.4"/></symbol>
 </defs></svg>
-<div id="load"><b lang="bn">মাঝি</b>Reading the tide…</div>
+<div id="load"><div class="lp" aria-hidden="true"></div><svg class="lw" viewBox="-340 -940 2440 1310" role="img" aria-label="মাঝি"><use href="#wmW" fill="url(#wmG)"/></svg><div class="lb"><span class="lt">Reading the tide</span><div class="lbar"><i></i></div></div></div>
 <canvas id="c"></canvas>
 <div class="mark">Majhi<small>Boat feel prototype · real Sentinel-2 creeks, south-west of Mongla</small></div>
 <div class="top">
@@ -247,7 +262,7 @@ body.poster #miniRing,body.cine #miniRing{opacity:0}
   <div class="seg"><button id="snd" aria-pressed="false">Sound off</button><button id="mus" aria-pressed="true">Music on</button></div>
   <div class="seg"><button id="lampBtn" aria-pressed="true" title="Put out or light the lantern (L)">Lantern on · L</button><button id="engBtn" aria-pressed="false" title="Emergency engine: two short runs per trip (Shift)">Engine · Shift · 2 left</button><button id="autoBtn" aria-pressed="false">Auto-row</button><button id="fastBtn" aria-pressed="false" title="Testing: run the journey at 2x or 3x speed">Speed 1x</button><button id="tuneBtn" aria-pressed="false">Tune</button></div>
 </div>
-<div class="hint" id="foot" style="bottom:64px;opacity:0;pointer-events:none"></div>
+<div class="hint" id="foot" style="bottom:22px;opacity:0;pointer-events:none"></div>
 <div class="hint" id="hint"><kbd>W</kbd> stroke (hold, or tap as the ring fills) · <kbd>A</kbd> <kbd>D</kbd> steer with the haal · <kbd>S</kbd> back-water · drag to look</div>
 <div id="hud"></div>
 <canvas id="mini" role="button" tabindex="0" aria-label="Map around your boat, north up. Click for the whole area."></canvas><div id="miniRing" aria-hidden="true"></div>
@@ -312,6 +327,6 @@ body.poster #miniRing,body.cine #miniRing{opacity:0}
   </div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="src/main.js?v=79"></script>
+<script type="module" src="src/main.js?v=80"></script>
 </body>
 </html>

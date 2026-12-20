@@ -9,18 +9,18 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=79';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=80';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=79';
+import { loadMap } from './worldmap.js?v=80';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=79';
-import { buildNouka } from './nouka.js?v=79';
-import { createMusic } from './music.js?v=79';
-import { createMission } from './mission.js?v=79';
-import { createBirds } from './birds.js?v=79';
-import { createPlaytest } from './playtest.js?v=79';
-import { makeFloats } from './flora.js?v=79';
+import { createHud } from './hud.js?v=80';
+import { buildNouka } from './nouka.js?v=80';
+import { createMusic } from './music.js?v=80';
+import { createMission } from './mission.js?v=80';
+import { createBirds } from './birds.js?v=80';
+import { createPlaytest } from './playtest.js?v=80';
+import { makeFloats } from './flora.js?v=80';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -346,7 +346,7 @@ const cardsFor = (mesh, start, cx_, cy_, cz_, R, Ry, n, sMin, sMax, col, vertica
 };
 // one instanced card mesh per species; crowns are appended and count trimmed at the end
 const leafSet = (tex, sway, trans, max, vol = true) => { const g = card.clone(), aN = vol ? new Float32Array(max * 4) : null; if (vol) g.setAttribute('aN', new THREE.InstancedBufferAttribute(aN, 4)); const mesh = new THREE.InstancedMesh(g, foliageMat(tex, sway, trans, vol), max); mesh.userData.aN = aN; return { mesh, i:0, aN }; };
-const crown = (L, x, y, z, R, Ry, n, sMin, sMax, col, vert = false) => { if (!vert && L.aN) { n = Math.round(n * 2.3); sMin *= 0.8; sMax *= 0.8; } n = Math.min(n, L.mesh.instanceMatrix.count - L.i); if (n <= 0) return; cardsFor(L.mesh, L.i, x, y, z, R, Ry, n, sMin, sMax, col, vert); L.i += n; };
+const crown = (L, x, y, z, R, Ry, n, sMin, sMax, col, vert = false) => { if (!vert && L.aN) { n = Math.round(n * 1.7); sMin *= 0.86; sMax *= 0.86; } n = Math.min(n, L.mesh.instanceMatrix.count - L.i); if (n <= 0) return; cardsFor(L.mesh, L.i, x, y, z, R, Ry, n, sMin, sMax, col, vert); L.i += n; };
 const BAEN = leafSet(texBaen, 0.06, 0.9, NK(140000)), GEWA = leafSet(texGewa, 0.08, 0.8, NK(140000)), GORAN = leafSet(texGoran, 0.06, 0.7, NK(140000)), SUND = leafSet(texSundari, 0.07, 0.75, NK(80000)), SNAG = leafSet(texSnag, 0.03, 0.1, NK(5000), false);
 const SPECIES = [BAEN, GEWA, GORAN, SUND];
 const TINT = [['#eef0e6', '#e2e6da', '#f6f4ea'], ['#f2efdc', '#e6e8d0', '#fbf3dc'], ['#f0f2d8', '#e4ead0', '#f8f6dc'], ['#e8ecdf', '#dde4d6', '#f0f0e4']];
@@ -484,6 +484,19 @@ let chunkT = 0, warm = 3;
 const cullChunks = dt => { if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + 100, R2 = R * R, px = camera.position.x, pz = camera.position.z;
   for (const c of chunks) { const dx = c.userData.cx - px, dz = c.userData.cz - pz; c.visible = dx * dx + dz * dz < R2; } };
 scene.add(...[trunks, ...rootMeshes, branchM, kneeM, ...cardMeshes].map(chunkify));
+// shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
+// warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
+let warmN = 3; const warmL = [], warmHeld = [];
+window.warmAll = (n = 2) => { warmN = Math.max(warmN, n); };
+window.warmObj = o => { if (!o) return; o.traverse(m => { if (m.isMesh) m.frustumCulled = false; m.userData.noGround = true; });
+  const add = () => { scene.add(o); warmL.push({ o, n: 3 }); }; // then one real draw picks up the shadow and occlusion variants
+  try { const rt = renderer.getRenderTarget(); renderer.setRenderTarget(composer.readBuffer); const p = renderer.compileAsync(o, camera, scene); renderer.setRenderTarget(rt); p.then(add, add); } catch (e) { add(); } }; // compiles off the main thread where the browser allows it
+const warmFwd = new THREE.Vector3();
+function warmPre() { camera.getWorldDirection(warmFwd); for (const w of warmL) w.o.position.copy(camera.position).addScaledVector(warmFwd, -3);
+  if (warmN <= 0) return; scene.traverse(o => { if (o.isLOD) { warmHeld.push([o, 'lod', o.autoUpdate]); o.autoUpdate = false; for (const l of o.levels) { warmHeld.push([l.object, 'vis', l.object.visible]); l.object.visible = true; } }
+    else if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.frustumCulled) { warmHeld.push([o, 'fc', true]); o.frustumCulled = false; } }); }
+function warmPost() { for (let i = warmL.length - 1; i >= 0; i--) if (--warmL[i].n <= 0) { scene.remove(warmL[i].o); warmL.splice(i, 1); }
+  if (warmN <= 0) return; warmN--; for (const [o, k, v] of warmHeld) { if (k === 'lod') o.autoUpdate = v; else if (k === 'vis') o.visible = v; else o.frustumCulled = v; } warmHeld.length = 0; }
 
 // fishing nets on bamboo stakes, as seen in the khals
 const netTex = canvasTex(128, g => { g.strokeStyle = 'rgba(230,225,205,.9)'; g.lineWidth = 1.2; for (let i = 0; i <= 128; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 128); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(128, i); g.stroke(); } });
@@ -513,7 +526,7 @@ rainLines.frustumCulled = false; scene.add(rainLines);
 // floating water hyacinth (kochuripana), rides the tide
 const floatG = new THREE.Group(); scene.add(floatG);
 // Dec 20: real kochuripana rosettes with flower spikes, and shapla (water lily) patches with pads, flowers and buds (src/flora.js)
-const flora = makeFloats(hyac, rng); floatG.add(flora); window._flora = flora.userData.counts;
+const flora = makeFloats(hyac, rng); floatG.add(flora); window._flora = flora.userData.counts; { const ims = []; flora.traverse(o => { if (o.isInstancedMesh && o.count > 64) ims.push(o); }); for (const m of ims) { const par = m.parent; par.remove(m); par.add(chunkify(m)); } } // water plants span the whole map: draw only the chunks near the camera
 // drifting hyacinth rafts: they ride the tidal current, so the player can read the flow
 { for (let i = 0; i < 40; i++) { const c = flora.userData.raft(); const w = waterNear(SX, SZ, 110) || [SX, SZ]; c.position.set(w[0], 0.02, w[1]); c.userData.fl = 1; floatG.add(c); } }
 
@@ -608,7 +621,7 @@ const boat = new THREE.Group();
   fetch('majhi.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', onMajhi, e => console.warn('majhi model', e)); }).catch(e => console.warn('majhi model', e));
   // the Bengal tiger (Meshy model, rigged quadruped, clips cat_idle/cat_idle2/cat_walk/cat_run/horse_Jump_Canter); journey.js asks for copies
   let tigerSrc = null;
-  fetch('tiger.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { tigerSrc = g; }, e => console.warn('tiger model', e)); }).catch(e => console.warn('tiger model', e));
+  fetch('tiger.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { tigerSrc = g; { const W = window.tigerClone(); if (W) { W.mats.forEach(m => m.opacity = 0.01); window.warmObj(W.g); } } }, e => console.warn('tiger model', e)); }).catch(e => console.warn('tiger model', e));
   window.tigerClone = () => { if (!tigerSrc) return null;
     const inner = skClone(tigerSrc.scene); inner.rotation.y = Math.PI; inner.scale.setScalar(1.55); // model faces +z and is 1.36 m long; the game's tiger faces -z, ~2.1 m nose to rump
     const g = new THREE.Group(); g.add(inner); const mats = [];
@@ -620,7 +633,7 @@ const boat = new THREE.Group();
     return { g, inner, mix, A, mats, eyeM }; };
   // the crocodile (Meshy Smart Rig, no clips): tail sway and jaw are posed in code; journey.js asks for copies
   let crocSrc = null;
-  fetch('croc.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { crocSrc = g; }, e => console.warn('croc model', e)); }).catch(e => console.warn('croc model', e));
+  fetch('croc.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { crocSrc = g; { const W = window.crocClone(); if (W) window.warmObj(W.g); } }, e => console.warn('croc model', e)); }).catch(e => console.warn('croc model', e));
   window.crocClone = () => { if (!crocSrc) return null;
     const inner = skClone(crocSrc.scene); inner.updateMatrixWorld(true); // model faces +z, 15.4 units nose to tail; the game's croc faces -z, ~4.5 m
     const bone = n => inner.getObjectByName(n), q = new THREE.Quaternion(), J = [];
@@ -641,7 +654,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=79').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=80').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -1085,7 +1098,7 @@ function loop() { const raw = clock.getDelta(); stepDt = Math.min(raw, 0.05); PT
 // ---------- on foot (Dec 20, Shawon: "the land can be explorable by the Majhi, the land, the Modhubajar as well") ----------
 let foot = null, footHintT = 0, footWas = false;
 const footEl = () => document.getElementById('foot');
-function footMsg(html, sec = 3.5) { const el = footEl(); if (!el) return; el.innerHTML = html; el.style.opacity = 1; footHintT = sec; }
+function footMsg(html, sec = 3.5) { const el = footEl(); if (!el) return; el.innerHTML = html; el.style.opacity = 1; footHintT = sec; document.body.classList.add('fmsg'); } // the row hint steps aside while this one shows
 function landNear() { for (const r of [1.6, 2.4, 3.2, 4.2, 5.4, 7]) { let best = null; for (let k = 0; k < 32; k++) { const a = k / 32 * 6.283, x = B.x + Math.sin(a) * r, z = B.z + Math.cos(a) * r, d = bankD(x, z); if (d > 0.7 && inTile(x, z) && (!best || d < best.d)) best = { x, z, d }; } if (best) return best; } return null; }
 function stepAshore() {
   if (foot) { const dd = Math.hypot(foot.x - B.x, foot.z - B.z); if (dd > 7.5) { footMsg('Walk back to the boat to get in · <kbd>F</kbd>'); return; }
@@ -1135,7 +1148,7 @@ function step() {
   const pil = mission && mission.pilot; if (pil) ({ fwd, back, left, right } = pil); // the majhi rows himself in to the jetty
   if (!!foot !== footWas) { footWas = !!foot; document.body.classList.toggle('onfoot', footWas); }
   if (foot) { fwd = back = left = right = false; footStep(dt); }
-  if (footHintT > 0 && (footHintT -= dt) <= 0) { const el = footEl(); if (el) el.style.opacity = 0; }
+  if (footHintT > 0 && (footHintT -= dt) <= 0) { const el = footEl(); if (el) el.style.opacity = 0; document.body.classList.remove('fmsg'); }
   else if (!foot && footHintT <= 0 && !posterMode && boatSpeed(B) < 1.0 && bankD(B.x, B.z) > -4.5 && !(mission && (mission.hold || mission.cam))) footMsg('<kbd>F</kbd> step ashore', 0.6);
   if (autoRow && !held) { // #auto in the address: the majhi rows himself and follows the channel (demo and testing)
     fwd = true; stuckT = boatSpeed(B) < 0.25 ? stuckT + dt : 0; if (stuckT > 2.5) { unstickT = 1.8; stuckT = 0; autoWant = B.psi + Math.PI * 0.6; } if (unstickT > 0) { unstickT -= dt; fwd = false; back = true; } else if ((autoT -= dt) < 0) { autoT = 0.25; autoWant = pickHeading(); } let e = autoWant - B.psi; e = Math.atan2(Math.sin(e), Math.cos(e)); left = e > 0.06; right = e < -0.06;
@@ -1266,7 +1279,7 @@ function step() {
   }
   renderer.shadowMap.needsUpdate = true;
   grade.uniforms.time.value = t;
-  composer.render(dt); PT && PT.afterDraw();
+  warmPre(); composer.render(dt); warmPost(); PT && PT.afterDraw();
 }
 
 // minimap: a round, painterly chart centred on the boat (north up). Click or Enter shows the whole area.
