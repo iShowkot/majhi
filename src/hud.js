@@ -1,38 +1,63 @@
-// Minimal HUD: speed, tidal current, stroke rhythm ring, shallows warning. Plus a tuning panel.
+// Game HUD (Dec 20, Shawon's chalk-and-paint reference): big chalk speed number with three painted, cracked,
+// segmented bars beside the map (speed, stroke rhythm, tidal current), a compass strip at the top with place markers,
+// and the tuning panel for the test tools.
 export function createHud(TUNE) {
   const el = document.getElementById('hud');
-  // Dec 20 (Shawon): speed beside the map, in a modern game style: a 270-degree dial (0-15 km/h) with the number in the middle,
-  // a ring that lights on each good stroke, and the tidal current as a small pill underneath
-  const R = 46, C = 59, A0 = 135, SPAN = 270, pol = (a, r) => [C + r * Math.cos(a * Math.PI / 180), C + r * Math.sin(a * Math.PI / 180)];
-  const arcD = (r) => { const [x0, y0] = pol(A0, r), [x1, y1] = pol(A0 + SPAN, r); return `M${x0} ${y0} A${r} ${r} 0 1 1 ${x1} ${y1}`; };
-  let ticks = ''; for (let k = 0; k <= 15; k += 3) { const a = A0 + SPAN * k / 15, [x0, y0] = pol(a, R - 9), [x1, y1] = pol(a, R - 5); ticks += `<line class="tick" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`; }
-  el.innerHTML = `<div class="warn" id="hWarn"></div><div class="dial"><svg viewBox="0 0 118 118" width="118" height="118" aria-hidden="true"><defs><linearGradient id="hG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffcf7a"/><stop offset="1" stop-color="#ff8a3a"/></linearGradient></defs>
-    <circle cx="59" cy="59" r="56" class="bg"/><circle cx="59" cy="59" r="55" class="rhy" id="hRhy"/><path d="${arcD(R)}" class="trk"/><path d="${arcD(R)}" class="arc" id="hArc"/>${ticks}</svg>
-    <div class="num"><div class="big" id="hSpd">0.0</div><div class="unit">KM/H</div></div></div>
+  const oar = '<svg viewBox="0 0 20 16"><path d="M2 14 L13 3 M12 2 Q17 0 18 2 Q19 4 15 6 Q13 6 12 4"/></svg>';
+  const beat = '<svg viewBox="0 0 20 16"><path d="M1 9 H6 L8 3 L11 14 L13 7 L14.5 9 H19"/></svg>';
+  const wave = '<svg viewBox="0 0 20 16"><path d="M1 6 Q4 3 7 6 T13 6 T19 6 M1 12 Q4 9 7 12 T13 12 T19 12"/></svg>';
+  const bar = (cls, id) => `<div class="bar ${cls}"><i class="t"></i><i class="f" id="${id}"></i><i class="mk" id="${id}M"></i></div>`;
+  el.innerHTML = `<div class="warn" id="hWarn"></div><div class="spd"><b id="hSpd">0.0</b><small>KM/H</small></div>
+    <div class="row" title="Speed">${oar}${bar('or', 'bSpd')}</div>
+    <div class="row" title="Stroke rhythm">${beat}${bar('gr thin', 'bRhy')}</div>
+    <div class="row" title="Tidal current">${wave}${bar('bl thin', 'bCur')}</div>
     <div class="cur"><span id="hArrow" class="arrow">↑</span><span id="hCur">Slack water</span></div>`;
-  const arc = document.getElementById('hArc'), spd = document.getElementById('hSpd'), cur = document.getElementById('hCur'), arrow = document.getElementById('hArrow'), warn = document.getElementById('hWarn'), rhy = document.getElementById('hRhy');
-  const L = Math.PI * 2 * R * SPAN / 360; arc.style.strokeDasharray = L; arc.style.strokeDashoffset = L;
-  let flash = 0;
-  const panel = document.getElementById('tune');
+  const $ = id => document.getElementById(id);
+  const spd = $('hSpd'), cur = $('hCur'), arrow = $('hArrow'), warn = $('hWarn');
+  const setBar = (id, k) => { const p = (Math.max(0, Math.min(1, k)) * 100).toFixed(1) + '%'; $(id).style.width = p; $(id + 'M').style.left = p; };
+  let flash = 0, rhyK = 0, shownK = -1;
+
+  // compass strip: 3 copies of 0..360 so it can scroll without seams; 2.6 px per degree
+  const cmp = $('cmp'), strip = cmp && cmp.querySelector('.strip'), PX = 2.6;
+  if (strip) { let h = ''; const names = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
+    for (let d = -360; d <= 720; d += 15) { const n = ((d % 360) + 360) % 360, x = (d + 360) * PX; if (names[n]) h += `<b class="${n % 90 ? 's' : ''}" style="left:${x}px">${names[n]}</b>`; else h += `<i class="${n % 45 ? '' : 'm'}" style="left:${x}px"></i>`; }
+    strip.innerHTML = h; const m0 = cmp.querySelector('.mk'); if (m0) m0.remove(); }
+  const marks = [];
+  const markEl = (i) => { while (marks.length <= i) { const m = document.createElement('div'); m.className = 'mk hide'; m.innerHTML = '<b></b><span></span>'; cmp.appendChild(m); marks.push(m); } return marks[i]; };
+
+  const panel = $('tune');
   const sliders = [['thrust', 'Stroke power', 200, 1400, 10], ['dragF', 'Water drag', 10, 80, 1], ['rudder', 'Haal steering', 10, 120, 1], ['scull', 'Turn when slow', 20, 300, 5], ['mass', 'Boat weight', 200, 800, 10], ['current', 'Tide current', 0, 1.5, 0.05]];
   const def = { ...TUNE };
   try { Object.assign(TUNE, JSON.parse(localStorage.getItem('majhi-tune-2') || '{}')); } catch (e) {}
   panel.querySelector('.sl').innerHTML = sliders.map(([k, label, a, b, st]) => `<label>${label}<span id="tv-${k}"></span><input type="range" id="t-${k}" min="${a}" max="${b}" step="${st}" value="${TUNE[k]}"></label>`).join('');
   const save = () => { try { localStorage.setItem('majhi-tune-2', JSON.stringify(Object.fromEntries(sliders.map(([k]) => [k, TUNE[k]])))); } catch (e) {} };
-  const show = () => sliders.forEach(([k]) => { document.getElementById('tv-' + k).textContent = (+TUNE[k]).toFixed(TUNE[k] < 2 ? 2 : 0); document.getElementById('t-' + k).value = TUNE[k]; });
+  const show = () => sliders.forEach(([k]) => { $('tv-' + k).textContent = (+TUNE[k]).toFixed(TUNE[k] < 2 ? 2 : 0); $('t-' + k).value = TUNE[k]; });
   panel.addEventListener('input', e => { const k = e.target.id.slice(2); if (k in TUNE) { TUNE[k] = +e.target.value; show(); save(); } });
-  document.getElementById('tReset').addEventListener('click', () => { sliders.forEach(([k]) => TUNE[k] = def[k]); show(); save(); });
-  document.getElementById('tuneBtn').addEventListener('click', e => { const open = panel.hidden; panel.hidden = !open; e.currentTarget.setAttribute('aria-pressed', open); });
+  $('tReset').addEventListener('click', () => { sliders.forEach(([k]) => TUNE[k] = def[k]); show(); save(); });
+  $('tuneBtn').addEventListener('click', e => { const open = panel.hidden; panel.hidden = !open; e.currentTarget.setAttribute('aria-pressed', open); });
   show();
   return {
-    pulse(good) { flash = good ? 1 : 0.4; },
+    pulse(good) { flash = good ? 1 : 0.5; },
     update(dt, { speed, flow, relAngle, p01, phase, shallow }) {
-      const kmh = speed * 3.6; spd.textContent = kmh.toFixed(1); arc.style.strokeDashoffset = L * (1 - Math.min(1, kmh / 15));
+      const kmh = speed * 3.6; spd.textContent = kmh.toFixed(1);
+      const k = Math.min(1, kmh / 16); if (Math.abs(k - shownK) > 0.004) { shownK = k; setBar('bSpd', k); }
+      flash = Math.max(0, flash - dt * 1.6);
+      rhyK += ((phase === 'idle' ? 0 : 0.25 + 0.55 * p01) + flash * 0.45 - rhyK) * Math.min(1, dt * 8); setBar('bRhy', rhyK);
+      setBar('bCur', flow.speed / 1.2);
       cur.textContent = flow.state === 'slack' ? 'Slack water' : `${flow.state === 'flood' ? 'Flood' : 'Ebb'} · ${flow.speed.toFixed(1)} m/s`;
       arrow.style.transform = `rotate(${relAngle}rad)`; arrow.style.opacity = flow.state === 'slack' ? 0.3 : 1;
       warn.textContent = shallow > 0.35 ? 'Low tide shallows' : '';
-      flash = Math.max(0, flash - dt * 2.5);
-      rhy.style.stroke = `rgba(255,214,150,${(phase === 'idle' ? 0 : 0.12 + 0.25 * p01) + flash * 0.6})`; // the stroke rhythm breathes on the outer ring
+    },
+    // head: the camera's bearing in degrees (0 = north, 90 = east); list: [{deg, label}] place markers
+    compass(head, list) {
+      if (!strip) return; const W = cmp.clientWidth, half = W / 2;
+      strip.style.transform = `translateX(${(half - (head + 360) * PX).toFixed(1)}px)`;
+      list = list || [];
+      for (let i = 0; i < Math.max(list.length, marks.length); i++) { const m = markEl(i), L = list[i];
+        if (!L) { m.style.opacity = 0; continue; }
+        const d = ((L.deg - head + 540) % 360) - 180, x = Math.max(-half + 95, Math.min(half - 95, d * PX));
+        m.classList.remove('hide'); m.style.left = (half + x).toFixed(1) + 'px'; m.style.opacity = Math.abs(d * PX) > half - 95 ? 0.7 : 1;
+        const sp = m.querySelector('span'); if (sp.textContent !== L.label) sp.textContent = L.label; }
     }
   };
 }

@@ -9,17 +9,17 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=74';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=75';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=74';
+import { loadMap } from './worldmap.js?v=75';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=74';
-import { buildNouka } from './nouka.js?v=74';
-import { createMusic } from './music.js?v=74';
-import { createMission } from './mission.js?v=74';
-import { createBirds } from './birds.js?v=74';
-import { createPlaytest } from './playtest.js?v=74';
+import { createHud } from './hud.js?v=75';
+import { buildNouka } from './nouka.js?v=75';
+import { createMusic } from './music.js?v=75';
+import { createMission } from './mission.js?v=75';
+import { createBirds } from './birds.js?v=75';
+import { createPlaytest } from './playtest.js?v=75';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -625,7 +625,7 @@ const boat = new THREE.Group();
   // the Mission 1 cast (Meshy Pro models made from Shawon's face photos, Humanoid rig, clips Idle_4 / Talk_with_Hands_Open / Walking / Running)
   // window.castClone(name) gives a fresh copy: { g, mix, A: { idle, talk, walking, running }, head, play(name) }
   const castSrc = {};
-  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=74').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=75').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   window.castClone = n => { const src = castSrc[n]; if (!src) return null;
     const g = skClone(src.scene), bn = {};
     g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
@@ -843,10 +843,12 @@ canvas.addEventListener('pointermove', e => { if (!drag) return; yawOff -= (e.cl
 canvas.addEventListener('pointerup', () => { drag = null; });
 
 const B = createBoat(SX, SZ, SPSI);
+const potIcons = (n, tot) => Array.from({ length: tot }, (_, i) => `<svg class="pot${i < n ? '' : ' lost'}" viewBox="0 0 24 28"><use href="#potI"/>${i < n ? '<path class="b" d="M4.6 10.4 Q12 12.6 19.4 10.4"/>' : ''}</svg>`).join('');
+window.majhiUI = null;
 const UI = {
   subtitle(bn, en, who) { const el = document.getElementById('sub'); if (!bn) { el.classList.remove('on'); return; } el.querySelector('.who').textContent = who || ''; el.querySelector('.bn').textContent = bn; el.querySelector('.en').textContent = en || ''; el.classList.add('on'); },
-  objective(title, detail, pots) { const el = document.getElementById('obj'); if (!title) { el.hidden = true; return; } el.hidden = false; el.querySelector('b').textContent = title; el.querySelector('span').textContent = detail || ''; const pe = el.querySelector('i'); pe.textContent = pots == null ? '' : '🍯 ' + pots + ' of 6 pots'; },
-  result(r) { const el = document.getElementById('result'); el.hidden = false; el.querySelector('.n').textContent = r.pots + ' of ' + r.total; { const pe = el.querySelector('.pay'); let shown = 0; pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; el.querySelector('h2').textContent = r.robbed ? 'The dakaits took the honey' : 'Honey delivered to Modhu Bazar'; el.querySelector('.note').textContent = r.robbed ? 'Monir Dakait took every pot. Next time put the lantern out, start the engine and run.' : r.pots === r.total ? 'Every pot arrived whole. The sardar will ask for you again.' : (r.total - r.pots) + ' pot' + (r.total - r.pots > 1 ? 's' : '') + ' cracked on the banks. Keep to the middle of the river.'; },
+  objective(title, detail, pots) { const el = document.getElementById('obj'); if (!title) { el.hidden = true; return; } el.hidden = false; el.querySelector('b').textContent = title; el.querySelector('span').textContent = detail || ''; const pe = el.querySelector('.pots'), key = pots == null ? '' : String(pots); if (pe.dataset.k !== key) { pe.dataset.k = key; pe.innerHTML = pots == null ? '' : potIcons(pots, 6); } },
+  result(r) { const el = document.getElementById('result'); el.hidden = false; el.classList.toggle('robbed', !!r.robbed); el.querySelector('.potrow').innerHTML = potIcons(r.pots, r.total); setTimeout(() => document.getElementById('again').focus(), 400); el.querySelector('.n').textContent = r.pots + ' of ' + r.total; { const pe = el.querySelector('.pay'); let shown = 0; pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; el.querySelector('h2').textContent = r.robbed ? 'The dakaits took the honey' : 'Honey delivered to Modhu Bazar'; el.querySelector('.note').textContent = r.robbed ? 'Monir Dakait took every pot. Next time put the lantern out, start the engine and run.' : r.pots === r.total ? 'Every pot arrived whole. The sardar will ask for you again.' : (r.total - r.pots) + ' pot' + (r.total - r.pots > 1 ? 's' : '') + ' cracked on the banks. Keep to the middle of the river.'; },
   cine(on) { document.body.classList.toggle('cine', !!on); },
   black(k) { const el = document.getElementById('blk'); if (el) el.style.opacity = Math.max(0, Math.min(1, k)); },
   // play the Flow video if it exists (plain mp4, or base64 in a .txt when the host won't serve video); resolves false if there is none
@@ -893,10 +895,31 @@ addEventListener('keydown', e => { if (document.getElementById('ptBox')) return;
   if (e.key === 'Escape') { if (document.body.classList.contains('cine') && mission) mission.skip(); else setPaused(!paused); }
   if (e.key === '`' && !e.repeat) setDev(!document.body.classList.contains('dev')); });
 // player status: lantern, two fuel cans, tide
+
+// compass markers: in the mission, the next bend of the water route to the target (not the straight line through the forest)
+// with the distance by water; when exploring freely, the jetty and Modhu Bazar as straight bearings
+const _cdir = new THREE.Vector3(); let cmpT = 0, cmpList = [];
+const bearing = (dx, dz) => (Math.atan2(dx, -dz) * 180 / Math.PI + 360) % 360;
+const fmtM = m => m >= 1000 ? (m / 1000).toFixed(1) + ' KM' : Math.round(m / 10) * 10 + ' M';
+function compassMarks() {
+  if (!mission) return [];
+  const px = foot ? foot.x : B.x, pz = foot ? foot.z : B.z, st = mission.stage;
+  if (st === 'pickup' || st === 'carry') { const T = mission.target(); if (!T) return []; const name = st === 'pickup' ? 'MAWALI' : 'MODHU BAZAR';
+    let x = px + OX, z = pz + OZ; const d0 = mission.fieldAt(x, z);
+    if (d0 == null) return [{ deg: bearing(T[0] - x, T[1] - z), label: name }];
+    for (let k = 0; k < 7; k++) { let best = null, bv = mission.fieldAt(x, z) ?? 1e9; for (let a = 0; a < 16; a++) { const t = a / 16 * 6.2832, nx = x + Math.sin(t) * 9, nz = z + Math.cos(t) * 9, v = mission.fieldAt(nx, nz); if (v != null && v < bv) { bv = v; best = [nx, nz]; } } if (!best) break; x = best[0]; z = best[1]; }
+    const dx = x - (px + OX), dz = z - (pz + OZ); return [{ deg: Math.hypot(dx, dz) > 2 ? bearing(dx, dz) : bearing(T[0] - px - OX, T[1] - pz - OZ), label: name + ' · ' + fmtM(d0) }]; }
+  if (st === 'idle' || st === 'done') { const P = mission.PICKUP, Z = mission.BAZAR, out = [];
+    if (Z) out.push({ deg: bearing(Z[0] - px - OX, Z[1] - pz - OZ), label: 'MODHU BAZAR · ' + fmtM(Math.hypot(Z[0] - px - OX, Z[1] - pz - OZ)) });
+    if (P) out.push({ deg: bearing(P[0] - px - OX, P[1] - pz - OZ), label: 'JETTY · ' + fmtM(Math.hypot(P[0] - px - OX, P[1] - pz - OZ)) });
+    return out; }
+  return [];
+}
+window.majhiUI = UI;
 function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document.getElementById('gsLamp').classList.toggle('on', lampOn); document.querySelector('#gsLamp .fl').style.opacity = lampOn ? 1 : 0;
   const cans = document.querySelectorAll('#gsEng .can'); cans.forEach((c, i) => { const used = i >= eng.left + (eng.t > 0 ? 1 : 0); c.classList.toggle('used', used); const f = c.querySelector('.fill'); const run = eng.t > 0 && i === eng.left; f.setAttribute('y', run ? 7 + 25 * (1 - eng.t / ENG_T) : 7); f.setAttribute('height', run ? 25 * eng.t / ENG_T : 25); });
   document.getElementById('gsEng').classList.toggle('on', eng.t > 0);
-  if (tide != null) { const rising = Math.cos(tidePh) > 0; document.getElementById('gsTideT').textContent = rising ? 'RISING' : 'FALLING'; document.querySelector('#gsTide .ar').style.transform = rising ? '' : 'rotate(180deg)'; document.querySelector('#gsTide .ar').style.transformOrigin = '15px 7.5px'; } }
+  if (tide != null) { const rising = Math.cos(tidePh) > 0; document.getElementById('gsTideT').textContent = rising ? 'RISING' : 'FALLING'; document.querySelector('#gsTide .ar').style.transform = rising ? '' : 'rotate(180deg)'; document.querySelector('#gsTide .ar').style.transformOrigin = '15px 9px'; } }
 document.getElementById('again').addEventListener('click', () => { try { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); } catch (e) {} location.reload(); });
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
 window.majhiWave = () => { const ud = boat.userData; if (!ud.waveA || ud.waveT > 0.8) return; ud.waveA.reset().play(); ud.waveA.setEffectiveWeight(0); ud.waveT = ud.waveDur; };
@@ -1014,7 +1037,7 @@ const footEl = () => document.getElementById('foot');
 function footMsg(html, sec = 3.5) { const el = footEl(); if (!el) return; el.innerHTML = html; el.style.opacity = 1; footHintT = sec; }
 function landNear() { for (const r of [1.6, 2.4, 3.2, 4.2, 5.4, 7]) { let best = null; for (let k = 0; k < 32; k++) { const a = k / 32 * 6.283, x = B.x + Math.sin(a) * r, z = B.z + Math.cos(a) * r, d = bankD(x, z); if (d > 0.7 && inTile(x, z) && (!best || d < best.d)) best = { x, z, d }; } if (best) return best; } return null; }
 function stepAshore() {
-  if (foot) { const dd = Math.hypot(foot.x - B.x, foot.z - B.z); if (dd > 6) { footMsg('Walk back to the boat to get in · <kbd>F</kbd>'); return; }
+  if (foot) { const dd = Math.hypot(foot.x - B.x, foot.z - B.z); if (dd > 7.5) { footMsg('Walk back to the boat to get in · <kbd>F</kbd>'); return; }
     const first = foot.intro; scene.remove(foot.g); foot = null; boat.userData.majhi.visible = true; footMsg(first ? '<kbd>W</kbd> row · <kbd>A</kbd> <kbd>D</kbd> steer with the haal' : 'Back in the boat', first ? 5 : 2); return; }
   if (posterMode || (mission && (mission.hold || mission.cam || mission.pilot))) return;
   if (boatSpeed(B) > 1.3) { footMsg('Slow down to step ashore'); return; }
@@ -1132,6 +1155,8 @@ function step() {
       glowW.update(dt, tide, (x, z) => flow(x, z, tidePh, t, TUNE.current)); } }
   Sound.rush(spd);
   { const fwdA = B.psi, ca = Math.atan2(-W.vx, -W.vz); hud.update(dt, { speed: spd, flow: W, relAngle: -(ca - fwdA), p01: strokeS.p01, phase: strokeS.phase, shallow: W.shallow }); }
+  { camera.getWorldDirection(_cdir); const head = (Math.atan2(_cdir.x, -_cdir.z) * 180 / Math.PI + 360) % 360; // compass strip: where the camera looks
+    if ((cmpT -= dt) < 0) { cmpT = 0.3; cmpList = compassMarks(); } hud.compass(head, cmpList); }
   // hyacinth and leaves drift with the tide, so the current is visible
   floatG.children.forEach(o => { if (!o.userData.fl) return; const w = flow(o.position.x, o.position.z, tidePh, t, TUNE.current); o.position.x += w.vx * dt; o.position.z += w.vz * dt; if (Math.hypot(o.position.x - B.x, o.position.z - B.z) > 130 || bankD(o.position.x, o.position.z) > -0.5) { const p = waterNear(B.x, B.z, 110); if (p) o.position.set(p[0], 0.02, p[1]); } });
   U.time.value = t; WU.time.value = t; WU.boat.value.copy(boat.position); WU.speed.value += (Math.min(1, spd / 3) - WU.speed.value) * dt * 2;
@@ -1220,9 +1245,7 @@ function setupMini() {
     c.fillStyle = 'rgba(240,162,74,.25)'; c.beginPath(); c.arc(px, pz, q * 1.3, 0, 6.2832); c.fill();
     c.fillStyle = '#f0a24a'; c.strokeStyle = '#1b1611'; c.lineWidth = 3; c.beginPath(); c.moveTo(px + fx * q, pz + fz * q); c.lineTo(px - fz * q * 0.55 - fx * q * 0.55, pz + fx * q * 0.55 - fz * q * 0.55); c.lineTo(px - fx * q * 0.2, pz - fz * q * 0.2); c.lineTo(px + fz * q * 0.55 - fx * q * 0.55, pz - fx * q * 0.55 - fz * q * 0.55); c.closePath(); c.stroke(); c.fill();
     c.restore();
-    c.strokeStyle = 'rgba(246,239,226,.75)'; c.lineWidth = 5; c.beginPath(); c.arc(S / 2, S / 2, S / 2 - 6, 0, 6.2832); c.stroke();
-    c.fillStyle = '#f6efe2'; c.beginPath(); c.moveTo(S / 2, 2); c.lineTo(S / 2 - 14, 30); c.lineTo(S / 2 + 14, 30); c.closePath(); c.fill();
-    c.fillStyle = '#1b1611'; c.font = '700 22px "Hind Siliguri", sans-serif'; c.textAlign = 'center'; c.fillText('N', S / 2, 27);
+    // ring, ticks and N come from the chalk overlay (#miniRing)
   };
   draw(); setInterval(draw, 250);
 }
