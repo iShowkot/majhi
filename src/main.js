@@ -9,15 +9,17 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=70';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=73';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=70';
+import { loadMap } from './worldmap.js?v=73';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=70';
-import { buildNouka } from './nouka.js?v=70';
-import { createMusic } from './music.js?v=70';
-import { createMission } from './mission.js?v=70';
+import { createHud } from './hud.js?v=73';
+import { buildNouka } from './nouka.js?v=73';
+import { createMusic } from './music.js?v=73';
+import { createMission } from './mission.js?v=73';
+import { createBirds } from './birds.js?v=73';
+import { createPlaytest } from './playtest.js?v=73';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -232,7 +234,10 @@ const depthMat = map => new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADept
 // placement: every 2 m map cell in the tile, binned by distance to the bank (1 m bins)
 const BIN0 = -14, NB = 180, bins = Array.from({length:NB}, () => []);
 // open ground where people live: no trees or roots at Modhu Bazar's ghat (map 395,119) or right at the mawali's jetty (map -271,-215)
-const CLEAR = [[395 - OX, 119 - OZ, 22], [-227 - OX, 305 - OZ, 9]];
+// Dec 20 (Shawon): the game starts on foot in the forest; the majhi's boat is tied at the nearest bank to the start (TIE),
+// and a little clearing is kept there so he can walk down to it
+const TIE = TILE ? null : (() => { for (let r = 2; r < 70; r += 1.5) for (let k = 0; k < 48; k++) { const a = k / 48 * 6.283, x = SX + Math.sin(a) * r, z = SZ + Math.cos(a) * r, d = bankD(x, z); if (d > -1.7 && d < -1.1 && inTile(x, z)) { const [nx, nz] = bankN(x, z); return { x, z, nx, nz }; } } return null; })();
+const CLEAR = [[395 - OX, 119 - OZ, 22], [-227 - OX, 305 - OZ, 9], ...(TIE ? [[TIE.x + TIE.nx * 5, TIE.z + TIE.nz * 5, 6.5]] : [])];
 for (let gz = 0; gz < MAP.N; gz++) for (let gx = 0; gx < MAP.N; gx++) {
   const x = gx * MAP.cell - MAP.half + 1 - OX, z = gz * MAP.cell - MAP.half + 1 - OZ;
   if (!inTile(x, z) || CLEAR.some(([cx, cz, r]) => (x - cx) * (x - cx) + (z - cz) * (z - cz) < r * r)) continue; const b = Math.floor(bankD(x, z) - BIN0); if (b >= 0 && b < NB) bins[b].push(x, z);
@@ -512,17 +517,9 @@ const flyMat = new THREE.PointsMaterial({map:mistTex, size:0.4, transparent:true
 flyMat.color.setRGB(4, 5, 1.4);
 const flies = new THREE.Points(flyGeo, flyMat); flies.frustumCulled = false; scene.add(flies);
 
-// egrets
+// birds (birds.js): egret flocks crossing the river, egrets on the mud that lift off near the boat, bats at night
 const birds = [];
-{
-  const wingGeo = new THREE.BufferGeometry(); wingGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.25, 0, 0, 0.3, 1.3, 0, 0.05], 3)); wingGeo.computeVertexNormals();
-  const wm = lam({color:'#f4f1ea', side:THREE.DoubleSide});
-  for (let i = 0; i < 9; i++) {
-    const b = new THREE.Group(), body = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.9, 6).rotateX(-Math.PI / 2), wm), l = new THREE.Mesh(wingGeo, wm), r = new THREE.Mesh(wingGeo, wm);
-    r.scale.x = -1; b.add(body, l, r); b.userData = {l, r, ph:rng() * 6.28, rad:18 + rng() * 22, h:14 + rng() * 12, sp:0.12 + rng() * 0.08, off:(rng() - 0.5) * 60};
-    birds.push(b); scene.add(b);
-  }
-}
+const birdSys = createBirds({ THREE, scene, bankD, bankN, height, inTile });
 
 // boat: plank nouka with upswept bow, woven chhoi; placeholder majhi until the real model
 const boat = new THREE.Group();
@@ -621,7 +618,7 @@ const boat = new THREE.Group();
   // the Mission 1 cast (Meshy Pro models made from Shawon's face photos, Humanoid rig, clips Idle_4 / Talk_with_Hands_Open / Walking / Running)
   // window.castClone(name) gives a fresh copy: { g, mix, A: { idle, talk, walking, running }, head, play(name) }
   const castSrc = {};
-  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=70').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) fetch('cast/' + n + '.txt?v=73').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { window.addJaw(g.scene); castSrc[n] = g; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   window.castClone = n => { const src = castSrc[n]; if (!src) return null;
     const g = skClone(src.scene), bn = {};
     g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
@@ -636,7 +633,8 @@ const boat = new THREE.Group();
   window.makeWalker = () => { const G = window._majhiG, src = castSrc.sardar || castSrc.crew1; if (!G || !src) return null;
     const inner = skClone(G.scene), bones = {}; inner.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o.name; });
     const g = new THREE.Group(); g.add(inner); const mix = new THREE.AnimationMixer(inner), A = {};
-    for (const c of src.animations) { const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), node = t.name.slice(0, i).replace(/^mixamorig:?/, ''), prop = t.name.slice(i + 1); if (prop !== 'quaternion' || !bones[node]) continue; const t2 = t.clone(); t2.name = bones[node] + '.quaternion'; tr.push(t2); }
+    const own = G.animations.find(a => /^idle/i.test(a.name)); // the majhi's own standing idle (the cast files carry no idle: without it he kept his seated pose)
+    for (const c of (own ? [...src.animations, own] : src.animations)) { const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), node = t.name.slice(0, i).replace(/^mixamorig:?/, ''), prop = t.name.slice(i + 1); if (prop !== 'quaternion' || !bones[node]) continue; const t2 = t.clone(); t2.name = bones[node] + '.quaternion'; tr.push(t2); }
       const k = c.name.split('_')[0].toLowerCase(); A[k] = mix.clipAction(new THREE.AnimationClip(k, c.duration, tr)); A[k].play(); A[k].setEffectiveWeight(k === 'idle' ? 1 : 0); }
     return { g, mix, A }; };
   boat.userData.oar = NK.haal;
@@ -782,6 +780,7 @@ const Sound = {
   cricket() { // a few soft chirps from somewhere in the forest, not a constant tone
     if (!this.on) return; const ctx = this.ctx, p = ctx.createStereoPanner(), g = ctx.createGain(), o = ctx.createOscillator(); p.pan.value = Math.random() * 1.8 - 0.9; g.gain.value = 0; o.frequency.value = 3600 + Math.random() * 600; o.connect(g).connect(p).connect(this.master);
     let t = ctx.currentTime + 0.05; const n = 2 + Math.floor(Math.random() * 3), a = 0.004 + Math.random() * 0.004; for (let k = 0; k < n; k++) { for (let j = 0; j < 3; j++) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + 0.008); g.gain.linearRampToValueAtTime(0, t + 0.028); t += 0.04; } t += 0.25 + Math.random() * 0.15; } o.start(); o.stop(t + 0.1); },
+  egret() { if (!this.on) return; const ctx = this.ctx, t0 = ctx.currentTime + 0.02; for (let k = 0; k < 2; k++) { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = t0 + k * 0.32; o.type = 'sawtooth'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(260, t + 0.22); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 2.2; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25); o.connect(f).connect(g).connect(this.bed || this.master); o.start(t); o.stop(t + 0.3); } }, // the egret's harsh "kraak" as it lifts off
   bird() { if (!this.on) return; const ctx = this.ctx, p = ctx.createStereoPanner(), g = ctx.createGain(), o = ctx.createOscillator(); p.pan.value = Math.random() * 1.6 - 0.8; g.gain.value = 0; o.connect(g).connect(p).connect(this.master); let t = ctx.currentTime + 0.05; const base = 1700 + Math.random() * 1900, n = 2 + Math.floor(Math.random() * 5), up = Math.random() < 0.5; for (let k = 0; k < n; k++) { o.frequency.setValueAtTime(base * (up ? 1 : 1.5), t); o.frequency.exponentialRampToValueAtTime(base * (up ? 1.45 : 1), t + 0.09); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03, t + 0.02); g.gain.linearRampToValueAtTime(0, t + 0.11); t += 0.13 + Math.random() * 0.09; } o.start(); o.stop(t + 0.1); }
 };
 
@@ -817,7 +816,7 @@ function musBtn() { const b = document.getElementById('mus'), on = state.music !
 document.getElementById('mus').addEventListener('click', () => { state.music = state.music === false; musBtn(); applyState(); if (!Sound.ctx) Sound.start(); else if (Sound.music) Sound.music.set(state.music); });
 document.getElementById('explore') && document.getElementById('explore').addEventListener('click', e => { e.stopPropagation(); exploreMode = true; document.getElementById('go').click(); });
 let exploreMode = false;
-document.getElementById('go').addEventListener('click', () => { try { Sound.start(); } catch (e) {} posterMode = false; document.body.classList.remove('poster'); if (mission) { exploreMode ? mission.explore() : mission.start(); } const i = document.getElementById('intro'); i.style.opacity = 0; i.style.pointerEvents = 'none'; setTimeout(() => i.remove(), 1700); setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 9000); });
+document.getElementById('go').addEventListener('click', () => { try { Sound.start(); } catch (e) {} posterMode = false; document.body.classList.remove('poster'); if (mission) { exploreMode ? mission.explore() : mission.start(); } startOnFoot(); const i = document.getElementById('intro'); i.style.opacity = 0; i.style.pointerEvents = 'none'; setTimeout(() => i.remove(), 1700); setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 9000); });
 
 function resize() {
   const w = innerWidth, h = innerHeight;
@@ -869,12 +868,32 @@ const UI = {
   flash() { const f = document.getElementById('hit'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 };
 const mission = shot ? null : createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, bankN, ui: UI, sfx: Sound, groundAt: height, setWeather: w => { state.time = w; applyState(); } });
+window.majhiSound = Sound;
+// playtest kit: FPS meter + P to note a moment (playtest.js)
+const PT = shot ? null : createPlaytest({ canvas: renderer.domElement, getState: () => ({ where: (foot ? 'on foot' : 'in the boat') + ' · ' + (mission ? mission.stage : '') + ' · ' + state.time + ' · map ' + Math.round(B.x + OX) + ',' + Math.round(B.z + OZ), stage: mission && mission.stage, time: state.time, pots: mission && mission.pots, speed: +boatSpeed(B).toFixed(2), explore: exploreMode }) });
 document.getElementById('skip').addEventListener('click', e => { e.stopPropagation(); mission && mission.skip(); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('cine') && mission) mission.skip(); });
+// Dec 20 (Shawon): the top bar is a test tool, not the game. It hides unless dev mode is on (` key or #dev in the address).
+const setDev = on => { document.body.classList.toggle('dev', on); try { localStorage.setItem('majhi-dev', on ? '1' : ''); } catch (e) {} };
+setDev(location.hash.includes('dev') || (() => { try { return !!localStorage.getItem('majhi-dev'); } catch (e) { return false; } })());
+let paused = false; const menu = document.getElementById('menu');
+const menuLabels = () => { document.getElementById('mSnd').textContent = document.getElementById('snd').textContent; document.getElementById('mMus').textContent = document.getElementById('mus').textContent; };
+function setPaused(on) { if (on && (posterMode || document.body.classList.contains('cine'))) return; paused = on; menu.hidden = !on; if (on) { menuLabels(); document.getElementById('mResume').focus(); } }
+document.getElementById('mResume').addEventListener('click', () => setPaused(false));
+document.getElementById('mSnd').addEventListener('click', () => { document.getElementById('snd').click(); menuLabels(); });
+document.getElementById('mMus').addEventListener('click', () => { document.getElementById('mus').click(); menuLabels(); });
+document.getElementById('mNotes').addEventListener('click', () => { setPaused(false); const b = document.querySelector('#pt .all'); b && b.click(); });
+addEventListener('keydown', e => { if (document.getElementById('ptBox')) return;
+  if (e.key === 'Escape') { if (document.body.classList.contains('cine') && mission) mission.skip(); else setPaused(!paused); }
+  if (e.key === '`' && !e.repeat) setDev(!document.body.classList.contains('dev')); });
+// player status: lantern, two fuel cans, tide
+function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document.getElementById('gsLamp').classList.toggle('on', lampOn); document.querySelector('#gsLamp .fl').style.opacity = lampOn ? 1 : 0;
+  const cans = document.querySelectorAll('#gsEng .can'); cans.forEach((c, i) => { const used = i >= eng.left + (eng.t > 0 ? 1 : 0); c.classList.toggle('used', used); const f = c.querySelector('.fill'); const run = eng.t > 0 && i === eng.left; f.setAttribute('y', run ? 7 + 25 * (1 - eng.t / ENG_T) : 7); f.setAttribute('height', run ? 25 * eng.t / ENG_T : 25); });
+  document.getElementById('gsEng').classList.toggle('on', eng.t > 0);
+  if (tide != null) { const rising = Math.cos(tidePh) > 0; document.getElementById('gsTideT').textContent = rising ? 'RISING' : 'FALLING'; document.querySelector('#gsTide .ar').style.transform = rising ? '' : 'rotate(180deg)'; document.querySelector('#gsTide .ar').style.transformOrigin = '15px 7.5px'; } }
 document.getElementById('again').addEventListener('click', () => { try { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); } catch (e) {} location.reload(); });
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
 window.majhiWave = () => { const ud = boat.userData; if (!ud.waveA || ud.waveT > 0.8) return; ud.waveA.reset().play(); ud.waveA.setEffectiveWeight(0); ud.waveT = ud.waveDur; };
-window.majhiDebug = { B, OX, OZ, bankD, MAP, mission, chunks, boat, renderer, scene }; if (TILE) { B.vx = TILE.vx || 0; B.vz = TILE.vz || 0; }
+window.majhiDebug = { B, OX, OZ, bankD, MAP, mission, chunks, boat, renderer, scene, birdSys }; if (TILE) { B.vx = TILE.vx || 0; B.vz = TILE.vz || 0; }
 const strokeS = createStroke(), hud = createHud(TUNE);
 // tidal current from the real map: flood runs inland (up the distance-to-sea field), ebb runs out to sea.
 // Strongest mid-channel and mid-tide, slack at high and low water. Shallows come from the real bed depth.
@@ -981,15 +1000,15 @@ function poseMajhi(dt, t, oar) {
   R.LeftArm.getWorldPosition(_c); L2W(-0.45, -0.6, 0.1, _e); mP.copy(_c).add(_e.sub(boat.getWorldPosition(_b)));
   ik2(R.LeftArm, R.LeftForeArm, R.LeftHand, mL, mP);
 }
-function loop() { stepDt = Math.min(clock.getDelta(), 0.05); for (let i = 0; i < FAST; i++) { noDraw = i < FAST - 1; step(); } }
+function loop() { const raw = clock.getDelta(); stepDt = Math.min(raw, 0.05); PT && PT.tick(raw); if (paused) return; for (let i = 0; i < FAST; i++) { noDraw = i < FAST - 1; step(); } }
 // ---------- on foot (Dec 20, Shawon: "the land can be explorable by the Majhi, the land, the Modhubajar as well") ----------
-let foot = null, footHintT = 0;
+let foot = null, footHintT = 0, footWas = false;
 const footEl = () => document.getElementById('foot');
 function footMsg(html, sec = 3.5) { const el = footEl(); if (!el) return; el.innerHTML = html; el.style.opacity = 1; footHintT = sec; }
 function landNear() { for (const r of [1.6, 2.4, 3.2, 4.2, 5.4, 7]) { let best = null; for (let k = 0; k < 32; k++) { const a = k / 32 * 6.283, x = B.x + Math.sin(a) * r, z = B.z + Math.cos(a) * r, d = bankD(x, z); if (d > 0.7 && inTile(x, z) && (!best || d < best.d)) best = { x, z, d }; } if (best) return best; } return null; }
 function stepAshore() {
   if (foot) { const dd = Math.hypot(foot.x - B.x, foot.z - B.z); if (dd > 6) { footMsg('Walk back to the boat to get in · <kbd>F</kbd>'); return; }
-    scene.remove(foot.g); foot = null; boat.userData.majhi.visible = true; footMsg('Back in the boat', 2); return; }
+    const first = foot.intro; scene.remove(foot.g); foot = null; boat.userData.majhi.visible = true; footMsg(first ? '<kbd>W</kbd> row · <kbd>A</kbd> <kbd>D</kbd> steer with the haal' : 'Back in the boat', first ? 5 : 2); return; }
   if (posterMode || (mission && (mission.hold || mission.cam || mission.pilot))) return;
   if (boatSpeed(B) > 1.3) { footMsg('Slow down to step ashore'); return; }
   const p = landNear(); if (!p) { footMsg('Row closer to the bank to step ashore'); return; }
@@ -1008,13 +1027,24 @@ function footStep(dt) { const k = keys, run = !!k.shift, fw = k.w || k.arrowup, 
   A.walking && (A.walking.setEffectiveWeight(ww), A.walking.timeScale = (foot.spd < 0 ? -0.8 : Math.max(0.7, sp / 1.35)));
   A.running && (A.running.setEffectiveWeight(wr), A.running.timeScale = Math.max(0.8, sp / 3.2)); A.idle && A.idle.setEffectiveWeight(Math.max(0, 1 - ww - wr));
   foot.mix.update(dt);
+  if (footHintT <= 0 && Math.hypot(foot.x - B.x, foot.z - B.z) < 6) footMsg('<kbd>F</kbd> get in the boat', 0.6);
   B.x = foot.bx; B.z = foot.bz; B.vx = B.vz = 0; B.r = 0; // the boat waits, tied up at the bank
+}
+function startOnFoot(tries = 0) { // Begin: the boat waits at the bank, the majhi stands a few metres up in the forest
+  if (!TIE) return; const W = window.makeWalker && window.makeWalker(); if (!W) { if (tries < 60) setTimeout(() => startOnFoot(tries + 1), 500); return; }
+  B.x = TIE.x; B.z = TIE.z; B.vx = B.vz = 0; B.r = 0; B.psi = Math.atan2(-TIE.nz, TIE.nx);
+  let p = null; for (let r = 3; r < 14; r += 0.5) { const x = TIE.x + TIE.nx * r, z = TIE.z + TIE.nz * r; if (bankD(x, z) > 2.6) { p = { x, z }; break; } } if (!p) return;
+  foot = Object.assign(W, { x: p.x, z: p.z, y: height(p.x, p.z), yaw: Math.atan2(TIE.nx, TIE.nz), spd: 0, bx: B.x, bz: B.z, intro: true });
+  W.g.position.set(foot.x, foot.y, foot.z); W.g.rotation.y = foot.yaw; scene.add(W.g); boat.userData.majhi.visible = false;
+  camera.position.set(foot.x + Math.sin(foot.yaw) * 3.6, foot.y + 2, foot.z + Math.cos(foot.yaw) * 3.6);
+  footMsg('Walk down to your boat · <kbd>W</kbd> walk · <kbd>A</kbd> <kbd>D</kbd> turn', 7);
 }
 function step() {
   const dt = stepDt * (mission && mission.slow || 1), t = (simT += stepDt) + T0; cullChunks(0.016); // mission.slow: a second of slow motion as the tiger sails over the boat
   let fwd = keys.w || keys.arrowup, back = keys.s || keys.arrowdown, left = keys.a || keys.arrowleft, right = keys.d || keys.arrowright;
   const held = mission && mission.hold; if (held) fwd = back = left = right = false;
   const pil = mission && mission.pilot; if (pil) ({ fwd, back, left, right } = pil); // the majhi rows himself in to the jetty
+  if (!!foot !== footWas) { footWas = !!foot; document.body.classList.toggle('onfoot', footWas); }
   if (foot) { fwd = back = left = right = false; footStep(dt); }
   if (footHintT > 0 && (footHintT -= dt) <= 0) { const el = footEl(); if (el) el.style.opacity = 0; }
   else if (!foot && footHintT <= 0 && !posterMode && boatSpeed(B) < 1.0 && bankD(B.x, B.z) > -4.5 && !(mission && (mission.hold || mission.cam))) footMsg('<kbd>F</kbd> step ashore', 0.6);
@@ -1052,7 +1082,7 @@ function step() {
         try { sessionStorage.setItem('majhi-tile', JSON.stringify({ox:nox, oz:noz, x:B.x + OX - nox, z:B.z + OZ - noz, psi:B.psi, vx:B.vx, vz:B.vz, t, snd:!!(Sound.ctx && Sound.on), auto:autoRow, time:state.time})); } catch (e) {}
         const f = document.getElementById('fade'); f.hidden = false; requestAnimationFrame(() => f.style.opacity = 1); setTimeout(() => location.reload(), 900); } } }
   if (Math.abs(B.x) > TW - 8 || Math.abs(B.z) > TH - 8) { B.x = Math.max(8 - TW, Math.min(TW - 8, B.x)); B.z = Math.max(8 - TH, Math.min(TH - 8, B.z)); B.vx *= 0.5; B.vz *= 0.5; }
-  if ((tideTimer -= dt) < 0) { tideTimer = 0.5; const rising = Math.cos(tidePh) > 0, lvl = tide > 0.45 ? 'high' : tide < -0.45 ? 'low' : 'mid'; document.getElementById('tide').textContent = `Tide ${lvl} · ${rising ? 'rising' : 'falling'}`; }
+  if ((tideTimer -= dt) < 0) { tideTimer = 0.5; const rising = Math.cos(tidePh) > 0, lvl = tide > 0.45 ? 'high' : tide < -0.45 ? 'low' : 'mid'; document.getElementById('tide').textContent = `Tide ${lvl} · ${rising ? 'rising' : 'falling'}`; gsUpdate(tide); }
   if (mission && state.time === 'night') { const rk = mission.rain ?? 1; WU.rain.value = rk; rainLines.visible = rk > 0.03; rainLines.material.opacity = 0.14 * rk; rainGeo.setDrawRange(0, Math.floor(RN * 2 * Math.max(0.05, rk))); Sound.rain && Sound.rain(rk); }
   Sound.mixStep && Sound.mixStep(dt);
   if (rainLines.visible) { const cp = camera.position; for (let i = 0; i < RN; i++) { const sd = rainSeed[i], y = ((sd[1] - t * 24) % 30 + 30) % 30 - 2, x = cp.x + sd[0] - y * 0.12, z = cp.z + sd[2]; rainPos.set([x, y, z, x + 0.1, y + 0.8, z], i * 6); } rainGeo.attributes.position.needsUpdate = true; }
@@ -1092,7 +1122,7 @@ function step() {
   U.time.value = t; WU.time.value = t; WU.boat.value.copy(boat.position); WU.speed.value += (Math.min(1, spd / 3) - WU.speed.value) * dt * 2;
   if (flies.visible) { flyBase.forEach(([x, y, z, ph], i) => { flyPos[i * 3] = x + Math.sin(t * 0.7 + ph) * 0.7; flyPos[i * 3 + 1] = y + Math.sin(t * 1.1 + ph * 2) * 0.35; flyPos[i * 3 + 2] = z + Math.cos(t * 0.5 + ph) * 0.7; }); flyGeo.attributes.position.needsUpdate = true; flyMat.opacity = 0.55 + 0.45 * Math.sin(t * 2.7); }
   mists.forEach(m => { m.position.x += Math.sin(t * 0.05 + m.userData.p) * 0.01; });
-  birds.forEach(b => { const u = b.userData, a = t * u.sp + u.ph, zc = B.z - Math.cos(B.psi) * 40 + u.off, xc = B.x - Math.sin(B.psi) * 40; b.position.set(xc + Math.cos(a) * u.rad, u.h + Math.sin(t * 0.4 + u.ph) * 1.5, zc + Math.sin(a) * u.rad); b.rotation.set(0, -a, Math.sin(t * 0.4 + u.ph) * 0.15); const f = Math.sin(t * 6 + u.ph) * 0.55; u.l.rotation.z = f; u.r.rotation.z = -f; });
+  birdSys.update(dt, t, B, state.time === 'night' && !((mission && mission.dawn || 0) > 0.6), tide);
   if (!Sound.hushed && (birdTimer -= dt * (Sound.birdRate ?? 0.4) * (Sound.placeK || 1)) < 0) { birdTimer = 1 + Math.random() * 2.5; Sound.bird(); }
   if (Sound.cricketRate && !Sound.hushed && (cricketTimer -= dt * Sound.cricketRate * (Sound.placeK || 1)) < 0) { cricketTimer = 1.5 + Math.random() * 3; Sound.cricket(); }
   if (!drag) yawOff *= 1 - 0.35 * dt;
@@ -1137,7 +1167,7 @@ function step() {
   }
   renderer.shadowMap.needsUpdate = true;
   grade.uniforms.time.value = t;
-  composer.render(dt);
+  composer.render(dt); PT && PT.afterDraw();
 }
 
 // minimap: a round, painterly chart centred on the boat (north up). Click or Enter shows the whole area.
