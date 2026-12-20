@@ -9,18 +9,18 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=80';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=81';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=80';
+import { loadMap } from './worldmap.js?v=81';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=80';
-import { buildNouka } from './nouka.js?v=80';
-import { createMusic } from './music.js?v=80';
-import { createMission } from './mission.js?v=80';
-import { createBirds } from './birds.js?v=80';
-import { createPlaytest } from './playtest.js?v=80';
-import { makeFloats } from './flora.js?v=80';
+import { createHud } from './hud.js?v=81';
+import { buildNouka } from './nouka.js?v=81';
+import { createScore } from './score.js?v=81';
+import { createMission } from './mission.js?v=81';
+import { createBirds } from './birds.js?v=81';
+import { createPlaytest } from './playtest.js?v=81';
+import { makeFloats } from './flora.js?v=81';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -494,7 +494,8 @@ window.warmObj = o => { if (!o) return; o.traverse(m => { if (m.isMesh) m.frustu
 const warmFwd = new THREE.Vector3();
 function warmPre() { camera.getWorldDirection(warmFwd); for (const w of warmL) w.o.position.copy(camera.position).addScaledVector(warmFwd, -3);
   if (warmN <= 0) return; scene.traverse(o => { if (o.isLOD) { warmHeld.push([o, 'lod', o.autoUpdate]); o.autoUpdate = false; for (const l of o.levels) { warmHeld.push([l.object, 'vis', l.object.visible]); l.object.visible = true; } }
-    else if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.frustumCulled) { warmHeld.push([o, 'fc', true]); o.frustumCulled = false; } }); }
+    else if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.frustumCulled) { warmHeld.push([o, 'fc', true]); o.frustumCulled = false; }
+    if (o.userData.warm && !o.visible) { warmHeld.push([o, 'vis', false]); o.visible = true; } }); }
 function warmPost() { for (let i = warmL.length - 1; i >= 0; i--) if (--warmL[i].n <= 0) { scene.remove(warmL[i].o); warmL.splice(i, 1); }
   if (warmN <= 0) return; warmN--; for (const [o, k, v] of warmHeld) { if (k === 'lod') o.autoUpdate = v; else if (k === 'vis') o.visible = v; else o.frustumCulled = v; } warmHeld.length = 0; }
 
@@ -562,7 +563,7 @@ const boat = new THREE.Group();
     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 6), rust); pipe.position.set(0.08, 0.38, 0.1); eg.add(pipe);
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.4, 6).rotateX(Math.PI / 2), iron); shaft.position.set(0, 0.0, 1.25); shaft.rotation.x = 0.33; eg.add(shaft);
     // Dec 20 (Shawon): a little light on the engine so you can see it is running: an amber pilot bulb and a warm glow on the hull
-    const bulbM = new THREE.MeshBasicMaterial({ color: '#ffb347', toneMapped: false }); const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), bulbM); bulb.position.set(0.14, 0.2, -0.12); eg.add(bulb); bulb.visible = false;
+    const bulbM = new THREE.MeshBasicMaterial({ color: '#ffb347', toneMapped: false }); const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), bulbM); bulb.position.set(0.14, 0.2, -0.12); eg.add(bulb); bulb.visible = false; bulb.userData.warm = true;
     const eL = new THREE.PointLight('#ffa040', 0, 3.2, 2); eL.position.set(0.1, 0.35, -0.1); eg.add(eL);
     eg.position.set(-0.4, NK.sheerAt(0.8) + 0.02, 0.8 * NK.L); eg.traverse(o => { if (o.isMesh) o.castShadow = true; }); NK.boat.add(eg); boat.userData.eng = eg; boat.userData.engBulb = bulb; boat.userData.engLight = eL; }
   const m = new THREE.Group(); m.position.set(0, -0.28, 2.55);
@@ -654,7 +655,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=80').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=81').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -755,13 +756,13 @@ const Sound = {
         this.rainG = loop(this.white, 'lowpass', 1700, 0.3, 0); this.rumbleG = loop(this.brown, 'lowpass', 220, 0.6, 0);
     this.crickets = true;
     this.rushG = loop(this.brown, 'lowpass', 380, 0.7, 0);
-    this.music = createMusic(ctx, master); this.music.set(state.music !== false); this.music.mood(state.time === 'night' ? 'rain' : state.time); musBtn();
+    this.music = createScore(ctx, master); this.music.set(state.music !== false); this.music.mood(state.time === 'night' ? 'rain' : state.time); this.music.scene(!TILE && (posterMode || document.getElementById('load')) ? 'title' : 'calm'); musBtn();
     this.set(true); this.setTime(state.time);
   },
   // wide water is windier, close banks are louder with insects: k = 0 tight khal .. 1 open river
   place(k) { if (this.windBus && !this.stormOn) this.windBus.gain.setTargetAtTime(0.1 + 0.15 * k, this.ctx.currentTime, 1.5); this.placeK = 0.6 + 0.8 * (1 - k); },
   // the bed level: low by default, lower still in 'wonder' (fireflies) and under any special sound (duck), back up after
-  duck(k = 0.6, secs = 2.5) { if (!this.ctx) return; this.duckK = Math.max(this.duckK, k); this.duckT = Math.max(this.duckT, secs); },
+  duck(k = 0.6, secs = 2.5) { if (!this.ctx) return; this.duckK = Math.max(this.duckK, k); this.duckT = Math.max(this.duckT, secs); if (k >= 0.5 && this.music && this.music.duck) { this.music.duck(1); clearTimeout(this._md); this._md = setTimeout(() => this.music.duck(0), secs * 1000); } },
   mixStep(dt) { if (!this.bed) return; if (false && this.sceneN === 'calm' && this.on) { /* synth hum off (Dec 20, siren-like) */ if ((this.humT = (this.humT ?? 8) - dt) < 0) { this.humT = 12 + Math.random() * 10; this.hum(); } } else this.humT = 6; if (this.duckT > 0) this.duckT -= dt; else this.duckK = Math.max(0, this.duckK - dt * 0.5); this.bed.gain.setTargetAtTime(this.bedBase * (1 - this.duckK), this.ctx.currentTime, 0.25); },
   rain(k) { if (!this.rainG || Math.abs(k - (this.rainKs ?? -1)) < 0.01) return; this.rainKs = k; this.rainK = k; this.rainSet(); },
   rainSet() { const c = this.ctx.currentTime, k = this.rainK * (this.rainOn ? 1 : 0); this.rainG.gain.setTargetAtTime((this.stormOn ? 0.075 : 0.035) * k, c, 1.5); this.rumbleG.gain.setTargetAtTime((this.stormOn ? 0.22 : 0.1) * k, c, 1.5); },
@@ -834,8 +835,20 @@ const Sound = {
     if (!this.on) return; const ctx = this.ctx, p = ctx.createStereoPanner(), g = ctx.createGain(), o = ctx.createOscillator(); p.pan.value = Math.random() * 1.8 - 0.9; g.gain.value = 0; o.frequency.value = 3600 + Math.random() * 600; o.connect(g).connect(p).connect(this.master);
     let t = ctx.currentTime + 0.05; const n = 2 + Math.floor(Math.random() * 3), a = 0.004 + Math.random() * 0.004; for (let k = 0; k < n; k++) { for (let j = 0; j < 3; j++) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + 0.008); g.gain.linearRampToValueAtTime(0, t + 0.028); t += 0.04; } t += 0.25 + Math.random() * 0.15; } o.start(); o.stop(t + 0.1); },
   egret() { if (!this.on) return; const ctx = this.ctx, t0 = ctx.currentTime + 0.02; for (let k = 0; k < 2; k++) { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = t0 + k * 0.32; o.type = 'sawtooth'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(260, t + 0.22); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 2.2; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25); o.connect(f).connect(g).connect(this.bed || this.master); o.start(t); o.stop(t + 0.3); } }, // the egret's harsh "kraak" as it lifts off
-  bird() { if (!this.on) return; const ctx = this.ctx, p = ctx.createStereoPanner(), g = ctx.createGain(), o = ctx.createOscillator(); p.pan.value = Math.random() * 1.6 - 0.8; g.gain.value = 0; o.connect(g).connect(p).connect(this.master); let t = ctx.currentTime + 0.05; const base = 1700 + Math.random() * 1900, n = 2 + Math.floor(Math.random() * 5), up = Math.random() < 0.5; for (let k = 0; k < n; k++) { o.frequency.setValueAtTime(base * (up ? 1 : 1.5), t); o.frequency.exponentialRampToValueAtTime(base * (up ? 1.45 : 1), t + 0.09); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03, t + 0.02); g.gain.linearRampToValueAtTime(0, t + 0.11); t += 0.13 + Math.random() * 0.09; } o.start(); o.stop(t + 0.1); }
+  bird() { if (!this.on) return; const ctx = this.ctx, p = ctx.createStereoPanner(), g = ctx.createGain(), o = ctx.createOscillator(); p.pan.value = Math.random() * 1.6 - 0.8; g.gain.value = 0; o.connect(g).connect(p).connect(this.master); let t = ctx.currentTime + 0.05; const base = 1700 + Math.random() * 1900, n = 2 + Math.floor(Math.random() * 5), up = Math.random() < 0.5; for (let k = 0; k < n; k++) { o.frequency.setValueAtTime(base * (up ? 1 : 1.5), t); o.frequency.exponentialRampToValueAtTime(base * (up ? 1.45 : 1), t + 0.09); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03, t + 0.02); g.gain.linearRampToValueAtTime(0, t + 0.11); t += 0.13 + Math.random() * 0.09; } o.start(); o.stop(t + 0.1); },
+  // UI sounds (Dec 21): a plucked dotara-like string (Karplus-Strong, made once) for hovering the Play button, a lower pluck and a soft splash for pressing it
+  pluckBuf(f) { const ctx = this.ctx, sr = ctx.sampleRate, n = Math.floor(sr * 1.4), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), P = Math.round(sr / f); const ring = new Float32Array(P); for (let i = 0; i < P; i++) ring[i] = Math.random() * 2 - 1;
+    let k = 0; for (let i = 0; i < n; i++) { const a = ring[k], c = ring[(k + 1) % P]; d[i] = a; ring[k] = 0.4985 * (a + c); k = (k + 1) % P; } return b; },
+  ui(kind) { if (!this.ctx || !this.on || this.ctx.state !== 'running') return; const ctx = this.ctx, t = ctx.currentTime; this.plk = this.plk || { hover: this.pluckBuf(587.3), go: this.pluckBuf(293.7), go2: this.pluckBuf(440) };
+    const hit = (buf, at, amp, pan = 0) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner(); s.buffer = buf; f.type = 'lowpass'; f.frequency.value = 3200; g.gain.value = amp; p.pan.value = pan; s.connect(f).connect(g).connect(p).connect(this.master); s.start(at); };
+    if (kind === 'hover') { if (t - (this.lastHover || 0) < 0.12) return; this.lastHover = t; hit(this.plk.hover, t, 0.22, 0.1); }
+    else if (kind === 'go') { hit(this.plk.go, t, 0.32, -0.1); hit(this.plk.go2, t + 0.11, 0.2, 0.15); this.burst && this.white && this.burst(this.white, 'bandpass', 700, 0.8, 0.05, 0.5, 0.05); } },
 };
+// sound from the very start (Dec 21): try at once; browsers usually hold audio until the first click or key, so it starts then (the loader and title keep listening)
+window.majhiSound = Sound;
+if (!shot) { try { Sound.start(); } catch (e) {} const wake = async () => { try { Sound.start(); if (Sound.ctx) await Sound.ctx.resume(); Sound.music && Sound.music.kick && Sound.music.kick(); } catch (e) {} if (Sound.ctx && Sound.ctx.state === 'running') { removeEventListener('pointerdown', wake, true); removeEventListener('keydown', wake, true); } };
+  addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
+  for (const id of ['go']) { const el = document.getElementById(id); if (el) { el.addEventListener('pointerenter', () => Sound.ui('hover')); el.addEventListener('focus', () => Sound.ui('hover')); } } }
 
 // ---------- state & UI ----------
 // blend two looks (used for the dawn arriving at the end of Mission 1)
@@ -868,8 +881,9 @@ document.getElementById('snd').addEventListener('click', () => { if (!Sound.ctx)
 function musBtn() { const b = document.getElementById('mus'), on = state.music !== false; b.textContent = on ? 'Music on' : 'Music off'; b.setAttribute('aria-pressed', on); }
 document.getElementById('mus').addEventListener('click', () => { state.music = state.music === false; musBtn(); applyState(); if (!Sound.ctx) Sound.start(); else if (Sound.music) Sound.music.set(state.music); });
 document.getElementById('explore') && document.getElementById('explore').addEventListener('click', e => { e.stopPropagation(); exploreMode = true; document.getElementById('go').click(); });
+addEventListener('keydown', e => { if (posterMode && (e.key === 'x' || e.key === 'X') && document.getElementById('explore')) document.getElementById('explore').click(); }); // free explore without the mission: X on the title (Dec 21 the button left the title screen)
 let exploreMode = false;
-document.getElementById('go').addEventListener('click', () => { try { Sound.start(); } catch (e) {} posterMode = false; document.body.classList.remove('poster'); if (mission) { exploreMode ? mission.explore() : mission.start(); } startOnFoot(); const i = document.getElementById('intro'); i.style.opacity = 0; i.style.pointerEvents = 'none'; setTimeout(() => i.remove(), 1700); setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 9000); });
+document.getElementById('go').addEventListener('click', () => { try { Sound.start(); } catch (e) {} if (Sound.music) { Sound.music.explore(exploreMode); Sound.music.scene('calm'); } Sound.ui && Sound.ui('go'); posterMode = false; document.body.classList.remove('poster'); if (mission) { exploreMode ? mission.explore() : mission.start(); } startOnFoot(); const i = document.getElementById('intro'); i.style.opacity = 0; i.style.pointerEvents = 'none'; setTimeout(() => i.remove(), 1700); setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 9000); });
 
 function resize() {
   const w = innerWidth, h = innerHeight;
@@ -991,7 +1005,8 @@ const glowW = createWake(THREE, scene, 1600); glowW.material.blending = THREE.Ad
 let shake = 0, wakeTimer = 0, tidePh = 0, steerS = 0, engVib = 0, speedK = 0;
 // grey-blue exhaust puffs from the engine pipe while it runs
 const smokeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 2, 32, 32, 30); r.addColorStop(0, 'rgba(255,255,255,0.8)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-const puffs = []; function smokePuff(t) { const e = boat.userData.eng; if (!e) return; let p = puffs.find(q => q.life <= 0); if (!p) { if (puffs.length > 24) return; p = { sp: new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: '#7d8590', transparent: true, depthWrite: false })) }; scene.add(p.sp); puffs.push(p); }
+const puffs = []; { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: '#7d8590', transparent: true, depthWrite: false })); sp.visible = false; sp.userData.warm = true; scene.add(sp); puffs.push({ sp, life: 0 }); } // made up front so the first Shift does not build and compile it
+function smokePuff(t) { const e = boat.userData.eng; if (!e) return; let p = puffs.find(q => q.life <= 0); if (!p) { if (puffs.length > 24) return; p = { sp: new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: '#7d8590', transparent: true, depthWrite: false })) }; scene.add(p.sp); puffs.push(p); }
   e.updateMatrixWorld(); p.sp.position.copy(e.localToWorld(new THREE.Vector3(0.08, 0.55, 0.1))); p.life = 1; p.v = new THREE.Vector3((Math.random() - 0.5) * 0.3, 0.5 + Math.random() * 0.3, (Math.random() - 0.5) * 0.3); }
 function stepPuffs(dt) { for (const p of puffs) { if (p.life <= 0) { p.sp.visible = false; continue; } p.life -= dt / 1.8; p.sp.visible = true; p.sp.position.addScaledVector(p.v, dt); const u = 1 - p.life; p.sp.scale.setScalar(0.25 + u * 1.1); p.sp.material.opacity = 0.35 * p.life; } }
 // emergency engine: a small shallow-engine on the stern, two short runs per trip (Shift or the Engine button). Shawon (Dec 20): at least 3x rowing speed, ~12 m/s, and it must FEEL fast
@@ -1003,7 +1018,7 @@ function startEngine() { if (eng.t > 0 || eng.left <= 0 || posterMode || (missio
   B.vx -= Math.sin(B.psi) * 2.2; B.vz -= Math.cos(B.psi) * 2.2; shake += 0.1; }
 // wind streaks: faint chalk lines rushing past the edges of the screen while the engine drives the boat fast
 const stC = document.createElement('canvas'); stC.id = 'streaks'; stC.setAttribute('aria-hidden', 'true'); document.body.appendChild(stC); const stX = stC.getContext('2d'), stL = [];
-function streaks(dt, k) { if (k < 0.03 && !stL.length) { if (stC.width) { stC.width = 0; } return; } const W = innerWidth, H = innerHeight; if (stC.width !== W) { stC.width = W; stC.height = H; } stX.clearRect(0, 0, W, H);
+function streaks(dt, k) { if (k < 0.03 && !stL.length) { if (stC.style.display !== 'none') { stX.clearRect(0, 0, stC.width, stC.height); stC.style.display = 'none'; } return; } stC.style.display = ''; const W = innerWidth, H = innerHeight; if (stC.width !== (W >> 1)) { stC.width = W >> 1; stC.height = H >> 1; stX.setTransform(0.5, 0, 0, 0.5, 0, 0); } stX.clearRect(0, 0, W, H); // half-resolution canvas, kept between runs: cheaper to composite
   if (k > 0.03 && Math.random() < dt * 40 * k) { const a = Math.random() * 6.283; stL.push({ a, r: 0.32 + Math.random() * 0.1, v: 0.9 + Math.random() * 0.8, l: 0.05 + Math.random() * 0.08 }); }
   stX.lineCap = 'round'; for (let i = stL.length - 1; i >= 0; i--) { const L = stL[i]; L.r += L.v * dt; if (L.r > 0.85) { stL.splice(i, 1); continue; } const R = Math.hypot(W, H) * 0.5, cx = W / 2, cy = H * 0.45, c = Math.cos(L.a), s2 = Math.sin(L.a);
     stX.strokeStyle = 'rgba(240,232,214,' + (0.22 * k * Math.sin(Math.min(1, (L.r - 0.32) / 0.5) * Math.PI)).toFixed(3) + ')'; stX.lineWidth = 1.4; stX.beginPath(); stX.moveTo(cx + c * L.r * R, cy + s2 * L.r * R * 0.8); stX.lineTo(cx + c * (L.r + L.l) * R, cy + s2 * (L.r + L.l) * R * 0.8); stX.stroke(); } }

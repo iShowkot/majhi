@@ -22,7 +22,7 @@ canvas:active{cursor:grabbing}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mark{position:fixed;top:16px;left:20px;font-size:30px;font-weight:700;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.4)}
 .mark small{display:block;font-size:14px;font-weight:400;opacity:.85;margin-top:4px}
-#explore.alt{display:block;margin:12px auto 0;background:none;border:0;color:#e9d9b8;opacity:.72;font:italic 15px 'Cormorant Garamond',Georgia,serif;letter-spacing:.04em;cursor:pointer;padding:6px 10px;transition:opacity .4s,color .4s}#explore.alt:hover,#explore.alt:focus-visible{opacity:1;color:#ffd79a;outline:none;text-shadow:0 0 12px rgba(255,170,80,.6)}
+#explore[hidden]{display:none!important}#explore.alt{display:block;margin:12px auto 0;background:none;border:0;color:#e9d9b8;opacity:.72;font:italic 15px 'Cormorant Garamond',Georgia,serif;letter-spacing:.04em;cursor:pointer;padding:6px 10px;transition:opacity .4s,color .4s}#explore.alt:hover,#explore.alt:focus-visible{opacity:1;color:#ffd79a;outline:none;text-shadow:0 0 12px rgba(255,170,80,.6)}
 .hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel);backdrop-filter:blur(10px);border-radius:12px;padding:8px 16px;font-size:14px;transition:opacity 1.5s;white-space:nowrap}
 kbd{font:inherit;font-weight:600;border:1px solid rgba(246,239,226,.3);border-radius:5px;padding:0 5px}
 #intro{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto;justify-items:center;text-align:center;cursor:pointer;transition:opacity 1.6s;background:radial-gradient(ellipse 70% 46% at 50% 27%,rgba(10,7,5,.5) 0%,rgba(10,7,5,0) 100%),linear-gradient(180deg,rgba(10,7,5,.62) 0%,rgba(10,7,5,0) 44%,rgba(10,7,5,0) 66%,rgba(10,7,5,.78) 100%)}
@@ -42,8 +42,8 @@ kbd{font:inherit;font-weight:600;border:1px solid rgba(246,239,226,.3);border-ra
 #go::after{content:"";position:absolute;inset:5px 6px;border-radius:4px;background:radial-gradient(ellipse at 50% 60%,rgba(255,196,110,.75) 0%,rgba(244,150,60,.38) 45%,rgba(240,130,40,.08) 100%);opacity:.14;transition:opacity .35s;animation:ember 3.8s ease-in-out 5.4s infinite}
 #go svg{position:absolute;left:-8px;top:-10px;width:calc(100% + 16px);height:calc(100% + 20px);overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));transition:filter .35s}
 #go .lbl{position:relative;z-index:1;display:block;padding-left:.3em;text-shadow:0 1px 8px rgba(0,0,0,.8);transition:text-shadow .35s,color .35s,transform .12s}
-#go:hover::after,#go:focus-visible::after{opacity:1;animation:none}#go:hover::before,#go:focus-visible::before{box-shadow:inset 0 0 18px rgba(255,170,80,.35),0 0 38px rgba(255,160,70,.55),0 0 90px rgba(255,140,50,.3)}
-#go:hover svg,#go:focus-visible svg{filter:drop-shadow(0 0 7px rgba(255,180,90,.75))}#go:hover .lbl,#go:focus-visible .lbl{color:#fff;text-shadow:0 0 14px rgba(255,220,160,.95),0 1px 6px rgba(60,25,0,.8)}
+
+#go:hover .lbl,#go:focus-visible .lbl{color:#fff;text-shadow:0 0 14px rgba(255,220,160,.95),0 1px 6px rgba(60,25,0,.8)}
 #go:focus-visible{outline:0}#go:active .lbl{transform:translateY(1px) scale(.98)}
 @keyframes ember{50%{opacity:.34}}
 @keyframes breathe{50%{opacity:.5}}
@@ -115,9 +115,9 @@ body.poster #obj{opacity:0}
 #fade{position:fixed;inset:0;background:#120e0a;opacity:0;transition:opacity .8s;pointer-events:none;display:grid;place-items:center;font-size:18px}
 @media(max-width:600px){.mark{font-size:24px}.hint{white-space:normal;width:90%;text-align:center}}
 @media(prefers-reduced-motion:reduce){#intro,.hint{transition:none}}
-#alarm{position:fixed;left:50%;top:26%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 60px;background:radial-gradient(closest-side,rgba(60,8,4,.62),rgba(60,8,4,0));font:700 22px/1.1 var(--hud-f);letter-spacing:.08em;text-transform:uppercase;color:var(--chalk);text-shadow:0 2px 8px rgba(0,0,0,.9);pointer-events:none;z-index:30;animation:alP 1.1s ease-in-out infinite}#alarm b{font:700 40px/1 "Hind Siliguri",var(--hud-f);color:#ff7a5c;letter-spacing:0;text-transform:none;filter:url(#rough)}#alarm kbd{font:700 18px/1 var(--hud-f);padding:3px 9px;margin-right:8px;border:2px solid var(--chalk);border-radius:4px;background:rgba(0,0,0,.35)}#alarm[hidden],#alarm span[hidden]{display:none}@keyframes alP{0%,100%{opacity:1}50%{opacity:.62}}#gs .chip.alert{animation:chA .7s ease-in-out infinite;color:#ff8a6a}@keyframes chA{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}#streaks{position:fixed;inset:0;pointer-events:none;z-index:5}@media(prefers-reduced-motion:reduce){#alarm,#gs .chip.alert{animation:none}}
+#alarm{position:fixed;left:50%;top:26%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 60px;background:radial-gradient(closest-side,rgba(60,8,4,.62),rgba(60,8,4,0));font:700 22px/1.1 var(--hud-f);letter-spacing:.08em;text-transform:uppercase;color:var(--chalk);text-shadow:0 2px 8px rgba(0,0,0,.9);pointer-events:none;z-index:30;animation:alP 1.1s ease-in-out infinite}#alarm b{font:700 40px/1 "Hind Siliguri",var(--hud-f);color:#ff7a5c;letter-spacing:0;text-transform:none;filter:url(#rough)}#alarm kbd{font:700 18px/1 var(--hud-f);padding:3px 9px;margin-right:8px;border:2px solid var(--chalk);border-radius:4px;background:rgba(0,0,0,.35)}#alarm[hidden],#alarm span[hidden]{display:none}@keyframes alP{0%,100%{opacity:1}50%{opacity:.62}}#gs .chip.alert{animation:chA .7s ease-in-out infinite;color:#ff8a6a}@keyframes chA{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}#streaks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}@media(prefers-reduced-motion:reduce){#alarm,#gs .chip.alert{animation:none}}
 #load{background:#0b0806;font:600 13px/1 var(--hud-f);letter-spacing:.34em;color:var(--chalk);gap:0;align-content:end;padding-bottom:13vh}
-#load .lp{position:absolute;inset:-4%;background:url(brand/title-painting.jpg) center/cover;filter:saturate(.9) brightness(.62);animation:lpZ 18s ease-out forwards}
+#load .lp{position:absolute;inset:-4%;background:url(brand/entry.jpg) center/cover;filter:blur(14px) saturate(.95) brightness(.7);animation:lpZ 18s ease-out forwards}
 #load::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 60% at 50% 45%,rgba(10,7,5,0) 0%,rgba(10,7,5,.55) 70%,rgba(10,7,5,.92) 100%),linear-gradient(180deg,rgba(10,7,5,.5),rgba(10,7,5,0) 30%,rgba(10,7,5,0) 60%,rgba(10,7,5,.85))}
 #load .lw{position:relative;z-index:1;width:min(30vw,380px);height:auto;filter:drop-shadow(0 4px 24px rgba(0,0,0,.7));animation:lBr 3s ease-in-out infinite}
 #load .lb{position:relative;z-index:1;display:grid;justify-items:center;gap:12px;margin-top:26px}
@@ -307,8 +307,6 @@ body.poster #miniRing,body.cine #miniRing{opacity:0}
 <g fill="none" stroke="#fbe9c8" stroke-width="5" class="rip"><ellipse cx="706" cy="110" rx="70" ry="11" opacity=".7"/><ellipse cx="706" cy="110" rx="150" ry="22" opacity=".35"/></g>
 <g class="lamp"><path d="M2040 -812L2040 -740" stroke="#f0b96e" stroke-width="7"/><circle cx="2040" cy="-705" r="130" fill="url(#wmLamp)"/><circle cx="2040" cy="-705" r="26" fill="#fff6d2"/></g>
 </svg></h1>
-    <div class="en">MAJHI</div>
-    <p class="tag">A boatman, a wooden nouka, and the tides of the Sundarbans</p>
   </div>
   <div class="foot">
     <button id="go"><svg viewBox="0 0 360 86" preserveAspectRatio="none" aria-hidden="true"><defs>
@@ -321,12 +319,12 @@ body.poster #miniRing,body.cine #miniRing{opacity:0}
 <g stroke="#1c120a" stroke-width="4.6"><path d="M96 14 L88 4"/><path d="M262 15 L272 6"/><path d="M214 74 L222 83"/></g><g stroke="#7d5733" stroke-width="2.6"><path d="M96 14 L88 4"/><path d="M262 15 L272 6"/><path d="M214 74 L222 83"/></g>
 <path d="M272 6 q5 -4 9 0 q-5 3 -9 0z M88 4 q-6 -3 -9 2 q5 2 9 -2z" fill="#5f7a3a" stroke="none"/>
 <g stroke="#e2c48e" stroke-width="1.5"><path d="M9 9 L21 20 M8 13 L19 23 M12 7 L23 17 M21 9 L9 20"/><path d="M339 8 L351 19 M338 12 L349 22 M342 6 L353 16 M351 8 L339 19"/><path d="M8 67 L20 78 M7 71 L18 81 M11 65 L22 75 M20 67 L8 78"/><path d="M340 68 L352 79 M339 72 L350 82 M343 66 L354 76 M352 68 L340 79"/></g>
-<g stroke="#8a6a3c" stroke-width=".7" opacity=".9"><path d="M9 9 L21 20 M21 9 L9 20 M339 8 L351 19 M351 8 L339 19 M8 67 L20 78 M20 67 L8 78 M340 68 L352 79 M352 68 L340 79"/></g></g></svg><span class="lbl">Begin the journey</span></button>
-    <button id="explore" class="alt">or explore freely, no mission</button>
+<g stroke="#8a6a3c" stroke-width=".7" opacity=".9"><path d="M9 9 L21 20 M21 9 L9 20 M339 8 L351 19 M351 8 L339 19 M8 67 L20 78 M20 67 L8 78 M340 68 L352 79 M352 68 L340 79"/></g></g></svg><span class="lbl">Play</span></button>
+    <button id="explore" class="alt" hidden>explore freely</button>
     <div class="small">Best with headphones</div>
   </div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="src/main.js?v=80"></script>
+<script type="module" src="src/main.js?v=81"></script>
 </body>
 </html>

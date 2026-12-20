@@ -33,3 +33,6 @@ Downloaded from Meshy's free community library (CC0), then remeshed, rigged and 
 - Floral saree woman, by pkpraveer6397
 - Open Arms Saree Pose (woman with ghomta), by Itopian
 - Goat, by D-Ash
+
+## Music (Dec 2026)
+Background music from Pixabay (Pixabay Content License). Track list with artists in music/CREDITS.md.

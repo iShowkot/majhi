@@ -1,0 +1,53 @@
+// The score (Dec 21): real recorded music instead of the synthesised pad. Free tracks from Pixabay (Pixabay Content License,
+// free for games, no attribution required; credits kept in music/CREDITS.md anyway). Each scene picks from its own list.
+// Calm music plays a piece, then rests (only the river) before the next one, so it never becomes a constant bed.
+// Same API as music.js: set(on), mood(time), scene(name), sceneName, on, stop(); plus duck(k) under voices.
+const SC = {
+  title:   { list: ['title'], vol: 0.55, loop: true },
+  calm:    { list: ['calm1', 'calm2', 'calm3', 'calm4', 'dotara', 'bansuri'], vol: 0.3, rest: [35, 80] },
+  night:   { list: ['night', 'calm4', 'rain', 'bansuri'], vol: 0.3, rest: [40, 90] },
+  explore: { list: ['explore', 'calm1', 'dotara', 'calm2', 'calm3'], vol: 0.3, rest: [30, 70] },
+  wonder:  { list: ['bansuri', 'dotara'], vol: 0.4, soft: true },
+  relief:  { list: ['dotara', 'bansuri'], vol: 0.38, soft: true },
+  tense:   { list: ['tense2', 'tense1'], vol: 0.34, loop: true },
+  danger:  { list: ['danger'], vol: 0.5, loop: true },
+  storm:   { list: ['storm'], vol: 0.42, loop: true },
+  bazar:   { list: ['bazar'], vol: 0.36, loop: true },
+};
+const CALMISH = new Set(['calm', 'night', 'explore', 'wonder', 'relief']);
+
+export function createScore(ctx, dest, base = 'music/', ver = '1') {
+  const out = ctx.createGain(); out.gain.value = 0; out.connect(dest);
+  const duckG = ctx.createGain(); duckG.gain.value = 1; duckG.disconnect(); out.disconnect(); duckG.connect(dest); out.connect(duckG);
+  const tracks = {}; let on = true, mood = 'dusk', scene = '', cur = null, restUntil = 0, explore = false; const idx = {};
+  const now = () => ctx.currentTime;
+  function T(n) { let t = tracks[n]; if (t) return t;
+    const a = new Audio(base + n + '.mp3?v=' + ver); a.preload = 'auto'; const g = ctx.createGain(); g.gain.value = 0;
+    try { ctx.createMediaElementSource(a).connect(g); } catch (e) {} g.connect(out);
+    t = tracks[n] = { n, a, g }; a.addEventListener('ended', () => { if (cur === t) { cur = null; const r = (SC[listName()] || SC.calm).rest || [30, 60]; restUntil = now() + r[0] + Math.random() * (r[1] - r[0]); } });
+    return t; }
+  function fadeOut(t, sec = 2.5) { if (!t) return; t.g.gain.cancelScheduledValues(now()); t.g.gain.setTargetAtTime(0, now(), sec / 3); setTimeout(() => { if (cur !== t) t.a.pause(); }, sec * 1000 + 400); }
+  function play(n, vol, loop, fade = 3) { const t = T(n); if (cur === t) { t.g.gain.setTargetAtTime(vol, now(), fade / 3); t.a.loop = loop; return; }
+    fadeOut(cur, fade * 0.8); cur = t; t.a.loop = loop; try { t.a.currentTime = 0; } catch (e) {} if (on) t.a.play().catch(() => {});
+    t.g.gain.cancelScheduledValues(now()); t.g.gain.setValueAtTime(0, now()); t.g.gain.setTargetAtTime(vol, now() + 0.05, fade / 3); }
+  const listName = () => scene === 'calm' ? (explore ? 'explore' : mood === 'rain' || mood === 'night' ? 'night' : 'calm') : scene;
+  function next(name) { const s = SC[name]; const i = idx[name] = ((idx[name] ?? Math.floor(Math.random() * s.list.length)) + 1) % s.list.length; return s.list[i]; }
+  function apply() { const name = listName(), s = SC[name]; if (!s) return;
+    if (s.soft) { if (cur && SC.calm.list.concat(SC.night.list, SC.explore.list).includes(cur.n) && !cur.a.paused) return; play(next(name), s.vol, false, 2.5); return; } // a moment of wonder: a flute, unless calm music is already playing
+    if (s.rest) { if (cur && CALMISH.has(scene) && !cur.a.loop && !cur.a.paused) { cur.g.gain.setTargetAtTime(s.vol, now(), 1.5); return; } fadeOut(cur, 3); cur = null; restUntil = now() + 6; return; } // back to calm: let the river breathe first
+    play(next(name), s.vol, !!s.loop, name === 'danger' ? 1 : 3); }
+  const timer = setInterval(() => { if (!on || cur || !SC[listName()] || !SC[listName()].rest || now() < restUntil) return; const name = listName(); play(next(name), SC[name].vol, false, 4); }, 1000);
+  const M = {
+    get on() { return on; },
+    set(v) { on = v; out.gain.cancelScheduledValues(now()); out.gain.setTargetAtTime(v ? 1 : 0, now(), v ? 0.6 : 0.5); if (cur) { if (v) cur.a.play().catch(() => {}); else setTimeout(() => { if (!on && cur) cur.a.pause(); }, 1500); } },
+    mood(t) { const was = listName(); mood = t; if (scene === 'calm' && listName() !== was && cur && !cur.a.loop) { /* the next piece follows the new time of day */ } },
+    explore(v) { explore = !!v; },
+    scene(n) { if (!SC[n] && n !== 'calm') return; if (n === scene) return; scene = n; apply(); },
+    duck(k) { duckG.gain.setTargetAtTime(k ? 0.45 : 1, now(), k ? 0.15 : 0.8); }, // under a spoken line
+    get sceneName() { return scene; },
+    kick() { if (on && cur && cur.a.paused) cur.a.play().catch(() => {}); },
+    preload(list) { for (const n of list) T(n); },
+    stop() { clearInterval(timer); for (const t of Object.values(tracks)) t.a.pause(); }
+  };
+  return M;
+}

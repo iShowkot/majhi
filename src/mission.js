@@ -4,9 +4,9 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=80';
-import { makeHurricane } from './lantern.js?v=80';
-import { makeMashal } from './fire.js?v=80';
+import { createJourney } from './journey.js?v=81';
+import { makeHurricane } from './lantern.js?v=81';
+import { makeMashal } from './fire.js?v=81';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -360,7 +360,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     runScene(shots, P.j.g, () => { finishLoad(); rest(sard); if (moor && !moor.release) { moor.release = true; moor.fromPickup = true; } S.jump = 0; setStage('carry'); });
   }
   function startBazarScene(B) { const P = bazarProps; if (!P) return finishMission();
-    S.stage = 'arrive'; save(); loadedN = S.pots; showPots(); preloadVoices(['b1', 'b2', 'b2x', 'b3', 'b3x', 'b4']);
+    S.stage = 'arrive'; save(); loadedN = S.pots; showPots(); sfx.scene && sfx.scene('bazar'); preloadVoices(['b1', 'b2', 'b2x', 'b3', 'b3x', 'b4']);
     const s = moor ? moor.side : 1, len = P.len, by = P.buyer, from = by.position.clone(), to = new V3(s * 0.55, 0, -len + 2.4 - 2.5), whole = S.pots === POTS, few = S.pots <= POTS / 2, cheer = (t, k) => P.crowd.forEach((f, i) => { const ud = f.userData; if (ud.real) ud.real.play(k > 0.3 ? 'talk' : 'idle', 0.4); ud.armR.rotation.z = -2.4 * k + Math.sin(t * 6 + i) * 0.4 * k - 0.25 * (1 - k); ud.armL.rotation.z = 2.4 * k - Math.sin(t * 6 + i * 1.7) * 0.4 * k + 0.25 * (1 - k); });
     const hand = []; const handOver = () => { for (let k = 0; k < POTS; k++) if (boatPots[k].visible) hand.push({ k, t: -hand.length * 0.7, pot: null }); };
     const stepHand = dt => { for (const F of hand) { F.t += dt; if (F.t < 0 || F.done) continue; if (!F.pot) { F.a = boatPots[F.k].getWorldPosition(new V3()); boatPots[F.k].visible = false; F.pot = makePot(); scene.add(F.pot); sfx.plop && sfx.plop(0.1); }
