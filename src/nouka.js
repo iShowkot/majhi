@@ -1,3 +1,4 @@
+import { makeHurricane } from './lantern.js?v=68';
 // The nouka: a Sundarbans plank boat as seen in the khals. Tarred black outside with a painted band and
 // bow eyes, raw plank inside, flat-ish bottom and flared sides with lapped strakes, a tall bow post (golui),
 // a woven bamboo chhoi with a blue tarp, a shaped haal (stern oar) lashed to a post, a hurricane lantern
@@ -90,15 +91,10 @@ export function buildNouka(THREE, { canvasTex, rng, vnoise }) {
   { const gm = new THREE.Mesh(archGeo(0.34, 0.085, 16, 0.15, 0.22, 0.62), lam({ map: gamTex, side: THREE.DoubleSide })); gm.position.z = cz - cl * 0.3; boat.add(gm); }
 
   // hurricane lantern hanging at the front of the chhoi
-  const lantern = new THREE.Group(), tin = new THREE.MeshStandardMaterial({ color: '#4d5a3a', metalness: 0.6, roughness: 0.45 });
-  const glass = new THREE.MeshStandardMaterial({ color: '#ffd9a0', emissive: '#ffb050', emissiveIntensity: 2.2, roughness: 0.2, transparent: true, opacity: 0.9 });
-  lantern.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.05, 12), tin), 0, 0.025, 0));
-  const globe = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), glass); globe.scale.y = 1.35; globe.position.y = 0.11; lantern.add(globe);
-  lantern.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.05, 12), tin), 0, 0.205, 0));
-  lantern.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.005, 4, 12, Math.PI), tin), 0, 0.23, 0));
+  const HL = makeHurricane(THREE, { tone: 'green', rust: 0.7 }), lantern = HL.g, glass = HL.glass; lantern.scale.setScalar(0.8);
   lantern.position.set(0.12, cb + ch - 0.42, cz - cl * 0.5 - 0.05); boat.add(lantern);
   const lamp = new THREE.PointLight('#ffb35c', 0, 9, 1.6); lamp.position.set(0.12, cb + ch - 0.3, cz - cl * 0.5 - 0.05); boat.add(lamp);
-  { const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.2, 4), tin); hook.position.set(0.12, cb + ch - 0.1, cz - cl * 0.5 - 0.05); boat.add(hook); }
+  { const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.2, 4), new THREE.MeshStandardMaterial({ color: '#3a3833', metalness: 0.7, roughness: 0.5 })); hook.position.set(0.12, cb + ch - 0.1, cz - cl * 0.5 - 0.05); boat.add(hook); }
 
   // gear: aluminium handi and lid, clay kolshi, clay chula with firewood, blue drum, grapnel anchor, rope, net, bamboo lagi
   const metal = new THREE.MeshStandardMaterial({ color: '#c8c8c4', metalness: 0.85, roughness: 0.35 }), clay = lam({ color: '#a4583a' });
@@ -130,6 +126,6 @@ export function buildNouka(THREE, { canvasTex, rng, vnoise }) {
   haal.position.set(0.3, 0.5, 2.5); boat.add(haal);
 
   boat.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  outer.receiveShadow = inner.receiveShadow = true; globe.castShadow = false;
+  outer.receiveShadow = inner.receiveShadow = true;
   return { boat, haal, lamp, glass, sheerAt, keelAt, wAt, L };
 }

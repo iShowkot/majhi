@@ -4,7 +4,8 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=67';
+import { createJourney } from './journey.js?v=68';
+import { makeHurricane } from './lantern.js?v=68';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -102,7 +103,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.scale.setScalar(s); Object.assign(g.userData, { armR, armL, head, torso, s, woman: true }); return g; };
   window.majhiWoman = woman; // kept for later missions
   const SARIS = [['#b0263a', '#e9c46a', true], ['#2f6e5a', '#e8d9b5', false], ['#d9772f', '#5a2a3a', true], ['#3d4f9a', '#f0e2c8', false], ['#7a2e6e', '#e9c46a', true], ['#c9b28a', '#8a3324', false]];
-  const lantern = () => { const g = new THREE.Group(); const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.16, 8), new THREE.MeshStandardMaterial({ color: '#ffd28a', emissive: '#ffb24d', emissiveIntensity: 1.6 })); g.add(glass); const cap = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.06, 8), tin); cap.position.y = 0.11; g.add(cap); return g; };
+  const lantern = () => { const g = new THREE.Group(), H = makeHurricane(THREE, { tone: Math.random() < 0.5 ? 'red' : 'green', rust: 0.3 + Math.random() * 0.5 }); H.g.position.y = -0.15; g.add(H.g); return g; }; // a real hurricane lantern, centred on its flame
   // ---------- warm light kit: halos that read through rain, light streaks on the water, flicker ----------
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     r.addColorStop(0, 'rgba(255,244,220,1)'); r.addColorStop(0.12, 'rgba(255,206,130,0.8)'); r.addColorStop(0.4, 'rgba(255,150,60,0.2)'); r.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
@@ -307,7 +308,10 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     return majhiHead().addScaledVector(fw, dist).addScaledVector(pp, side * sg).add(_q.set(0, 0.02, 0)); };
   const faceShot = (f, line, dur, act) => ({ dur, line, cam: [faceCam(f, 1.35), faceCam(f, 1.0, 0.22)], at: [headOf(f)], start: () => { talkStart(f); glowWant = 0.3; setSpeaker(f); }, act: (u, dt, t) => { talk(f, u, t, true); act && act(u, dt, t); }, end: () => { rest(f); glowWant = 1; setSpeaker(null); } });
   const majhiShot = (line, dur, toward) => ({ dur, line, cam: [majhiCam(1.0, 1.05, toward), majhiCam(0.8, 0.85, toward)], at: [majhiHead], start: () => setSpeaker(line ? 'majhi' : null), end: () => setSpeaker(null) });
-  function faceBoat(fs, grp) { const b = grp.worldToLocal(boat.position.clone()); for (const f of fs) if (f.userData.real) f.rotation.y = Math.atan2(b.x - f.position.x, b.z - f.position.z); }
+  // Dec 20 (Shawon: "the majhi is on a different side"): turn the speakers to where the majhi will SIT once moored
+  // (the stern of the boat at its tied-up spot), for stand-ins and real models alike, before the shots are framed
+  function faceBoat(fs, grp) { grp.updateMatrixWorld(true); const w = moor ? new V3(moor.x + Math.sin(moor.psi) * 2.5, 0, moor.z + Math.cos(moor.psi) * 2.5) : majhiAt(), b = grp.worldToLocal(w);
+    for (const f of fs) f.rotation.y = Math.atan2(b.x - f.position.x, b.z - f.position.z); }
   function talkStart(f) { const R = f.userData.real; R && R.play('talk'); }
   const majhiAt = () => boat.localToWorld(_p.set(0, 1.3, 2.5)).clone();
   function talk(f, u, t, big) { const ud = f.userData; if (ud.real) { ud.real.play('talk'); return; } if (!ud.head) return; ud.head.rotation.x = Math.sin(t * 8) * 0.07; if (big) { ud.armR.rotation.z = -0.25 - Math.max(0, Math.sin(t * 2.2)) * 0.9; ud.armR.rotation.x = -0.3; } }
@@ -324,8 +328,9 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function startJettyScene() { if (!pickupProps) { setStage('carry'); return; }
     setStage('cutscene'); lineQ = []; lineT = 0; preloadVoices(JETTY_LINES.map(l => l[0]));
     const P = pickupProps, s = moor ? moor.side : 1, len = P.len, sard = P.sardar;
+    faceBoat([sard, P.crew1, P.crew2], P.g);
     const shots = [
-      { dur: 5.5, cam: [[s * 13, 3.6, -len - 14], [s * 8.5, 2.7, -len - 9]], at: [[0, 1.9, -3.6]], start: () => { sfx.scene && sfx.scene('calm'); faceBoat([sard, P.crew1, P.crew2], P.g); } },
+      { dur: 5.5, cam: [[s * 13, 3.6, -len - 14], [s * 8.5, 2.7, -len - 9]], at: [[0, 1.9, -3.6]], start: () => { sfx.scene && sfx.scene('calm'); } },
       faceShot(sard, JETTY_LINES[0], 3.6),
       majhiShot(JETTY_LINES[1], 2.8, headOf(sard)),
       faceShot(sard, JETTY_LINES[2], 4.4),
