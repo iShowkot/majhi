@@ -9,21 +9,21 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=96';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=97';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=96';
+import { loadMap } from './worldmap.js?v=97';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=96';
-import { buildNouka } from './nouka.js?v=96';
-import { createScore } from './score.js?v=96';
-import { createMission } from './mission.js?v=96';
-import { createBirds } from './birds.js?v=96';
-import { makeMeadows, makeUnder } from './meadow.js?v=96';
-import { makeHurricane } from './lantern.js?v=96';
-import { createPlaytest } from './playtest.js?v=96';
-import { makeFloats } from './flora.js?v=96';
+import { createHud } from './hud.js?v=97';
+import { buildNouka } from './nouka.js?v=97';
+import { createScore } from './score.js?v=97';
+import { createMission } from './mission.js?v=97';
+import { createBirds } from './birds.js?v=97';
+import { makeMeadows, makeUnder } from './meadow.js?v=97';
+import { makeHurricane } from './lantern.js?v=97';
+import { createPlaytest } from './playtest.js?v=97';
+import { makeFloats } from './flora.js?v=97';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -278,7 +278,7 @@ const SHOPS = (() => { const c = [], keep = [[395 - OX, 119 - OZ], [-227 - OX, 3
   for (let gz = 6; gz < MAP.N - 6; gz += 5) for (let gx = 6; gx < MAP.N - 6; gx += 5) { const x = gx * MAP.cell - MAP.half - OX, z = gz * MAP.cell - MAP.half - OZ, d = bankD(x, z); if (d > 1.0 && d < 2.6 && inTile(x, z) && Math.abs(x) < TW - 60 && Math.abs(z) < TH - 60) { const hw = MAP.hwAt(x + OX, z + OZ); if (hw > 14 && hw < 60) c.push([x, z]); } }
   const out = []; let seeds = [[SX, SZ]]; for (let k = 0; k < 3; k++) { let best = null, bd = -Infinity; for (const [x, z] of c) { if (keep.some(([a, b]) => Math.hypot(a - x, b - z) < 120)) continue; const dm = Math.min(...seeds.map(([a, b]) => Math.hypot(a - x, b - z)), ...out.map(o => Math.hypot(o.x - x, o.z - z))); const sc = k === 0 ? -Math.abs(dm - 260) : dm; if (sc > bd) { bd = sc; best = [x, z]; } } if (!best) break; const [nx, nz] = bankN(best[0], best[1]); out.push({ x: best[0], z: best[1], nx, nz }); } return out; })();
 // clearings at the fuel shops and the Mission 2-4 sites (bawali ghat, wood khal landing, forest camp, jele camp)
-const SITES = [[330, 126, 12], [300, -318, 9], [-540, 420, 16], [60, 850, 16]];
+const SITES = [[330, 126, 12], [300, -318, 9], [-540, 420, 16], [60, 850, 16], [23, 149, 10], [767, -157, 13], [307, 131, 9], [61, 346, 5]];
 const CLEAR = [...SHOPS.map(S => [S.x + S.nx * 4, S.z + S.nz * 4, 9]), ...SITES.map(([x, z, r]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 120 && bankD(px, pz) < 2; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; }), [395 - OX, 119 - OZ, 22], [-227 - OX, 305 - OZ, 9], ...(TIE ? [[TIE.x + TIE.nx * 5, TIE.z + TIE.nz * 5, 6.5]] : []),
   ...(FOOT0 ? Array.from({ length: Math.ceil((FOOT0.r + 4) / 3) }, (_, i) => { const r = 6 + i * 3, w = Math.sin(r * 0.35) * 1.2; return [TIE.x + TIE.nx * r - TIE.nz * w, TIE.z + TIE.nz * r + TIE.nx * w, r > FOOT0.r - 3 ? 5 : 3.2]; }) : [])];
 for (let gz = 0; gz < MAP.N; gz++) for (let gx = 0; gx < MAP.N; gx++) {
@@ -719,7 +719,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=96').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=97').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');

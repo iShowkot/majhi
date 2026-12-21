@@ -110,10 +110,8 @@ export function makeQuests(C) {
     for (let k = 0; k < 4; k++) { const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.4, 10), lam({ color: '#a08452' })); bk.position.set(-0.9 + (k % 2) * 0.7, 0.2, 1.2 + Math.floor(k / 2) * 0.7); g.add(bk); }
     litLantern(g, 0.6, 1.0, -0.5, 1.5); lampPole(j.g, -0.78, -4.6, 3.0); });
   // Mission 5: the lost jele: clues along narrow khals at rising distance by water from the jele camp, and Kashem on his split boat
-  const narrowAt = (F, lo, hi, near, used) => { let best = null, bs = 1e9; for (let gz = 4; gz < N - 4; gz += 3) for (let gx = 4; gx < N - 4; gx += 3) { const x = gx * cell - half + 1, z = gz * cell - half + 1; if (!wetAt(x, z) || MAP.hwAt(x, z) > 9 || Math.abs(x) > half - 60 || Math.abs(z) > half - 60) continue; const d = F(x, z); if (d == null || d < lo || d > hi) continue;
-      if (used.some(([a, b]) => Math.hypot(a - x, b - z) < 150)) continue; const sc = near ? Math.hypot(near[0] - x, near[1] - z) : -d; if (sc < bs) { bs = sc; best = [x, z]; } } return best; };
-  const FF = field(P.fish), used = [P.fish, P.bawali, P.camp, P.khal, P.bazar];
-  P.kashem = narrowAt(FF, 700, 1000, null, used) || snap(-350, 650); used.push(P.kashem);
+  const used = [P.fish, P.bawali, P.camp, P.khal, P.bazar];
+  P.kashem = snap(23, 149); // picked once with narrowAt(field(fish), 700..1000); fixed so main.js SITES can clear the forest there used.push(P.kashem);
   { // the clues lie on the water route from the camp to Kashem, about a third and two thirds of the way
     const FK = field(P.kashem), tot = FK(...P.fish) ?? 800; let x = P.fish[0], z = P.fish[1];
     for (let k = 0; k < 900; k++) { const n = stepOn(FK, x, z, 5); if (!n) break; x = n[0]; z = n[1]; const r = (FK(x, z) ?? 0) / tot; if (!P.clue1 && r < 0.66) P.clue1 = [x, z]; if (!P.clue2 && r < 0.3) { P.clue2 = [x, z]; break; } }
@@ -132,7 +130,7 @@ export function makeQuests(C) {
   function hullM2() { return lam({ color: '#2a211a' }); }
   // Mission 6: Bonbibi's shrine (thaan) at the end of a quiet khal: a thatched hut, clay figures, lamps and marigolds
   const sThaanFig = {};
-  const FB = field(P.bawali); P.thaan = narrowAt(FB, 520, 800, null, used) || snap(250, -420); used.push(P.thaan);
+  P.thaan = snap(767, -157); // narrowAt(field(bawali), 520..800), fixed for the forest clearing used.push(P.thaan);
   const sThaan = site(P.thaan, 3, [], (j, g) => { const hut = new THREE.Group(); hut.position.set(0, 0, 3.4); g.add(hut);
     for (const [sx, sz] of [[-1, -0.8], [1, -0.8], [-1, 0.8], [1, 0.8]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.8, 6), lam({ color: '#8a7a52' })); p.position.set(sx, 0.9, sz); hut.add(p); }
     const roof = new THREE.Mesh(new THREE.ConeGeometry(1.7, 1.0, 4), lam({ color: '#9c8648' })); roof.rotation.y = Math.PI / 4; roof.position.y = 2.25; hut.add(roof);
@@ -145,7 +143,7 @@ export function makeQuests(C) {
     sThaanFig.g = g; sThaanFig.hut = hut; });
   // the pilgrims: grandfather (jele elder model) and two women (community sari models)
   const pilg = [['elder', ['#3f6b45', '#e8e0cc', null]], ['sareew', ['#b0263a', '#e9c46a', null]], ['ghomta', ['#2f6e5a', '#e8d9b5', null]]];
-  P.pilg = narrowAt(FB, 110, 220, null, used) || snap(P.bawali[0] - 18, P.bawali[1] + 14); used.push(P.pilg);
+  P.pilg = snap(307, 131); used.push(P.pilg);
   const sPilg = site(P.pilg, 3, pilg.map(([c, col], k) => [c, col, (k - 1) * 0.7, k === 0 ? -0.7 : 0.3]), (j) => lampPole(j.g, 0.78, -2.6, 2.6));
   sPilg.fs.forEach(f => f.visible = false);
   sThaan.fs = sPilg.fs; // the same people stand at the shrine during the offering (moved there)
@@ -239,7 +237,7 @@ export function makeQuests(C) {
         if (!busy && (q.callT -= dt) <= 0) { q.callT = 8 + Math.random() * 3; q.callK = (q.callK || 0) + 1; sayNow(q.callK % 3 === 0 ? SAY.shout2 : d < 260 ? SAY.call : SAY.callFar, 3); }
         if (!busy && d < 24) { const f = sKash.f; faceBoat([f], sKash.g); sfx.scene && sfx.scene('relief');
           runScene([{ dur: 3.6, cam: [[7, 3.2, -9], [5, 2.4, -6.5]], at: [[0, 0.8, 0]] }, faceShot(f, LN.l4, 4.2), majhiShot(LN.l5, 2.8, headOf(f))], sKash.g, () => { f.visible = false; go(4); }); } }
-      else if (q.step === 4) moorAt(sFish, 'Bring Kashem home to the jele camp', P.fish, () => scene2(sFish, [[LN.l6, 0]], () => res.pass(q.pay, 'Kashem brought home alive', q.t < 300 ? 'Home before his family lost hope. The jele will remember your boat.' : 'Home at last. The whole camp waited up on the bank.')));
+      else if (q.step === 4) moorAt(sFish, 'Bring Kashem home to the jele camp', P.fish, () => scene2(sFish, [[LN.l6, 0]], () => res.pass(q.pay, 'Kashem brought home alive', S.t < 420 ? 'Home before his family lost hope. The jele will remember your boat.' : 'Home at last. The whole camp waited up on the bank.')));
     } else if (q.id === 'shrine') {
       if (q.step === 0) { if (q.t < 0.3) sPilg.fs.forEach(f => { sPilg.g.add(f); f.visible = true; }); moorAt(sPilg, 'Pick up the pilgrims at the village ghat', P.pilg, () => scene2(sPilg, [[LN.o1, 0], [LN.o2]], () => { sPilg.fs.forEach(f => f.visible = false); go(1); })); }
       else if (q.step === 1) { if (!bonbibi.g) makeBb();
