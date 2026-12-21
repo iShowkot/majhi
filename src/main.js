@@ -9,21 +9,21 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=105';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=106';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=105';
+import { loadMap } from './worldmap.js?v=106';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=105';
-import { buildNouka } from './nouka.js?v=105';
-import { createScore } from './score.js?v=105';
-import { createMission } from './mission.js?v=105';
-import { createBirds } from './birds.js?v=105';
-import { makeMeadows, makeUnder } from './meadow.js?v=105';
-import { makeHurricane } from './lantern.js?v=105';
-import { createPlaytest } from './playtest.js?v=105';
-import { makeFloats } from './flora.js?v=105';
+import { createHud } from './hud.js?v=106';
+import { buildNouka } from './nouka.js?v=106';
+import { createScore } from './score.js?v=106';
+import { createMission } from './mission.js?v=106';
+import { createBirds } from './birds.js?v=106';
+import { makeMeadows, makeUnder } from './meadow.js?v=106';
+import { makeHurricane } from './lantern.js?v=106';
+import { createPlaytest } from './playtest.js?v=106';
+import { makeFloats } from './flora.js?v=106';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -247,9 +247,9 @@ const texKeora = canvasTex(256, g => {
 });
 const texGolpata = canvasTex(256, g => {
   g.strokeStyle = '#7d8a3e'; g.lineWidth = 4; g.beginPath(); g.moveTo(128, 256); g.lineTo(128, 0); g.stroke();
-  for (let y = 250; y > 6; y -= 4.5) {
+  for (let y = 250; y > 6; y -= 6) {
     const t = 1 - y / 256, w = 118 * Math.sin(Math.min(1, t * 1.1) * Math.PI * 0.85 + 0.2) * (0.85 + rng() * 0.15);
-    for (const sd of [-1, 1]) { g.strokeStyle = `hsl(${78 + rng() * 14},${45 + rng() * 15}%,${27 + rng() * 16}%)`; g.lineWidth = 3.2; g.beginPath(); g.moveTo(128, y); g.quadraticCurveTo(128 + sd * w * 0.5, y - w * 0.3, 128 + sd * w, y - w * 0.55); g.stroke(); }
+    for (const sd of [-1, 1]) { g.strokeStyle = t > 0.86 && rng() < 0.6 ? `hsl(${48 + rng() * 14},${40 + rng() * 15}%,${34 + rng() * 10}%)` : `hsl(${86 + rng() * 16},${34 + rng() * 14}%,${17 + rng() * 15}%)`; g.lineWidth = 3.6; // yellowing tips, dark glossy leaflets with sky between them g.beginPath(); g.moveTo(128, y); g.quadraticCurveTo(128 + sd * w * 0.5, y - w * 0.3, 128 + sd * w, y - w * 0.55); g.stroke(); }
   }
 });
 function foliageMat(map, sway, trans, vol = false) {
@@ -314,6 +314,8 @@ for (let i = 0; i < NK(240); i++) keora.push(place(1, 12, 1.3));
 for (let i = 0; i < NK(18000) && sundari.length < NK(3400); i++) { const p = place(5, 150, 1.5); if (p.d > 50 && rng() < 0.6) continue; const n = vnoise(p.z * 0.02 + p.x * 0.013 + 7, p.d * 0.05); p.sp = n < 0.22 ? 1 : n > 0.8 ? 0 : 3; sundari.push(p); }
 for (let i = 0; i < NK(800); i++) garjan.push(place(-0.6, 4, 1));
 for (let i = 0; i < NK(180); i++) snags.push(place(1, 40, 1.4));
+// Dec 21 (Shawon: forest detail): saplings 1.5-4 m fill the empty band between the mud and the crowns
+const saps = []; for (let i = 0; i < NK(2600); i++) { const p = place(4, 120, 1.4), n = vnoise(p.z * 0.02 + p.x * 0.013 + 7, p.d * 0.05); p.sp = n < 0.22 ? 1 : n > 0.8 ? 0 : 3; saps.push(p); }
 for (let i = 0; i < NK(6000) && palms.length < NK(1500); i++) { const p = place(0.1, 1.9, 1); if (golWall(p.x, p.z)) palms.push(p); } // golpata walls line whole stretches of bank
 for (let i = 0; i < NK(260); i++) palms.push(place(0, 3, 1));
 for (let i = 0; i < NK(26000); i++) knees.push(place(-2.6, 2.6, 1));
@@ -363,7 +365,7 @@ const taperTube = (curve, segs, r0, r1, rad, knob = 0) => { const ph = rng() * 6
 const paint = (g, col, patch) => { const n = g.attributes.position.count, a = new Float32Array(n * 3), c1 = new THREE.Color(col), c2 = new THREE.Color(patch); const seg = Math.floor(rng() * 6); for (let k = 0; k < n; k++) { const ring = Math.floor(k / 6), t = vnoise(ring * 0.35 + seg * 7, (k % 6) * 0.5 + seg) ; const c = c1.clone().lerp(c2, smoothstep01(t, 0.6, 0.85) * 0.8); a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 const smoothstep01 = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const card = new THREE.PlaneGeometry(1, 1);
-const nTrunks = keora.length + sundari.length + garjan.length + snags.length;
+const nTrunks = keora.length + sundari.length + garjan.length + snags.length + saps.length;
 const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.24, 1, 7).translate(0, 0.5, 0), stain(new THREE.MeshStandardMaterial({map:barkPhoto, normalMap:barkPhotoN, normalScale:new THREE.Vector2(1.2, 1.2), color:new THREE.Color(1 / 0.219 * 0.75, 1 / 0.219 * 0.75, 1 / 0.219 * 0.75), roughness:0.92})), nTrunks);
 let ti = 0;
 const trunk = (x, y, z, h, r, lean, dir, col = '#5e554b') => { tc.set(col).offsetHSL(0, 0, (rng() - 0.5) * 0.08); trunks.setColorAt(ti, tc); dummy.position.set(x, y, z); dummy.rotation.set(Math.sin(dir) * lean, 0, Math.cos(dir) * lean); dummy.scale.set(r, h, r); dummy.updateMatrix(); trunks.setMatrixAt(ti++, dummy.matrix); };
@@ -385,7 +387,7 @@ const cardsFor = (mesh, start, cx_, cy_, cz_, R, Ry, n, sMin, sMax, col, vertica
 // one instanced card mesh per species; crowns are appended and count trimmed at the end
 const leafSet = (tex, sway, trans, max, vol = true) => { const g = card.clone(), aN = vol ? new Float32Array(max * 4) : null; if (vol) g.setAttribute('aN', new THREE.InstancedBufferAttribute(aN, 4)); const mesh = new THREE.InstancedMesh(g, foliageMat(tex, sway, trans, vol), max); mesh.userData.aN = aN; return { mesh, i:0, aN }; };
 const crown = (L, x, y, z, R, Ry, n, sMin, sMax, col, vert = false) => { if (!vert && L.aN) { n = Math.round(n * 1.7); sMin *= 0.86; sMax *= 0.86; } n = Math.min(n, L.mesh.instanceMatrix.count - L.i); if (n <= 0) return; cardsFor(L.mesh, L.i, x, y, z, R, Ry, n, sMin, sMax, col, vert); L.i += n; };
-const BAEN = leafSet(texBaen, 0.06, 0.9, NK(140000)), GEWA = leafSet(texGewa, 0.08, 0.8, NK(140000)), GORAN = leafSet(texGoran, 0.06, 0.7, NK(140000)), SUND = leafSet(texSundari, 0.07, 0.75, NK(80000)), SNAG = leafSet(texSnag, 0.03, 0.1, NK(5000), false);
+const BAEN = leafSet(texBaen, 0.06, 0.9, NK(160000)), GEWA = leafSet(texGewa, 0.08, 0.8, NK(160000)), GORAN = leafSet(texGoran, 0.06, 0.7, NK(140000)), SUND = leafSet(texSundari, 0.07, 0.75, NK(115000)), SNAG = leafSet(texSnag, 0.03, 0.1, NK(5000), false);
 const SPECIES = [BAEN, GEWA, GORAN, SUND];
 const TINT = [['#eef0e6', '#e2e6da', '#f6f4ea'], ['#f2efdc', '#e6e8d0', '#fbf3dc'], ['#f0f2d8', '#e4ead0', '#f8f6dc'], ['#e8ecdf', '#dde4d6', '#f0f0e4']];
 const tint = (sp, i) => TINT[sp][i % 3];
@@ -461,9 +463,12 @@ sundari.forEach((p, i) => {
   const R = (sp === 0 ? 2.8 : 2.4) + rng() * 1.8, cy = p.y + h * 0.84;
   for (let k = 0; k < 3; k++) branch(p.x, p.y + h * (0.55 + rng() * 0.2), p.z, R * 0.9, rng() * 6.28, 0.7 + rng() * 0.4, sp === 0 ? '#9a9488' : '#6e655a', 1.8);
   crown(SPECIES[sp], p.x + (rng() - 0.5) * 1.2, cy, p.z, R, Math.max(2, h * 0.3), sp === 3 ? 9 : 7, 2.4, 4.4, tint(sp, i));
-  if (rng() < 0.6) crown(SPECIES[sp], p.x + (rng() - 0.5) * 1.6, p.y + h * (0.5 + rng() * 0.12), p.z + (rng() - 0.5) * 1.6, R * 0.7, 1.4, 4, 2, 3.4, tint(sp, i + 1)); // a lower tier of leaves on the side branches
+  if (h > 8 && rng() < 0.55) crown(SPECIES[sp], p.x + (rng() - 0.5) * 1.8, p.y + h * (0.32 + rng() * 0.1), p.z + (rng() - 0.5) * 1.8, R * 0.5, 1.1, 3, 1.6, 2.6, tint(sp, i + 2)); // tall trees: a third, low tier so the trunk is not a bare pole
+  if (rng() < 0.85) crown(SPECIES[sp], p.x + (rng() - 0.5) * 1.6, p.y + h * (0.5 + rng() * 0.12), p.z + (rng() - 0.5) * 1.6, R * 0.7, 1.4, 4, 2, 3.4, tint(sp, i + 1)); // a lower tier of leaves on the side branches
   if (sp === 3 && rng() < 0.16) { crown(SNAG, p.x, cy + 1.6, p.z, 0.8, 0.8, 3, 2.4, 3.6, '#ffffff', true); for (let k = 0; k < 3; k++) branch(p.x, cy - 0.5, p.z, 2.2 + rng(), rng() * 6.28, 0.25 + rng() * 0.3, '#b3ac9f', 1.2); }
 });
+saps.forEach((p, i) => { const sp = p.sp, h = 1.6 + rng() * 2.4; trunk(p.x, p.y - 0.1, p.z, h, 0.32 + rng() * 0.12, (rng() - 0.5) * 0.3, rng() * 6.28, sp === 0 ? '#8f897d' : '#6b6157');
+  crown(SPECIES[sp], p.x, p.y + h * 0.92, p.z, 0.9 + rng() * 0.6, 1.0, 3, 1.3, 2.3, tint(sp, i)); });
 // dead snags: bleached grey trunks with bare branches, scattered in the bank and forest
 snags.forEach(p => {
   const h = 4 + rng() * 6, lean = (rng() - 0.5) * 0.3;
@@ -477,7 +482,7 @@ branchM.count = bi;
 const FR = 10;
 const frondGeo = new THREE.PlaneGeometry(1.25, 1, 1, 10);
 { const fp = frondGeo.attributes.position; for (let i = 0; i < fp.count; i++) { const v = fp.getY(i) + 0.5, a = v * 0.6; fp.setY(i, Math.sin(a) / 0.6); fp.setZ(i, (1 - Math.cos(a)) / 0.6); } frondGeo.computeVertexNormals(); }
-const fronds = new THREE.InstancedMesh(frondGeo, foliageMat(texGolpata, 0.04, 0.7), palms.length * FR);
+const fronds = new THREE.InstancedMesh(frondGeo, foliageMat(texGolpata, 0.04, 0.4), palms.length * FR);
 const DF = 4;
 const deadFronds = new THREE.InstancedMesh(frondGeo, foliageMat(texGolpata, 0.02, 0.25), palms.length * DF);
 palms.forEach((p, i) => {
@@ -485,7 +490,7 @@ palms.forEach((p, i) => {
   for (let k = 0; k < FR; k++) {
     dummy.position.set(p.x + (rng() - 0.5) * 0.4, yb, p.z + (rng() - 0.5) * 0.4); dummy.rotation.set(-0.25 + rng() * 0.45, base + k * 0.63 + rng() * 0.3, 0, 'YXZ');
     const s = L * (0.75 + rng() * 0.35); dummy.scale.set(0.7, s, s); dummy.updateMatrix(); fronds.setMatrixAt(i * FR + k, dummy.matrix);
-    tc.set('#f0f2c0').offsetHSL((rng() - 0.5) * 0.04, 0.05, (rng() - 0.5) * 0.1); fronds.setColorAt(i * FR + k, tc);
+    tc.set('#d2d6a8').offsetHSL((rng() - 0.5) * 0.05, 0, (rng() - 0.5) * 0.14); fronds.setColorAt(i * FR + k, tc);
   }
   for (let k = 0; k < DF; k++) {
     dummy.position.set(p.x + (rng() - 0.5) * 0.5, yb + 0.2, p.z + (rng() - 0.5) * 0.5); dummy.rotation.set(1.15 + rng() * 0.5, base + rng() * 6.28, 0, 'YXZ');
@@ -737,7 +742,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=105').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=106').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
