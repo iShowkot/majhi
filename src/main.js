@@ -9,18 +9,18 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=86';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=87';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=86';
+import { loadMap } from './worldmap.js?v=87';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=86';
-import { buildNouka } from './nouka.js?v=86';
-import { createScore } from './score.js?v=86';
-import { createMission } from './mission.js?v=86';
-import { createBirds } from './birds.js?v=86';
-import { createPlaytest } from './playtest.js?v=86';
-import { makeFloats } from './flora.js?v=86';
+import { createHud } from './hud.js?v=87';
+import { buildNouka } from './nouka.js?v=87';
+import { createScore } from './score.js?v=87';
+import { createMission } from './mission.js?v=87';
+import { createBirds } from './birds.js?v=87';
+import { createPlaytest } from './playtest.js?v=87';
+import { makeFloats } from './flora.js?v=87';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -259,7 +259,10 @@ const BIN0 = -14, NB = 180, bins = Array.from({length:NB}, () => []);
 // Dec 20 (Shawon): the game starts on foot in the forest; the majhi's boat is tied at the nearest bank to the start (TIE),
 // and a little clearing is kept there so he can walk down to it
 const TIE = TILE ? null : (() => { for (const strict of [true, false]) for (let r = 2; r < 90; r += 1.5) for (let k = 0; k < 48; k++) { const a = k / 48 * 6.283, x = SX + Math.sin(a) * r, z = SZ + Math.cos(a) * r, d = bankD(x, z); if (d > -2.6 && d < -1.1 && inTile(x, z)) { const [nx, nz] = bankN(x, z); if (!strict || hullClear(x, z, Math.atan2(-nz, nx))) return { x, z, nx, nz }; } } return null; })();
-const CLEAR = [[395 - OX, 119 - OZ, 22], [-227 - OX, 305 - OZ, 9], ...(TIE ? [[TIE.x + TIE.nx * 5, TIE.z + TIE.nz * 5, 6.5]] : [])];
+// Dec 21 (Shawon): the walk to the boat was too short; the majhi now starts about 25-35 m inland, on a cleared footpath
+const FOOT0 = TIE ? (() => { let best = null, near = null; for (let r = 3; r < 40; r += 0.5) { const x = TIE.x + TIE.nx * r, z = TIE.z + TIE.nz * r, d = bankD(x, z); if (d < 1.5 && r > 6) break; if (!near && d > 5.2) near = { x, z, r }; if (d > 4 && r >= 22) { best = { x, z, r }; if (r >= 32) break; } } return best || near; })() : null;
+const CLEAR = [[395 - OX, 119 - OZ, 22], [-227 - OX, 305 - OZ, 9], ...(TIE ? [[TIE.x + TIE.nx * 5, TIE.z + TIE.nz * 5, 6.5]] : []),
+  ...(FOOT0 ? Array.from({ length: Math.ceil((FOOT0.r + 4) / 3) }, (_, i) => { const r = 6 + i * 3, w = Math.sin(r * 0.35) * 1.2; return [TIE.x + TIE.nx * r - TIE.nz * w, TIE.z + TIE.nz * r + TIE.nx * w, r > FOOT0.r - 3 ? 5 : 3.2]; }) : [])];
 for (let gz = 0; gz < MAP.N; gz++) for (let gx = 0; gx < MAP.N; gx++) {
   const x = gx * MAP.cell - MAP.half + 1 - OX, z = gz * MAP.cell - MAP.half + 1 - OZ;
   if (!inTile(x, z) || CLEAR.some(([cx, cz, r]) => (x - cx) * (x - cx) + (z - cz) * (z - cz) < r * r)) continue; const b = Math.floor(bankD(x, z) - BIN0); if (b >= 0 && b < NB) bins[b].push(x, z);
@@ -489,7 +492,7 @@ const chunkify = m => { const n = m.count, a = m.instanceMatrix.array, col = m.i
   m._ck = g; return g; };
 let chunkT = 0, warm = 3;
 const cullChunks = dt => { if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + QUAL.cull, R2 = R * R, px = camera.position.x, pz = camera.position.z;
-  for (const c of chunks) { const dx = c.userData.cx - px, dz = c.userData.cz - pz; c.visible = dx * dx + dz * dz < R2; } };
+  for (const c of chunks) { const dx = Math.max(0, Math.abs(c.userData.cx - px) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - pz) - CH / 2); c.visible = dx * dx + dz * dz < R2; } }; // distance to the chunk's nearest edge, not its centre: with centre distance a 125 m chunk whose trees were 40 m away could vanish (Shawon: 'the whole forest disappeared for a while')
 scene.add(...[trunks, ...rootMeshes, branchM, kneeM, ...cardMeshes].map(chunkify));
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -662,7 +665,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=86').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=87').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -923,7 +926,7 @@ window.majhiUI = null;
 const UI = {
   subtitle(bn, en, who) { const el = document.getElementById('sub'); if (!bn) { el.classList.remove('on'); return; } el.querySelector('.who').textContent = who || ''; el.querySelector('.bn').textContent = bn; el.querySelector('.en').textContent = en || ''; el.classList.add('on'); },
   objective(title, detail, pots) { const el = document.getElementById('obj'); if (!title) { el.hidden = true; return; } el.hidden = false; el.querySelector('b').textContent = title; el.querySelector('span').textContent = detail || ''; const pe = el.querySelector('.pots'), key = pots == null ? '' : String(pots); if (pe.dataset.k !== key) { pe.dataset.k = key; pe.innerHTML = pots == null ? '' : potIcons(pots, 6); } },
-  result(r) { const el = document.getElementById('result'); el.hidden = false; el.classList.toggle('robbed', !!r.robbed); el.querySelector('.potrow').innerHTML = potIcons(r.pots, r.total); setTimeout(() => document.getElementById('again').focus(), 400); el.querySelector('.n').textContent = r.pots + ' of ' + r.total; { const pe = el.querySelector('.pay'); let shown = 0; pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; el.querySelector('h2').textContent = r.robbed ? 'The dakaits took the honey' : 'Honey delivered to Modhu Bazar'; el.querySelector('.note').textContent = r.robbed ? 'Monir Dakait took every pot. Next time put the lantern out, start the engine and run.' : r.pots === r.total ? 'Every pot arrived whole. The sardar will ask for you again.' : (r.total - r.pots) + ' pot' + (r.total - r.pots > 1 ? 's' : '') + ' cracked on the banks. Keep to the middle of the river.'; },
+  result(r) { const el = document.getElementById('result'); el.hidden = false; el.classList.toggle('robbed', !!r.robbed); el.querySelector('.potrow').innerHTML = potIcons(r.pots, r.total); setTimeout(() => document.getElementById('again').focus(), 400); el.querySelector('.n').textContent = r.pots + ' of ' + r.total; { const pe = el.querySelector('.pay'); let shown = 0; pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; const failed = r.robbed || r.pots === 0; el.classList.toggle('robbed', failed); el.querySelector('h2').textContent = failed ? 'Mission failed' : 'Mission passed'; el.querySelector('.what').textContent = r.robbed ? 'The dakaits took the honey' : r.pots === 0 ? 'Every pot cracked on the way' : 'Honey delivered to Modhu Bazar'; el.querySelector('.note').textContent = r.robbed ? 'Monir Dakait took every pot. Next time put the lantern out, start the engine and run.' : r.pots === r.total ? 'Every pot arrived whole. The sardar will ask for you again.' : (r.total - r.pots) + ' pot' + (r.total - r.pots > 1 ? 's' : '') + ' cracked on the banks. Keep to the middle of the river.'; },
   cine(on) { document.body.classList.toggle('cine', !!on); },
   black(k) { const el = document.getElementById('blk'); if (el) el.style.opacity = Math.max(0, Math.min(1, k)); },
   // play the Flow video if it exists (plain mp4, or base64 in a .txt when the host won't serve video); resolves false if there is none
@@ -1019,7 +1022,7 @@ const wake = createWake(THREE, scene); hideInOcc.push(wake.points);
 { const reflHide = [floatG, kneeM, nets, rainLines, flies, wake.points, ...mists, ...birds, ...rootMeshes, branchM].map(o => o && (o._ck || o)).filter(Boolean), ob = water.onBeforeRender.bind(water); let rf = 0;
   water.onBeforeRender = (r, sc, cam, ...rest) => { if (qLev >= 2 && (rf++ & 1)) return; // low quality: refresh the mirror every second frame
     const vis = reflHide.map(o => o.visible); reflHide.forEach(o => o.visible = false); const R2 = Math.pow(qLev >= 2 ? 110 : 170, 2), cx = cam.position.x, cz = cam.position.z, cv = [];
-    for (const c of chunks) if (c.visible) { const dx = c.userData.cx - cx, dz = c.userData.cz - cz; if (dx * dx + dz * dz > R2) { c.visible = false; cv.push(c); } }
+    for (const c of chunks) if (c.visible) { const dx = Math.max(0, Math.abs(c.userData.cx - cx) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - cz) - CH / 2); if (dx * dx + dz * dz > R2) { c.visible = false; cv.push(c); } }
     try { ob(r, sc, cam, ...rest); } finally { reflHide.forEach((o, i) => o.visible = vis[i]); for (const c of cv) c.visible = true; } }; }
 // glowing water at night: a second, additive blue copy of every ripple and splash (like the plankton that lights up in the Sundarbans)
 const glowW = createWake(THREE, scene, 1600); glowW.material.blending = THREE.AdditiveBlending; glowW.material.uniforms.uCol.value.set('#47d4ff'); glowW.material.uniforms.uOp.value = 0; hideInOcc.push(glowW.points);
@@ -1165,7 +1168,7 @@ function footStep(dt) { const k = keys, run = !!k.shift, fw = k.w || k.arrowup, 
 function startOnFoot(tries = 0) { // Begin: the boat waits at the bank, the majhi stands a few metres up in the forest
   if (!TIE) return; const W = window.makeWalker && window.makeWalker(); if (!W) { footWait = tries < 120; if (footWait) setTimeout(() => startOnFoot(tries + 1), 250); return; } footWait = false; // every Play starts on foot: until the walking majhi is ready the boat waits (no rowing off early)
   B.x = TIE.x; B.z = TIE.z; B.vx = B.vz = 0; B.r = 0; B.psi = Math.atan2(-TIE.nz, TIE.nx);
-  let p = null, p2 = null; for (let r = 3; r < 14; r += 0.5) { const x = TIE.x + TIE.nx * r, z = TIE.z + TIE.nz * r, d = bankD(x, z); if (!p2 && d > 2.6) p2 = { x, z }; if (d > 5.2) { p = { x, z }; break; } } p = p || p2; if (!p) return;
+  let p = FOOT0, p2 = null; if (!p) { for (let r = 3; r < 14; r += 0.5) { const x = TIE.x + TIE.nx * r, z = TIE.z + TIE.nz * r, d = bankD(x, z); if (!p2 && d > 2.6) p2 = { x, z }; if (d > 5.2) { p = { x, z }; break; } } p = p || p2; } if (!p) return;
   if (!window._landing) { // a little plank landing from the forest floor down to the tied boat, and the bamboo post it is tied to
     const L = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: '#5b4733', roughness: 0.92 }), bam = new THREE.MeshStandardMaterial({ color: '#8a7a52', roughness: 0.8 });
     const tx = -TIE.nz, tz = TIE.nx, at = (r, s = 0) => { const x = TIE.x + TIE.nx * r + tx * s, z = TIE.z + TIE.nz * r + tz * s; return new THREE.Vector3(x, Math.max(groundY(x, z), -0.25) + 0.06, z); };
@@ -1343,7 +1346,7 @@ function setupMini() {
   const toggle = () => { wide = !wide; cv.classList.toggle('wide', wide); cv.setAttribute('aria-label', wide ? 'Map of the whole area. Click for the close view.' : 'Map around your boat, north up. Click for the whole area.'); draw(); };
   cv.addEventListener('click', toggle); cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
   const draw = () => {
-    const bx = B.x + OX, bz = B.z + OZ, span = wide ? 2 * H : 300, cx = wide ? 0 : bx, cz = wide ? 0 : bz, sc = S / span;
+    const ft = window._foot && foot, bx = (ft ? foot.x : B.x) + OX, bz = (ft ? foot.z : B.z) + OZ, span = wide ? 2 * H : 300, cx = wide ? 0 : bx, cz = wide ? 0 : bz, sc = S / span;
     const P = (x, z) => [(x - cx) * sc + S / 2, (z - cz) * sc + S / 2];
     if (performance.now() - trailT > 1500) { trailT = performance.now(); trail.push([bx, bz]); if (trail.length > 160) trail.shift(); }
     c.clearRect(0, 0, S, S); c.save(); c.beginPath(); c.arc(S / 2, S / 2, S / 2 - 6, 0, 6.2832); c.clip();
@@ -1353,15 +1356,22 @@ function setupMini() {
     if (wide) { const [x0, z0] = P(OX - TW, OZ - TH); c.strokeStyle = 'rgba(246,239,226,.35)'; c.lineWidth = 3; c.setLineDash([]); c.strokeRect(x0, z0, TW * 2 * sc, TH * 2 * sc); }
     if (trail.length > 1) { c.strokeStyle = 'rgba(255,236,200,.55)'; c.lineWidth = wide ? 3 : 4; c.setLineDash([2, 10]); c.lineCap = 'round'; c.beginPath(); trail.forEach(([x, z], i) => { const [u, v] = P(x, z); i ? c.lineTo(u, v) : c.moveTo(u, v); }); const [u, v] = P(bx, bz); c.lineTo(u, v); c.stroke(); c.setLineDash([]); }
     const tg = mission && mission.target(); if (tg) { let [u, v] = P(tg[0], tg[1]); const dx = u - S / 2, dy = v - S / 2, dd = Math.hypot(dx, dy), R = S / 2 - 34; const off = dd > R; if (off) { u = S / 2 + dx / dd * R; v = S / 2 + dy / dd * R; }
-      c.fillStyle = 'rgba(255,190,80,.35)'; c.beginPath(); c.arc(u, v, 26, 0, 6.2832); c.fill(); c.fillStyle = '#ffc35a'; c.strokeStyle = '#1b1611'; c.lineWidth = 4; c.beginPath(); c.arc(u, v, 13, 0, 6.2832); c.stroke(); c.fill();
-      if (off) { const a = Math.atan2(dy, dx); c.beginPath(); c.moveTo(u + Math.cos(a) * 30, v + Math.sin(a) * 30); c.lineTo(u + Math.cos(a + 2.5) * 16, v + Math.sin(a + 2.5) * 16); c.lineTo(u + Math.cos(a - 2.5) * 16, v + Math.sin(a - 2.5) * 16); c.closePath(); c.fill(); } }
-    const [px, pz] = P(bx, bz), fx = -Math.sin(B.psi), fz = -Math.cos(B.psi), q = wide ? 24 : 34;
+      const bl = 0.5 + 0.5 * Math.sin(performance.now() / 160); // Dec 21 (Shawon): the next stop blinks
+      c.fillStyle = `rgba(255,190,80,${0.15 + 0.35 * bl})`; c.beginPath(); c.arc(u, v, 22 + 14 * bl, 0, 6.2832); c.fill(); c.globalAlpha = 0.55 + 0.45 * bl; c.fillStyle = '#ffc35a'; c.strokeStyle = '#1b1611'; c.lineWidth = 4; c.beginPath(); c.arc(u, v, 13, 0, 6.2832); c.stroke(); c.fill();
+      if (off) { const a = Math.atan2(dy, dx); c.beginPath(); c.moveTo(u + Math.cos(a) * 30, v + Math.sin(a) * 30); c.lineTo(u + Math.cos(a + 2.5) * 16, v + Math.sin(a + 2.5) * 16); c.lineTo(u + Math.cos(a - 2.5) * 16, v + Math.sin(a - 2.5) * 16); c.closePath(); c.fill(); } c.globalAlpha = 1; }
+    { // the boat itself, drawn as a little nouka (it blinks while the majhi is walking to it)
+      const [u, v] = P(B.x + OX, B.z + OZ), hx = -Math.sin(B.psi), hz = -Math.cos(B.psi), L = wide ? 20 : 30, Wd = L * 0.32, bl = ft ? 0.5 + 0.5 * Math.sin(performance.now() / 160) : 1;
+      if (ft) { c.fillStyle = `rgba(255,236,200,${0.12 + 0.3 * bl})`; c.beginPath(); c.arc(u, v, L * (0.9 + 0.4 * bl), 0, 6.2832); c.fill(); }
+      c.save(); c.translate(u, v); c.rotate(Math.atan2(hz, hx)); c.fillStyle = '#7a5434'; c.strokeStyle = '#1b1611'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(L, 0); c.quadraticCurveTo(0, -Wd * 1.25, -L, 0); c.quadraticCurveTo(0, Wd * 1.25, L, 0); c.closePath(); c.stroke(); c.fill();
+      c.fillStyle = '#d9c79a'; c.fillRect(-L * 0.15, -Wd * 0.45, L * 0.4, Wd * 0.9); c.restore(); }
+    const psi = ft ? foot.yaw : B.psi, [px, pz] = P(bx, bz), fx = -Math.sin(psi), fz = -Math.cos(psi), q = (wide ? 24 : 34) * (ft ? 0.7 : 1);
     c.fillStyle = 'rgba(240,162,74,.25)'; c.beginPath(); c.arc(px, pz, q * 1.3, 0, 6.2832); c.fill();
     c.fillStyle = '#f0a24a'; c.strokeStyle = '#1b1611'; c.lineWidth = 3; c.beginPath(); c.moveTo(px + fx * q, pz + fz * q); c.lineTo(px - fz * q * 0.55 - fx * q * 0.55, pz + fx * q * 0.55 - fz * q * 0.55); c.lineTo(px - fx * q * 0.2, pz - fz * q * 0.2); c.lineTo(px + fz * q * 0.55 - fx * q * 0.55, pz - fx * q * 0.55 - fz * q * 0.55); c.closePath(); c.stroke(); c.fill();
     c.restore();
     // ring, ticks and N come from the chalk overlay (#miniRing)
   };
-  draw(); setInterval(draw, 250);
+  draw(); setInterval(draw, 100);
 }
 function start() {
   try { Object.assign(state, shot ? {} : JSON.parse(localStorage.getItem('majhi-v2') || '{}')); } catch (e) {}

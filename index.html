@@ -209,7 +209,8 @@ body.poster #miniRing,body.cine #miniRing{opacity:0}
 #result .card::before{top:0}#result .card::after{bottom:0}
 #result .kick{display:flex;align-items:center;gap:12px;font:700 14px/1 var(--hud-f);letter-spacing:.32em;color:var(--amber)}
 #result h2{margin:14px 0 6px;font:700 clamp(40px,5.6vw,68px)/1 var(--hud-f);letter-spacing:.03em;text-transform:uppercase;color:var(--chalk);filter:url(#chalk);text-shadow:0 3px 18px rgba(0,0,0,.6)}
-#result.robbed h2{color:#f0714a}
+#result h2{color:#8fd16a;font-size:clamp(52px,7vw,92px);text-shadow:0 0 28px rgba(120,200,90,.35),0 3px 18px rgba(0,0,0,.6)}#result.robbed h2{color:#e8553a;text-shadow:0 0 28px rgba(230,80,50,.35),0 3px 18px rgba(0,0,0,.6)}
+#result .what{font:700 clamp(20px,2.2vw,28px)/1.1 var(--hud-f);letter-spacing:.08em;text-transform:uppercase;color:var(--chalk);opacity:.92;filter:url(#chalk);margin:4px 0 2px}
 #result .rule{width:min(420px,70vw);height:2px;margin:10px 0 18px;background:linear-gradient(90deg,transparent,var(--chalk),transparent);filter:url(#rough);opacity:.7}
 #result .potrow{display:flex;gap:10px;margin-bottom:22px}#result .potrow svg.pot{width:34px;height:40px}
 #result dl{display:flex;gap:clamp(28px,5vw,70px);margin:0 0 16px}
@@ -284,7 +285,7 @@ body.poster #miniRing,body.cine #miniRing{opacity:0}
 <div id="bars"><i></i><i></i></div>
 <video id="vid" hidden playsinline></video>
 <button id="skip">Skip ▸</button><div id="vload" hidden>Loading the scene…</div>
-<div id="result" hidden><div class="card"><div class="kick"><i></i>Mission 1 · The honey run<i></i></div><h2>Honey delivered to Modhu Bazar</h2><div class="rule"></div>
+<div id="result" hidden><div class="card"><div class="kick"><i></i>Mission 1 · The honey run<i></i></div><h2>Mission passed</h2><div class="what">Honey delivered to Modhu Bazar</div><div class="rule"></div>
   <div class="potrow" aria-hidden="true"></div>
   <dl><div><dt>Pots whole</dt><dd class="n"></dd></div><div><dt>Pay</dt><dd class="pay"></dd></div><div><dt>Time</dt><dd class="time"></dd></div></dl>
   <p class="note"></p><div class="btns"><button id="again"><span>Row it again</span></button><button id="roam"><span>Keep rowing</span></button></div></div></div></div>
@@ -325,6 +326,6 @@ body.poster #miniRing,body.cine #miniRing{opacity:0}
   </div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="src/main.js?v=86"></script>
+<script type="module" src="src/main.js?v=87"></script>
 </body>
 </html>
