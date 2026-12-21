@@ -9,8 +9,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=111';
-import { createTouch, touchText } from './touch.js?v=111';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=112';
+import { createTouch, touchText } from './touch.js?v=112';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -18,20 +18,20 @@ const tt = s => TOUCH ? touchText(s) : s;
 const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return localStorage.getItem('majhi-hi') === '1'; } catch (e) { return false; } })()); window.majhiHI = HI;
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=111';
+import { loadMap } from './worldmap.js?v=112';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=111';
-import { buildNouka } from './nouka.js?v=111';
-import { createScore } from './score.js?v=111';
-import { createMission } from './mission.js?v=111';
-import { createBirds } from './birds.js?v=111';
-import { makeMeadows, makeUnder } from './meadow.js?v=111';
-import { makeHurricane } from './lantern.js?v=111';
-import { createPlaytest } from './playtest.js?v=111';
-import { makeFloats } from './flora.js?v=111';
-import { makeHifi, loadHifiModels } from './hifi.js?v=111';
+import { createHud } from './hud.js?v=112';
+import { buildNouka } from './nouka.js?v=112';
+import { createScore } from './score.js?v=112';
+import { createMission } from './mission.js?v=112';
+import { createBirds } from './birds.js?v=112';
+import { makeMeadows, makeUnder } from './meadow.js?v=112';
+import { makeHurricane } from './lantern.js?v=112';
+import { createPlaytest } from './playtest.js?v=112';
+import { makeFloats } from './flora.js?v=112';
+import { makeHifi, loadHifiModels } from './hifi.js?v=112';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -573,22 +573,49 @@ const FUEL_P = 150, CAN_MAX = 3;
 window._shops = SHOPS;
 { const wood = new THREE.MeshStandardMaterial({ color: '#5b4733', roughness: 0.92 }), bam = new THREE.MeshStandardMaterial({ color: '#8a7a52', roughness: 0.8 }), tinM = new THREE.MeshStandardMaterial({ color: '#8b8f8c', roughness: 0.5, metalness: 0.4 }),
     drumM = new THREE.MeshStandardMaterial({ color: '#2f5f8a', roughness: 0.55, metalness: 0.3 }), canM = new THREE.MeshStandardMaterial({ color: '#c8452f', roughness: 0.6 }), canY = new THREE.MeshStandardMaterial({ color: '#d9a42c', roughness: 0.6 });
+  const hutM = (() => { const tex = (draw, rx, ry) => { const c = document.createElement('canvas'); c.width = c.height = 256; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t; };
+    const mat = tex(g => { g.fillStyle = '#9c8458'; g.fillRect(0, 0, 256, 256); /* woven bamboo strips, over-under */
+      for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { const o = (i + j) % 2, x = i * 16, y = j * 16, l = 44 + ((i * 7 + j * 13) % 7) - (o ? 4 : 0); g.fillStyle = `hsl(36,${24 + (j % 3) * 3}%,${l}%)`; if (o) g.fillRect(x + 1, y, 14, 16); else g.fillRect(x, y + 1, 16, 14); g.fillStyle = 'rgba(40,28,14,.22)'; if (o) g.fillRect(x, y, 1, 16); else g.fillRect(x, y, 16, 1); } }, 4, 3);
+    const thatch = tex(g => { g.fillStyle = '#5e4a2c'; g.fillRect(0, 0, 256, 256); g.lineCap = 'round'; /* dried golpata leaves laid in rows, ends hanging down */
+      for (let row = 0; row < 9; row++) for (let k = 0; k < 70; k++) { const x = Math.random() * 256, y = row * 30 - 6 + Math.random() * 8, L = 26 + Math.random() * 18; g.strokeStyle = `hsl(${32 + Math.random() * 14},${24 + Math.random() * 18}%,${24 + Math.random() * 22}%)`; g.lineWidth = 1.5 + Math.random() * 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 6, y + L); g.stroke(); } }, 3, 2);
+    const mud = tex(g => { g.fillStyle = '#7a644a'; g.fillRect(0, 0, 256, 256); for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '50,38,26' : '150,128,96'},${0.08 + Math.random() * 0.12})`; g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 8, 0, 6.3); g.fill(); } }, 2, 1);
+    return { mat: new THREE.MeshStandardMaterial({ map: mat, roughness: 0.95, side: THREE.DoubleSide }), thatch: new THREE.MeshStandardMaterial({ map: thatch, roughness: 1 }), ridge: new THREE.MeshStandardMaterial({ color: '#4a3a24', roughness: 1 }),
+      mud: new THREE.MeshStandardMaterial({ map: mud, roughness: 1 }), bottle: new THREE.MeshStandardMaterial({ color: '#3d6b3a', roughness: 0.3, metalness: 0.1, transparent: true, opacity: 0.85 }) }; })();
   const sign = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#e8d9a8'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#7a1f12'; g.font = '700 54px "Noto Serif Bengali", serif'; g.textAlign = 'center'; g.fillText('তেল', 128, 62); g.font = '700 18px sans-serif'; g.fillText('DIESEL · KEROSENE', 128, 86); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshLambertMaterial({ map: t }); })();
   for (const S of SHOPS) { const g = new THREE.Group(), yaw = Math.atan2(S.nx, S.nz); g.position.set(S.x, 0, S.z); g.rotation.y = yaw; scene.add(g); // local +z runs inland, -z out over the water
     const gy = (lx, lz) => { const v = g.localToWorld(new THREE.Vector3(lx, 0, lz)); return Math.max(groundY(v.x, v.z), -0.3); }; g.updateMatrixWorld(true);
     const deck = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 7), wood); deck.position.set(0, 1.0, -2.2); deck.castShadow = deck.receiveShadow = true; g.add(deck);
     for (let i = 0; i <= 6; i += 1.5) for (const sx of [-0.65, 0.65]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.2, 6), bam); p.position.set(sx, -0.4, -i + 0.8); g.add(p); }
-    const sh = new THREE.Group(); sh.position.set(0, gy(0, 5), 5); g.add(sh); // the shack on the bank
-    for (const [sx, sz] of [[-1.6, -1.2], [1.6, -1.2], [-1.6, 1.2], [1.6, 1.2]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.8, 6), bam); p.position.set(sx, 1.4, sz); sh.add(p); }
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.05, 3.2), tinM); roof.position.y = 2.8; roof.rotation.x = -0.14; roof.castShadow = true; sh.add(roof);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(3.3, 2.4, 0.06), new THREE.MeshLambertMaterial({ color: '#7d6a48' })); back.position.set(0, 1.2, 1.2); sh.add(back);
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.52), sign); sg.position.set(0, 2.45, -1.25); sg.rotation.y = Math.PI; sh.add(sg);
-    for (let k = 0; k < 3; k++) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.88, 14), drumM); d.position.set(-1.1 + k * 0.62, 0.44, 0.6); d.castShadow = true; sh.add(d); }
-    for (let k = 0; k < 6; k++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.36, 0.16), k % 3 ? canM : canY); c.position.set(0.5 + (k % 3) * 0.32, 0.18 + Math.floor(k / 3) * 0.37, -0.3 + (k % 2) * 0.05); c.rotation.y = (k - 2) * 0.1; c.castShadow = true; sh.add(c); }
-    const tbl = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.07, 0.7), wood); tbl.position.set(-0.6, 0.8, -0.6); sh.add(tbl);
-    const lt = makeHurricane(THREE, {}).g; lt.scale.setScalar(1.6); lt.position.set(-1.0, 0.84, -0.6); sh.add(lt);
-    const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexMain(), color: '#ffb866', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 })); gl.scale.setScalar(4); gl.position.set(-1.0, 1.25, -0.6); sh.add(gl);
-    const man = new THREE.Group(); man.position.set(0.1, 0, -0.9); man.rotation.y = Math.PI; sh.add(man); S.man = man; S.tip = g.localToWorld(new THREE.Vector3(0, 0, -5.5)); S.g = g; } }
+    // Dec 22 (Shawon): the oil is sold from a small hut, not an open shed. A mud plinth, woven bamboo-mat (bera) walls,
+    // a two-slope roof of dried golpata thatch over a small verandah, and a wide counter window facing the water.
+    const sh = new THREE.Group(); sh.position.set(0, gy(0, 5), 5); g.add(sh);
+    const box = (w, h, d, m, x, y, z, cast = true) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; sh.add(o); return o; };
+    const P0 = 0.3, WH = 2.15, HW = 1.6, HD = 1.3; // plinth top, wall height, half width, half depth
+    box(2 * HW + 0.5, P0 + 0.2, 2 * HD + 0.9, hutM.mud, 0, P0 / 2 - 0.1, -0.2, false); // mud plinth, a little wider in front for the verandah
+    box(0.05, WH, 2 * HD, hutM.mat, -HW, P0 + WH / 2, 0); box(0.05, WH, 2 * HD, hutM.mat, HW, P0 + WH / 2, 0); box(2 * HW, WH, 0.05, hutM.mat, 0, P0 + WH / 2, HD); // sides, back
+    const winL = -0.95, winR = 0.95, sill = P0 + 0.75, head = P0 + 1.6; // front wall around the counter window
+    box(winL + HW, WH, 0.05, hutM.mat, (-HW + winL) / 2, P0 + WH / 2, -HD); box(HW - winR, WH, 0.05, hutM.mat, (winR + HW) / 2, P0 + WH / 2, -HD);
+    box(winR - winL, sill - P0, 0.05, hutM.mat, 0, (P0 + sill) / 2, -HD); box(winR - winL, P0 + WH - head, 0.05, hutM.mat, 0, (head + P0 + WH) / 2, -HD);
+    box(winR - winL + 0.3, 0.06, 0.5, wood, 0, sill + 0.03, -HD - 0.12); // the counter board
+    box(winR - winL + 0.1, 0.07, 0.07, bam, 0, head, -HD - 0.03); box(0.07, head - sill, 0.07, bam, winL, (sill + head) / 2, -HD - 0.03); box(0.07, head - sill, 0.07, bam, winR, (sill + head) / 2, -HD - 0.03);
+    const flap = box(winR - winL + 0.2, 0.05, 0.75, hutM.mat, 0, head + 0.17, -HD - 0.36); flap.rotation.x = 0.42; // the propped-up window flap
+    const prop = (x) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.62, 5), bam); o.position.set(x, sill + 0.45, -HD - 0.62); o.rotation.x = -0.3; sh.add(o); }; prop(winL + 0.1); prop(winR - 0.1);
+    for (const [x, z] of [[-HW, -HD], [HW, -HD], [-HW, HD], [HW, HD], [-HW - 0.05, -HD - 0.75], [HW + 0.05, -HD - 0.75]]) { const t = z < -HD - 0.1 ? 1.75 : WH + 0.05; const o = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, t, 6), bam); o.position.set(x, P0 + t / 2, z); o.castShadow = true; sh.add(o); }
+    { const ry = P0 + WH + 0.85, ez = -HD - 0.95, ey = P0 + 1.72, bz = HD + 0.45, by = P0 + WH - 0.12, W = 2 * HW + 0.95; // thatch: long front slope over the verandah, short back slope
+      for (const [z0, y0] of [[ez, ey], [bz, by]]) { const dz = z0, dy = y0 - ry, L = Math.hypot(dz, dy); const o = box(W, 0.16, L + 0.1, hutM.thatch, 0, (ry + y0) / 2, dz / 2); o.rotation.x = Math.atan2(-dy, Math.abs(dz)) * Math.sign(dz); }
+      const rd = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, W + 0.1, 8).rotateZ(Math.PI / 2), hutM.ridge); rd.position.set(0, ry + 0.05, 0); rd.castShadow = true; sh.add(rd);
+      const gs = new THREE.Shape([new THREE.Vector2(-HD, 0), new THREE.Vector2(HD, 0), new THREE.Vector2(0, ry - P0 - WH)]), gg = new THREE.ShapeGeometry(gs).rotateY(-Math.PI / 2); // gable triangles
+      for (const x of [-HW, HW]) { const o = new THREE.Mesh(gg, hutM.mat); o.position.set(x, P0 + WH, 0); sh.add(o); } }
+    box(2 * HW - 0.3, 0.05, 0.32, wood, 0, P0 + 1.25, HD - 0.2, false); box(2 * HW - 0.3, 0.05, 0.32, wood, 0, P0 + 1.75, HD - 0.2, false); // shelves inside
+    for (let k = 0; k < 14; k++) { const top = k >= 7, x = -HW + 0.35 + (k % 7) * 0.4, y = P0 + (top ? 1.775 : 1.275); const b = new THREE.Mesh(k % 3 ? new THREE.CylinderGeometry(0.07, 0.08, 0.3, 8) : new THREE.BoxGeometry(0.2, 0.3, 0.13), k % 3 === 0 ? canM : k % 3 === 1 ? hutM.bottle : canY); b.position.set(x, y + 0.15, HD - 0.2); sh.add(b); }
+    for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 0.15), k % 2 ? canY : canM); c.position.set(-0.55 + k * 0.36, sill + 0.23, -HD - 0.15); c.rotation.y = (k - 1.5) * 0.12; c.castShadow = true; sh.add(c); } // cans set out on the counter
+    for (let k = 0; k < 3; k++) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.88, 14), drumM); d.position.set(HW + 0.55, P0 + 0.24, -0.9 + k * 0.66); d.castShadow = true; sh.add(d); } // drums by the side wall
+    { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.88, 14), drumM); d.rotation.x = Math.PI / 2; d.rotation.z = 0.3; d.position.set(-HW - 0.55, P0 - 0.02, -0.6); d.castShadow = true; sh.add(d); }
+    for (let k = 0; k < 5; k++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.36, 0.16), k % 2 ? canM : canY); c.position.set(-HW - 0.45 + (k % 3) * 0.3, P0 - 0.02 + 0.18 + Math.floor(k / 3) * 0.37, 0.3); c.castShadow = true; sh.add(c); }
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.52), sign); sg.position.set(0, P0 + 1.9, -HD - 0.04); sg.rotation.y = Math.PI; sh.add(sg);
+    const lt = makeHurricane(THREE, {}).g; lt.scale.setScalar(1.6); lt.position.set(-1.25, P0 + 1.25, -HD - 0.75); sh.add(lt); // hung from the verandah eave
+    const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexMain(), color: '#ffb866', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 })); gl.scale.setScalar(4); gl.position.set(-1.25, P0 + 1.6, -HD - 0.75); sh.add(gl);
+    const man = new THREE.Group(); man.position.set(0.15, 0.3, -0.6); man.rotation.y = Math.PI; sh.add(man); S.man = man; S.tip = g.localToWorld(new THREE.Vector3(0, 0, -5.5)); S.g = g; } }
 function glowTexMain() { if (glowTexMain.t) return glowTexMain.t; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return glowTexMain.t = new THREE.CanvasTexture(c); }
 let shopNear = null, shopHintT = 0;
 function shopTick(dt) { for (const S of SHOPS) if (!S.real && window.castClone) { const R = window.castClone('villager'); if (R) { S.real = R; S.man.add(R.g); R.play && R.play('idle'); } }
@@ -603,8 +630,8 @@ scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = fal
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=111' }); }
-const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd);
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=112' }); }
+const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
 let warmN = 3; const warmL = [], warmHeld = [];
@@ -776,7 +803,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=111').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=112').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -1479,7 +1506,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
 
 // minimap: a round, painterly chart centred on the boat (north up). Click or Enter shows the whole area.
 function setupMini() {
-  const cv = document.getElementById('mini'); if (!cv) return; const S = 600; cv.width = cv.height = S;
+  const cv = document.getElementById('mini'); if (!cv) return; let S = 600; cv.width = cv.height = S;
   const BN = MAP.N * 2, H = MAP.half; // base: 1 px per game metre
   const base = document.createElement('canvas'); base.width = base.height = BN; const g = base.getContext('2d'), im = g.createImageData(BN, BN);
   const mix = (a, b, k) => a + (b - a) * k, hash = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -1493,27 +1520,27 @@ function setupMini() {
   }
   g.putImageData(im, 0, 0);
   const c = cv.getContext('2d'), trail = []; let wide = false, trailT = 0;
-  const toggle = () => { wide = !wide; cv.classList.toggle('wide', wide); cv.setAttribute('aria-label', wide ? 'Map of the whole area. Click for the close view.' : 'Map around your boat, north up. Click for the whole area.'); draw(); };
-  cv.addEventListener('click', toggle); cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  const toggle = () => { wide = !wide; S = wide ? 1200 : 600; cv.width = cv.height = S; cv.classList.toggle('wide', wide); document.body.classList.toggle('bigmap', wide); cv.setAttribute('aria-label', wide ? 'Map of the whole area. Click for the close view.' : 'Map around your boat, north up. Click for the whole area.'); draw(); };
+  cv.addEventListener('click', toggle); window.addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) toggle(); else if (e.code === 'Escape' && wide) { e.stopImmediatePropagation(); toggle(); } }, true); /* Dec 22 (Shawon): the full map opens big in the middle of the screen; M or a click opens and closes it */ cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
   const draw = () => {
     const ft = window._foot && foot, bx = (ft ? foot.x : B.x) + OX, bz = (ft ? foot.z : B.z) + OZ, span = wide ? 2 * H : 300, cx = wide ? 0 : bx, cz = wide ? 0 : bz, sc = S / span;
     const P = (x, z) => [(x - cx) * sc + S / 2, (z - cz) * sc + S / 2];
     if (performance.now() - trailT > 1500) { trailT = performance.now(); trail.push([bx, bz]); if (trail.length > 160) trail.shift(); }
-    c.clearRect(0, 0, S, S); c.save(); c.beginPath(); c.arc(S / 2, S / 2, S / 2 - 6, 0, 6.2832); c.clip();
+    c.clearRect(0, 0, S, S); c.save(); c.beginPath(); if (wide) c.rect(0, 0, S, S); else c.arc(S / 2, S / 2, S / 2 - 6, 0, 6.2832); c.clip();
     c.fillStyle = '#28381f'; c.fillRect(0, 0, S, S);
     c.imageSmoothingEnabled = true; c.drawImage(base, (cx - span / 2 + H), (cz - span / 2 + H), span, span, 0, 0, S, S);
-    const vg = c.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S / 2); vg.addColorStop(0, 'rgba(18,14,10,0)'); vg.addColorStop(1, 'rgba(18,14,10,.45)'); c.fillStyle = vg; c.fillRect(0, 0, S, S);
+    if (!wide) { const vg = c.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S / 2); vg.addColorStop(0, 'rgba(18,14,10,0)'); vg.addColorStop(1, 'rgba(18,14,10,.45)'); c.fillStyle = vg; c.fillRect(0, 0, S, S); }
     if (wide) { const [x0, z0] = P(OX - TW, OZ - TH); c.strokeStyle = 'rgba(246,239,226,.35)'; c.lineWidth = 3; c.setLineDash([]); c.strokeRect(x0, z0, TW * 2 * sc, TH * 2 * sc); }
     if (trail.length > 1) { c.strokeStyle = 'rgba(255,236,200,.55)'; c.lineWidth = wide ? 3 : 4; c.setLineDash([2, 10]); c.lineCap = 'round'; c.beginPath(); trail.forEach(([x, z], i) => { const [u, v] = P(x, z); i ? c.lineTo(u, v) : c.moveTo(u, v); }); const [u, v] = P(bx, bz); c.lineTo(u, v); c.stroke(); c.setLineDash([]); }
-    const tg = mission && mission.target(); if (tg) { let [u, v] = P(tg[0], tg[1]); const dx = u - S / 2, dy = v - S / 2, dd = Math.hypot(dx, dy), R = S / 2 - 34; const off = dd > R; if (off) { u = S / 2 + dx / dd * R; v = S / 2 + dy / dd * R; }
+    const tg = mission && mission.target(); if (tg) { let [u, v] = P(tg[0], tg[1]); const dx = u - S / 2, dy = v - S / 2, dd = Math.hypot(dx, dy), R = S / 2 - 34; const off = !wide && dd > R; if (off) { u = S / 2 + dx / dd * R; v = S / 2 + dy / dd * R; }
       const bl = 0.5 + 0.5 * Math.sin(performance.now() / 160); // Dec 21 (Shawon): the next stop blinks
       c.fillStyle = `rgba(255,190,80,${0.15 + 0.35 * bl})`; c.beginPath(); c.arc(u, v, 22 + 14 * bl, 0, 6.2832); c.fill(); c.globalAlpha = 0.55 + 0.45 * bl; c.fillStyle = '#ffc35a'; c.strokeStyle = '#1b1611'; c.lineWidth = 4; c.beginPath(); c.arc(u, v, 13, 0, 6.2832); c.stroke(); c.fill();
       if (off) { const a = Math.atan2(dy, dx); c.beginPath(); c.moveTo(u + Math.cos(a) * 30, v + Math.sin(a) * 30); c.lineTo(u + Math.cos(a + 2.5) * 16, v + Math.sin(a + 2.5) * 16); c.lineTo(u + Math.cos(a - 2.5) * 16, v + Math.sin(a - 2.5) * 16); c.closePath(); c.fill(); } c.globalAlpha = 1; }
     { // Dec 22 (Shawon): oil shops on the map. A red jerrycan at each tel-dokan ghat; in the close view a shop off the map sits on the rim, pointing the way. The nearest one pulses when the cans are empty.
       let near = null, nd = 1e9; for (const Sh of SHOPS) { const d = Math.hypot(Sh.tip.x - B.x, Sh.tip.z - B.z); if (d < nd) { nd = d; near = Sh; } }
       const need = eng.left <= 0 && eng.t <= 0, bl = 0.5 + 0.5 * Math.sin(performance.now() / 200);
-      for (const Sh of SHOPS) { let [u, v] = P(Sh.tip.x + OX, Sh.tip.z + OZ); const dx = u - S / 2, dy = v - S / 2, dd = Math.hypot(dx, dy), R = S / 2 - 44, off = dd > R; if (off) { u = S / 2 + dx / dd * R; v = S / 2 + dy / dd * R; }
-        const k = (wide ? 1.3 : 1.7) * (off ? 0.8 : 1), hot = need && Sh === near;
+      for (const Sh of SHOPS) { let [u, v] = P(Sh.tip.x + OX, Sh.tip.z + OZ); const dx = u - S / 2, dy = v - S / 2, dd = Math.hypot(dx, dy), R = S / 2 - 44, off = !wide && dd > R; if (off) { u = S / 2 + dx / dd * R; v = S / 2 + dy / dd * R; }
+        const k = (wide ? 1.9 : 1.7) * (off ? 0.8 : 1), hot = need && Sh === near;
         if (hot) { c.fillStyle = `rgba(226,100,58,${0.2 + 0.35 * bl})`; c.beginPath(); c.arc(u, v, 26 + 12 * bl, 0, 6.2832); c.fill(); }
         c.save(); c.translate(u, v); c.scale(k, k); c.globalAlpha = off && !hot ? 0.8 : 1;
         c.fillStyle = 'rgba(14,10,7,.75)'; c.beginPath(); c.arc(0, 0, 19, 0, 6.2832); c.fill();
@@ -1524,15 +1551,16 @@ function setupMini() {
         if (off) { const a = Math.atan2(dy, dx); c.rotate(a); c.fillStyle = '#f3ece0'; c.beginPath(); c.moveTo(27, 0); c.lineTo(19, -6); c.lineTo(19, 6); c.closePath(); c.fill(); }
         c.restore(); c.globalAlpha = 1; } }
     { // the boat itself, drawn as a little nouka (it blinks while the majhi is walking to it)
-      const [u, v] = P(B.x + OX, B.z + OZ), hx = -Math.sin(B.psi), hz = -Math.cos(B.psi), L = wide ? 20 : 30, Wd = L * 0.32, bl = ft ? 0.5 + 0.5 * Math.sin(performance.now() / 160) : 1;
+      const [u, v] = P(B.x + OX, B.z + OZ), hx = -Math.sin(B.psi), hz = -Math.cos(B.psi), L = wide ? 30 : 30, Wd = L * 0.32, bl = ft ? 0.5 + 0.5 * Math.sin(performance.now() / 160) : 1;
       if (ft) { c.fillStyle = `rgba(255,236,200,${0.12 + 0.3 * bl})`; c.beginPath(); c.arc(u, v, L * (0.9 + 0.4 * bl), 0, 6.2832); c.fill(); }
       c.save(); c.translate(u, v); c.rotate(Math.atan2(hz, hx)); c.fillStyle = '#7a5434'; c.strokeStyle = '#1b1611'; c.lineWidth = 3;
       c.beginPath(); c.moveTo(L, 0); c.quadraticCurveTo(0, -Wd * 1.25, -L, 0); c.quadraticCurveTo(0, Wd * 1.25, L, 0); c.closePath(); c.stroke(); c.fill();
       c.fillStyle = '#d9c79a'; c.fillRect(-L * 0.15, -Wd * 0.45, L * 0.4, Wd * 0.9); c.restore(); }
-    const psi = ft ? foot.yaw : B.psi, [px, pz] = P(bx, bz), fx = -Math.sin(psi), fz = -Math.cos(psi), q = (wide ? 24 : 34) * (ft ? 0.7 : 1);
+    const psi = ft ? foot.yaw : B.psi, [px, pz] = P(bx, bz), fx = -Math.sin(psi), fz = -Math.cos(psi), q = (wide ? 36 : 34) * (ft ? 0.7 : 1);
     c.fillStyle = 'rgba(240,162,74,.25)'; c.beginPath(); c.arc(px, pz, q * 1.3, 0, 6.2832); c.fill();
     c.fillStyle = '#f0a24a'; c.strokeStyle = '#1b1611'; c.lineWidth = 3; c.beginPath(); c.moveTo(px + fx * q, pz + fz * q); c.lineTo(px - fz * q * 0.55 - fx * q * 0.55, pz + fx * q * 0.55 - fz * q * 0.55); c.lineTo(px - fx * q * 0.2, pz - fz * q * 0.2); c.lineTo(px + fz * q * 0.55 - fx * q * 0.55, pz - fx * q * 0.55 - fz * q * 0.55); c.closePath(); c.stroke(); c.fill();
     c.restore();
+    if (wide) { c.font = '600 34px Barlow Condensed, sans-serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = 'rgba(14,10,7,.8)'; c.fillStyle = '#f3ece0'; c.strokeText('N', S / 2, 46); c.fillText('N', S / 2, 46); c.beginPath(); c.moveTo(S / 2, 62); c.lineTo(S / 2 - 10, 78); c.lineTo(S / 2 + 10, 78); c.closePath(); c.fill(); }
     // ring, ticks and N come from the chalk overlay (#miniRing)
   };
   draw(); setInterval(draw, 100);

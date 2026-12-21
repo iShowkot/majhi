@@ -209,7 +209,10 @@ body:not(.dev) #hud .row.x,body:not(.dev) #hud .cur{display:none}/* Shawon, Dec 
 /* minimap chalk ring */
 #mini{box-shadow:0 6px 28px rgba(0,0,0,.5)}
 #miniRing{position:fixed;right:16px;bottom:20px;width:200px;height:200px;pointer-events:none;background:url(brand/ring.svg) center/100% 100% no-repeat;filter:url(#chalk) drop-shadow(0 1px 3px rgba(0,0,0,.7));transition:width .35s,height .35s,opacity 1.2s}
-#mini.wide+#miniRing{width:min(420px,60vh);height:min(420px,60vh)}
+#mini.wide+#miniRing{opacity:0}
+/* Dec 22 (Shawon): the full map is a big square in the middle of the screen, the game dimmed behind it */
+body #mini.wide,body.touch #mini.wide{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(90vh,90vw);height:min(90vh,90vw);border-radius:14px;zoom:1;z-index:30;box-shadow:0 0 0 100vmax rgba(10,8,6,.6),0 10px 40px rgba(0,0,0,.6);transition:opacity 1.2s}
+body.touch #mini.wide+#miniRing{opacity:0}
 body.poster #miniRing,body.cine #miniRing{opacity:0}
 /* result: a full-width painted band, not a web card */
 #result{background:radial-gradient(ellipse at center,rgba(6,4,3,.35),rgba(6,4,3,.82));z-index:40}
@@ -401,6 +404,6 @@ body.touch #obj{max-width:46vw}
   </div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="src/main.js?v=111"></script>
+<script type="module" src="src/main.js?v=112"></script>
 </body>
 </html>

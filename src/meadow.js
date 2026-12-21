@@ -57,7 +57,7 @@ export function makeMeadows(THREE, { meadows, meadowK, groundY, rng }) {
       D.head.rotation.y = look ? Math.sin(t * 0.7 + D.ph) * 0.5 : 0; D.tail.rotation.z = Math.sin(t * 6 + D.ph) * (D.mode === 'flee' ? 0.6 : 0.15);
       const gait = D.spd > 3 ? 9 : 5.5, sw = D.spd > 0.1 ? Math.min(1, D.spd / 1.5) * (D.spd > 3 ? 0.9 : 0.4) : 0;
       D.legs.forEach((L, i) => { L.rotation.x = Math.sin(t * gait + D.ph + (i === 0 || i === 3 ? 0 : Math.PI)) * sw; }); } }
-  return { grass, herd, update };
+  return { grass, herd, update, makeDeer };
 }
 function mergeGeo(THREE, gs) { const pos = [], uv = [], nor = [], idx = []; let o = 0; for (const g of gs) { const p = g.attributes.position, u = g.attributes.uv, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); uv.push(u.getX(i), u.getY(i)); nor.push(0, 1, 0); } for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i) + o); o += p.count; }
   const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); m.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); m.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); m.setIndex(idx); return m; }
