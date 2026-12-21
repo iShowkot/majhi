@@ -272,5 +272,5 @@ export function makeQuests(C) {
   function setupCaught(B, res) { const D = dak[0], f = D.fs[0]; for (const d of dak) d.spd = 0; res.setAlarm(null);
     runScene([faceShot(f, LN.c1, 3.6), majhiShot(null, 2.2, headOf(f)), faceShot(f, LN.c2, 3.6)], D.g, () => { for (const d of dak) d.g.visible = false; res.fail('Monir\u2019s men took the shutki', 'Put the lantern out early, keep to the khals, and run on the engine the moment they see you.'); }); }
   function shout() { const q = S.q; if (!q || q.id !== 'wood' || q.step !== 2) return; sayNow(SAY.shout, 2.2); if (q.tg === 1) { q.tg = 2; setTimeout(() => sayNow(SAY.gone, 3.5), 2300); } }
-  return { start, jumpFor, update, target, field, showCargo, shout, places: P };
+  return { start, jumpFor, update, target, field, showCargo, shout, places: P, _dbg: { bonbibi, sThaan, sPilg, sKash, shrineScene, setBb } };
 }
