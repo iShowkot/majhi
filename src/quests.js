@@ -1,0 +1,181 @@
+// Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
+//   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
+//   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
+//   block:  Mission 4 · Monir's blockade (carry shutki past the dakaits' boats on the big river)
+// Built inside createMission (mission.js), which passes its helpers in C. Map coordinates are in metres on the 1.9 km map.
+export const QUESTS = {
+  wood: { n: 2, title: 'Mission 2 · The woodcutters\u2019 khal', time: 'fog' },
+  guard: { n: 3, title: 'Mission 3 · Forest guard patrol', time: 'noon' },
+  block: { n: 4, title: 'Mission 4 · Monir\u2019s blockade', time: 'night' }
+};
+const LN = {
+  w1: ['q_w1', 'Bawali', 'মাঝি, আইজ গোলপাতা কাটতে যামু। উত্তরের খালে নিয়া চলো।', 'Majhi, we cut golpata today. Take us up the north khal.'],
+  w2: ['q_w2', 'Majhi', 'ভাটা লাগার আগে ফিরতে হইবো কিন্তু।', 'We have to be out before the ebb, mind.'],
+  w3: ['q_w3', 'Bawali', 'হ, তাড়াতাড়ি কাটমু। বাঘের ভয়ও আছে।', 'Yes, we\u2019ll be quick. There\u2019s the tiger too.'],
+  w4: ['q_w4', 'Bawali', 'এইখানে ভিড়াও। তুমি নৌকায় থাকো, পাহারা দিও।', 'Pull in here. Stay with the boat and keep watch.'],
+  w5: ['q_w5', 'Majhi', 'সাবধানে যাইয়েন।', 'Go carefully.'],
+  w6: ['q_w6', 'Bawali', 'নৌকা ভরো, তাড়াতাড়ি! পানি নামতেছে।', 'Load up, quick! The water\u2019s dropping.'],
+  w7: ['q_w7', 'Bawali', 'ভালো কাম করছ মাঝি। লও তোমার ভাড়া।', 'Good work, majhi. Here\u2019s your fare.'],
+  g1: ['q_g1', 'Forest guard', 'মাঝি, আজ টহলে যামু। চোরা শিকারিরা ফাঁদ পাতছে শুনলাম।', 'Majhi, we patrol today. I hear poachers have set snares.'],
+  g2: ['q_g2', 'Majhi', 'কোন দিকে যামু, স্যার?', 'Which way, sir?'],
+  g3: ['q_g3', 'Forest guard', 'আগে পুবের খাল, তারপর পশ্চিমের খাল।', 'First the east khal, then the west one.'],
+  g8: ['q_g8', 'Forest guard', 'ভালো টহল দিছো, মাঝি। এই নাও।', 'A good patrol, majhi. Here.'],
+  f1: ['q_f1', 'Jele elder', 'মাঝি, এই শুঁটকি মধু বাজারে দিতে হইবো, সকালের আগে।', 'Majhi, this shutki must reach Modhu Bazar before morning.'],
+  f2: ['q_f2', 'Jele', 'বড় গাঙে মনির ডাকাইতের নৌকা পাহারা দেয়। খালের ভিতর দিয়া যাইও।', 'Monir Dakait\u2019s boats watch the big river. Go through the khals.'],
+  f3: ['q_f3', 'Majhi', 'হারিকেন নিভায় যামু, চুপচাপ।', 'I\u2019ll go with the lantern out, quietly.'],
+  f4: ['q_f4', 'Jele elder', 'আল্লাহ ভরসা।', 'God keep you.'],
+  c1: ['q_c1', 'Monir Dakait', 'আবার তুই! এইবার কী, শুঁটকি?', 'You again! What is it this time, shutki?'],
+  c2: ['q_c2', 'Monir Dakait', 'সব নামা। জান নিয়া ভাগ।', 'Unload it all. Run for your life.'],
+  f5: ['q_f5', 'Bepari', 'শুঁটকি আইছে! মনিরের নাকের ডগা দিয়া? সাবাস!', 'The shutki made it! Right past Monir\u2019s nose? Well done!']
+};
+const SAY = { // in-play lines (subtitles only)
+  tiger: ['বাঘ! বাঘ! চিল্লাও মাঝি!', 'Tiger! Tiger! Shout, majhi!', 'Bawali'],
+  shout: ['হেই! হেই! যা! যা!', 'Hey! Hey! Go! Go!', 'Majhi'],
+  gone: ['বাঘ সইরা গেছে। কাম চলুক।', 'The tiger\u2019s gone. Back to work.', 'Bawali'],
+  hurt: ['বাঘ আইছিল! সব ফালায় দৌড়াইছি!', 'The tiger came! We dropped everything and ran!', 'Bawali'],
+  cp1: ['এইখানে কিছু নাই। সামনে চলো।', 'Nothing here. Keep going.', 'Forest guard'],
+  snare: ['ওই দেখো, হরিণ ধরার ফাঁদ! খুইলা ফেলি।', 'Look, a deer snare! I\u2019ll pull it out.', 'Forest guard'],
+  pboat: ['ওই যে নৌকা! পিছে লাগো, নম্বর দেখতে হইবো!', 'There\u2019s their boat! Follow it, I need the number!', 'Forest guard'],
+  close: ['আরেকটু কাছে যাও!', 'Get a little closer!', 'Forest guard'],
+  gotit: ['নম্বর পাইছি! ক্যাম্পে ফিরো।', 'Got the number! Back to camp.', 'Forest guard'],
+  seen: ['ডাকাত! দেখে ফেলছে!', 'Dakaits! They\u2019ve seen us!', 'Majhi'],
+  lost: ['পিছু ছাড়ছে…', 'They\u2019ve given up…', 'Majhi']
+};
+export function makeQuests(C) {
+  const { THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, castWant, jettyAt, startMoor, getMoor, runScene, faceShot, majhiShot, headOf, faceBoat, glow, litLantern, lampPole, flame, makeMashal, makePot, save, setWeather, isScene, getB } = C;
+  const S = new Proxy({}, { get: (_, k) => C.S[k], set: (_, k, v) => { C.S[k] = v; return true; } }); // the live mission state (mission.js replaces its S object)
+  const N = MAP.N, cell = MAP.cell, half = MAP.half, L = (mx, mz) => [mx - OX, mz - OZ], V3 = THREE.Vector3;
+  const lam = o => new THREE.MeshLambertMaterial(o);
+  const wetAt = (mx, mz) => { const i = Math.floor((mx + half) / cell), j = Math.floor((mz + half) / cell); return i >= 0 && j >= 0 && i < N && j < N && MAP.bank[j * N + i] <= -1.0; };
+  const snap = (mx, mz) => { if (wetAt(mx, mz)) return [mx, mz]; for (let r = 2; r < 90; r += 2) for (let a = 0; a < 24; a++) { const x = mx + Math.cos(a / 24 * 6.283) * r, z = mz + Math.sin(a / 24 * 6.283) * r; if (wetAt(x, z)) return [x, z]; } return [mx, mz]; };
+  // a distance field by water to a map point (own copy, so several can live at once)
+  const fields = new Map();
+  function field(t) { const key = t.join(','); if (fields.has(key)) return fields.get(key); const NN = N * N, d = new Float32Array(NN).fill(1e9), q = new Int32Array(NN), inQ = new Uint8Array(NN); let h = 0, tl = 0, cnt = 1;
+    const ti = Math.min(N - 1, Math.max(0, Math.floor((t[0] + half) / cell))), tj = Math.min(N - 1, Math.max(0, Math.floor((t[1] + half) / cell))); d[tj * N + ti] = 0; q[0] = tj * N + ti; tl = 1; inQ[q[0]] = 1;
+    const DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1];
+    while (cnt > 0) { const c = q[h]; h = (h + 1) % NN; cnt--; inQ[c] = 0; const ci = c % N, cj = (c / N) | 0, dc = d[c];
+      for (let k = 0; k < 8; k++) { const ni = ci + DI[k], nj = cj + DJ[k]; if (ni < 0 || nj < 0 || ni >= N || nj >= N) continue; const n = nj * N + ni; if (MAP.bank[n] > 0.5) continue; const nd = dc + (k < 4 ? 1 : 1.4142) * cell; if (nd < d[n]) { d[n] = nd; if (!inQ[n]) { inQ[n] = 1; q[tl] = n; tl = (tl + 1) % NN; cnt++; } } } }
+    const F = (mx, mz) => { const i = Math.floor((mx + half) / cell), j = Math.floor((mz + half) / cell); if (i < 0 || j < 0 || i >= N || j >= N) return null; let b = d[j * N + i]; if (b > 1e8) for (let r = 1; r < 4 && b > 1e8; r++) for (let a = -r; a <= r; a++) for (let c = -r; c <= r; c++) { const ii = i + a, jj = j + c; if (ii >= 0 && jj >= 0 && ii < N && jj < N) b = Math.min(b, d[jj * N + ii]); } return b > 1e8 ? null : b; };
+    fields.set(key, F); return F; }
+  // walk downhill on a field from a point: the next point along the route
+  const stepOn = (F, mx, mz, r = 6) => { let best = null, bv = F(mx, mz) ?? 1e9; for (let a = 0; a < 16; a++) { const t = a / 16 * 6.283, x = mx + Math.sin(t) * r, z = mz + Math.cos(t) * r; if (!wetAt(x, z)) continue; const v = F(x, z); if (v != null && v < bv) { bv = v; best = [x, z]; } } return best; };
+
+  // ---------- places ----------
+  const P = { bawali: snap(330, 126), khal: snap(300, -318), mouth: snap(160, -190), camp: snap(-540, 420), cp1: snap(-330, 625), cp2: snap(-690, 318), pstart: snap(-780, 400), pend: snap(-760, 860), fish: snap(60, 850), bazar: [395, 119] };
+  const site = (pt, len, people, extra) => { const j = jettyAt(pt[0], pt[1], len); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, -len + 1.6); const fs = people.map(([cast, col, x, z, s = 1]) => { const f = figure(col[0], col[1], col[2], s); f.position.set(x, 0, z); g.add(f); if (cast) castWant.push([f, cast]); return f; }); extra && extra(j, g); j.g.updateMatrixWorld(true); return { j, g, len, fs }; };
+  // Mission 2: a small bawali ghat west of the bazar (axes, golpata bundles), and a bamboo landing at the end of the wood khal
+  const sBaw = site(P.bawali, 4, [['villager', ['#6b4a2e', '#d9cdb4', '#c0392b'], 0, -0.6], ['crew1', ['#3f6b45', '#7a4e33', null], -0.6, 0.4], ['crew2', ['#5a4a6e', '#d9772f', null], 0.6, 0.5]], (j, g) => {
+    for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.8, 7), lam({ color: '#8a7a3a' })); b.rotation.z = Math.PI / 2; b.position.set(-1.1, 0.18 + k * 0.3, 1.4); g.add(b); }
+    lampPole(j.g, 0.78, -3.2, 2.8); });
+  const sKhal = site(P.khal, 2, [], (j, g) => { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6), lam({ color: '#8a7a52' })); post.position.set(0.8, 0.2, -1.6); j.g.add(post); });
+  let sCampFlag = null;
+  // Mission 3: a Forest Department camp: a jetty, a tin hut, a flag pole with the green flag, the guard in khaki
+  const sCamp = site(P.camp, 5, [['', ['#4d5a32', '#8f8a5a', '#2f3d1e'], 0, -0.8, 1.02], ['', ['#4d5a32', '#8f8a5a', '#2f3d1e'], 1.2, 1.4, 0.98]], (j, g) => {
+    const hut = new THREE.Group(); hut.position.set(0, 0, 4.5); g.add(hut); const wall = lam({ color: '#9aa18f' }), tin = new THREE.MeshStandardMaterial({ color: '#7f8a86', metalness: 0.5, roughness: 0.4 });
+    const box = new THREE.Mesh(new THREE.BoxGeometry(4, 2.4, 3), wall); box.position.y = 1.2; hut.add(box); const roof = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.06, 3.6), tin); roof.position.y = 2.55; roof.rotation.x = 0.1; hut.add(roof);
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.8), lam({ color: '#3e4a2a' })); door.position.set(0, 0.9, -1.51); door.rotation.y = Math.PI; hut.add(door);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 6, 6), lam({ color: '#d8d4c8' })); pole.position.set(2.8, 3, 2.5); g.add(pole);
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.72), lam({ color: '#1f6b3a', side: THREE.DoubleSide })); fl.position.set(3.42, 5.5, 2.5); g.add(fl);
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.17, 16), lam({ color: '#c8352a', side: THREE.DoubleSide })); dot.position.set(3.38, 5.5, 2.49); g.add(dot); sCampFlag = fl;
+    lampPole(j.g, 0.78, -4.6, 3.0); });
+  sCamp.fs.forEach(f => { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 12), lam({ color: '#2f3d1e' })); cap.position.y = 1.7; f.add(cap); });
+  // the deer snare on the west khal bank: stakes and a rope noose, a net hung between them
+  const snareG = new THREE.Group(); { const [x, z] = L(...P.cp2); let px = x, pz = z; for (let k = 0; k < 60 && bankD(px, pz) < 1.2; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; }
+    snareG.position.set(px, 0.9, pz); const st = lam({ color: '#6e5638' }); for (const sx of [-1.2, 1.2]) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.6, 5), st); s.position.set(sx, 0.6, 0); snareG.add(s); }
+    const net = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.1, 8, 4), new THREE.MeshBasicMaterial({ color: '#cfc6a8', wireframe: true, transparent: true, opacity: 0.7 })); net.position.y = 0.8; snareG.add(net); scene.add(snareG); }
+  // Mission 4: a jele (fishing) camp on the big south river: drying racks of shutki, nets, a hut, the elder and a fisherman
+  const sFish = site(P.fish, 5, [['elder', ['#3f6b45', '#e8e0cc', null], 0, -0.8], ['fishseller', ['#2e4a6e', '#e8e0cc', null], 1.1, 0.6]], (j, g) => {
+    const rack = lam({ color: '#7a6a4a' }), fishM = new THREE.MeshStandardMaterial({ color: '#b39b74', roughness: 0.7 });
+    for (let r = 0; r < 2; r++) { const rk = new THREE.Group(); rk.position.set(-2.2 + r * 4.4, 0, 3.2); g.add(rk); for (const sx of [-1.2, 1.2]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.8, 5), rack); p.position.set(sx, 0.9, 0); rk.add(p); }
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.6, 5), rack); bar.rotation.z = Math.PI / 2; bar.position.y = 1.7; rk.add(bar);
+      for (let k = 0; k < 14; k++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), fishM); f.scale.set(0.6, 3.2, 0.35); f.position.set(-1.1 + k * 0.17, 1.42, 0); rk.add(f); } }
+    for (let k = 0; k < 4; k++) { const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.4, 10), lam({ color: '#a08452' })); bk.position.set(-0.9 + (k % 2) * 0.7, 0.2, 1.2 + Math.floor(k / 2) * 0.7); g.add(bk); }
+    litLantern(g, 0.6, 1.0, -0.5, 1.5); lampPole(j.g, -0.78, -4.6, 3.0); });
+  // cargo in the boat: three bawalis (squatting), golpata bundles, or shutki baskets
+  const cargo = new THREE.Group(); boat.add(cargo); cargo.visible = false;
+  const bawaliInBoat = [0, 1, 2].map(k => { const f = figure(['#6b4a2e', '#3f6b45', '#5a4a6e'][k], ['#d9cdb4', '#7a4e33', '#d9772f'][k], k ? null : '#c0392b', 0.95); f.scale.y = 0.62; f.position.set(k === 1 ? 0.18 : -0.12, -0.42, -0.9 - k * 0.95); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); return f; });
+  const guardInBoat = (() => { const f = figure('#4d5a32', '#8f8a5a', '#2f3d1e', 1.0); f.scale.y = 0.62; f.position.set(0, -0.42, -1.2); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); return f; })();
+  const wood = new THREE.Group(); for (let k = 0; k < 7; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 2.2, 7), lam({ color: k % 2 ? '#8a7a3a' : '#6f6a30' })); b.rotation.x = Math.PI / 2; b.position.set((k % 3 - 1) * 0.28, -0.3 + Math.floor(k / 3) * 0.24, -1.6); wood.add(b); } wood.visible = false; cargo.add(wood);
+  const baskets = new THREE.Group(); for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.34, 10), lam({ color: '#a08452' })); b.position.set(k % 2 ? 0.2 : -0.2, -0.3, -0.9 - Math.floor(k / 2) * 0.55); baskets.add(b); } baskets.visible = false; cargo.add(baskets);
+  const showCargo = () => { const q = S.q || {}; cargo.visible = S.stage === 'quest'; bawaliInBoat.forEach(f => f.visible = q.id === 'wood' && (q.step === 1 || q.step === 3 || q.step === 4)); wood.visible = q.id === 'wood' && q.step >= 3; guardInBoat.visible = q.id === 'guard' && q.step >= 1 && q.step <= 5; baskets.visible = q.id === 'block' && q.step >= 1; };
+
+  // ---------- boats that move: the poachers' dinghy (Mission 3) and Monir's blockade (Mission 4) ----------
+  const hullM = lam({ color: '#1c1713' });
+  const mkBoat = (crew, dakait) => { const g = new THREE.Group(); const h = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.5, 6), hullM); h.position.y = 0.05; g.add(h); const bow = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.4, 4), hullM); bow.rotation.x = -Math.PI / 2; bow.position.set(0, 0.1, -3.6); bow.scale.set(1, 1, 0.4); g.add(bow);
+    const fs = crew.map(([cast, col], k) => { const f = figure(col[0], col[1], col[2], 1); f.position.set(0, 0.25, -1.4 + k * 1.6); f.rotation.y = Math.PI; g.add(f); if (cast) castWant.push([f, cast]); return f; });
+    let beam = null; if (dakait) { const M = makeMashal(THREE, { h: 1.6 }); M.g.position.set(0.5, 0.2, -2.4); g.add(M.g); glow(g, 0.5, 1.9, -2.4, 2.6, 0.9);
+      beam = new THREE.Mesh(new THREE.ConeGeometry(5, 36, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#fff1c8', transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); beam.rotation.x = Math.PI / 2; beam.position.set(0, 1.2, -20); g.add(beam);
+      glow(g, 0, 1.4, -2.9, 1.6, 1); }
+    g.visible = false; scene.add(g); return { g, fs, beam, x: 0, z: 0, psi: 0, spd: 0 }; };
+  const poach = mkBoat([['', ['#2b2b2b', '#5a4a3a', null]], ['', ['#3a2a20', '#6a6a6a', '#202020']]], false);
+  const dak = [mkBoat([['monir', ['#1a1a1a', '#3a1a1a', '#8a1a1a']], ['pcrew', ['#202020', '#4a3a2a', '#6a2a2a']]], true), mkBoat([['pcrew', ['#202020', '#4a3a2a', '#6a2a2a']]], true)];
+  const place = (Bt, mx, mz, psi) => { Bt.x = mx; Bt.z = mz; Bt.psi = psi; const [x, z] = L(mx, mz); Bt.g.position.set(x, 0.15, z); Bt.g.rotation.y = psi; };
+  const moveTo = (Bt, tx, tz, spd, dt) => { // straight at a point, sliding round the banks
+    const a0 = Math.atan2(-(tx - Bt.x), -(tz - Bt.z)); for (const off of [0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6]) { const a = a0 + off, nx = Bt.x - Math.sin(a) * spd * dt, nz = Bt.z - Math.cos(a) * spd * dt; if (wetAt(nx, nz)) { let da = a - Bt.psi; da = Math.atan2(Math.sin(da), Math.cos(da)); Bt.psi += da * Math.min(1, dt * 3); place(Bt, nx, nz, Bt.psi); return true; } } return false; };
+
+  // ---------- flow ----------
+  let lineT = 0; const sayNow = ([bn, en, who], d = 4) => { ui.subtitle(bn, en, who); lineT = d; };
+  const kick = t => { const k = document.querySelector('#obj .kick'); if (k) k.innerHTML = '<i></i>' + t; };
+  const fmtT = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const distTxt = (F, mx, mz, pt) => { const d = F(mx, mz); const m = d ?? Math.hypot(mx - pt[0], mz - pt[1]); return (m > 950 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m') + (d == null ? '' : ' by water'); };
+  const scene2 = (st, lines, fin, est) => { const s = getMoor() ? getMoor().side : 1, len = st.len;
+    faceBoat(st.fs, st.g); const sp = st.fs; const who = n => sp[Math.min(sp.length - 1, n)];
+    const shots = [{ dur: 4.2, cam: [[s * 11, 3.4, -len - 11], [s * 7.5, 2.6, -len - 7]], at: [[0, 1.8, -1]], start: est }];
+    for (const [ln, k] of lines) shots.push(ln[1] === 'Majhi' ? majhiShot(ln, 3.2, headOf(who(0))) : faceShot(who(k || 0), ln, 3.8));
+    runScene(shots, st.j.g, () => { const m = getMoor(); if (m && !m.release) m.release = true; fin && fin(); }); };
+  const go = (step) => { S.q.step = step; S.q.t = 0; save(); showCargo(); };
+  function start(id) { S.stage = 'quest'; S.q = { id, step: 0, t: 0, tg: 0, pay: id === 'wood' ? 1200 : id === 'guard' ? 900 : 1500, hurt: 0, seen: 0 }; S.t = 0; save(); showCargo(); }
+  function jumpFor(id) { const st = id === 'wood' ? sBaw : id === 'guard' ? sCamp : sFish; st.j.g.updateMatrixWorld(true); const tip = st.j.g.localToWorld(new V3(0, 0, -st.len - 9)), at = st.j.g.localToWorld(new V3(0, 0, -st.len));
+    return { mx: tip.x + OX, mz: tip.z + OZ, psi: Math.atan2(-(at.x - tip.x), -(at.z - tip.z)), state: { stage: 'quest', pots: 0, cracked: 0, t: 0, q: { id, step: 0, t: 0, tg: 0, pay: id === 'wood' ? 1200 : id === 'guard' ? 900 : 1500, hurt: 0, seen: 0 } }, time: QUESTS[id].time }; }
+  let tgt = null, lastSay = 0;
+  function target() { return tgt; }
+  function nearMoor(st, mx, mz, B) { const tip = st.j.g.localToWorld(new V3(0, 0, -st.len)); return Math.hypot(B.x - tip.x, B.z - tip.z) < 26; }
+  function update(dt, B, spd, env, res) { const q = S.q; if (!q) return; q.t += dt; S.t += dt; kick(QUESTS[q.id].title); showCargo(); if (sCampFlag) sCampFlag.rotation.y = Math.sin(env.t * 2) * 0.2;
+    if (lineT > 0 && (lineT -= dt) <= 0) ui.subtitle(null);
+    const mx = B.x + OX, mz = B.z + OZ, busy = isScene() || getMoor();
+    { const m = getMoor(); window._qdbg = { scn: isScene(), moor: m ? { rel: m.release, rt: m.rt, ph: m.phase, tied: m.tied } : null, step: q.step, t: q.t }; }
+    const obj = (txt, pt, extra) => { tgt = pt; if (busy) return; const F = pt ? field(pt) : null; ui.objective(txt, (extra ? extra + (pt ? ' · ' : '') : '') + (pt ? distTxt(F, mx, mz, pt) : ''), null); };
+    const moorAt = (st, txt, pt, then) => { obj(txt, pt); if (!busy && nearMoor(st, mx, mz, B)) startMoor({ j: st.j, len: st.len }, then); };
+    if (q.id === 'wood') {
+      if (q.step === 0) moorAt(sBaw, 'Pick up the bawalis at their ghat', P.bawali, () => scene2(sBaw, [[LN.w1, 0], [LN.w2], [LN.w3, 1]], () => go(1), () => sBaw.fs.forEach(f => f.visible = true)));
+      else if (q.step === 1) { if (q.t < 0.3) sBaw.fs.forEach(f => f.visible = false); moorAt(sKhal, 'Take them up the north khal to the cutting ground', P.khal, () => runScene([majhiShot(LN.w5, 2.8), { dur: 3.5, cam: [[2.6, 2.4, -5.5], [2.8, 2.6, -4]], at: [[0, 1.2, 3]], start: () => { ui.subtitle(LN.w4[2], LN.w4[3], LN.w4[1]); } }], sKhal.j.g, () => { go(2); })); }
+      else if (q.step === 2) { const T = 80, left = T - q.t; tgt = null; if (!busy) ui.objective('Keep watch while the bawalis cut golpata', 'They\u2019re back in ' + fmtT(Math.max(0, left)) + (q.tg === 1 ? ' · press H to shout!' : ''), null);
+        if (q.t > 28 && !q.tg) { q.tg = 1; q.tgT = q.t; sayNow(SAY.tiger, 6); sfx.roar ? sfx.roar() : sfx.hiss && sfx.hiss(); }
+        if (q.tg === 1 && q.t - q.tgT > 9) { q.tg = 3; q.hurt = 1; sayNow(SAY.hurt, 4.5); q.t = Math.max(q.t, T - 6); }
+        if (left <= 0) { go(3); sayNow([LN.w6[2], LN.w6[3], LN.w6[1]], 4); q.exit = 110; } }
+      else if (q.step === 3) { q.exit -= dt; obj('Get out of the khal before the ebb strands you', P.mouth, 'water falling · ' + fmtT(Math.max(0, q.exit)));
+        if (Math.hypot(mx - P.mouth[0], mz - P.mouth[1]) < 30) go(4); else if (q.exit <= 0) return res.fail('The khal ran dry', 'The boat sat in the mud until the next tide. The golpata was late and the bawalis lost a day.'); }
+      else if (q.step === 4) moorAt(sBaw, 'Bring the bawalis and the golpata home', P.bawali, () => { sBaw.fs.forEach(f => f.visible = true); scene2(sBaw, [[LN.w7, 0]], () => res.pass(q.hurt ? 700 : q.pay, 'Golpata brought home', q.hurt ? 'The tiger chased the bawalis off early, so the load was light. Shout sooner next time (H).' : 'Every bundle home before the ebb, and the tiger sent packing.')); });
+    } else if (q.id === 'guard') {
+      if (q.step === 0) moorAt(sCamp, 'Report to the forest camp', P.camp, () => scene2(sCamp, [[LN.g1, 0], [LN.g2], [LN.g3, 0]], () => { sCamp.fs[0].visible = false; go(1); }));
+      else if (q.step === 1) { obj('Patrol the east khal', P.cp1); if (Math.hypot(mx - P.cp1[0], mz - P.cp1[1]) < 28) { sayNow(SAY.cp1); go(2); } }
+      else if (q.step === 2) { obj('Patrol the west khal', P.cp2); if (Math.hypot(mx - P.cp2[0], mz - P.cp2[1]) < 30) { sayNow(SAY.snare, 4.5); go(3); } }
+      else if (q.step === 3) { tgt = null; if (q.t > 3 && !poach.g.visible) { place(poach, P.pstart[0], P.pstart[1], 0); poach.g.visible = true; sayNow(SAY.pboat, 4.5); }
+        if (snareG.visible && q.t > 2) snareG.visible = false; if (poach.g.visible) { q.follow = 0; go(4); } }
+      else if (q.step === 4) { const F = field(P.pend), nxt = stepOn(F, poach.x, poach.z, 8), d = Math.hypot(mx - poach.x, mz - poach.z);
+        const want = d < 40 ? 5.4 : d > 110 ? 2.2 : 4.2; poach.spd += (want - poach.spd) * Math.min(1, dt); if (nxt) moveTo(poach, nxt[0], nxt[1], poach.spd, dt); tgt = [poach.x, poach.z];
+        if (d < 70) q.follow += dt; else if (d > 90 && q.t - lastSay > 8) { lastSay = q.t; sayNow(SAY.close, 3); }
+        if (!busy) ui.objective('Follow the poachers\u2019 boat so the guard can read its number', Math.round(d) + ' m away · ' + Math.min(100, Math.round(q.follow / 25 * 100)) + '%', null);
+        if (q.follow >= 25) { sayNow(SAY.gotit, 4); poach.g.visible = false; go(5); } else if (d > 220 || (!nxt && q.t > 5 && d > 60)) { poach.g.visible = false; return res.fail('The poachers got away', 'Stay within 70 m of their boat. The engine (Shift) helps you catch up.'); } }
+      else if (q.step === 5) moorAt(sCamp, 'Take the guard back to camp', P.camp, () => { sCamp.fs[0].visible = true; scene2(sCamp, [[LN.g8, 0]], () => res.pass(q.pay, 'Patrol done, poachers reported', 'The snare is gone and the poachers\u2019 boat number is with the forest office.')); });
+    } else if (q.id === 'block') {
+      if (q.step === 0) moorAt(sFish, 'Collect the shutki at the jele camp', P.fish, () => scene2(sFish, [[LN.f1, 0], [LN.f2, 1], [LN.f3], [LN.f4, 0]], () => { go(1); setupBlock(); }));
+      else if (q.step >= 1 && q.step <= 2) { if (!dak[0].g.visible) setupBlock(); const lampOn = !res.lampOff(), eng = res.engine(); let near = 1e9;
+        for (const D of dak) { const d = Math.hypot(mx - D.x, mz - D.z); near = Math.min(near, d); if (D.beam) D.beam.rotation.z = Math.sin(env.t * 0.6 + D.ph) * 0.5; }
+        if (q.step === 1) { const R = (lampOn ? 85 : 30) + (eng ? 45 : 0); if (near < R) { go(2); sayNow(SAY.seen, 3); sfx.duck && sfx.duck(0.4, 2); } }
+        else { for (const D of dak) { const d = Math.hypot(mx - D.x, mz - D.z); if (d < 220) moveTo(D, mx, mz, 6.4, dt); }
+          if (near < 7) { setupCaught(B, res); return; } if (near > 170 && q.t > 4) { sayNow(SAY.lost, 3); for (const D of dak) place(D, D.hx, D.hz, D.psi); go(1); } }
+        res.setAlarm(q.step === 2 ? { lamp: lampOn, eng: !eng } : near < 160 && lampOn ? { lamp: true } : null);
+        moorAt({ j: C.bazarJ(), len: 6, fs: [] }, q.step === 2 ? 'Dakaits! Lantern out, engine, lose them!' : 'Take the shutki to Modhu Bazar, past Monir\u2019s boats', P.bazar, () => { for (const D of dak) D.g.visible = false; res.setAlarm(null); C.bazarScene(LN.f5, () => res.pass(q.pay, 'Shutki delivered past the blockade', 'Monir\u2019s boats never saw a thing.')); });
+        if (q.step === 2 && !busy) ui.objective('Dakaits! Lantern out (L), engine (Shift), lose them!', Math.round(near) + ' m behind you', null); }
+    }
+  }
+  function setupBlock() { const F = field(P.bazar), d0 = F(...P.fish) ?? 2000; let x = P.fish[0], z = P.fish[1];
+    for (let k = 0; k < 600; k++) { const n = stepOn(F, x, z, 6); if (!n) break; x = n[0]; z = n[1]; if ((F(x, z) ?? 0) < d0 * 0.5) break; }
+    const n2 = stepOn(F, x, z, 30) || [x + 20, z]; const psi = Math.atan2(-(n2[0] - x), -(n2[1] - z));
+    [[x, z], snap(n2[0], n2[1])].forEach(([px, pz], i) => { const D = dak[i]; place(D, px, pz, psi + Math.PI + (i ? 0.6 : -0.4)); D.hx = px; D.hz = pz; D.ph = i * 2; D.g.visible = true; }); }
+  function setupCaught(B, res) { const D = dak[0], f = D.fs[0]; for (const d of dak) d.spd = 0; res.setAlarm(null);
+    runScene([faceShot(f, LN.c1, 3.6), majhiShot(null, 2.2, headOf(f)), faceShot(f, LN.c2, 3.6)], D.g, () => { for (const d of dak) d.g.visible = false; res.fail('Monir\u2019s men took the shutki', 'Put the lantern out early, keep to the khals, and run on the engine the moment they see you.'); }); }
+  function shout() { const q = S.q; if (!q || q.id !== 'wood' || q.step !== 2) return; sayNow(SAY.shout, 2.2); if (q.tg === 1) { q.tg = 2; setTimeout(() => sayNow(SAY.gone, 3.5), 2300); } }
+  return { start, jumpFor, update, target, field, showCargo, shout, places: P };
+}

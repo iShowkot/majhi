@@ -1,5 +1,5 @@
-import { makeHurricane } from './lantern.js?v=88';
-import { makeFire } from './fire.js?v=88';
+import { makeHurricane } from './lantern.js?v=91';
+import { makeFire } from './fire.js?v=91';
 // Mission 1 journey beats between the mawali jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -15,7 +15,7 @@ const SAY = { // no narration: the majhi only mutters a word or two (an empty li
 
 export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice, caught }) {
   const L = (mx, mz) => [mx - OX, mz - OZ];
-  const inTile = (x, z) => Math.abs(x) < 495 && Math.abs(z) < 495;
+  const inTile = (x, z) => Math.abs(x) < (window.majhiMapHalf || 500) - 5 && Math.abs(z) < (window.majhiMapHalf || 500) - 5;
   S.beats = S.beats || {}; const B_ = S.beats;
   let lastTide = 0, slow = 1, pugs = null, bbAfter = 0, blowT = 0, dolT = 0, ghost = null; let hint = null, alarm = null, force = null, lampOff = !!S.lampOff, reliefT = 0, scn = null;
   // cinematic help: the camera turns to frame the boat and what matters for a few seconds (focus), or cranes up (crane)

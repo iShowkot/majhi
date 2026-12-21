@@ -4,9 +4,10 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=88';
-import { makeHurricane } from './lantern.js?v=88';
-import { makeMashal } from './fire.js?v=88';
+import { createJourney } from './journey.js?v=91';
+import { makeHurricane } from './lantern.js?v=91';
+import { makeMashal } from './fire.js?v=91';
+import { makeQuests, QUESTS } from './quests.js?v=91';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -156,7 +157,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     for (let i = 0; i <= len; i += 1.5) for (const sx of [-0.65, 0.65]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.2, 6), bamboo); p.position.set(sx, -0.4, -i + 0.5); g.add(p); }
     scene.add(g); return { g, tip: [px - nx * len, pz - nz * len], nx, nz };
   }
-  const local = (mx, mz) => { const [x, z] = L(mx, mz); return Math.abs(x) < 496 && Math.abs(z) < 496; };
+  const MAPH = window.majhiMapHalf || 500; const local = (mx, mz) => { const [x, z] = L(mx, mz); return Math.abs(x) < MAPH - 4 && Math.abs(z) < MAPH - 4; };
   let pickupProps = null, bazarProps = null, light = null;
   // stand-in figures are swapped for the real cast models (main.js window.castClone) as soon as those are parsed
   const castWant = [], castLive = [];
@@ -296,7 +297,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function speakRoot(f) { return f === 'majhi' ? boat.userData.majhi : f && f.userData && f.userData.real ? f.userData.real.g : null; }
   function mouthTick(dt) { const k = speakR ? mouthLevel(performance.now() / 1000) : 0; mouthK += (k - mouthK) * Math.min(1, dt * 22); const r = speakRoot(speakR); r && window.setMouth && window.setMouth(r, mouthK); }
   function setSpeaker(f) { if (speakR && speakR !== f) { const r = speakRoot(speakR); r && window.setMouth && window.setMouth(r, 0); } speakR = f; mouthK = 0; }
-  function voice(id) { if (sfx.on === false || typeof Audio === 'undefined') return; try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; tapVoice(a); curVoice = a; a.currentTime = 0; a.volume = 0.95; a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
+  function voice(id) { if (sfx.on === false || typeof Audio === 'undefined' || /^q_/.test(id)) return; try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; tapVoice(a); curVoice = a; a.currentTime = 0; a.volume = 0.95; a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
   const preloadVoices = ids => typeof Audio !== 'undefined' && ids.forEach(id => { if (!voices[id]) { const a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); a.addEventListener('canplaythrough', () => { a.ok = true; }); } });
   const voiceDbg = () => { const v = Object.values(voices); return v.length ? ' · voices ' + v.filter(a => a.ok).length + '/' + v.length + (v.some(a => a.bad) ? ' (missing ' + v.filter(a => a.bad).length + ')' : '') : ''; };
   window._arriveNow = () => { if (bazarProps && lastB && !scn) startBazarScene(lastB); };
@@ -416,11 +417,18 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   }
   function robbedEnd() { dawn = 0; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: POTS, pay: 0, time: S.t, robbed: true }); }
   function finishMission() { dawn = 1; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: S.pots, total: POTS, pay: S.pots * PRICE, time: S.t }); }
-  const target = () => S.stage === 'pickup' ? PICKUP : S.stage === 'carry' ? BAZAR : null;
+  const target = () => S.stage === 'quest' ? (typeof Q !== 'undefined' && Q.target()) || null : S.stage === 'pickup' ? PICKUP : S.stage === 'carry' ? BAZAR : null;
   const objective = () => S.stage === 'pickup' ? 'Row to the mawali waiting on the bank' : S.stage === 'loading' || S.stage === 'cutscene' ? 'Loading the honey…' : S.stage === 'carry' ? 'Carry the honey to Modhu Bazar' : '';
   function setStage(st) { S.stage = st; save(); showPots(); const t = target(); if (t && t !== fieldFor) buildField(t); }
   function explore() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; save(); showPots(); ui.subtitle(null); ui.objective(null); } // free roaming: no beats, no objective
   function start() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; if (setWeather) setWeather('night'); setStage('pickup'); say(...LINES.call[0]); }
+  // Dec 21: Missions 2-4 (quests.js) share the jetties, scenes, faces and mooring of Mission 1
+  let qAlarm = null;
+  const RES = { pass: (pay, what, note) => endQuest(false, pay, what, note), fail: (what, note) => endQuest(true, 0, what, note), lampOff: () => freeLamp, engine: () => !!(window.majhiEngineOn && window.majhiEngineOn()), setAlarm: a => { qAlarm = a; } };
+  function endQuest(failed, pay, what, note) { const q = S.q, kickT = q ? QUESTS[q.id].title : ''; qAlarm = null; S.stage = 'done'; S.q = null; save(); Q.showCargo(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: 0, pay, time: S.t, quest: { kick: kickT, what, note, failed } }); }
+  const Q = window._Q = makeQuests({ THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, castWant, jettyAt, startMoor, getMoor: () => moor, runScene, faceShot, majhiShot, headOf, faceBoat, glow, litLantern, lampPole, flame, makeMashal, makePot, get S() { return S; }, save, setWeather, isScene: () => !!scn, getB: () => lastB,
+    bazarJ: () => bazarProps ? bazarProps.j : jettyAt(...BAZAR, 6),
+    bazarScene: (line, fin) => { const P = bazarProps; if (!P) return fin(); faceBoat([P.buyer], P.g); const s = moor ? moor.side : 1; runScene([{ dur: 4, cam: [[s * 12, 3.8, -P.len - 12], [s * 8, 2.8, -P.len - 8]], at: [[0, 2, 1]] }, faceShot(P.buyer, line, 4.4)], P.j.g, () => { if (moor && !moor.release) moor.release = true; fin(); }); } });
   if (S.stage !== 'idle') setStage(S.stage);
 
   let journey = null, freeJ = null, freeLamp = false, dawn = S.stage === 'done' ? 1 : 0, rainK = 1;
@@ -451,6 +459,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     if (moor) stepMoor(dt, B);
     if (scn) stepScene(dt);
     if (bazarProps && bazarProps.lifeStep) bazarProps.lifeStep(dt, env.t, env.tide);
+    if (S.stage === 'quest') { Q.update(dt, B, spd, env, RES); rainK = S.q && S.q.id === 'block' ? 0.25 : 0; dawn = 0; return; }
     if (S.stage === 'pickup') {
       const d = Math.hypot(mx - PICKUP[0], mz - PICKUP[1]);
       ui.objective(objective(), moor ? 'Tying up at the jetty' : Math.round(fieldAt(mx, mz) ?? d) + ' m by water', null);
@@ -501,5 +510,5 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const hx = toPickup ? PICKUP[0] - x : nx - x, hz = toPickup ? PICKUP[1] - z : nz - z;
     return { mx: x, mz: z, psi: Math.atan2(-hx, -hz), state: st };
   }
-  return { start, explore, update, bump, reset, skip, lamp, testJump, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get look() { return S.stage === 'carry' && journey ? journey.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
+  return { start, explore, update, bump, reset, skip, lamp, testJump, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get look() { return S.stage === 'carry' && journey ? journey.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
 }

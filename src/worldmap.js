@@ -9,8 +9,8 @@ async function pixels(url) {
   return g.getImageData(0, 0, bmp.width, bmp.height).data;
 }
 export async function loadMap(base) {
-  const meta = await (await fetch(base + 'map.json')).json();
-  const [A, Bp] = await Promise.all([pixels(base + 'map-a.png'), pixels(base + 'map-b.png')]);
+  const meta = await (await fetch(base + 'map.json?m=4')).json();
+  const [A, Bp] = await Promise.all([pixels(base + 'map-a.png?m=4'), pixels(base + 'map-b.png?m=4')]);
   const N = meta.cells, n2 = N * N, bank = new Float32Array(n2), bed = new Float32Array(n2), geo = new Float32Array(n2), hw = new Float32Array(n2);
   const [blo, bhi] = meta.bankRange, [glo, ghi] = meta.geoRange;
   for (let i = 0; i < n2; i++) {

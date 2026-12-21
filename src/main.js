@@ -9,18 +9,21 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=88';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=91';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=88';
+import { loadMap } from './worldmap.js?v=91';
 const MAP = await loadMap('map/');
+window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=88';
-import { buildNouka } from './nouka.js?v=88';
-import { createScore } from './score.js?v=88';
-import { createMission } from './mission.js?v=88';
-import { createBirds } from './birds.js?v=88';
-import { createPlaytest } from './playtest.js?v=88';
-import { makeFloats } from './flora.js?v=88';
+import { createHud } from './hud.js?v=91';
+import { buildNouka } from './nouka.js?v=91';
+import { createScore } from './score.js?v=91';
+import { createMission } from './mission.js?v=91';
+import { createBirds } from './birds.js?v=91';
+import { makeMeadows, makeUnder } from './meadow.js?v=91';
+import { makeHurricane } from './lantern.js?v=91';
+import { createPlaytest } from './playtest.js?v=91';
+import { makeFloats } from './flora.js?v=91';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -42,7 +45,7 @@ const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)
 // ---------- the real creek: a 700 x 640 m tile of the Sentinel-2 map (see src/worldmap.js) ----------
 // world (0,0) sits at map (OX,OZ). Crossing near the tile edge re-centres the tile on the boat (short reload).
 const TILE = (() => { try { const v = JSON.parse(sessionStorage.getItem('majhi-tile') || 'null'); sessionStorage.removeItem('majhi-tile'); return v; } catch (e) { return null; } })();
-const TW = 500, TH = 500, AK = (TW * TH) / (350 * 320), NK = n => Math.round(n * AK), clampO = (v, m) => Math.max(-m, Math.min(m, v));
+const TW = MAP.half, TH = MAP.half, TSEG = Math.round(354 * TW / 500), AK = (TW * TH) / (350 * 320) * (TW > 500 ? 0.78 : 1), NK = n => Math.round(n * AK), clampO = (v, m) => Math.max(-m, Math.min(m, v));
 MAP.meta.start = [-103, 345]; // v50: the game opens ~140 m up-river of the new jetty
 const OX = TILE ? TILE.ox : clampO(MAP.meta.start[0], MAP.half - TW), OZ = TILE ? TILE.oz : clampO(MAP.meta.start[1], MAP.half - TH);
 const bankD = (x, z) => MAP.bankD(x + OX, z + OZ) + (vnoise(x * 0.35, z * 0.35) - 0.5) * 0.5;
@@ -117,17 +120,27 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 48, 24), new THREE.Sha
 }));
 sky.renderOrder = -1; scene.add(sky);
 
+// Dec 21 (Shawon: "the diversity of the Sundarbans should be there"): zones on the 1.9 km map.
+// Meadows: open grassland deep inside the biggest islands (like Kochikhali / Katka), with spotted deer. Chars: pale sand on the wide rivers' banks.
+const MEADOWS = (() => { const c = [], st = 8; for (let gz = st; gz < MAP.N - st; gz += st) for (let gx = st; gx < MAP.N - st; gx += st) { const x = gx * MAP.cell - MAP.half - OX, z = gz * MAP.cell - MAP.half - OZ, d = bankD(x, z); if (d > 30 && Math.abs(x) < TW - 130 && Math.abs(z) < TH - 130) c.push([d, x, z]); }
+  c.sort((a, b) => b[0] - a[0]); const out = [], keep = [[395 - OX, 119 - OZ], [-227 - OX, 305 - OZ], [SX, SZ]];
+  for (const [d, x, z] of c) { if (out.length >= 6) break; if (out.some(m => Math.hypot(m.x - x, m.z - z) < 260) || keep.some(([a, b]) => Math.hypot(a - x, b - z) < 140)) continue; out.push({ x, z, r: Math.min(d - 10, 48) }); } return out; })();
+const meadowK = (x, z) => { let k = 0; for (const m of MEADOWS) { const dx = x - m.x, dz = z - m.z, rr = m.r * (0.72 + 0.4 * vnoise(x * 0.035 + 4, z * 0.035 + 9)); const d = Math.sqrt(dx * dx + dz * dz); if (d < rr + 8) k = Math.max(k, 1 - sstep(rr - 6, rr + 8, d)); } return k; };
+window._meadows = MEADOWS;
+const charK = (x, z) => sstep(38, 70, MAP.hwAt(x + OX, z + OZ)); // half-width of the nearest channel (real metres): only the big rivers get sand
 // terrain: grey Sundarbans mud, glossy where wet, leaf litter under the forest
-const tGeo = new THREE.PlaneGeometry(2 * TW + 60, 2 * TH + 60, 354, 354);
+const tGeo = new THREE.PlaneGeometry(2 * TW + 60, 2 * TH + 60, TSEG, TSEG);
 tGeo.rotateX(-Math.PI / 2);
 {
   const p = tGeo.attributes.position, col = [], c = new THREE.Color();
-  const canopy = new THREE.Color('#2f3a1c'), wet = new THREE.Color('#57524a'), mud = new THREE.Color('#70675a'), litter = new THREE.Color('#3f3824'), moss = new THREE.Color('#4a5629');
+  const canopy = new THREE.Color('#2f3a1c'), wet = new THREE.Color('#57524a'), mud = new THREE.Color('#70675a'), litter = new THREE.Color('#3f3824'), moss = new THREE.Color('#4a5629'), sand = new THREE.Color('#a39478'), grass = new THREE.Color('#6d7a36'), grassD = new THREE.Color('#58662c');
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), y = height(x, z);
     p.setY(i, y);
     const n = vnoise(x * 0.15, z * 0.15);
     if (y < 0.6) c.copy(wet).lerp(mud, sstep(-0.9, 0.6, y) * 0.5); else if (y < 1.25) c.copy(wet).lerp(mud, sstep(0.6, 1.25, y)); else c.copy(mud).lerp(n > 0.55 ? moss : litter, sstep(1.25, 1.5, y));
+    { const ck = charK(x, z); if (ck > 0 && y > -0.4 && y < 1.9) c.lerp(sand, ck * (1 - sstep(1.3, 1.9, y)) * (0.75 + 0.25 * n)); }
+    { const mk = meadowK(x, z); if (mk > 0 && y > 1.1) c.lerp(n > 0.5 ? grass : grassD, mk * 0.9); }
     if (!inTile(x, z)) c.lerp(canopy, sstep(2, 4, y) * (0.85 + 0.15 * n));
     col.push(c.r, c.g, c.b);
   }
@@ -151,7 +164,7 @@ tMat.onBeforeCompile = sh => {
 };
 const terrain = new THREE.Mesh(tGeo, tMat);
 // ground height exactly as the terrain mesh draws it (its ~3 m grid flattens the steep bank, so height() can sit above or below the drawn mud)
-const groundY = (() => { const N = 354, Wd = 2 * TW + 60, Hd = 2 * TH + 60, sx = Wd / N, sz = Hd / N, P = tGeo.attributes.position, hv = (ix, iz) => P.getY(Math.max(0, Math.min(N, iz)) * (N + 1) + Math.max(0, Math.min(N, ix)));
+const groundY = (() => { const N = TSEG, Wd = 2 * TW + 60, Hd = 2 * TH + 60, sx = Wd / N, sz = Hd / N, P = tGeo.attributes.position, hv = (ix, iz) => P.getY(Math.max(0, Math.min(N, iz)) * (N + 1) + Math.max(0, Math.min(N, ix)));
   return (x, z) => { const fx = (x + Wd / 2) / sx, fz = (z + Hd / 2) / sz, ix = Math.floor(fx), iz = Math.floor(fz), u = fx - ix, v = fz - iz;
     const ha = hv(ix, iz), hb = hv(ix, iz + 1), hc = hv(ix + 1, iz + 1), hd = hv(ix + 1, iz);
     return u + v <= 1 ? ha + (hd - ha) * u + (hb - ha) * v : hc + (hb - hc) * (1 - u) + (hd - hc) * (1 - v); }; })();
@@ -265,7 +278,7 @@ const CLEAR = [[395 - OX, 119 - OZ, 22], [-227 - OX, 305 - OZ, 9], ...(TIE ? [[T
   ...(FOOT0 ? Array.from({ length: Math.ceil((FOOT0.r + 4) / 3) }, (_, i) => { const r = 6 + i * 3, w = Math.sin(r * 0.35) * 1.2; return [TIE.x + TIE.nx * r - TIE.nz * w, TIE.z + TIE.nz * r + TIE.nx * w, r > FOOT0.r - 3 ? 5 : 3.2]; }) : [])];
 for (let gz = 0; gz < MAP.N; gz++) for (let gx = 0; gx < MAP.N; gx++) {
   const x = gx * MAP.cell - MAP.half + 1 - OX, z = gz * MAP.cell - MAP.half + 1 - OZ;
-  if (!inTile(x, z) || CLEAR.some(([cx, cz, r]) => (x - cx) * (x - cx) + (z - cz) * (z - cz) < r * r)) continue; const b = Math.floor(bankD(x, z) - BIN0); if (b >= 0 && b < NB) bins[b].push(x, z);
+  if (!inTile(x, z) || CLEAR.some(([cx, cz, r]) => (x - cx) * (x - cx) + (z - cz) * (z - cz) < r * r) || meadowK(x, z) > 0.35 * (0.6 + 0.8 * hash(gx, gz))) continue; const b = Math.floor(bankD(x, z) - BIN0); if (b >= 0 && b < NB) bins[b].push(x, z);
 }
 const place = (dMin, dMax, pw) => {
   let b = Math.max(0, Math.min(NB - 1, Math.floor(dMin + Math.pow(rng(), pw) * (dMax - dMin) - BIN0)));
@@ -292,6 +305,7 @@ for (let i = 0; i < NK(260); i++) palms.push(place(0, 3, 1));
 for (let i = 0; i < NK(26000); i++) knees.push(place(-2.6, 2.6, 1));
 for (let i = 0; i < NK(6000); i++) knees.push(place(2.6, 10, 1));
 for (let i = 0; i < NK(520); i++) { const p = place(-6, -0.6, 0.5); hyac.push([p.x, p.z]); }
+const under = []; for (let i = 0; i < NK(15000); i++) { const p = place(2.2, 120, 1.25); const kind = p.d < 9 || vnoise(p.x * 0.03 + 21, p.z * 0.03 + 4) > 0.62 ? 1 : 0; if (kind === 1 && rng() < 0.45) continue; under.push([p.x, p.y, p.z, kind]); } // undergrowth: ferns everywhere under the canopy, hental clumps by the banks and in patches
 
 const lam = o => new THREE.MeshLambertMaterial(Object.assign({color:0xffffff}, o));
 // tide stain: wood below the high-tide line is darker and wet, the lowest part is coated in grey mud
@@ -489,11 +503,49 @@ const chunkify = m => { const n = m.count, a = m.instanceMatrix.array, col = m.i
     c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; if (m.customDepthMaterial) c.customDepthMaterial = m.customDepthMaterial; c.computeBoundingSphere();
     const [cx, cz] = k.split(',').map(Number); c.userData.cx = (cx + 0.5) * CH; c.userData.cz = (cz + 0.5) * CH; g.add(c); chunks.push(c); });
   Object.defineProperty(g, 'material', { get: () => m.material, set: v => { m.material = v; for (const c of g.children) c.material = v; } });
-  m._ck = g; return g; };
+  m._ck = g; m.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(16), 16); m.instanceColor = null; m.count = 0; delete m.userData.aN; return g; }; // the chunks hold the instances now: free the big source arrays (the 1.9 km map)
 let chunkT = 0, warm = 3;
 const cullChunks = dt => { if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + QUAL.cull, R2 = R * R, px = camera.position.x, pz = camera.position.z;
   for (const c of chunks) { const dx = Math.max(0, Math.abs(c.userData.cx - px) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - pz) - CH / 2); c.visible = dx * dx + dz * dz < R2; } }; // distance to the chunk's nearest edge, not its centre: with centre distance a 125 m chunk whose trees were 40 m away could vanish (Shawon: 'the whole forest disappeared for a while')
 scene.add(...[trunks, ...rootMeshes, branchM, kneeM, ...cardMeshes].map(chunkify));
+// Dec 21 (Shawon): "inside the jungle a few places where the majhi can buy oil for the engine". Three tel-dokan ghats spread over the map:
+// tie up close (slow, within 16 m) and press B to buy a can (৳150, up to 3 cans). Taka come from deliveries (localStorage 'majhi-taka').
+const WALLET = { get t() { return +(localStorage.getItem('majhi-taka') ?? 600); }, set t(v) { try { localStorage.setItem('majhi-taka', Math.max(0, Math.round(v))); } catch (e) {} } };
+const FUEL_P = 150, CAN_MAX = 3;
+const SHOPS = (() => { const c = [], keep = [[395 - OX, 119 - OZ], [-227 - OX, 305 - OZ], [SX, SZ]];
+  for (let gz = 6; gz < MAP.N - 6; gz += 5) for (let gx = 6; gx < MAP.N - 6; gx += 5) { const x = gx * MAP.cell - MAP.half - OX, z = gz * MAP.cell - MAP.half - OZ, d = bankD(x, z); if (d > 1.0 && d < 2.6 && inTile(x, z) && Math.abs(x) < TW - 60 && Math.abs(z) < TH - 60) { const hw = MAP.hwAt(x + OX, z + OZ); if (hw > 14 && hw < 60) c.push([x, z]); } }
+  const out = []; let seeds = [[SX, SZ]]; for (let k = 0; k < 3; k++) { let best = null, bd = -1; for (const [x, z] of c) { if (keep.some(([a, b]) => Math.hypot(a - x, b - z) < 120)) continue; const dm = Math.min(...seeds.map(([a, b]) => Math.hypot(a - x, b - z)), ...out.map(o => Math.hypot(o.x - x, o.z - z))); const sc = k === 0 ? -Math.abs(dm - 260) : dm; if (sc > bd) { bd = sc; best = [x, z]; } } if (!best) break; const [nx, nz] = bankN(best[0], best[1]); out.push({ x: best[0], z: best[1], nx, nz }); } return out; })();
+window._shops = SHOPS;
+{ const wood = new THREE.MeshStandardMaterial({ color: '#5b4733', roughness: 0.92 }), bam = new THREE.MeshStandardMaterial({ color: '#8a7a52', roughness: 0.8 }), tinM = new THREE.MeshStandardMaterial({ color: '#8b8f8c', roughness: 0.5, metalness: 0.4 }),
+    drumM = new THREE.MeshStandardMaterial({ color: '#2f5f8a', roughness: 0.55, metalness: 0.3 }), canM = new THREE.MeshStandardMaterial({ color: '#c8452f', roughness: 0.6 }), canY = new THREE.MeshStandardMaterial({ color: '#d9a42c', roughness: 0.6 });
+  const sign = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#e8d9a8'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#7a1f12'; g.font = '700 54px "Noto Serif Bengali", serif'; g.textAlign = 'center'; g.fillText('তেল', 128, 62); g.font = '700 18px sans-serif'; g.fillText('DIESEL · KEROSENE', 128, 86); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshLambertMaterial({ map: t }); })();
+  for (const S of SHOPS) { const g = new THREE.Group(), yaw = Math.atan2(S.nx, S.nz); g.position.set(S.x, 0, S.z); g.rotation.y = yaw; scene.add(g); // local +z runs inland, -z out over the water
+    const gy = (lx, lz) => { const v = g.localToWorld(new THREE.Vector3(lx, 0, lz)); return Math.max(groundY(v.x, v.z), -0.3); }; g.updateMatrixWorld(true);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 7), wood); deck.position.set(0, 1.0, -2.2); deck.castShadow = deck.receiveShadow = true; g.add(deck);
+    for (let i = 0; i <= 6; i += 1.5) for (const sx of [-0.65, 0.65]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.2, 6), bam); p.position.set(sx, -0.4, -i + 0.8); g.add(p); }
+    const sh = new THREE.Group(); sh.position.set(0, gy(0, 5), 5); g.add(sh); // the shack on the bank
+    for (const [sx, sz] of [[-1.6, -1.2], [1.6, -1.2], [-1.6, 1.2], [1.6, 1.2]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.8, 6), bam); p.position.set(sx, 1.4, sz); sh.add(p); }
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.05, 3.2), tinM); roof.position.y = 2.8; roof.rotation.x = -0.14; roof.castShadow = true; sh.add(roof);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(3.3, 2.4, 0.06), new THREE.MeshLambertMaterial({ color: '#7d6a48' })); back.position.set(0, 1.2, 1.2); sh.add(back);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.52), sign); sg.position.set(0, 2.45, -1.25); sg.rotation.y = Math.PI; sh.add(sg);
+    for (let k = 0; k < 3; k++) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.88, 14), drumM); d.position.set(-1.1 + k * 0.62, 0.44, 0.6); d.castShadow = true; sh.add(d); }
+    for (let k = 0; k < 6; k++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.36, 0.16), k % 3 ? canM : canY); c.position.set(0.5 + (k % 3) * 0.32, 0.18 + Math.floor(k / 3) * 0.37, -0.3 + (k % 2) * 0.05); c.rotation.y = (k - 2) * 0.1; c.castShadow = true; sh.add(c); }
+    const tbl = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.07, 0.7), wood); tbl.position.set(-0.6, 0.8, -0.6); sh.add(tbl);
+    const lt = makeHurricane(THREE, {}); lt.scale.setScalar(1.6); lt.position.set(-1.0, 0.84, -0.6); sh.add(lt);
+    const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexMain(), color: '#ffb866', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 })); gl.scale.setScalar(4); gl.position.set(-1.0, 1.25, -0.6); sh.add(gl);
+    const man = new THREE.Group(); man.position.set(0.1, 0, -0.9); man.rotation.y = Math.PI; sh.add(man); S.man = man; S.tip = g.localToWorld(new THREE.Vector3(0, 0, -5.5)); S.g = g; } }
+function glowTexMain() { if (glowTexMain.t) return glowTexMain.t; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return glowTexMain.t = new THREE.CanvasTexture(c); }
+let shopNear = null, shopHintT = 0;
+function shopTick(dt) { for (const S of SHOPS) if (!S.real && window.castClone) { const R = window.castClone('villager'); if (R) { S.real = R; S.man.add(R.g); R.play && R.play('idle'); } }
+  for (const S of SHOPS) if (S.real && S.real.mix) S.real.mix.update(dt);
+  if (foot || posterMode) { shopNear = null; return; }
+  shopNear = SHOPS.find(S => Math.hypot(B.x - S.tip.x, B.z - S.tip.z) < 16 && boatSpeed(B) < 1.6) || null;
+  if (shopNear && (shopHintT -= dt) < 0) { shopHintT = 3.4; footMsg(eng.left >= CAN_MAX ? 'Fuel cans full · ৳ ' + WALLET.t : '<kbd>B</kbd> buy engine oil · ৳' + FUEL_P + ' a can · you have ৳ ' + WALLET.t, 3.5); } }
+function buyFuel() { if (!shopNear) return; if (eng.left >= CAN_MAX) { footMsg('Fuel cans full', 2); return; } if (WALLET.t < FUEL_P) { footMsg('Not enough taka · deliver honey to earn more', 3); return; }
+  WALLET.t = WALLET.t - FUEL_P; eng.left++; engBtn && engBtn(); Sound.coin && Sound.coin(1.2); footMsg('Bought a can of oil · ৳ ' + WALLET.t + ' left', 3); shopHintT = 3.2; if (shopNear.real) shopNear.real.play('talk'); setTimeout(() => shopNear && shopNear.real && shopNear.real.play('idle'), 2500); }
+window._buyFuel = buyFuel;
+scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = false; return chunkify(m); }));
+const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd);
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
 let warmN = 3; const warmL = [], warmHeld = [];
@@ -665,7 +717,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=88').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=91').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -875,7 +927,7 @@ function applyTime(name, tObj) {
   WU.specK.value = 1 - 0.75 * (t.moon || 0); WU.fogN.value = t.fn; WU.fogF.value = t.ff; WU.fogC.value.set(t.fog); WU.sunC.value.set(t.sunC); WU.sunDir.value.copy(sunDir); WU.hemiS.value.set(t.hemiS);
   sun.color.set(t.sunC); sun.intensity = t.sunI;
   { const lv = {fog:0.35, noon:0, dusk:2.2, rain:1.2, night:1.6}[name] ?? 1; boat.userData.lamp.intensity = lv; boat.userData.lampGlass.emissiveIntensity = {fog:0.35, noon:0.15, dusk:1.3, rain:1.0, night:1.5}[name] ?? 1; boat.userData.lampBase = [lv, boat.userData.lampGlass.emissiveIntensity]; }
-  hemi.color.set(t.hemiS); hemi.groundColor.set(t.hemiG); hemi.intensity = t.hemiI;
+  hemi.color.set(t.hemiS); hemi.groundColor.set(t.hemiG); hemi.intensity = hemi.userData.base = t.hemiI;
   mists.forEach(m => { m.material.color.set(t.fog).lerp(new THREE.Color(t.sunC), 0.25); m.material.opacity = t.mist; m.visible = t.mist > 0.06; });
   WU.chop.value = t.chop; WU.mirror.value = t.mirror; WU.rain.value = t.rain; rainLines.visible = t.rain > 0.3; rainLines.material.opacity = name === 'night' ? 0.14 : 0.38; rainLines.material.color.set(name === 'night' ? '#8f9cab' : '#cfd7dc');
   flies.visible = !!t.flies; rays.uniforms.sunC.value.set(t.sunC); renderer.toneMappingExposure = t.exp;
@@ -913,7 +965,7 @@ function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) return; if (
   if (qAcc >= 3) { const fps = qN / qAcc; qAcc = 0; qN = 0; if (fps < 42 && qLev < QLEV.length - 1) { setQuality(qLev + 1); qWait = 4; } } }
 
 const keys = {};
-addEventListener('keydown', e => { if (e.key.toLowerCase() === 'l' && !e.repeat) toggleLamp(); if (e.key === 'Shift' && !e.repeat && !foot) startEngine(); if (e.key.toLowerCase() === 'f' && !e.repeat) stepAshore(); keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'l' && !e.repeat) toggleLamp(); if (e.key === 'Shift' && !e.repeat && !foot) startEngine(); if (e.key.toLowerCase() === 'f' && !e.repeat) stepAshore(); if (e.key.toLowerCase() === 'b' && !e.repeat) buyFuel(); if (e.key.toLowerCase() === 'h' && !e.repeat && mission && mission.shout) mission.shout(); keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 let yawOff = 0, pitchOff = 0, drag = null;
 canvas.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
@@ -926,7 +978,7 @@ window.majhiUI = null;
 const UI = {
   subtitle(bn, en, who) { const el = document.getElementById('sub'); if (!bn) { el.classList.remove('on'); return; } el.querySelector('.who').textContent = who || ''; el.querySelector('.bn').textContent = bn; el.querySelector('.en').textContent = en || ''; el.classList.add('on'); },
   objective(title, detail, pots) { const el = document.getElementById('obj'); if (!title) { el.hidden = true; return; } el.hidden = false; el.querySelector('b').textContent = title; el.querySelector('span').textContent = detail || ''; const pe = el.querySelector('.pots'), key = pots == null ? '' : String(pots); if (pe.dataset.k !== key) { pe.dataset.k = key; pe.innerHTML = pots == null ? '' : potIcons(pots, 6); } },
-  result(r) { const el = document.getElementById('result'); el.hidden = false; el.classList.toggle('robbed', !!r.robbed); el.querySelector('.potrow').innerHTML = potIcons(r.pots, r.total); setTimeout(() => document.getElementById('again').focus(), 400); el.querySelector('.n').textContent = r.pots + ' of ' + r.total; { const pe = el.querySelector('.pay'); let shown = 0; pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; const failed = r.robbed || r.pots === 0; el.classList.toggle('robbed', failed); el.querySelector('h2').textContent = failed ? 'Mission failed' : 'Mission passed'; el.querySelector('.what').textContent = r.robbed ? 'The dakaits took the honey' : r.pots === 0 ? 'Every pot cracked on the way' : 'Honey delivered to Modhu Bazar'; el.querySelector('.note').textContent = r.robbed ? 'Monir Dakait took every pot. Next time put the lantern out, start the engine and run.' : r.pots === r.total ? 'Every pot arrived whole. The sardar will ask for you again.' : (r.total - r.pots) + ' pot' + (r.total - r.pots > 1 ? 's' : '') + ' cracked on the banks. Keep to the middle of the river.'; },
+  result(r) { if (r.pay > 0) WALLET.t = WALLET.t + r.pay; { const cur = r.quest ? ['', '', 'wood', 'guard', 'block'].indexOf(({ 'Mission 2': 'wood', 'Mission 3': 'guard', 'Mission 4': 'block' })[r.quest.kick.slice(0, 9)] || '') - 1 : 0, nb = document.getElementById('nextM'), nk = (r.quest && r.quest.failed) ? Math.max(0, cur) : (cur + 1) % 4; nb.dataset.k = nk; nb.querySelector('span').textContent = (r.quest && r.quest.failed) || (!r.quest && (r.robbed || r.pots === 0)) ? 'Try again' : 'Next mission'; } const el = document.getElementById('result'); el.hidden = false; el.classList.toggle('robbed', !!r.robbed); el.querySelector('.potrow').innerHTML = potIcons(r.pots, r.total); setTimeout(() => document.getElementById('nextM').focus(), 400); el.classList.toggle('quest', !!r.quest); el.querySelector('.n').textContent = r.quest ? '—' : r.pots + ' of ' + r.total; { const pe = el.querySelector('.pay'); let shown = 0; pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; const Qr = r.quest; const failed = Qr ? Qr.failed : r.robbed || r.pots === 0; el.querySelector('.kick').innerHTML = '<i></i>' + (Qr ? Qr.kick : 'Mission 1 · The honey run') + '<i></i>'; el.classList.toggle('robbed', failed); el.querySelector('h2').textContent = failed ? 'Mission failed' : 'Mission passed'; el.querySelector('.what').textContent = Qr ? Qr.what : r.robbed ? 'The dakaits took the honey' : r.pots === 0 ? 'Every pot cracked on the way' : 'Honey delivered to Modhu Bazar'; el.querySelector('.note').textContent = Qr ? Qr.note : r.robbed ? 'Monir Dakait took every pot. Next time put the lantern out, start the engine and run.' : r.pots === r.total ? 'Every pot arrived whole. The sardar will ask for you again.' : (r.total - r.pots) + ' pot' + (r.total - r.pots > 1 ? 's' : '') + ' cracked on the banks. Keep to the middle of the river.'; },
   cine(on) { document.body.classList.toggle('cine', !!on); },
   black(k) { const el = document.getElementById('blk'); if (el) el.style.opacity = Math.max(0, Math.min(1, k)); },
   // play the Flow video if it exists (plain mp4, or base64 in a .txt when the host won't serve video); resolves false if there is none
@@ -987,6 +1039,8 @@ function compassMarks() {
     if (d0 == null) return [{ deg: bearing(T[0] - x, T[1] - z), label: name }];
     for (let k = 0; k < 7; k++) { let best = null, bv = mission.fieldAt(x, z) ?? 1e9; for (let a = 0; a < 16; a++) { const t = a / 16 * 6.2832, nx = x + Math.sin(t) * 9, nz = z + Math.cos(t) * 9, v = mission.fieldAt(nx, nz); if (v != null && v < bv) { bv = v; best = [nx, nz]; } } if (!best) break; x = best[0]; z = best[1]; }
     const dx = x - (px + OX), dz = z - (pz + OZ); return [{ deg: Math.hypot(dx, dz) > 2 ? bearing(dx, dz) : bearing(T[0] - px - OX, T[1] - pz - OZ), label: name + ' · ' + fmtM(d0) }]; }
+  if (st === 'quest') { const T = mission.target(); if (!T) return []; const x = px + OX, z = pz + OZ;
+    return [{ deg: bearing(T[0] - x, T[1] - z), label: 'NEXT STOP · ' + fmtM(Math.hypot(T[0] - x, T[1] - z)) }]; }
   if (st === 'idle' || st === 'done') { const P = mission.PICKUP, Z = mission.BAZAR, out = [];
     if (Z) out.push({ deg: bearing(Z[0] - px - OX, Z[1] - pz - OZ), label: 'MODHU BAZAR · ' + fmtM(Math.hypot(Z[0] - px - OX, Z[1] - pz - OZ)) });
     if (P) out.push({ deg: bearing(P[0] - px - OX, P[1] - pz - OZ), label: 'JETTY · ' + fmtM(Math.hypot(P[0] - px - OX, P[1] - pz - OZ)) });
@@ -1000,6 +1054,16 @@ function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document
   if (tide != null) { const rising = Math.cos(tidePh) > 0; document.getElementById('gsTideT').textContent = rising ? 'RISING' : 'FALLING'; document.querySelector('#gsTide .ar').style.transform = rising ? '' : 'rotate(180deg)'; document.querySelector('#gsTide .ar').style.transformOrigin = '15px 9px'; } }
 document.getElementById('again').addEventListener('click', () => { try { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); } catch (e) {} location.reload(); });
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
+// Dec 21: mission select (pause menu) and "Next mission" on the result card. Missions 2-4 start at their own ghat (the world reloads centred there).
+const MISSIONS = ['honey', 'wood', 'guard', 'block'];
+function startQuest(id) { if (!mission) return; try { sessionStorage.removeItem('majhi-mission'); } catch (e) {}
+  if (id === 'honey') { try { sessionStorage.setItem('majhi-autoplay', '1'); } catch (e) {} location.reload(); return; }
+  const j = mission.questJump(id); if (!j) return;
+  try { sessionStorage.setItem('majhi-mission', JSON.stringify(j.state)); sessionStorage.setItem('majhi-tile', JSON.stringify({ ox: 0, oz: 0, x: j.mx - OX, z: j.mz - OZ, psi: j.psi, vx: 0, vz: 0, t: 0, snd: !!(Sound.ctx && Sound.on), auto: false, time: j.time })); } catch (e) {}
+  state.time = j.time; applyState(); location.reload(); }
+window.majhiQuest = startQuest;
+document.querySelectorAll('#menu [data-q]').forEach(b => b.addEventListener('click', () => { setPaused(false); startQuest(b.dataset.q); }));
+document.getElementById('nextM').addEventListener('click', () => { const k = +(document.getElementById('nextM').dataset.k || 0); startQuest(MISSIONS[k]); });
 window.majhiWave = () => { const ud = boat.userData; if (!ud.waveA || ud.waveT > 0.8) return; ud.waveA.reset().play(); ud.waveA.setEffectiveWeight(0); ud.waveT = ud.waveDur; };
 window.majhiDebug = { B, OX, OZ, bankD, MAP, mission, chunks, boat, renderer, scene, birdSys }; if (TILE) { B.vx = TILE.vx || 0; B.vz = TILE.vz || 0; }
 const strokeS = createStroke(), hud = createHud(TUNE);
@@ -1245,6 +1309,13 @@ function step() {
   const spd = boatSpeed(B); if (mission) { mission.update(dt, B, spd, { tide, t }); const f = mission.force; if (f) { B.vx += f[0] * dt; B.vz += f[1] * dt; }
     const lb = boat.userData.lampBase, off = mission.lampOff; if (lb) { boat.userData.lamp.intensity = off ? 0 : lb[0]; boat.userData.lampGlass.emissiveIntensity = off ? 0 : lb[1]; } if (off !== lampWas) { lampWas = off; lampBtn(); } }
   boat.position.set(B.x, tide + 0.2 + Math.sin(t * 1.3) * 0.035, B.z);
+  { // Dec 21 (Shawon: 'where the majhi walks you can barely see anything'): on foot he carries the lantern's light.
+    // The boat's own PointLight is moved, not a new light, so no shader has to recompile
+    const lamp = boat.userData.lamp, home = lamp.userData.home || (lamp.userData.home = { p: lamp.position.clone(), d: lamp.distance, par: lamp.parent }), lb = boat.userData.lampBase, base = lb ? lb[0] : 1;
+    if (foot) { if (lamp.parent !== scene) scene.add(lamp); lamp.position.set(foot.x - Math.sin(foot.yaw) * 1.6, foot.y + 2.4, foot.z - Math.cos(foot.yaw) * 1.6); lamp.distance = 30;
+      lamp.intensity = (mission && mission.lampOff) || base <= 0 ? 0 : Math.min(16, base * 7 + 4) * (0.94 + 0.06 * Math.sin(t * 13) * Math.sin(t * 7.3)); }
+    if (!boltK) hemi.intensity = hemi.userData.base * (foot && base > 0 ? 1.5 : 1);
+    if (foot) {} else if (lamp.parent !== home.par) { home.par.add(lamp); lamp.position.copy(home.p); lamp.distance = home.d; lamp.intensity = (mission && mission.lampOff) ? 0 : base; } }
   stepPuffs(dt);
   const kick = eng.kick || 0, lift = Math.sin(Math.min(1, 1 - kick) * Math.PI) * 0.055 * (kick > 0 ? 1 : 0); // the bow rises as the engine bites, then settles
   boat.rotation.set(B.pitch + Math.sin(t * 0.9) * 0.015 - lift - engVib * 0.012 - speedK * 0.07 + engVib * Math.sin(t * 43) * 0.0035, B.psi, B.roll + Math.sin(t * 1.1) * 0.015 + engVib * Math.sin(t * 57) * 0.004, 'YXZ');
@@ -1279,6 +1350,8 @@ function step() {
   U.time.value = t; WU.time.value = t; WU.boat.value.copy(boat.position); WU.speed.value += (Math.min(1, spd / 3) - WU.speed.value) * dt * 2;
   if (flies.visible) { flyBase.forEach(([x, y, z, ph], i) => { flyPos[i * 3] = x + Math.sin(t * 0.7 + ph) * 0.7; flyPos[i * 3 + 1] = y + Math.sin(t * 1.1 + ph * 2) * 0.35; flyPos[i * 3 + 2] = z + Math.cos(t * 0.5 + ph) * 0.7; }); flyGeo.attributes.position.needsUpdate = true; flyMat.opacity = 0.55 + 0.45 * Math.sin(t * 2.7); }
   mists.forEach(m => { m.position.x += Math.sin(t * 0.05 + m.userData.p) * 0.01; });
+  MEAD.update(dt, t, foot ? foot.x : B.x, foot ? foot.z : B.z);
+  shopTick(dt);
   birdSys.update(dt, t, B, state.time === 'night' && !((mission && mission.dawn || 0) > 0.6), tide);
   if (!Sound.hushed && (birdTimer -= dt * (Sound.birdRate ?? 0.4) * (Sound.placeK || 1)) < 0) { birdTimer = 1 + Math.random() * 2.5; Sound.bird(); }
   if (Sound.cricketRate && !Sound.hushed && (cricketTimer -= dt * Sound.cricketRate * (Sound.placeK || 1)) < 0) { cricketTimer = 1.5 + Math.random() * 3; Sound.cricket(); }
@@ -1338,7 +1411,7 @@ function setupMini() {
     const n = (hash(i >> 2, j >> 2) - 0.5) * 0.6 + (hash(i, j) - 0.5) * 0.4; let r, gg, bb;
     if (d < -0.4) { const dp = Math.min(1, -d / 14); r = mix(150, 70, dp); gg = mix(172, 108, dp); bb = mix(150, 104, dp); r += n * 6; gg += n * 6; bb += n * 6; }
     else if (d < 1.6) { r = 176; gg = 156; bb = 118; r += n * 14; gg += n * 12; bb += n * 10; }
-    else { const f = Math.min(1, (d - 1.6) / 10); r = mix(86, 40, f); gg = mix(108, 60, f); bb = mix(60, 36, f); r += n * 22; gg += n * 24; bb += n * 14; }
+    else { const f = Math.min(1, (d - 1.6) / 10); r = mix(86, 40, f); gg = mix(108, 60, f); bb = mix(60, 36, f); const mk = meadowK(x - OX, z - OZ); if (mk > 0.2) { r = mix(r, 118, mk); gg = mix(gg, 128, mk); bb = mix(bb, 62, mk); } r += n * 22; gg += n * 24; bb += n * 14; }
     im.data[k] = r; im.data[k + 1] = gg; im.data[k + 2] = bb; im.data[k + 3] = 255;
   }
   g.putImageData(im, 0, 0);
@@ -1381,6 +1454,7 @@ function start() {
   camera.position.set(B.x + Math.sin(B.psi) * 11, 4, B.z + Math.cos(B.psi) * 11); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360);
   { const ld = document.getElementById('load'); ld.classList.add('out'); setTimeout(() => ld.remove(), 1500); } musBtn(); // the painted still fades into the live world
   if (!shot && !TILE) { posterMode = true; document.body.classList.add('poster'); const it = document.getElementById('intro'), show = () => it.classList.add('in'); it.addEventListener('click', e => { if (!e.target.closest('#go')) document.getElementById('go').click(); }); Promise.race([document.fonts ? document.fonts.load('300 100px "Noto Serif Bengali"', 'মাঝি') : 0, new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(show, 700), show); }
+  try { if (!TILE && sessionStorage.getItem('majhi-autoplay')) { sessionStorage.removeItem('majhi-autoplay'); setTimeout(() => document.getElementById('go').click(), 300); } } catch (e) {}
   if (shot) { document.getElementById('intro').remove(); document.getElementById('hint').remove(); }
   else if (TILE) { // arriving on a new tile: no intro; sound resumes on the first key or click (browsers need a gesture)
     document.getElementById('intro').remove(); document.getElementById('hint').remove();

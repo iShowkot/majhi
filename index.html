@@ -89,6 +89,7 @@ body.poster #gs,body.cine #gs{opacity:0;pointer-events:none}
 #menu .card{width:min(420px,90vw);background:linear-gradient(#24190f,#150e08);border:1px solid rgba(230,190,120,.35);border-radius:18px;padding:22px 24px;color:#f6efe2;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 #menu h2{margin:0 0 14px;font:500 30px/1 'Noto Serif Bengali',serif;letter-spacing:.02em}#menu h2 small{font:italic 16px 'Cormorant Garamond',serif;opacity:.7;margin-left:8px}
 #menu button{display:block;width:100%;margin:8px 0;padding:11px 14px;border-radius:10px;border:1px solid rgba(230,190,120,.3);background:rgba(246,239,226,.05);color:#f6efe2;font:500 15px system-ui,sans-serif;text-align:left;cursor:pointer}
+#menu .ms{margin:10px 0;padding:8px 0;border-top:1px solid rgba(230,190,120,.25);border-bottom:1px solid rgba(230,190,120,.25)}#menu .ms button{margin:5px 0;padding:8px 12px;font-size:14px}
 #menu button:hover,#menu button:focus-visible{background:rgba(255,190,110,.14);border-color:#ffc27a;outline:none}
 #menu .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font:14px system-ui,sans-serif;opacity:.9;margin:14px 0 4px}#menu .keys kbd{font:600 12px system-ui;background:rgba(246,239,226,.12);border:1px solid rgba(246,239,226,.25);border-radius:5px;padding:2px 6px;justify-self:start}
 #obj{position:fixed;left:20px;top:84px;max-width:340px;background:var(--panel);backdrop-filter:blur(10px);border-radius:14px;padding:10px 16px;display:grid;gap:2px;transition:opacity 1.2s}
@@ -220,10 +221,10 @@ body.poster #miniRing,body.cine #miniRing{opacity:0}
 #result .note{max-width:520px;margin:0 0 26px;font:500 17px/1.45 'Hind Siliguri',system-ui,sans-serif;opacity:.88}
 #result .btns{display:flex;gap:18px}
 #result button{position:relative;min-height:52px;padding:0 34px;border:0;border-radius:0;font:700 19px/1 var(--hud-f);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);transition:transform .15s,filter .2s}
-#again{background:url(brand/crack.svg) 0 0/140px 35px,var(--paint-or);color:#1a0d06}
-#roam{background:rgba(243,236,224,.1);color:var(--chalk)}
+#nextM{background:url(brand/crack.svg) 0 0/140px 35px,var(--paint-or);color:#1a0d06}
+#roam,#again{background:rgba(243,236,224,.1);color:var(--chalk)}
 #result button:hover,#result button:focus-visible{transform:translateY(-2px);filter:brightness(1.15);outline:none}
-#roam:hover,#roam:focus-visible{background:rgba(243,236,224,.2)}
+#again:hover,#again:focus-visible,#roam:hover,#roam:focus-visible{background:rgba(243,236,224,.2)}
 #result button span::before{content:'';display:inline-block;width:7px;height:7px;margin:0 12px 2px 0;background:currentColor;transform:rotate(45deg);opacity:0;transition:opacity .2s}
 #result button:hover span::before,#result button:focus-visible span::before{opacity:1}
 /* pause menu: same band */
@@ -271,13 +272,13 @@ body.poster #miniRing,body.cine #miniRing{opacity:0}
 <div id="alarm" hidden role="alert"><b>ডাকাত!</b><span class="al-l"><kbd>L</kbd> put out the lantern</span><span class="al-e"><kbd>Shift</kbd> start the engine and run</span></div>
 <div id="gs" aria-live="polite">
   <div class="chip" id="gsLamp" title="Lantern (L)"><svg class="ic" viewBox="0 0 30 34"><path class="ck" d="M10 7.5 Q15 1.5 20 7.5"/><path class="ck" d="M11 7.6 H19 V10 H11Z"/><path class="glass" d="M10.6 10.4 Q8.2 16.5 10.6 23.5 L19.4 23.5 Q21.8 16.5 19.4 10.4 Z"/><path class="ck" d="M10.6 10.4 Q8.2 16.5 10.6 23.5 M19.4 10.4 Q21.8 16.5 19.4 23.5 M12.6 10.6 V23.3 M17.4 10.6 V23.3"/><path class="fl" d="M15 13.2 Q17.6 17 15 20.6 Q12.4 17 15 13.2Z"/><path class="ck" d="M8.6 23.6 H21.4 L20.6 28.4 H9.4Z"/></svg><kbd>L</kbd></div>
-  <div class="chip" id="gsEng" title="Engine fuel, two short runs (Shift)"><div class="cans"><svg class="can" viewBox="0 0 24 34"><rect class="fill" x="3" y="7" width="18" height="25" rx="2"/><path class="body" d="M4.5 7.2 L19.8 6.8 Q21.2 7 21 8.6 L21.2 30.5 Q21 32.2 19.4 32 L4.6 32.3 Q3 32.1 3.1 30.4 L2.9 8.7 Q3 7.1 4.5 7.2Z"/><path class="body" d="M8 7 V3.2 H14.5 L17.5 6.8 M11 3.2 L13.4 6.8"/><path class="body thin" d="M6.5 12 L17.5 26.5 M17.5 12 L6.5 26.5"/></svg><svg class="can" viewBox="0 0 24 34"><rect class="fill" x="3" y="7" width="18" height="25" rx="2"/><path class="body" d="M4.5 7.2 L19.8 6.8 Q21.2 7 21 8.6 L21.2 30.5 Q21 32.2 19.4 32 L4.6 32.3 Q3 32.1 3.1 30.4 L2.9 8.7 Q3 7.1 4.5 7.2Z"/><path class="body" d="M8 7 V3.2 H14.5 L17.5 6.8 M11 3.2 L13.4 6.8"/><path class="body thin" d="M6.5 12 L17.5 26.5 M17.5 12 L6.5 26.5"/></svg></div><kbd>Shift</kbd></div>
+  <div class="chip" id="gsEng" title="Engine fuel, a short run per can (Shift). Buy more at the oil shops (B)"><div class="cans"><svg class="can" viewBox="0 0 24 34"><rect class="fill" x="3" y="7" width="18" height="25" rx="2"/><path class="body" d="M4.5 7.2 L19.8 6.8 Q21.2 7 21 8.6 L21.2 30.5 Q21 32.2 19.4 32 L4.6 32.3 Q3 32.1 3.1 30.4 L2.9 8.7 Q3 7.1 4.5 7.2Z"/><path class="body" d="M8 7 V3.2 H14.5 L17.5 6.8 M11 3.2 L13.4 6.8"/><path class="body thin" d="M6.5 12 L17.5 26.5 M17.5 12 L6.5 26.5"/></svg><svg class="can" viewBox="0 0 24 34"><rect class="fill" x="3" y="7" width="18" height="25" rx="2"/><path class="body" d="M4.5 7.2 L19.8 6.8 Q21.2 7 21 8.6 L21.2 30.5 Q21 32.2 19.4 32 L4.6 32.3 Q3 32.1 3.1 30.4 L2.9 8.7 Q3 7.1 4.5 7.2Z"/><path class="body" d="M8 7 V3.2 H14.5 L17.5 6.8 M11 3.2 L13.4 6.8"/><path class="body thin" d="M6.5 12 L17.5 26.5 M17.5 12 L6.5 26.5"/></svg><svg class="can" viewBox="0 0 24 34"><rect class="fill" x="3" y="7" width="18" height="25" rx="2"/><path class="body" d="M4.5 7.2 L19.8 6.8 Q21.2 7 21 8.6 L21.2 30.5 Q21 32.2 19.4 32 L4.6 32.3 Q3 32.1 3.1 30.4 L2.9 8.7 Q3 7.1 4.5 7.2Z"/><path class="body" d="M8 7 V3.2 H14.5 L17.5 6.8 M11 3.2 L13.4 6.8"/><path class="body thin" d="M6.5 12 L17.5 26.5 M17.5 12 L6.5 26.5"/></svg></div><kbd>Shift</kbd></div>
   <div class="chip" id="gsTide" title="Tide" hidden style="display:none"><svg class="ic tideW" viewBox="0 0 30 34"><path d="M3 21 Q7 17 11 21 T19 21 T27 21"/><path d="M3 27 Q7 23 11 27 T19 27 T27 27" opacity=".55"/><path class="ar" d="M15 4 L15 14 M11.4 7.6 L15 4 L18.6 7.6"/></svg><span id="gsTideT">TIDE</span></div>
 </div>
 <div id="cmp" aria-hidden="true"><div class="strip"></div><i class="caret"></i><div class="mk"><b></b><span></span></div></div>
 <div id="menu" hidden><div class="card" role="dialog" aria-label="Paused"><div class="kick"><i></i>Paused<i></i></div><h2 lang="bn">মাঝি</h2>
-  <nav><button id="mResume">Resume</button><button id="mSnd">Sound</button><button id="mMus">Music</button><button id="mNotes">Playtest notes</button></nav>
-  <div class="keys"><kbd>W</kbd><span>row (hold) · walk on land</span><kbd>A D</kbd><span>steer with the haal · turn</span><kbd>S</kbd><span>back-water</span><kbd>L</kbd><span>lantern on / off</span><kbd>Shift</kbd><span>engine (two cans of fuel)</span><kbd>F</kbd><span>step ashore · get in the boat</span><kbd>P</kbd><span>mark a moment for the playtest</span><kbd>`</kbd><span>test tools (for building the game)</span></div>
+  <nav><button id="mResume">Resume</button><div class="ms"><button data-q="honey">Mission 1 · The honey run</button><button data-q="wood">Mission 2 · The woodcutters’ khal</button><button data-q="guard">Mission 3 · Forest guard patrol</button><button data-q="block">Mission 4 · Monir’s blockade</button></div><button id="mSnd">Sound</button><button id="mMus">Music</button><button id="mNotes">Playtest notes</button></nav>
+  <div class="keys"><kbd>W</kbd><span>row (hold) · walk on land</span><kbd>A D</kbd><span>steer with the haal · turn</span><kbd>S</kbd><span>back-water</span><kbd>L</kbd><span>lantern on / off</span><kbd>Shift</kbd><span>engine (two cans of fuel)</span><kbd>F</kbd><span>step ashore · get in the boat</span><kbd>B</kbd><span>buy engine oil at a tel-dokan ghat</span><kbd>H</kbd><span>shout (scare a tiger off)</span><kbd>P</kbd><span>mark a moment for the playtest</span><kbd>`</kbd><span>test tools (for building the game)</span></div>
 </div></div>
 <div id="obj" hidden><div class="kick"><i></i>Mission 1 · The honey run</div><b></b><span></span><div class="pots"></div><i class="h"></i></div>
 <div id="sub" aria-live="polite"><div class="who"></div><div class="bn" lang="bn"></div><div class="en"></div></div>
@@ -288,7 +289,7 @@ body.poster #miniRing,body.cine #miniRing{opacity:0}
 <div id="result" hidden><div class="card"><div class="kick"><i></i>Mission 1 · The honey run<i></i></div><h2>Mission passed</h2><div class="what">Honey delivered to Modhu Bazar</div><div class="rule"></div>
   <div class="potrow" aria-hidden="true"></div>
   <dl><div><dt>Pots whole</dt><dd class="n"></dd></div><div><dt>Pay</dt><dd class="pay"></dd></div><div><dt>Time</dt><dd class="time"></dd></div></dl>
-  <p class="note"></p><div class="btns"><button id="again"><span>Row it again</span></button><button id="roam"><span>Keep rowing</span></button></div></div></div></div>
+  <p class="note"></p><div class="btns"><button id="nextM"><span>Next mission</span></button><button id="again"><span>Title screen</span></button><button id="roam"><span>Keep rowing</span></button></div></div></div></div>
 <div id="tune" hidden><h2>Boat feel</h2><p>Changes apply live and are remembered in this browser.</p><div class="sl"></div><button id="tReset">Reset to defaults</button><h2 style="margin-top:14px">Test the mission</h2><p>Jump straight to a part of the trip (the page reloads there).</p><div id="jumps"><button data-j="jetty">Jetty scene</button><button data-j="shrine">Shrine</button><button data-j="tiger">Tiger</button><button data-j="squall">Squall</button><button data-j="croc">Crocodile</button><button data-j="pirates">Pirates</button><button data-j="flies">Fireflies</button><button data-j="bazar">Bazar</button></div><p id="dbg" style="font-size:11px;opacity:.6;margin-top:8px;white-space:pre-wrap"></p></div>
 <div id="intro">
   <div class="pv">
@@ -326,6 +327,6 @@ body.poster #miniRing,body.cine #miniRing{opacity:0}
   </div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="src/main.js?v=88"></script>
+<script type="module" src="src/main.js?v=91"></script>
 </body>
 </html>

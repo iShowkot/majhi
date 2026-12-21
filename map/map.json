@@ -1,14 +1,14 @@
 {
- "cells": 500,
+ "cells": 940,
  "cell": 2.0,
- "size": 1000,
+ "size": 1880,
  "bankRange": [
   -40,
   210
  ],
  "geoRange": [
   0,
-  2000
+  5000
  ],
  "bedScale": 60,
  "scale": 0.2,
@@ -17,13 +17,13 @@
   22.45
  ],
  "window_px": [
-  600,
-  220,
-  500
+  380,
+  0,
+  940
  ],
  "start": [
   -325.0,
-  -126.0
+  -125.0
  ],
  "source": "Sentinel-2 L2A S2B_45QYE_20260120 (Copernicus), NDWI water mask"
 }
