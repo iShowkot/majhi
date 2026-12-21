@@ -110,8 +110,7 @@ export function makeQuests(C) {
     for (let k = 0; k < 4; k++) { const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.4, 10), lam({ color: '#a08452' })); bk.position.set(-0.9 + (k % 2) * 0.7, 0.2, 1.2 + Math.floor(k / 2) * 0.7); g.add(bk); }
     litLantern(g, 0.6, 1.0, -0.5, 1.5); lampPole(j.g, -0.78, -4.6, 3.0); });
   // Mission 5: the lost jele: clues along narrow khals at rising distance by water from the jele camp, and Kashem on his split boat
-  const used = [P.fish, P.bawali, P.camp, P.khal, P.bazar];
-  P.kashem = snap(23, 149); // picked once with narrowAt(field(fish), 700..1000); fixed so main.js SITES can clear the forest there used.push(P.kashem);
+  P.kashem = snap(23, 149); // picked once with narrowAt(field(fish), 700..1000); fixed so main.js SITES can clear the forest there
   { // the clues lie on the water route from the camp to Kashem, about a third and two thirds of the way
     const FK = field(P.kashem), tot = FK(...P.fish) ?? 800; let x = P.fish[0], z = P.fish[1];
     for (let k = 0; k < 900; k++) { const n = stepOn(FK, x, z, 5); if (!n) break; x = n[0]; z = n[1]; const r = (FK(x, z) ?? 0) / tot; if (!P.clue1 && r < 0.66) P.clue1 = [x, z]; if (!P.clue2 && r < 0.3) { P.clue2 = [x, z]; break; } }
@@ -130,7 +129,7 @@ export function makeQuests(C) {
   function hullM2() { return lam({ color: '#2a211a' }); }
   // Mission 6: Bonbibi's shrine (thaan) at the end of a quiet khal: a thatched hut, clay figures, lamps and marigolds
   const sThaanFig = {};
-  P.thaan = snap(767, -157); // narrowAt(field(bawali), 520..800), fixed for the forest clearing used.push(P.thaan);
+  P.thaan = snap(767, -157); // narrowAt(field(bawali), 520..800), fixed for the forest clearing
   const sThaan = site(P.thaan, 3, [], (j, g) => { const hut = new THREE.Group(); hut.position.set(0, 0, 3.4); g.add(hut);
     for (const [sx, sz] of [[-1, -0.8], [1, -0.8], [-1, 0.8], [1, 0.8]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.8, 6), lam({ color: '#8a7a52' })); p.position.set(sx, 0.9, sz); hut.add(p); }
     const roof = new THREE.Mesh(new THREE.ConeGeometry(1.7, 1.0, 4), lam({ color: '#9c8648' })); roof.rotation.y = Math.PI / 4; roof.position.y = 2.25; hut.add(roof);
@@ -143,7 +142,7 @@ export function makeQuests(C) {
     sThaanFig.g = g; sThaanFig.hut = hut; });
   // the pilgrims: grandfather (jele elder model) and two women (community sari models)
   const pilg = [['elder', ['#3f6b45', '#e8e0cc', null]], ['sareew', ['#b0263a', '#e9c46a', null]], ['ghomta', ['#2f6e5a', '#e8d9b5', null]]];
-  P.pilg = snap(307, 131); used.push(P.pilg);
+  P.pilg = snap(307, 131);
   const sPilg = site(P.pilg, 3, pilg.map(([c, col], k) => [c, col, (k - 1) * 0.7, k === 0 ? -0.7 : 0.3]), (j) => lampPole(j.g, 0.78, -2.6, 2.6));
   sPilg.fs.forEach(f => f.visible = false);
   sThaan.fs = sPilg.fs; // the same people stand at the shrine during the offering (moved there)
