@@ -1,6 +1,6 @@
-import { makeHurricane } from './lantern.js?v=109';
-import { makeFire } from './fire.js?v=109';
-// Mission 1 journey beats between the mawali jetty and Modhu Bazar, placed by distance-by-water to the bazar.
+import { makeHurricane } from './lantern.js?v=110';
+import { makeFire } from './fire.js?v=110';
+// Mission 1 journey beats between the moual jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
 // v50: the jetty moved up-river, the run is ~1850 m by water (was 1180), so every fright has a real rest after it

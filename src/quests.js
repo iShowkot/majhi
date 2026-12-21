@@ -8,7 +8,9 @@ export const QUESTS = {
   guard: { n: 3, title: 'Mission 3 · Forest guard patrol', time: 'noon' },
   block: { n: 4, title: 'Mission 4 · Monir\u2019s blockade', time: 'night' },
   lost: { n: 5, title: 'Mission 5 · The lost jele', time: 'night' },
-  shrine: { n: 6, title: 'Mission 6 · Bonbibi\u2019s offering', time: 'dusk' }
+  shrine: { n: 6, title: 'Mission 6 · Bonbibi\u2019s offering', time: 'dusk' },
+  ransom: { n: 7, title: 'Mission 7 · Monir\u2019s ransom', time: 'night' },
+  crab: { n: 8, title: 'Mission 8 · Crab tide', time: 'fog' }
 };
 const LN = {
   w1: ['q_w1', 'Bawali', 'মাঝি, আইজ গোলপাতা কাটতে যামু। উত্তরের খালে নিয়া চলো।', 'Majhi, we cut golpata today. Take us up the north khal.'],
@@ -39,6 +41,16 @@ const LN = {
   o3: ['q_o3', 'Grandfather', 'মা বনবিবি, জঙ্গলের সবারে রক্ষা কইরো।', 'Mother Bonbibi, keep everyone in the forest safe.'],
   o4: ['q_o4', 'Majhi', 'মা বনবিবি…', 'Mother Bonbibi…'],
   o5: ['q_o5', 'Grandfather', 'মা খুশি হইছেন। চলো, বাড়ি যাই।', 'Mother is pleased. Come, let\u2019s go home.'],
+  r1: ['q_r1', 'Jele elder', 'মাঝি, মনির ডাকাইত আমার পোলা জামালরে ধইরা নিছে। পাঁচ হাজার টাকা চায়।', 'Majhi, Monir Dakait has taken my son Jamal. He wants five thousand taka.'],
+  r2: ['q_r2', 'Majhi', 'টাকা দেন চাচা, আমি নিয়া যাই।', 'Give me the money, chacha. I\u2019ll take it.'],
+  r3: ['q_r3', 'Jele elder', 'হারিকেন জ্বালায় গেলে ওরা বুঝবো টাকা আনছো। নিভায় গেলে… আল্লাহ জানে।', 'Go with the lantern lit and they\u2019ll know you bring money. Go dark… God knows.'],
+  r4: ['q_r4', 'Monir Dakait', 'টাকা আনছস? দে। পোলারে নিয়া যা।', 'Brought the money? Hand it over. Take the boy.'],
+  r5: ['q_r5', 'Jamal', 'মাঝি ভাই! চুপ… ওরা ঘুমাইতেছে। চলো!', 'Majhi bhai! Quiet… they\u2019re asleep. Go!'],
+  r6: ['q_r6', 'Jele elder', 'জামাল! বাপ আমার!', 'Jamal! My boy!'],
+  r7: ['q_r7', 'Monir Dakait', 'চুরি কইরা নিবি? টাকাও দে, নৌকাও দে!', 'Stealing him back? Hand over the money, and the boat too!'],
+  k1: ['q_k1', 'Crab catcher', 'মাঝি, চরের খালে চাঁই পাতা আছে। ভাটা থাকতে থাকতে তুলতে হইবো।', 'Majhi, my crab traps sit in the mudflat khals. They must come up while the tide is out.'],
+  k2: ['q_k2', 'Majhi', 'জোয়ার আসার আগেই আইনা দিমু।', 'I\u2019ll have them back before the flood.'],
+  k3: ['q_k3', 'Crab catcher', 'বাহ! কাঁকড়া ভালোই পড়ছে। এই নাও।', 'Good! A fine catch of crab. Here.'],
   f5: ['q_f5', 'Bepari', 'শুঁটকি আইছে! মনিরের নাকের ডগা দিয়া? সাবাস!', 'The shutki made it! Right past Monir\u2019s nose? Well done!']
 };
 const SAY = { // in-play lines (subtitles only)
@@ -57,6 +69,9 @@ const SAY = { // in-play lines (subtitles only)
   gamcha: ['শিকড়ে গামছা আটকাইয়া আছে… কাশেমের।', 'A gamcha caught on the roots… Kashem\u2019s.', 'Majhi'],
   call: ['বাঁচাও! কেউ আছো? এদিকে!', 'Help! Anyone there? Over here!', 'Kashem'],
   callFar: ['…বাঁচাও…', '…help…', 'Kashem'],
+  rseen: ['কে রে ওইখানে! ধর!', 'Who\u2019s there! Get him!', 'Dakait'],
+  trap: ['একটা উঠছে।', 'One up.', 'Majhi'],
+  flood: ['জোয়ার আইতাছে! ফিরতে হইবো।', 'The flood\u2019s coming! Time to go back.', 'Majhi'],
   shout2: ['কাশেম ভাই! কোথায় আপনে?', 'Kashem bhai! Where are you?', 'Majhi']
 };
 export function makeQuests(C) {
@@ -147,6 +162,12 @@ export function makeQuests(C) {
   sPilg.fs.forEach(f => f.visible = false);
   sThaan.fs = sPilg.fs; // the same people stand at the shrine during the offering (moved there)
   const bonbibi = { g: null };
+  // Mission 8: crab traps (chai) in narrow mudflat khals round the village: a bamboo stake with an orange float
+  const trapPts = (() => { const F = field(P.bawali), cand = []; for (let gz = 4; gz < N - 4; gz += 3) for (let gx = 4; gx < N - 4; gx += 3) { const x = gx * cell - half + 1, z = gz * cell - half + 1; if (!wetAt(x, z) || MAP.hwAt(x, z) > 13 || Math.abs(x) > half - 60 || Math.abs(z) > half - 60) continue; const d = F(x, z); if (d != null && d > 120 && d < 800) cand.push([x, z, d]); }
+    cand.sort((a, b) => MAP.hwAt(a[0], a[1]) - MAP.hwAt(b[0], b[1]) || a[2] - b[2]); const out = [], avoid = [P.thaan, P.pilg, P.khal, P.bazar]; for (const c of cand) { if (out.length >= 5) break; if (out.some(o => Math.hypot(o[0] - c[0], o[1] - c[1]) < 110) || avoid.some(o => Math.hypot(o[0] - c[0], o[1] - c[1]) < 60)) continue; out.push(c); } return out; })();
+  const traps = trapPts.map(pt => { const g = new THREE.Group(); const [x, z] = L(pt[0], pt[1]); g.position.set(x, 0, z); const st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 2.2, 5), lam({ color: '#8a7a52' })); st.position.y = 0.7; st.rotation.z = 0.12; g.add(st);
+    const fl = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), floatM); fl.position.set(0.35, 0.06, 0.2); g.add(fl); const rag = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.24), new THREE.MeshLambertMaterial({ color: '#c0392b', side: THREE.DoubleSide })); rag.position.set(0.18, 1.7, 0); g.add(rag); glow(g, 0, 1.2, 0, 2.0, 0.5, false, '#ffb070'); g.visible = false; scene.add(g); return { g, pt }; });
+  P.hide = snap(P.pend[0], P.pend[1]);
   // cargo in the boat: three bawalis (squatting), golpata bundles, or shutki baskets
   const cargo = new THREE.Group(); boat.add(cargo); cargo.visible = false;
   const bawaliInBoat = [0, 1, 2].map(k => { const f = figure(['#6b4a2e', '#3f6b45', '#5a4a6e'][k], ['#d9cdb4', '#7a4e33', '#d9772f'][k], k ? null : '#c0392b', 0.95); f.scale.y = 0.62; f.position.set(k === 1 ? 0.18 : -0.12, -0.42, -0.9 - k * 0.95); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); return f; });
@@ -155,7 +176,7 @@ export function makeQuests(C) {
   const baskets = new THREE.Group(); for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.34, 10), lam({ color: '#a08452' })); b.position.set(k % 2 ? 0.2 : -0.2, -0.3, -0.9 - Math.floor(k / 2) * 0.55); baskets.add(b); } baskets.visible = false; cargo.add(baskets);
   const kashemInBoat = (() => { const f = figure('#2e4a6e', '#d9cdb4', '#e8e0cc', 1.0); f.scale.y = 0.62; f.position.set(0, -0.42, -1.3); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); return f; })();
   const pilgInBoat = pilg.map(([, col], k) => { const f = figure(col[0], col[1], col[2], k ? 0.93 : 1.0); f.scale.y = 0.62; f.position.set(k === 1 ? 0.16 : -0.12, -0.42, -0.9 - k * 0.9); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); return f; });
-  const showCargo = () => { const q = S.q || {}; cargo.visible = S.stage === 'quest'; bawaliInBoat.forEach(f => f.visible = q.id === 'wood' && (q.step === 1 || q.step === 3 || q.step === 4)); wood.visible = q.id === 'wood' && q.step >= 3; guardInBoat.visible = q.id === 'guard' && q.step >= 1 && q.step <= 5; baskets.visible = q.id === 'block' && q.step >= 1; kashemInBoat.visible = q.id === 'lost' && q.step === 4; pilgInBoat.forEach(f => f.visible = q.id === 'shrine' && (q.step === 1 || q.step === 2)); };
+  const showCargo = () => { const q = S.q || {}; cargo.visible = S.stage === 'quest'; bawaliInBoat.forEach(f => f.visible = q.id === 'wood' && (q.step === 1 || q.step === 3 || q.step === 4)); wood.visible = q.id === 'wood' && q.step >= 3; guardInBoat.visible = q.id === 'guard' && q.step >= 1 && q.step <= 5; baskets.visible = (q.id === 'block' && q.step >= 1) || (q.id === 'crab' && q.n > 0); kashemInBoat.visible = (q.id === 'lost' && q.step === 4) || (q.id === 'ransom' && (q.step === 2 || q.step === 3)); pilgInBoat.forEach(f => f.visible = q.id === 'shrine' && (q.step === 1 || q.step === 2)); };
 
   // ---------- boats that move: the poachers' dinghy (Mission 3) and Monir's blockade (Mission 4) ----------
   const hullM = lam({ color: '#1c1713' });
@@ -182,9 +203,9 @@ export function makeQuests(C) {
     for (const [ln, k] of lines) shots.push(ln[1] === 'Majhi' ? majhiShot(ln, 3.2, headOf(who(0))) : faceShot(who(k || 0), ln, 3.8));
     runScene(shots, st.j.g, () => { const m = getMoor(); if (m && !m.release) m.release = true; fin && fin(); }); };
   const go = (step) => { S.q.step = step; S.q.t = 0; save(); showCargo(); };
-  const PAY = { wood: 1200, guard: 900, block: 1500, lost: 1300, shrine: 800 };
-  function start(id) { clueG.forEach(g => g.visible = false); sKash.g.visible = false; S.stage = 'quest'; S.q = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }; S.t = 0; save(); showCargo(); }
-  function jumpFor(id) { const st = id === 'wood' ? sBaw : id === 'guard' ? sCamp : id === 'shrine' ? sPilg : sFish; st.j.g.updateMatrixWorld(true); const tip = st.j.g.localToWorld(new V3(0, 0, -st.len - 9)), at = st.j.g.localToWorld(new V3(0, 0, -st.len));
+  const PAY = { wood: 1200, guard: 900, block: 1500, lost: 1300, shrine: 800, ransom: 1800, crab: 1250 };
+  function start(id) { clueG.forEach(g => g.visible = false); sKash.g.visible = false; traps.forEach(T => { T.g.visible = false; T.got = false; }); S.stage = 'quest'; S.q = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }; S.t = 0; save(); showCargo(); }
+  function jumpFor(id) { const st = id === 'wood' || id === 'crab' ? sBaw : id === 'guard' ? sCamp : id === 'shrine' ? sPilg : sFish; st.j.g.updateMatrixWorld(true); const tip = st.j.g.localToWorld(new V3(0, 0, -st.len - 9)), at = st.j.g.localToWorld(new V3(0, 0, -st.len));
     return { mx: tip.x + OX, mz: tip.z + OZ, psi: Math.atan2(-(at.x - tip.x), -(at.z - tip.z)), state: { stage: 'quest', pots: 0, cracked: 0, t: 0, q: { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 } }, time: QUESTS[id].time }; }
   let tgt = null, lastSay = 0;
   function target() { return tgt; }
@@ -243,6 +264,29 @@ export function makeQuests(C) {
         moorAt(sThaan, 'Row the pilgrims to Bonbibi\u2019s thaan', P.thaan, () => { sPilg.fs.forEach(f => { sThaan.g.add(f); f.visible = true; }); shrineScene(() => { sPilg.fs.forEach(f => f.visible = false); go(2); }); }); }
       else if (q.step === 2) moorAt(sPilg, 'Take the pilgrims home', P.pilg, () => { sPilg.fs.forEach(f => { sPilg.g.add(f); f.visible = true; }); scene2(sPilg, [], () => res.pass(q.pay, 'The offering is made', 'Bonbibi showed herself at the thaan. The jungle will be kind to this family.')); });
       if (bonbibi.g && bonbibi.op > 0) { bonbibi.lg.material.opacity = bonbibi.op * (0.85 + 0.15 * Math.sin(env.t * 9)); }
+    } else if (q.id === 'ransom') {
+      if (q.step === 0) moorAt(sFish, 'Go to the jele camp: Monir has taken a fisherman', P.fish, () => scene2(sFish, [[LN.r1, 0], [LN.r2], [LN.r3, 0]], () => { go(1); setupRansom(); }));
+      else if (q.step === 1) { if (!dak[0].g.visible) setupRansom(); const lampOn = !res.lampOff(), eng = res.engine(), D = dak[0], dG = Math.hypot(mx - D.x, mz - D.z), dC = Math.hypot(mx - poach.x, mz - poach.z);
+        for (const d of dak) if (d.beam) d.beam.rotation.z = Math.sin(env.t * 0.5 + d.ph) * 0.4;
+        obj(lampOn ? 'Take the ransom to Monir\u2019s boat' : 'Lantern out: slip past Monir\u2019s boat to Jamal', lampOn ? [D.x, D.z] : [poach.x, poach.z], lampOn ? 'or put the lantern out (L) and steal him back' : 'keep 30 m clear, no engine');
+        if (!busy) { if (lampOn && dG < 26) runScene([faceShot(D.fs[0], LN.r4, 4.2), majhiShot(null, 2.2, headOf(D.fs[0]))], D.g, () => { q.paid = 1; poach.fs[0].visible = false; go(3); });
+          else if ((!lampOn && dG < (eng ? 80 : 26)) || (lampOn && dC < 14)) { sayNow(SAY.rseen, 3); go(5); ransomCaught(res); return; }
+          else if (!lampOn && dC < 9) runScene([faceShot(poach.fs[0], LN.r5, 3.8)], poach.g, () => { poach.fs[0].visible = false; go(2); }); } }
+      else if (q.step === 2) { let near = 1e9; for (const d of dak) near = Math.min(near, Math.hypot(mx - d.x, mz - d.z));
+        if (q.t < 7) obj('Slip away with Jamal before they notice', P.fish);
+        else { if (!q.ch) { q.ch = 1; sayNow(SAY.rseen, 3); sfx.duck && sfx.duck(0.4, 2); } for (const d of dak) moveTo(d, mx, mz, 6.4, dt); res.setAlarm({ lamp: !res.lampOff(), eng: !res.engine() }); tgt = P.fish;
+          if (!busy) ui.objective('Dakaits! Engine (Shift), lose them!', Math.round(near) + ' m behind you', null);
+          if (near < 7) { go(5); ransomCaught(res); return; } if (near > 170 && q.t > 14) { sayNow(SAY.lost, 3); for (const d of dak) d.g.visible = false; res.setAlarm(null); go(3); } } }
+      else if (q.step === 3) moorAt(sFish, 'Bring Jamal home to the jele camp', P.fish, () => { for (const d of dak) d.g.visible = false; poach.g.visible = false; res.setAlarm(null); scene2(sFish, [[LN.r6, 0]], () => res.pass(q.paid ? 500 : q.pay, q.paid ? 'Jamal ransomed and home' : 'Jamal freed, the ransom saved', q.paid ? 'Monir kept the five thousand. Next time try it with the lantern out.' : 'Not a taka paid. The camp keeps its season\u2019s money, and Monir is furious.')); });
+    } else if (q.id === 'crab') {
+      for (const T of traps) T.g.visible = q.step === 1 && !T.got;
+      if (q.step === 0) { if (q.t < 0.3) sBaw.fs.forEach(f => f.visible = true); moorAt(sBaw, 'Meet the crab catcher at the village ghat', P.bawali, () => scene2(sBaw, [[LN.k1, 0], [LN.k2]], () => { traps.forEach(T => T.got = false); q.n = 0; q.left = 360; go(1); })); }
+      else if (q.step === 1) { if (q.left == null) { q.left = 360; q.n = q.n || 0; } q.left -= dt; let best = null, bd = 1e9; for (const T of traps) { if (T.got) continue; const d = Math.hypot(mx - T.pt[0], mz - T.pt[1]); if (d < bd) { bd = d; best = T; } }
+        if (best) obj('Lift the crab traps before the flood: ' + q.n + ' of ' + traps.length, best.pt, 'flood in ' + fmtT(Math.max(0, q.left)));
+        if (best && bd < 9 && spd < 2.2) { best.got = true; q.n++; sayNow(SAY.trap, 2.2); showCargo(); sfx.coin && sfx.coin(1); }
+        if (!best || q.left <= 0) { if (q.left <= 0) sayNow(SAY.flood, 3.5); go(2); } }
+      else if (q.step === 2) moorAt(sBaw, q.n ? 'Bring the traps back to the ghat' : 'The flood has covered the traps: go back', P.bawali, () => { sBaw.fs.forEach(f => f.visible = true); const n = q.n || 0, all = n === traps.length; if (!n) return res.fail('No traps lifted', 'The flood covered every trap. Slow down beside a stake (under 8 km/h) and the trap comes up.');
+        scene2(sBaw, [[LN.k3, 0]], () => res.pass(n * 250, n + ' of ' + traps.length + ' crab traps brought in', all ? 'Every trap up before the flood. The catcher will send for you again.' : 'The flood took the rest. The engine (Shift) saves time on the open river.')); });
     }
   }
   // Bonbibi for the offering: the Meshy figure (her face photo) with a warm glow, faded in at the thaan
@@ -270,8 +314,15 @@ export function makeQuests(C) {
     for (let k = 0; k < 600; k++) { const n = stepOn(F, x, z, 6); if (!n) break; x = n[0]; z = n[1]; if ((F(x, z) ?? 0) < d0 * 0.5) break; }
     const n2 = stepOn(F, x, z, 30) || [x + 20, z]; const psi = Math.atan2(-(n2[0] - x), -(n2[1] - z));
     [[x, z], snap(n2[0], n2[1])].forEach(([px, pz], i) => { const D = dak[i]; place(D, px, pz, psi + Math.PI + (i ? 0.6 : -0.4)); D.hx = px; D.hz = pz; D.ph = i * 2; D.g.visible = true; }); }
+  // Mission 7: Monir's boat lies against the bank on the way in, the second boat beside it, and Jamal sits tied in a dinghy at the end of the khal
+  function setupRansom() { const F = field(P.fish); let x = P.hide[0], z = P.hide[1]; for (let k = 0; k < 9; k++) { const n = stepOn(F, x, z, 6); if (!n) break; x = n[0]; z = n[1]; }
+    const [lx, lz] = L(x, z); let px = lx, pz = lz; for (let k = 0; k < 80 && bankD(px, pz) < -5; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } const gx = px + OX, gz = pz + OZ, psi = Math.atan2(-(P.fish[0] - gx), -(P.fish[1] - gz));
+    place(dak[0], gx, gz, psi); const s2 = snap(gx + Math.cos(psi) * 7, gz - Math.sin(psi) * 7); place(dak[1], s2[0], s2[1], psi + 0.5); dak.forEach((D, i) => { D.hx = D.x; D.hz = D.z; D.ph = i * 2; D.g.visible = true; });
+    place(poach, P.hide[0], P.hide[1], psi + 1.2); poach.g.visible = true; poach.fs[0].visible = true; if (poach.fs[1]) poach.fs[1].visible = false; }
+  function ransomCaught(res) { const D = dak[0], f = D.fs[0]; res.setAlarm(null);
+    runScene([faceShot(f, LN.r7, 4), majhiShot(null, 2.2, headOf(f))], D.g, () => { for (const d of dak) d.g.visible = false; poach.g.visible = false; res.fail('Monir caught you', 'He took the ransom and kept Jamal. Lantern out, no engine, and stay well clear of his boat, or simply pay.'); }); }
   function setupCaught(B, res) { const D = dak[0], f = D.fs[0]; for (const d of dak) d.spd = 0; res.setAlarm(null);
     runScene([faceShot(f, LN.c1, 3.6), majhiShot(null, 2.2, headOf(f)), faceShot(f, LN.c2, 3.6)], D.g, () => { for (const d of dak) d.g.visible = false; res.fail('Monir\u2019s men took the shutki', 'Put the lantern out early, keep to the khals, and run on the engine the moment they see you.'); }); }
   function shout() { const q = S.q; if (!q || q.id !== 'wood' || q.step !== 2) return; sayNow(SAY.shout, 2.2); if (q.tg === 1) { q.tg = 2; setTimeout(() => sayNow(SAY.gone, 3.5), 2300); } }
-  return { start, jumpFor, update, target, field, showCargo, shout, places: P, _dbg: { bonbibi, sThaan, sPilg, sKash, shrineScene, setBb } };
+  return { start, jumpFor, update, target, field, showCargo, shout, places: P, traps, _dbg: { bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z) } };
 }

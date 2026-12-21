@@ -1,24 +1,24 @@
-// Mission 1, "The honey run" (first slice): pick up six pots of honey from the mawali at a khal mouth,
+// Mission 1, "The honey run" (first slice): pick up six pots of honey from the moual at a khal mouth,
 // carry them by water to Modhu Bazar, and get paid for the pots that arrive whole. Bank hits crack pots.
 // Points are in map coordinates (metres on the 1 km real map). Progress survives tile reloads (sessionStorage).
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=109';
-import { makeHurricane } from './lantern.js?v=109';
-import { makeMashal } from './fire.js?v=109';
-import { makeQuests, QUESTS } from './quests.js?v=109';
+import { createJourney } from './journey.js?v=110';
+import { makeHurricane } from './lantern.js?v=110';
+import { makeMashal } from './fire.js?v=110';
+import { makeQuests, QUESTS } from './quests.js?v=110';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
-  ['j1', 'Mawali', 'কি মাঝি, কি খবর?', 'Hey majhi, what’s the news?'],
+  ['j1', 'Moual', 'কি মাঝি, কি খবর?', 'Hey majhi, what’s the news?'],
   ['j2', 'Majhi', 'ভালোই তো!', 'All good!'],
-  ['j3', 'Mawali', 'কি মিয়া, পারবা তো মধু পৌঁছায় দিতে?', 'So, can you get the honey there?'],
+  ['j3', 'Moual', 'কি মিয়া, পারবা তো মধু পৌঁছায় দিতে?', 'So, can you get the honey there?'],
   ['j4', 'Majhi', 'হ হ, পারবো না কেন!', 'Sure, why wouldn’t I!'],
-  // Shawon (Dec 20): the mawali warn the majhi about dakait, kumir and tiger; on seeing dakait: lantern off, run on the engine
-  ['j5', 'Mawali', 'পাড় ঘেঁইষা যাইও না, বাঘ আছে।', 'Don’t hug the bank. There are tigers.'],
-  ['j6', 'Mawali', 'পানিতে হাত দিও না। কুমির।', 'Keep your hands out of the water. Crocs.'],
-  ['j7', 'Mawali', 'ডাকাত দেখলে হারিকেন নিভায় দিবা, ইঞ্জিন চালায় পালাইবা।', 'See dakaits? Put out the lantern and run on the engine.'],
+  // Shawon (Dec 20): the moual warn the majhi about dakait, kumir and tiger; on seeing dakait: lantern off, run on the engine
+  ['j5', 'Moual', 'পাড় ঘেঁইষা যাইও না, বাঘ আছে।', 'Don’t hug the bank. There are tigers.'],
+  ['j6', 'Moual', 'পানিতে হাত দিও না। কুমির।', 'Keep your hands out of the water. Crocs.'],
+  ['j7', 'Moual', 'ডাকাত দেখলে হারিকেন নিভায় দিবা, ইঞ্জিন চালায় পালাইবা।', 'See dakaits? Put out the lantern and run on the engine.'],
   ['j8', 'Majhi', 'আচ্ছা, মনে থাকবো।', 'Alright. I’ll remember.']
 ];
 const BAZAR_LINES = {
@@ -33,7 +33,7 @@ const BAZAR_LINES = {
 const DAKAIT_LINES = [
   ['d1', 'Monir Dakait', 'থাম! নড়বি না!', 'Stop! Don’t move!'],
   ['d2', 'Monir Dakait', 'নৌকায় কী? মধু? সব দে।', 'What’s in the boat? Honey? Hand it all over.'],
-  ['d3', 'Majhi', 'ভাই, এইটা মৌয়ালগো মধু, আমার না…', 'Brother, it’s the mawali’s honey, not mine…'],
+  ['d3', 'Majhi', 'ভাই, এইটা মৌয়ালগো মধু, আমার না…', 'Brother, it’s the mouals’ honey, not mine…'],
   ['d4', 'Dakat', 'চুপ! বেশি কথা কইস না।', 'Shut up! No back talk.'],
   ['d5', 'Monir Dakait', 'মনির ডাকাইতের গাঙে মুখ খুলিস না। নিয়া ল সব।', 'Nobody talks back on Monir Dakait’s river. Take it all.'],
   ['d6', 'Monir Dakait', 'জান নিয়া ফির, এইটাই বেশি।', 'Go home with your life. That’s plenty.']
@@ -166,7 +166,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       for (const c of f.children) c.visible = false; f.add(R.g); f.userData.real = R; castLive.push(R); castWant.splice(i, 1); }
     for (const R of castLive) if (!R.far) R.mix.update(dt); }
   window.missionCast = (f, n) => castWant.push([f, n]);
-  if (local(...PICKUP)) { // the mawali waiting at the khal mouth with their pots and lanterns
+  if (local(...PICKUP)) { // the moual waiting at the khal mouth with their pots and lanterns
     const j = jettyAt(...PICKUP, 5); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, -3.2);
     const sardar = figure('#3f6b45', '#e8e0cc', '#c0392b'), crew1 = figure('#6b4a2e', '#d9772f', null, 0.95), crew2 = figure('#6e2f34', '#7a4e33', '#c56a6a');
     sardar.position.set(0, 0, -1.2); crew1.position.set(-0.5, 0, 0.2); crew2.position.set(0.5, 0, 0.3); g.add(sardar, crew1, crew2);
@@ -418,7 +418,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function robbedEnd() { dawn = 0; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: POTS, pay: 0, time: S.t, robbed: true }); }
   function finishMission() { dawn = 1; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: S.pots, total: POTS, pay: S.pots * PRICE, time: S.t }); }
   const target = () => S.stage === 'quest' ? (typeof Q !== 'undefined' && Q.target()) || null : S.stage === 'pickup' ? PICKUP : S.stage === 'carry' ? BAZAR : null;
-  const objective = () => S.stage === 'pickup' ? 'Row to the mawali waiting on the bank' : S.stage === 'loading' || S.stage === 'cutscene' ? 'Loading the honey…' : S.stage === 'carry' ? 'Carry the honey to Modhu Bazar' : '';
+  const objective = () => S.stage === 'pickup' ? 'Row to the mouals waiting on the bank' : S.stage === 'loading' || S.stage === 'cutscene' ? 'Loading the honey…' : S.stage === 'carry' ? 'Carry the honey to Modhu Bazar' : '';
   function setStage(st) { S.stage = st; save(); showPots(); const t = target(); if (t && t !== fieldFor) buildField(t); }
   function explore() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; save(); showPots(); ui.subtitle(null); ui.objective(null); } // free roaming: no beats, no objective
   function start() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; if (setWeather) setWeather('night'); setStage('pickup'); say(...LINES.call[0]); }
@@ -510,5 +510,5 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const hx = toPickup ? PICKUP[0] - x : nx - x, hz = toPickup ? PICKUP[1] - z : nz - z;
     return { mx: x, mz: z, psi: Math.atan2(-hx, -hz), state: st };
   }
-  return { start, explore, update, bump, reset, skip, lamp, testJump, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get look() { return S.stage === 'carry' && journey ? journey.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
+  return { start, explore, update, bump, reset, skip, lamp, testJump, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && q.id === 'wood' && q.step === 2); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get look() { return S.stage === 'carry' && journey ? journey.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
 }
