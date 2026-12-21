@@ -9,21 +9,21 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=103';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=104';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=103';
+import { loadMap } from './worldmap.js?v=104';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=103';
-import { buildNouka } from './nouka.js?v=103';
-import { createScore } from './score.js?v=103';
-import { createMission } from './mission.js?v=103';
-import { createBirds } from './birds.js?v=103';
-import { makeMeadows, makeUnder } from './meadow.js?v=103';
-import { makeHurricane } from './lantern.js?v=103';
-import { createPlaytest } from './playtest.js?v=103';
-import { makeFloats } from './flora.js?v=103';
+import { createHud } from './hud.js?v=104';
+import { buildNouka } from './nouka.js?v=104';
+import { createScore } from './score.js?v=104';
+import { createMission } from './mission.js?v=104';
+import { createBirds } from './birds.js?v=104';
+import { makeMeadows, makeUnder } from './meadow.js?v=104';
+import { makeHurricane } from './lantern.js?v=104';
+import { createPlaytest } from './playtest.js?v=104';
+import { makeFloats } from './flora.js?v=104';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -507,7 +507,8 @@ cardMeshes.forEach(m => { m.customDepthMaterial = depthMat(m.material.map); m.ca
 branchM.castShadow = branchM.receiveShadow = trunks.castShadow = trunks.receiveShadow = kneeM.receiveShadow = true; rootMeshes.forEach(m => m.castShadow = m.receiveShadow = true);
 // the whole map is planted once; instanced meshes are split into 125 m chunks so only what is near the camera is drawn
 const CH = 125, chunks = [];
-const chunkify = m => { const n = m.count, a = m.instanceMatrix.array, col = m.instanceColor && m.instanceColor.array, bk = new Map();
+// range: small things (ferns, knee roots, lily pads: under ~2 m) are only drawn near the camera; at 110-180 m they are 2-4 pixels in the fog but each chunk of them was a draw call in every pass
+const chunkify = m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const br = m.geometry.boundingSphere.radius, range = m.userData.range || (br < 0.8 ? 110 : br < 2 ? 180 : 1e9); const n = m.count, a = m.instanceMatrix.array, col = m.instanceColor && m.instanceColor.array, bk = new Map();
   for (let i = 0; i < n; i++) { const k = Math.floor(a[i * 16 + 12] / CH) + ',' + Math.floor(a[i * 16 + 14] / CH); let b = bk.get(k); if (!b) bk.set(k, b = []); b.push(i); }
   const g = new THREE.Group();
   bk.forEach((ids, k) => { const c = new THREE.InstancedMesh(m.geometry, m.material, ids.length);
@@ -515,7 +516,7 @@ const chunkify = m => { const n = m.count, a = m.instanceMatrix.array, col = m.i
     if (col) { c.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(ids.length * 3), 3); ids.forEach((id, j) => c.instanceColor.array.set(col.subarray(id * 3, id * 3 + 3), j * 3)); }
     if (m.userData.aN) { const an = new Float32Array(ids.length * 4), src = m.userData.aN; ids.forEach((id, j) => an.set(src.subarray(id * 4, id * 4 + 4), j * 4)); c.geometry = m.geometry.clone(); c.geometry.setAttribute('aN', new THREE.InstancedBufferAttribute(an, 4)); }
     c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; if (m.customDepthMaterial) c.customDepthMaterial = m.customDepthMaterial; c.computeBoundingSphere();
-    const [cx, cz] = k.split(',').map(Number); c.userData.cx = (cx + 0.5) * CH; c.userData.cz = (cz + 0.5) * CH; g.add(c); chunks.push(c); });
+    const [cx, cz] = k.split(',').map(Number); c.userData.cx = (cx + 0.5) * CH; c.userData.cz = (cz + 0.5) * CH; c.userData.range = range; g.add(c); chunks.push(c); });
   Object.defineProperty(g, 'material', { get: () => m.material, set: v => { m.material = v; for (const c of g.children) c.material = v; } });
   m._ck = g; m.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(16), 16); m.instanceColor = null; m.count = 0; delete m.userData.aN; return g; }; // the chunks hold the instances now: free the big source arrays (the 1.9 km map)
 let chunkT = 0, warm = 3;
@@ -527,8 +528,8 @@ window.majhiTrimShadows = trimShadows; for (const ms of [4000, 12000, 40000]) se
 const _cv = new THREE.Vector3();
 const castCull = () => { const A = window._castAll; if (!A) return; for (const R of A) { if (!R.g.parent) continue; R.g.getWorldPosition(_cv); const far = _cv.distanceToSquared(camera.position) > 170 * 170; if (far !== R.far) { R.far = far; for (const m of R.meshes) m.visible = !far; } }
   const ff = scene.fog.far + 60; for (const T of terrainTiles) { const b = T.geometry.boundingSphere; T.visible = Math.hypot(b.center.x - camera.position.x, b.center.z - camera.position.z) - b.radius < ff; } };
-const cullChunks = dt => { if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + QUAL.cull, R2 = R * R, px = camera.position.x, pz = camera.position.z;
-  for (const c of chunks) { const dx = Math.max(0, Math.abs(c.userData.cx - px) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - pz) - CH / 2); c.visible = dx * dx + dz * dz < R2; } }; // distance to the chunk's nearest edge, not its centre: with centre distance a 125 m chunk whose trees were 40 m away could vanish (Shawon: 'the whole forest disappeared for a while')
+const cullChunks = dt => { if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + Math.min(20, QUAL.cull), px = camera.position.x, pz = camera.position.z;
+  for (const c of chunks) { const dx = Math.max(0, Math.abs(c.userData.cx - px) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - pz) - CH / 2), r = Math.min(R, c.userData.range); c.visible = dx * dx + dz * dz < r * r; } }; // distance to the chunk's nearest edge, not its centre: with centre distance a 125 m chunk whose trees were 40 m away could vanish (Shawon: 'the whole forest disappeared for a while')
 scene.add(...[trunks, ...rootMeshes, branchM, kneeM, ...cardMeshes].map(chunkify));
 // Dec 21 (Shawon): "inside the jungle a few places where the majhi can buy oil for the engine". Three tel-dokan ghats spread over the map:
 // tie up close (slow, within 16 m) and press B to buy a can (৳150, up to 3 cans). Taka come from deliveries (localStorage 'majhi-taka').
@@ -736,7 +737,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=103').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=104').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -1103,7 +1104,7 @@ const wake = createWake(THREE, scene); hideInOcc.push(wake.points);
 // the water's mirror renders the scene a second time; it was the biggest single cost on Shawon's Mac (18 -> 29 fps without it).
 // Draw only what a reflection needs: tree crowns and trunks near enough to see, not the floating plants, knees, roots, nets, rain, birds or spray
 { const reflHide = [floatG, kneeM, nets, rainLines, flies, wake.points, ...mists, ...birds, ...rootMeshes, branchM].map(o => o && (o._ck || o)).filter(Boolean), ob = water.onBeforeRender.bind(water); let rf = 0;
-  water.onBeforeRender = (r, sc, cam, ...rest) => { if (qLev >= 2 && (rf++ & 1)) return; // low quality: refresh the mirror every second frame
+  water.onBeforeRender = (r, sc, cam, ...rest) => { if (qLev >= 1 && (rf++ & 1)) return; // below the top quality: refresh the mirror every second frame
     const vis = reflHide.map(o => o.visible); reflHide.forEach(o => o.visible = false); const R2 = Math.pow(qLev >= 2 ? 110 : 170, 2), cx = cam.position.x, cz = cam.position.z, cv = [];
     for (const c of chunks) if (c.visible) { const dx = Math.max(0, Math.abs(c.userData.cx - cx) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - cz) - CH / 2); if (dx * dx + dz * dz > R2) { c.visible = false; cv.push(c); } }
     try { ob(r, sc, cam, ...rest); } finally { reflHide.forEach((o, i) => o.visible = vis[i]); for (const c of cv) c.visible = true; } }; }
