@@ -9,21 +9,21 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=94';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=95';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=94';
+import { loadMap } from './worldmap.js?v=95';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=94';
-import { buildNouka } from './nouka.js?v=94';
-import { createScore } from './score.js?v=94';
-import { createMission } from './mission.js?v=94';
-import { createBirds } from './birds.js?v=94';
-import { makeMeadows, makeUnder } from './meadow.js?v=94';
-import { makeHurricane } from './lantern.js?v=94';
-import { createPlaytest } from './playtest.js?v=94';
-import { makeFloats } from './flora.js?v=94';
+import { createHud } from './hud.js?v=95';
+import { buildNouka } from './nouka.js?v=95';
+import { createScore } from './score.js?v=95';
+import { createMission } from './mission.js?v=95';
+import { createBirds } from './birds.js?v=95';
+import { makeMeadows, makeUnder } from './meadow.js?v=95';
+import { makeHurricane } from './lantern.js?v=95';
+import { createPlaytest } from './playtest.js?v=95';
+import { makeFloats } from './flora.js?v=95';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -719,7 +719,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=94').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=95').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -980,7 +980,7 @@ window.majhiUI = null;
 const UI = {
   subtitle(bn, en, who) { const el = document.getElementById('sub'); if (!bn) { el.classList.remove('on'); return; } el.querySelector('.who').textContent = who || ''; el.querySelector('.bn').textContent = bn; el.querySelector('.en').textContent = en || ''; el.classList.add('on'); },
   objective(title, detail, pots) { const el = document.getElementById('obj'); if (!title) { el.hidden = true; return; } el.hidden = false; el.querySelector('b').textContent = title; el.querySelector('span').textContent = detail || ''; const pe = el.querySelector('.pots'), key = pots == null ? '' : String(pots); if (pe.dataset.k !== key) { pe.dataset.k = key; pe.innerHTML = pots == null ? '' : potIcons(pots, 6); } },
-  result(r) { if (r.pay > 0) WALLET.t = WALLET.t + r.pay; { const cur = r.quest ? ['', '', 'wood', 'guard', 'block'].indexOf(({ 'Mission 2': 'wood', 'Mission 3': 'guard', 'Mission 4': 'block' })[r.quest.kick.slice(0, 9)] || '') - 1 : 0, nb = document.getElementById('nextM'), nk = (r.quest && r.quest.failed) ? Math.max(0, cur) : (cur + 1) % 4; nb.dataset.k = nk; nb.querySelector('span').textContent = (r.quest && r.quest.failed) || (!r.quest && (r.robbed || r.pots === 0)) ? 'Try again' : 'Next mission'; } const el = document.getElementById('result'); el.hidden = false; el.classList.toggle('robbed', !!r.robbed); el.querySelector('.potrow').innerHTML = potIcons(r.pots, r.total); setTimeout(() => document.getElementById('nextM').focus(), 400); el.classList.toggle('quest', !!r.quest); el.querySelector('.n').textContent = r.quest ? '—' : r.pots + ' of ' + r.total; { const pe = el.querySelector('.pay'); let shown = 0; pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; const Qr = r.quest; const failed = Qr ? Qr.failed : r.robbed || r.pots === 0; el.querySelector('.kick').innerHTML = '<i></i>' + (Qr ? Qr.kick : 'Mission 1 · The honey run') + '<i></i>'; el.classList.toggle('robbed', failed); el.querySelector('h2').textContent = failed ? 'Mission failed' : 'Mission passed'; el.querySelector('.what').textContent = Qr ? Qr.what : r.robbed ? 'The dakaits took the honey' : r.pots === 0 ? 'Every pot cracked on the way' : 'Honey delivered to Modhu Bazar'; el.querySelector('.note').textContent = Qr ? Qr.note : r.robbed ? 'Monir Dakait took every pot. Next time put the lantern out, start the engine and run.' : r.pots === r.total ? 'Every pot arrived whole. The sardar will ask for you again.' : (r.total - r.pots) + ' pot' + (r.total - r.pots > 1 ? 's' : '') + ' cracked on the banks. Keep to the middle of the river.'; },
+  result(r) { if (r.pay > 0) WALLET.t = WALLET.t + r.pay; { const cur = r.quest ? Math.max(0, MISSIONS.indexOf(r.quest.id)) : 0, nb = document.getElementById('nextM'), nk = (r.quest && r.quest.failed) ? Math.max(0, cur) : (cur + 1) % MISSIONS.length; nb.dataset.k = nk; nb.querySelector('span').textContent = (r.quest && r.quest.failed) || (!r.quest && (r.robbed || r.pots === 0)) ? 'Try again' : 'Next mission'; } const el = document.getElementById('result'); el.hidden = false; el.classList.toggle('robbed', !!r.robbed); el.querySelector('.potrow').innerHTML = potIcons(r.pots, r.total); setTimeout(() => document.getElementById('nextM').focus(), 400); el.classList.toggle('quest', !!r.quest); el.querySelector('.n').textContent = r.quest ? '—' : r.pots + ' of ' + r.total; { const pe = el.querySelector('.pay'); let shown = 0; pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; const Qr = r.quest; const failed = Qr ? Qr.failed : r.robbed || r.pots === 0; el.querySelector('.kick').innerHTML = '<i></i>' + (Qr ? Qr.kick : 'Mission 1 · The honey run') + '<i></i>'; el.classList.toggle('robbed', failed); el.querySelector('h2').textContent = failed ? 'Mission failed' : 'Mission passed'; el.querySelector('.what').textContent = Qr ? Qr.what : r.robbed ? 'The dakaits took the honey' : r.pots === 0 ? 'Every pot cracked on the way' : 'Honey delivered to Modhu Bazar'; el.querySelector('.note').textContent = Qr ? Qr.note : r.robbed ? 'Monir Dakait took every pot. Next time put the lantern out, start the engine and run.' : r.pots === r.total ? 'Every pot arrived whole. The sardar will ask for you again.' : (r.total - r.pots) + ' pot' + (r.total - r.pots > 1 ? 's' : '') + ' cracked on the banks. Keep to the middle of the river.'; },
   cine(on) { document.body.classList.toggle('cine', !!on); },
   black(k) { const el = document.getElementById('blk'); if (el) el.style.opacity = Math.max(0, Math.min(1, k)); },
   // play the Flow video if it exists (plain mp4, or base64 in a .txt when the host won't serve video); resolves false if there is none
@@ -1057,7 +1057,7 @@ function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document
 document.getElementById('again').addEventListener('click', () => { try { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); } catch (e) {} location.reload(); });
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
 // Dec 21: mission select (pause menu) and "Next mission" on the result card. Missions 2-4 start at their own ghat (the world reloads centred there).
-const MISSIONS = ['honey', 'wood', 'guard', 'block'];
+const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine'];
 function startQuest(id) { if (!mission) return; try { sessionStorage.removeItem('majhi-mission'); } catch (e) {}
   if (id === 'honey') { try { sessionStorage.setItem('majhi-autoplay', '1'); } catch (e) {} location.reload(); return; }
   const j = mission.questJump(id); if (!j) return;

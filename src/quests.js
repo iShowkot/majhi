@@ -6,7 +6,9 @@
 export const QUESTS = {
   wood: { n: 2, title: 'Mission 2 · The woodcutters\u2019 khal', time: 'fog' },
   guard: { n: 3, title: 'Mission 3 · Forest guard patrol', time: 'noon' },
-  block: { n: 4, title: 'Mission 4 · Monir\u2019s blockade', time: 'night' }
+  block: { n: 4, title: 'Mission 4 · Monir\u2019s blockade', time: 'night' },
+  lost: { n: 5, title: 'Mission 5 · The lost jele', time: 'night' },
+  shrine: { n: 6, title: 'Mission 6 · Bonbibi\u2019s offering', time: 'dusk' }
 };
 const LN = {
   w1: ['q_w1', 'Bawali', 'মাঝি, আইজ গোলপাতা কাটতে যামু। উত্তরের খালে নিয়া চলো।', 'Majhi, we cut golpata today. Take us up the north khal.'],
@@ -26,6 +28,17 @@ const LN = {
   f4: ['q_f4', 'Jele elder', 'আল্লাহ ভরসা।', 'God keep you.'],
   c1: ['q_c1', 'Monir Dakait', 'আবার তুই! এইবার কী, শুঁটকি?', 'You again! What is it this time, shutki?'],
   c2: ['q_c2', 'Monir Dakait', 'সব নামা। জান নিয়া ভাগ।', 'Unload it all. Run for your life.'],
+  l1: ['q_l1', 'Jele elder', 'মাঝি, কাশেম কাল জাল ফেলতে পশ্চিমের খালে গেছিল। আর ফিরে নাই।', 'Majhi, Kashem went to set nets in the west khals yesterday. He never came back.'],
+  l2: ['q_l2', 'Majhi', 'চিন্তা কইরেন না চাচা, খুঁইজা আনমু।', 'Don\u2019t worry, chacha. I\u2019ll find him.'],
+  l3: ['q_l3', 'Jele elder', 'জালের ফাতনা দেইখো। ওইটা ধইরা গেলে পাইবা।', 'Look for his net floats. Follow them and you\u2019ll find him.'],
+  l4: ['q_l4', 'Kashem', 'মাঝি ভাই! আল্লাহ তোমারে পাঠাইছে! নৌকা ফাইটা গেছে।', 'Majhi bhai! God sent you! My boat split open.'],
+  l5: ['q_l5', 'Majhi', 'উঠেন, উঠেন। বাড়ি চলেন।', 'Get in, get in. Let\u2019s get you home.'],
+  l6: ['q_l6', 'Jele elder', 'কাশেম! বাঁইচা আছস! মাঝি, তোমার ঋণ শোধ হইবো না।', 'Kashem! You\u2019re alive! Majhi, we can never repay you.'],
+  o1: ['q_o1', 'Grandfather', 'মাঝি, বনবিবির থানে সিন্নি দিতে যামু। নাতির জন্য মানত।', 'Majhi, we\u2019re taking an offering to Bonbibi\u2019s shrine. A vow for my grandson.'],
+  o2: ['q_o2', 'Majhi', 'উঠেন সবাই। সন্ধ্যার আগে পৌঁছামু।', 'Everyone in. We\u2019ll be there by nightfall.'],
+  o3: ['q_o3', 'Grandfather', 'মা বনবিবি, জঙ্গলের সবারে রক্ষা কইরো।', 'Mother Bonbibi, keep everyone in the forest safe.'],
+  o4: ['q_o4', 'Majhi', 'মা বনবিবি…', 'Mother Bonbibi…'],
+  o5: ['q_o5', 'Grandfather', 'মা খুশি হইছেন। চলো, বাড়ি যাই।', 'Mother is pleased. Come, let\u2019s go home.'],
   f5: ['q_f5', 'Bepari', 'শুঁটকি আইছে! মনিরের নাকের ডগা দিয়া? সাবাস!', 'The shutki made it! Right past Monir\u2019s nose? Well done!']
 };
 const SAY = { // in-play lines (subtitles only)
@@ -39,7 +52,12 @@ const SAY = { // in-play lines (subtitles only)
   close: ['আরেকটু কাছে যাও!', 'Get a little closer!', 'Forest guard'],
   gotit: ['নম্বর পাইছি! ক্যাম্পে ফিরো।', 'Got the number! Back to camp.', 'Forest guard'],
   seen: ['ডাকাত! দেখে ফেলছে!', 'Dakaits! They\u2019ve seen us!', 'Majhi'],
-  lost: ['পিছু ছাড়ছে…', 'They\u2019ve given up…', 'Majhi']
+  lost: ['পিছু ছাড়ছে…', 'They\u2019ve given up…', 'Majhi'],
+  float1: ['ওই যে কাশেমের ফাতনা! এই খাল দিয়া গেছে।', 'There, Kashem\u2019s net float! He came up this khal.', 'Majhi'],
+  gamcha: ['শিকড়ে গামছা আটকাইয়া আছে… কাশেমের।', 'A gamcha caught on the roots… Kashem\u2019s.', 'Majhi'],
+  call: ['বাঁচাও! কেউ আছো? এদিকে!', 'Help! Anyone there? Over here!', 'Kashem'],
+  callFar: ['…বাঁচাও…', '…help…', 'Kashem'],
+  shout2: ['কাশেম ভাই! কোথায় আপনে?', 'Kashem bhai! Where are you?', 'Majhi']
 };
 export function makeQuests(C) {
   const { THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, castWant, jettyAt, startMoor, getMoor, runScene, faceShot, majhiShot, headOf, faceBoat, glow, litLantern, lampPole, flame, makeMashal, makePot, save, setWeather, isScene, getB } = C;
@@ -91,13 +109,54 @@ export function makeQuests(C) {
       for (let k = 0; k < 14; k++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), fishM); f.scale.set(0.6, 3.2, 0.35); f.position.set(-1.1 + k * 0.17, 1.42, 0); rk.add(f); } }
     for (let k = 0; k < 4; k++) { const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.4, 10), lam({ color: '#a08452' })); bk.position.set(-0.9 + (k % 2) * 0.7, 0.2, 1.2 + Math.floor(k / 2) * 0.7); g.add(bk); }
     litLantern(g, 0.6, 1.0, -0.5, 1.5); lampPole(j.g, -0.78, -4.6, 3.0); });
+  // Mission 5: the lost jele: clues along narrow khals at rising distance by water from the jele camp, and Kashem on his split boat
+  const narrowAt = (F, lo, hi, near, used) => { let best = null, bs = 1e9; for (let gz = 4; gz < N - 4; gz += 3) for (let gx = 4; gx < N - 4; gx += 3) { const x = gx * cell - half + 1, z = gz * cell - half + 1; if (!wetAt(x, z) || MAP.hwAt(x, z) > 9 || Math.abs(x) > half - 60 || Math.abs(z) > half - 60) continue; const d = F(x, z); if (d == null || d < lo || d > hi) continue;
+      if (used.some(([a, b]) => Math.hypot(a - x, b - z) < 150)) continue; const sc = near ? Math.hypot(near[0] - x, near[1] - z) : -d; if (sc < bs) { bs = sc; best = [x, z]; } } return best; };
+  const FF = field(P.fish), used = [P.fish, P.bawali, P.camp, P.khal, P.bazar];
+  P.clue1 = narrowAt(FF, 260, 420, null, used) || snap(-120, 760); used.push(P.clue1);
+  P.clue2 = narrowAt(FF, 480, 700, P.clue1, used) || snap(-250, 700); used.push(P.clue2);
+  P.kashem = narrowAt(FF, 700, 1000, P.clue2, used) || snap(-350, 650); used.push(P.kashem);
+  const floatM = new THREE.MeshLambertMaterial({ color: '#e8642a', emissive: '#5a1a08' });
+  const clueG = [P.clue1, P.clue2].map((pt, k) => { const g = new THREE.Group(); const [x, z] = L(...pt); g.position.set(x, 0, z); scene.add(g);
+    if (k === 0) { for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), floatM); f.position.set(i * 0.9 - 0.9, 0.05, i * 0.3); g.add(f); } glow(g, 0, 0.5, 0, 2.2, 0.6, false, '#ffb070'); }
+    else { let px = x, pz = z; for (let i = 0; i < 40 && bankD(px, pz) < 0.6; i++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } g.position.set(px, 0.7, pz); const gm = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 1.1), new THREE.MeshLambertMaterial({ color: '#c0392b', side: THREE.DoubleSide })); gm.rotation.set(0.2, 0.6, 0.15); gm.position.y = 0.4; g.add(gm); }
+    g.visible = false; return g; });
+  const sKash = (() => { const g = new THREE.Group(); const [x, z] = L(...P.kashem); let px = x, pz = z; for (let i = 0; i < 60 && bankD(px, pz) < -0.4; i++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; }
+    const [nx, nz] = bankN(px, pz); g.position.set(px, 0.15, pz); g.rotation.y = Math.atan2(nx, nz) + Math.PI / 2; scene.add(g);
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.4, 4.6), hullM2()); hull.rotation.z = 0.28; hull.position.y = -0.05; g.add(hull);
+    const plank = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 2.4), lam({ color: '#5b4733' })); plank.position.set(0.9, 0.05, 1.2); plank.rotation.y = 0.5; g.add(plank);
+    const f = figure('#2e4a6e', '#d9cdb4', '#e8e0cc', 1); f.position.set(0, 0.2, 0.6); g.add(f); castWant.push([f, 'boatman']);
+    litLantern(g, 0.3, 0.3, -1.2, 1.2); g.visible = false; g.updateMatrixWorld(true); return { g, f, fs: [f] }; })();
+  function hullM2() { return lam({ color: '#2a211a' }); }
+  // Mission 6: Bonbibi's shrine (thaan) at the end of a quiet khal: a thatched hut, clay figures, lamps and marigolds
+  const sThaanFig = {};
+  const FB = field(P.bawali); P.thaan = narrowAt(FB, 520, 800, null, used) || snap(250, -420); used.push(P.thaan);
+  const sThaan = site(P.thaan, 3, [], (j, g) => { const hut = new THREE.Group(); hut.position.set(0, 0, 3.4); g.add(hut);
+    for (const [sx, sz] of [[-1, -0.8], [1, -0.8], [-1, 0.8], [1, 0.8]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.8, 6), lam({ color: '#8a7a52' })); p.position.set(sx, 0.9, sz); hut.add(p); }
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.7, 1.0, 4), lam({ color: '#9c8648' })); roof.rotation.y = Math.PI / 4; roof.position.y = 2.25; hut.add(roof);
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.35, 1.2), lam({ color: '#b9a27a' })); plinth.position.y = 0.17; hut.add(plinth);
+    const idol = new THREE.Group(); idol.position.set(0, 0.35, 0.1); hut.add(idol); const clayW = lam({ color: '#d8b48a' }), red = lam({ color: '#b3261e' });
+    const body = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.7, 10), red); body.position.y = 0.35; idol.add(body); const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), clayW); head.position.y = 0.78; idol.add(head);
+    const crown = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.16, 6), lam({ color: '#d9a42c' })); crown.position.y = 0.92; idol.add(crown);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI - Math.PI; const m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), lam({ color: k % 2 ? '#f2a516' : '#e8681e' })); m.position.set(Math.cos(a) * 0.55, 0.38, -0.35 + Math.sin(a) * 0.1); hut.add(m); }
+    for (const sx of [-0.45, 0.45]) flame(hut, sx, 0.36, -0.45, 1.4);
+    sThaanFig.g = g; sThaanFig.hut = hut; });
+  // the pilgrims: grandfather (jele elder model) and two women (community sari models)
+  const pilg = [['elder', ['#3f6b45', '#e8e0cc', null]], ['sareew', ['#b0263a', '#e9c46a', null]], ['ghomta', ['#2f6e5a', '#e8d9b5', null]]];
+  P.pilg = snap(P.bawali[0] - 18, P.bawali[1] + 14);
+  const sPilg = site(P.pilg, 3, pilg.map(([c, col], k) => [c, col, (k - 1) * 0.7, k === 0 ? -0.7 : 0.3]), (j) => lampPole(j.g, 0.78, -2.6, 2.6));
+  sPilg.fs.forEach(f => f.visible = false);
+  sThaan.fs = sPilg.fs; // the same people stand at the shrine during the offering (moved there)
+  const bonbibi = { g: null };
   // cargo in the boat: three bawalis (squatting), golpata bundles, or shutki baskets
   const cargo = new THREE.Group(); boat.add(cargo); cargo.visible = false;
   const bawaliInBoat = [0, 1, 2].map(k => { const f = figure(['#6b4a2e', '#3f6b45', '#5a4a6e'][k], ['#d9cdb4', '#7a4e33', '#d9772f'][k], k ? null : '#c0392b', 0.95); f.scale.y = 0.62; f.position.set(k === 1 ? 0.18 : -0.12, -0.42, -0.9 - k * 0.95); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); return f; });
   const guardInBoat = (() => { const f = figure('#4d5a32', '#8f8a5a', '#2f3d1e', 1.0); f.scale.y = 0.62; f.position.set(0, -0.42, -1.2); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); return f; })();
   const wood = new THREE.Group(); for (let k = 0; k < 7; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 2.2, 7), lam({ color: k % 2 ? '#8a7a3a' : '#6f6a30' })); b.rotation.x = Math.PI / 2; b.position.set((k % 3 - 1) * 0.28, -0.3 + Math.floor(k / 3) * 0.24, -1.6); wood.add(b); } wood.visible = false; cargo.add(wood);
   const baskets = new THREE.Group(); for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.34, 10), lam({ color: '#a08452' })); b.position.set(k % 2 ? 0.2 : -0.2, -0.3, -0.9 - Math.floor(k / 2) * 0.55); baskets.add(b); } baskets.visible = false; cargo.add(baskets);
-  const showCargo = () => { const q = S.q || {}; cargo.visible = S.stage === 'quest'; bawaliInBoat.forEach(f => f.visible = q.id === 'wood' && (q.step === 1 || q.step === 3 || q.step === 4)); wood.visible = q.id === 'wood' && q.step >= 3; guardInBoat.visible = q.id === 'guard' && q.step >= 1 && q.step <= 5; baskets.visible = q.id === 'block' && q.step >= 1; };
+  const kashemInBoat = (() => { const f = figure('#2e4a6e', '#d9cdb4', '#e8e0cc', 1.0); f.scale.y = 0.62; f.position.set(0, -0.42, -1.3); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); return f; })();
+  const pilgInBoat = pilg.map(([, col], k) => { const f = figure(col[0], col[1], col[2], k ? 0.93 : 1.0); f.scale.y = 0.62; f.position.set(k === 1 ? 0.16 : -0.12, -0.42, -0.9 - k * 0.9); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); return f; });
+  const showCargo = () => { const q = S.q || {}; cargo.visible = S.stage === 'quest'; bawaliInBoat.forEach(f => f.visible = q.id === 'wood' && (q.step === 1 || q.step === 3 || q.step === 4)); wood.visible = q.id === 'wood' && q.step >= 3; guardInBoat.visible = q.id === 'guard' && q.step >= 1 && q.step <= 5; baskets.visible = q.id === 'block' && q.step >= 1; kashemInBoat.visible = q.id === 'lost' && q.step === 4; pilgInBoat.forEach(f => f.visible = q.id === 'shrine' && (q.step === 1 || q.step === 2)); };
 
   // ---------- boats that move: the poachers' dinghy (Mission 3) and Monir's blockade (Mission 4) ----------
   const hullM = lam({ color: '#1c1713' });
@@ -124,9 +183,10 @@ export function makeQuests(C) {
     for (const [ln, k] of lines) shots.push(ln[1] === 'Majhi' ? majhiShot(ln, 3.2, headOf(who(0))) : faceShot(who(k || 0), ln, 3.8));
     runScene(shots, st.j.g, () => { const m = getMoor(); if (m && !m.release) m.release = true; fin && fin(); }); };
   const go = (step) => { S.q.step = step; S.q.t = 0; save(); showCargo(); };
-  function start(id) { S.stage = 'quest'; S.q = { id, step: 0, t: 0, tg: 0, pay: id === 'wood' ? 1200 : id === 'guard' ? 900 : 1500, hurt: 0, seen: 0 }; S.t = 0; save(); showCargo(); }
-  function jumpFor(id) { const st = id === 'wood' ? sBaw : id === 'guard' ? sCamp : sFish; st.j.g.updateMatrixWorld(true); const tip = st.j.g.localToWorld(new V3(0, 0, -st.len - 9)), at = st.j.g.localToWorld(new V3(0, 0, -st.len));
-    return { mx: tip.x + OX, mz: tip.z + OZ, psi: Math.atan2(-(at.x - tip.x), -(at.z - tip.z)), state: { stage: 'quest', pots: 0, cracked: 0, t: 0, q: { id, step: 0, t: 0, tg: 0, pay: id === 'wood' ? 1200 : id === 'guard' ? 900 : 1500, hurt: 0, seen: 0 } }, time: QUESTS[id].time }; }
+  const PAY = { wood: 1200, guard: 900, block: 1500, lost: 1300, shrine: 800 };
+  function start(id) { clueG.forEach(g => g.visible = false); sKash.g.visible = false; S.stage = 'quest'; S.q = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }; S.t = 0; save(); showCargo(); }
+  function jumpFor(id) { const st = id === 'wood' ? sBaw : id === 'guard' ? sCamp : id === 'shrine' ? sPilg : sFish; st.j.g.updateMatrixWorld(true); const tip = st.j.g.localToWorld(new V3(0, 0, -st.len - 9)), at = st.j.g.localToWorld(new V3(0, 0, -st.len));
+    return { mx: tip.x + OX, mz: tip.z + OZ, psi: Math.atan2(-(at.x - tip.x), -(at.z - tip.z)), state: { stage: 'quest', pots: 0, cracked: 0, t: 0, q: { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 } }, time: QUESTS[id].time }; }
   let tgt = null, lastSay = 0;
   function target() { return tgt; }
   function nearMoor(st, mx, mz, B) { const tip = st.j.g.localToWorld(new V3(0, 0, -st.len)); return Math.hypot(B.x - tip.x, B.z - tip.z) < 26; }
@@ -168,8 +228,44 @@ export function makeQuests(C) {
         res.setAlarm(q.step === 2 ? { lamp: lampOn, eng: !eng } : near < 160 && lampOn ? { lamp: true } : null);
         moorAt({ j: C.bazarJ(), len: 6, fs: [] }, q.step === 2 ? 'Dakaits! Lantern out, engine, lose them!' : 'Take the shutki to Modhu Bazar, past Monir\u2019s boats', P.bazar, () => { for (const D of dak) D.g.visible = false; res.setAlarm(null); C.bazarScene(LN.f5, () => res.pass(q.pay, 'Shutki delivered past the blockade', 'Monir\u2019s boats never saw a thing.')); });
         if (q.step === 2 && !busy) ui.objective('Dakaits! Lantern out (L), engine (Shift), lose them!', Math.round(near) + ' m behind you', null); }
+    } else if (q.id === 'lost') {
+      clueG[0].visible = q.step >= 1; clueG[1].visible = q.step >= 2; sKash.g.visible = q.step === 3; if (q.step === 3) sKash.f.visible = true;
+      if (q.step === 0) moorAt(sFish, 'Go to the jele camp: a fisherman is missing', P.fish, () => scene2(sFish, [[LN.l1, 0], [LN.l2], [LN.l3, 0]], () => go(1)));
+      else if (q.step === 1) { obj('Search the khals for Kashem\u2019s net floats', P.clue1, 'look for orange floats'); if (Math.hypot(mx - P.clue1[0], mz - P.clue1[1]) < 32) { sayNow(SAY.float1, 4); go(2); } }
+      else if (q.step === 2) { obj('Follow the khal further in', P.clue2); if (Math.hypot(mx - P.clue2[0], mz - P.clue2[1]) < 34) { sayNow(SAY.gamcha, 4); go(3); q.callT = 3; } }
+      else if (q.step === 3) { const kp = sKash.g.getWorldPosition(new V3()), d = Math.hypot(B.x - kp.x, B.z - kp.z); obj('Follow Kashem\u2019s calls', P.kashem, d < 120 ? 'he\u2019s close' : 'listen');
+        if (!busy && (q.callT -= dt) <= 0) { q.callT = 8 + Math.random() * 3; q.callK = (q.callK || 0) + 1; sayNow(q.callK % 3 === 0 ? SAY.shout2 : d < 260 ? SAY.call : SAY.callFar, 3); }
+        if (!busy && d < 24) { const f = sKash.f; faceBoat([f], sKash.g); sfx.scene && sfx.scene('relief');
+          runScene([{ dur: 3.6, cam: [[7, 3.2, -9], [5, 2.4, -6.5]], at: [[0, 0.8, 0]] }, faceShot(f, LN.l4, 4.2), majhiShot(LN.l5, 2.8, headOf(f))], sKash.g, () => { f.visible = false; go(4); }); } }
+      else if (q.step === 4) moorAt(sFish, 'Bring Kashem home to the jele camp', P.fish, () => scene2(sFish, [[LN.l6, 0]], () => res.pass(q.pay, 'Kashem brought home alive', q.t < 300 ? 'Home before his family lost hope. The jele will remember your boat.' : 'Home at last. The whole camp waited up on the bank.')));
+    } else if (q.id === 'shrine') {
+      if (q.step === 0) { if (q.t < 0.3) sPilg.fs.forEach(f => { sPilg.g.add(f); f.visible = true; }); moorAt(sPilg, 'Pick up the pilgrims at the village ghat', P.pilg, () => scene2(sPilg, [[LN.o1, 0], [LN.o2]], () => { sPilg.fs.forEach(f => f.visible = false); go(1); })); }
+      else if (q.step === 1) { if (!bonbibi.g) makeBb();
+        moorAt(sThaan, 'Row the pilgrims to Bonbibi\u2019s thaan', P.thaan, () => { sPilg.fs.forEach(f => { sThaan.g.add(f); f.visible = true; }); shrineScene(() => { sPilg.fs.forEach(f => f.visible = false); go(2); }); }); }
+      else if (q.step === 2) moorAt(sPilg, 'Take the pilgrims home', P.pilg, () => { sPilg.fs.forEach(f => { sPilg.g.add(f); f.visible = true; }); scene2(sPilg, [], () => res.pass(q.pay, 'The offering is made', 'Bonbibi showed herself at the thaan. The jungle will be kind to this family.')); });
+      if (bonbibi.g && bonbibi.op > 0) { bonbibi.lg.material.opacity = bonbibi.op * (0.85 + 0.15 * Math.sin(env.t * 9)); }
     }
   }
+  // Bonbibi for the offering: the Meshy figure (her face photo) with a warm glow, faded in at the thaan
+  function makeBb() { const g = new THREE.Group(), mats = []; const R = window.castClone && window.castClone('bonbibi');
+    if (R) { R.g.rotation.y = Math.PI; g.add(R.g); R.play && R.play('idle', 0); R.g.traverse(o => { if (o.isMesh) { const m = o.material; m.transparent = true; m.opacity = 0; m.fog = false; m.emissive = new THREE.Color('#ffd9a0'); m.emissiveMap = m.map; m.emissiveIntensity = 0.5; m.needsUpdate = true; mats.push(m); o.castShadow = false; } }); }
+    else { const m = new THREE.MeshStandardMaterial({ color: '#f6ecd6', emissive: '#ffcf86', emissiveIntensity: 1.1, transparent: true, opacity: 0, fog: false }); mats.push(m); const b = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.5, 14), m); b.position.y = 0.75; g.add(b); const h = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 9), m); h.position.y = 1.6; g.add(h); }
+    const ss = (size, col) => { const m = new THREE.SpriteMaterial({ map: C.glowTex || null, color: col, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0 }); const sp = new THREE.Sprite(m); sp.scale.setScalar(size); g.add(sp); return sp; };
+    const aura = ss(6, '#ffe2ad'); aura.position.y = 0.95; const lg = ss(1.4, '#ffcf80'); lg.position.set(0.3, 1.4, 0.35);
+    g.traverse(o => o.userData.noGround = true); sThaanFig.g.add(g); g.position.set(1.5, 0, 2.2); g.visible = false;
+    Object.assign(bonbibi, { g, mats, aura, lg, R, op: 0 }); if (window.warmObj) { g.visible = true; window.warmObj(g); g.visible = false; } }
+  const setBb = o => { bonbibi.op = o; for (const m of bonbibi.mats) m.opacity = o; bonbibi.aura.material.opacity = o * 0.5; bonbibi.lg.material.opacity = o; bonbibi.g.visible = o > 0.005; };
+  function shrineScene(fin) { const st = sThaan, len = st.len, s = getMoor() ? getMoor().side : 1; faceBoat(st.fs, st.g); const gp = st.fs[0];
+    // the pilgrims turn to face the shrine while they pray
+    const toShrine = () => st.fs.forEach(f => { f.rotation.y = Math.atan2(0 - f.position.x, 3.4 - f.position.z); });
+    const bbAt = () => bonbibi.g.getWorldPosition(new V3()).add(_up);
+    const shots = [{ dur: 4.4, cam: [[s * 9, 3.2, -len - 9], [s * 6, 2.6, -len - 6]], at: [[0, 2.0, 3]], start: () => { sfx.scene && sfx.scene('calm'); toShrine(); } },
+      faceShot(gp, LN.o3, 4.2), { dur: 2.6, cam: [[s * 2.2, 2.6, -len + 0.4], [s * 2.0, 2.5, -len + 1.0]], at: [[0, 1.6, 5]], start: toShrine },
+      { dur: 6.5, cam: [[s * 4.5, 2.3, -len - 2.5], [s * 3.2, 2.0, -len - 0.8]], at: [bbAt], start: () => { if (!bonbibi.g) makeBb(); sfx.scene && sfx.scene('wonder'); sfx.bell && sfx.bell(0.8); }, act: u => setBb(Math.min(1, u * 1.6)) },
+      majhiShot(LN.o4, 3.0, bbAt), { dur: 3.5, cam: [[s * 4.5, 2.3, -len - 2.5], [s * 4.0, 2.4, -len - 2.0]], at: [bbAt], act: u => setBb(1 - u) },
+      faceShot(gp, LN.o5, 3.8)];
+    runScene(shots, st.j.g, () => { setBb(0); const m = getMoor(); if (m && !m.release) m.release = true; fin(); }); }
+  const _up = new THREE.Vector3(0, 1.1, 0);
   function setupBlock() { const F = field(P.bazar), d0 = F(...P.fish) ?? 2000; let x = P.fish[0], z = P.fish[1];
     for (let k = 0; k < 600; k++) { const n = stepOn(F, x, z, 6); if (!n) break; x = n[0]; z = n[1]; if ((F(x, z) ?? 0) < d0 * 0.5) break; }
     const n2 = stepOn(F, x, z, 30) || [x + 20, z]; const psi = Math.atan2(-(n2[0] - x), -(n2[1] - z));

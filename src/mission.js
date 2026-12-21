@@ -4,10 +4,10 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=94';
-import { makeHurricane } from './lantern.js?v=94';
-import { makeMashal } from './fire.js?v=94';
-import { makeQuests, QUESTS } from './quests.js?v=94';
+import { createJourney } from './journey.js?v=95';
+import { makeHurricane } from './lantern.js?v=95';
+import { makeMashal } from './fire.js?v=95';
+import { makeQuests, QUESTS } from './quests.js?v=95';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -425,8 +425,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   // Dec 21: Missions 2-4 (quests.js) share the jetties, scenes, faces and mooring of Mission 1
   let qAlarm = null;
   const RES = { pass: (pay, what, note) => endQuest(false, pay, what, note), fail: (what, note) => endQuest(true, 0, what, note), lampOff: () => freeLamp, engine: () => !!(window.majhiEngineOn && window.majhiEngineOn()), setAlarm: a => { qAlarm = a; } };
-  function endQuest(failed, pay, what, note) { const q = S.q, kickT = q ? QUESTS[q.id].title : ''; qAlarm = null; S.stage = 'done'; S.q = null; save(); Q.showCargo(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: 0, pay, time: S.t, quest: { kick: kickT, what, note, failed } }); }
-  const Q = window._Q = makeQuests({ THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, castWant, jettyAt, startMoor, getMoor: () => moor, runScene, faceShot, majhiShot, headOf, faceBoat, glow, litLantern, lampPole, flame, makeMashal, makePot, get S() { return S; }, save, setWeather, isScene: () => !!scn, getB: () => lastB,
+  function endQuest(failed, pay, what, note) { const q = S.q, kickT = q ? QUESTS[q.id].title : ''; qAlarm = null; S.stage = 'done'; S.q = null; save(); Q.showCargo(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: 0, pay, time: S.t, quest: { id: q ? q.id : '', kick: kickT, what, note, failed } }); }
+  const Q = window._Q = makeQuests({ glowTex, THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, castWant, jettyAt, startMoor, getMoor: () => moor, runScene, faceShot, majhiShot, headOf, faceBoat, glow, litLantern, lampPole, flame, makeMashal, makePot, get S() { return S; }, save, setWeather, isScene: () => !!scn, getB: () => lastB,
     bazarJ: () => bazarProps ? bazarProps.j : jettyAt(...BAZAR, 6),
     bazarScene: (line, fin) => { const P = bazarProps; if (!P) return fin(); faceBoat([P.buyer], P.g); const s = moor ? moor.side : 1; runScene([{ dur: 4, cam: [[s * 12, 3.8, -P.len - 12], [s * 8, 2.8, -P.len - 8]], at: [[0, 2, 1]] }, faceShot(P.buyer, line, 4.4)], P.j.g, () => { if (moor && !moor.release) moor.release = true; fin(); }); } });
   if (S.stage !== 'idle') setStage(S.stage);
