@@ -9,18 +9,18 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=83';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=84';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=83';
+import { loadMap } from './worldmap.js?v=84';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=83';
-import { buildNouka } from './nouka.js?v=83';
-import { createScore } from './score.js?v=83';
-import { createMission } from './mission.js?v=83';
-import { createBirds } from './birds.js?v=83';
-import { createPlaytest } from './playtest.js?v=83';
-import { makeFloats } from './flora.js?v=83';
+import { createHud } from './hud.js?v=84';
+import { buildNouka } from './nouka.js?v=84';
+import { createScore } from './score.js?v=84';
+import { createMission } from './mission.js?v=84';
+import { createBirds } from './birds.js?v=84';
+import { createPlaytest } from './playtest.js?v=84';
+import { makeFloats } from './flora.js?v=84';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -662,7 +662,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=83').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=84').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -1200,8 +1200,8 @@ function step() {
   if (eng.t > 0) { eng.t -= dt; if (eng.t <= 0) { eng.t = 0; Sound.engine(false); engBtn(); } }
   const engK = eng.t > 0 ? Math.min(1, (ENG_T - eng.t) / 1.2, eng.t / 0.8) : 0;
   { const ud = boat.userData; if (ud.engBulb) { ud.engBulb.visible = engK > 0; ud.engLight.intensity = engK > 0 ? 1.4 * (0.85 + 0.15 * Math.sin(t * 31)) : 0; } }
-  if (speedK > 0.05) { const n = Math.floor(dt * 90 * speedK + Math.random()), fx = -Math.sin(B.psi), fz = -Math.cos(B.psi); for (let q = 0; q < n; q++) { const sd = Math.random() < 0.5 ? 1 : -1, bx = B.x + fx * 2.3 + fz * sd * 0.35, bz = B.z + fz * 2.3 - fx * sd * 0.35, out = 1.6 + Math.random() * 2.2;
-    wake.emit(bx, tide + 0.08, bz, fz * sd * out + fx * spd * 0.25, 0.9 + Math.random() * 1.6 * speedK, -fx * sd * out + fz * spd * 0.25, 1.1, 0.12 + Math.random() * 0.12, 1); } }
+  if (speedK > 0.05) { const spdNow = boatSpeed(B), n = Math.floor(dt * 90 * speedK + Math.random()), fx = -Math.sin(B.psi), fz = -Math.cos(B.psi); for (let q = 0; q < n; q++) { const sd = Math.random() < 0.5 ? 1 : -1, bx = B.x + fx * 2.3 + fz * sd * 0.35, bz = B.z + fz * 2.3 - fx * sd * 0.35, out = 1.6 + Math.random() * 2.2;
+    wake.emit(bx, tide + 0.08, bz, fz * sd * out + fx * spdNow * 0.25, 0.9 + Math.random() * 1.6 * speedK, -fx * sd * out + fz * spdNow * 0.25, 1.1, 0.12 + Math.random() * 0.12, 1); } }
   streaks(dt, speedK);
   if (eng.kick > 0) eng.kick = Math.max(0, eng.kick - dt / 1.6); engVib = engK;
   if (engK > 0) { boat.userData.eng.rotation.z = Math.sin(t * 70) * 0.012; if (Math.random() < dt * 8) smokePuff(t); if (Math.random() < dt * 60) { const sx = B.x + Math.sin(B.psi) * 4.6, sz = B.z + Math.cos(B.psi) * 4.6; wake.emit(sx + (Math.random() - 0.5) * 0.5, tide + 0.04, sz + (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 1.4, 0.6 + Math.random() * 1.2, (Math.random() - 0.5) * 1.4, 1.4, 0.14 + Math.random() * 0.1, 1); } }
@@ -1274,7 +1274,7 @@ function step() {
   if (Sound.cricketRate && !Sound.hushed && (cricketTimer -= dt * Sound.cricketRate * (Sound.placeK || 1)) < 0) { cricketTimer = 1.5 + Math.random() * 3; Sound.cricket(); }
   if (!drag) yawOff *= 1 - 0.35 * dt;
   if ((placeT -= dt) < 0) { placeT = 0.3; let cl = 0; for (let k = 0; k < 8; k++) { const q = k / 8 * 6.283; cl += Math.min(25, Math.max(0, -bankD(B.x + Math.cos(q) * 12, B.z + Math.sin(q) * 12))); } openK += (Math.min(1, cl / 8 / 12) - openK) * 0.3; Sound.place(openK); }
-  fovKick *= 1 - Math.min(1, dt * 2.5); { const fast = Math.max(0, Math.min(1, (spd - 4.5) / 7)), fv = 50 + Math.min(3, spd * 0.6) + fast * 13 + fovKick; speedK = fast; if (Math.abs(camera.fov - fv) > 0.05) { camera.fov = fv; camera.updateProjectionMatrix(); } }
+  fovKick *= 1 - Math.min(1, dt * 2.5); { const fast = Math.max(0, Math.min(1, (spd - 6.5) / 7)), fv = 50 + Math.min(3, spd * 0.6) + fast * 13 + fovKick; speedK = fast; if (Math.abs(camera.fov - fv) > 0.05) { camera.fov = fv; camera.updateProjectionMatrix(); } }
   // cinematic help from the story: turn to frame the boat and what matters (look), or crane up and back (crane)
   const lk = mission && mission.look, cr = mission ? mission.crane : 0; if (lk) lookP.copy(lk); lookW += ((lk ? 1 : 0) - lookW) * Math.min(1, dt * (lk ? 1.2 : 0.6));
   let a = B.psi + yawOff; const dist = ((7.5 + 3 * openK) + Math.min(spd, 4.5) * 0.7 - speedK * 2.2) * (1 + 0.45 * cr); shake *= 1 - Math.min(1, dt * 5);
