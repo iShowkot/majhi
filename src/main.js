@@ -9,21 +9,21 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=102';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=103';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=102';
+import { loadMap } from './worldmap.js?v=103';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=102';
-import { buildNouka } from './nouka.js?v=102';
-import { createScore } from './score.js?v=102';
-import { createMission } from './mission.js?v=102';
-import { createBirds } from './birds.js?v=102';
-import { makeMeadows, makeUnder } from './meadow.js?v=102';
-import { makeHurricane } from './lantern.js?v=102';
-import { createPlaytest } from './playtest.js?v=102';
-import { makeFloats } from './flora.js?v=102';
+import { createHud } from './hud.js?v=103';
+import { buildNouka } from './nouka.js?v=103';
+import { createScore } from './score.js?v=103';
+import { createMission } from './mission.js?v=103';
+import { createBirds } from './birds.js?v=103';
+import { makeMeadows, makeUnder } from './meadow.js?v=103';
+import { makeHurricane } from './lantern.js?v=103';
+import { createPlaytest } from './playtest.js?v=103';
+import { makeFloats } from './flora.js?v=103';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -521,6 +521,9 @@ const chunkify = m => { const n = m.count, a = m.instanceMatrix.array, col = m.i
 let chunkT = 0, warm = 3;
 // Dec 21 deep diagnosis: every cast model (30K triangles, skinned, never frustum-culled) was drawn and animated wherever it stood on the 1.9 km map.
 // Now a model more than 170 m from the camera is not drawn and its animation rests.
+// small parts (under ~30 cm: lashings, pegs, cups, marigolds) no longer go through the shadow pass: their shadows were a pixel or two but each cost a draw call
+const trimShadows = () => { let n = 0; scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.castShadow || o.userData.keepShadow) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() < 0.3) { o.castShadow = false; n++; } }); return n; };
+window.majhiTrimShadows = trimShadows; for (const ms of [4000, 12000, 40000]) setTimeout(trimShadows, ms);
 const _cv = new THREE.Vector3();
 const castCull = () => { const A = window._castAll; if (!A) return; for (const R of A) { if (!R.g.parent) continue; R.g.getWorldPosition(_cv); const far = _cv.distanceToSquared(camera.position) > 170 * 170; if (far !== R.far) { R.far = far; for (const m of R.meshes) m.visible = !far; } }
   const ff = scene.fog.far + 60; for (const T of terrainTiles) { const b = T.geometry.boundingSphere; T.visible = Math.hypot(b.center.x - camera.position.x, b.center.z - camera.position.z) - b.radius < ff; } };
@@ -733,7 +736,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=102').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=103').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -1394,12 +1397,14 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   if (foot && !sc) camTarget.set(foot.x - Math.sin(foot.yaw) * 2.2, foot.y + 1.3, foot.z - Math.cos(foot.yaw) * 2.2);
   camera.lookAt(camTarget); if (window.majhiDebug && majhiDebug.camOv) majhiDebug.camOv(camera, boat);
   sky.position.copy(camera.position);
+  { // Dec 21 deep diagnosis: the far plane sat at 1400 m, so everything inside the view cone was drawn even where the fog had already hidden it. It now follows the fog.
+    const far = Math.min(1400, scene.fog.far + 80); if (Math.abs(camera.far - far) > 1) { camera.far = far; camera.updateProjectionMatrix(); } sky.scale.setScalar(far * 0.9 / 1000); }
   // sun, shadows
   { const fp = foot ? foot.g.position : boat.position; sun.position.copy(fp).addScaledVector(sunDir, 120); sun.target.position.copy(fp); } sun.target.updateMatrixWorld();
   camera.updateMatrixWorld(); U.sunView.value.copy(sunDir).transformDirection(camera.matrixWorldInverse);
   pfm('camera'); if (noDraw) return;
   // occlusion pass for light shafts
-  sunDisc.position.copy(camera.position).addScaledVector(sunDir, 900);
+  { const sd = Math.min(900, camera.far * 0.85); sunDisc.position.copy(camera.position).addScaledVector(sunDir, sd); sunDisc.scale.setScalar(sd / 900); }
   tmp.copy(sunDisc.position).project(camera); rays.uniforms.sunPos.value.set((tmp.x + 1) / 2, (tmp.y + 1) / 2);
   camera.getWorldDirection(fwdV); const facing = Math.max(0, fwdV.dot(sunDir));
   const onScreen = 1 - Math.min(1, Math.max(0, Math.max(Math.abs(tmp.x), Math.abs(tmp.y)) - 1) * 1.5);
