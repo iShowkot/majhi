@@ -138,7 +138,7 @@ export function makeQuests(C) {
     const moorAt = (st, txt, pt, then) => { obj(txt, pt); if (!busy && nearMoor(st, mx, mz, B)) startMoor({ j: st.j, len: st.len }, then); };
     if (q.id === 'wood') {
       if (q.step === 0) moorAt(sBaw, 'Pick up the bawalis at their ghat', P.bawali, () => scene2(sBaw, [[LN.w1, 0], [LN.w2], [LN.w3, 1]], () => go(1), () => sBaw.fs.forEach(f => f.visible = true)));
-      else if (q.step === 1) { if (q.t < 0.3) sBaw.fs.forEach(f => f.visible = false); moorAt(sKhal, 'Take them up the north khal to the cutting ground', P.khal, () => runScene([majhiShot(LN.w5, 2.8), { dur: 3.5, cam: [[2.6, 2.4, -5.5], [2.8, 2.6, -4]], at: [[0, 1.2, 3]], start: () => { ui.subtitle(LN.w4[2], LN.w4[3], LN.w4[1]); } }], sKhal.j.g, () => { go(2); })); }
+      else if (q.step === 1) { if (q.t < 0.3) sBaw.fs.forEach(f => f.visible = false); moorAt(sKhal, 'Take them up the north khal to the cutting ground', P.khal, () => runScene([majhiShot(LN.w5, 2.8), { dur: 3.5, cam: [[2.6, 2.4, -5.5], [2.8, 2.6, -4]], at: [[0, 1.2, 3]], start: () => { ui.subtitle(LN.w4[2], LN.w4[3], LN.w4[1]); } }], sKhal.j.g, () => { const m = getMoor(); if (m && !m.release) m.release = true; go(2); })); }
       else if (q.step === 2) { const T = 80, left = T - q.t; tgt = null; if (!busy) ui.objective('Keep watch while the bawalis cut golpata', 'They\u2019re back in ' + fmtT(Math.max(0, left)) + (q.tg === 1 ? ' · press H to shout!' : ''), null);
         if (q.t > 28 && !q.tg) { q.tg = 1; q.tgT = q.t; sayNow(SAY.tiger, 6); sfx.roar ? sfx.roar() : sfx.hiss && sfx.hiss(); }
         if (q.tg === 1 && q.t - q.tgT > 9) { q.tg = 3; q.hurt = 1; sayNow(SAY.hurt, 4.5); q.t = Math.max(q.t, T - 6); }
