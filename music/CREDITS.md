@@ -19,3 +19,4 @@ All tracks are from Pixabay (https://pixabay.com/music/), under the Pixabay Cont
 | storm.mp3 | Cinematic Tension | Sub_Clair | 644100 | |
 | bazar.mp3 | Indian Folk - Indian Folk Music | JonasBlakewood | 342490 | |
 | explore.mp3 | soft pads & bamboo flute | diepthanhdk | 426619 | |
+| feast.mp3 | Kings of the Mangrove (dakaits' party song, Mission 7) | made for Majhi with Google Gemini (Create music, Lyria), prompt and lyrics by Shawon and Claude | - | our own track; lyric version (lyrics/feast-song.md) to replace it |

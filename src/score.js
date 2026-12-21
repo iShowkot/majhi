@@ -13,6 +13,7 @@ const SC = {
   danger:  { list: ['danger'], vol: 0.5, loop: true },
   storm:   { list: ['storm'], vol: 0.42, loop: true },
   bazar:   { list: ['bazar'], vol: 0.36, loop: true },
+  feast:   { list: ['feast'], vol: 0.6, loop: true }, // Mission 7: the dakaits' party song (our own)
 };
 const CALMISH = new Set(['calm', 'night', 'explore', 'wonder', 'relief']);
 
@@ -43,6 +44,7 @@ export function createScore(ctx, dest, base = 'music/', ver = '1') {
     mood(t) { const was = listName(); mood = t; if (scene === 'calm' && listName() !== was && cur && !cur.a.loop) { /* the next piece follows the new time of day */ } },
     explore(v) { explore = !!v; },
     scene(n) { if (!SC[n] && n !== 'calm') return; if (n === scene) return; scene = n; apply(); },
+    vol(v) { if (cur && scene === 'feast') cur.g.gain.setTargetAtTime(SC.feast.vol * v, now(), 0.4); },
     duck(k) { duckG.gain.setTargetAtTime(k ? 0.45 : 1, now(), k ? 0.15 : 0.8); }, // under a spoken line
     get sceneName() { return scene; },
     kick() { if (on && cur && cur.a.paused) cur.a.play().catch(() => {}); },
