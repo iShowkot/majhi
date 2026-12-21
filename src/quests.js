@@ -261,7 +261,7 @@ export function makeQuests(C) {
     const bbAt = () => bonbibi.g.getWorldPosition(new V3()).add(_up);
     const shots = [{ dur: 4.4, cam: [[s * 9, 3.2, -len - 9], [s * 6, 2.6, -len - 6]], at: [[0, 2.0, 3]], start: () => { sfx.scene && sfx.scene('calm'); toShrine(); } },
       faceShot(gp, LN.o3, 4.2), { dur: 2.6, cam: [[s * 2.2, 2.6, -len + 0.4], [s * 2.0, 2.5, -len + 1.0]], at: [[0, 1.6, 5]], start: toShrine },
-      { dur: 6.5, cam: [[s * 4.5, 2.3, -len - 2.5], [s * 3.2, 2.0, -len - 0.8]], at: [bbAt], start: () => { if (!bonbibi.g || (!bonbibi.R && window.castClone && window.castClone('bonbibi'))) { if (bonbibi.g) bonbibi.g.removeFromParent(); makeBb(); } sfx.scene && sfx.scene('wonder'); sfx.bell && sfx.bell(0.8); }, act: u => setBb(Math.min(1, u * 1.6)) },
+      { dur: 6.5, cam: [[s * 4.0, 2.3, -len - 2.0], [s * 2.6, 2.0, -len + 0.2]], at: [bbAt], start: () => { if (!bonbibi.g || (!bonbibi.R && window.castClone && window.castClone('bonbibi'))) { if (bonbibi.g) bonbibi.g.removeFromParent(); makeBb(); } sfx.scene && sfx.scene('wonder'); sfx.bell && sfx.bell(0.8); }, act: u => setBb(Math.min(1, u * 1.6)) },
       majhiShot(LN.o4, 3.0, bbAt), { dur: 3.5, cam: [[s * 4.5, 2.3, -len - 2.5], [s * 4.0, 2.4, -len - 2.0]], at: [bbAt], act: u => setBb(1 - u) },
       faceShot(gp, LN.o5, 3.8)];
     runScene(shots, st.j.g, () => { setBb(0); const m = getMoor(); if (m && !m.release) m.release = true; fin(); }); }
