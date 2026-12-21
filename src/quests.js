@@ -113,9 +113,11 @@ export function makeQuests(C) {
   const narrowAt = (F, lo, hi, near, used) => { let best = null, bs = 1e9; for (let gz = 4; gz < N - 4; gz += 3) for (let gx = 4; gx < N - 4; gx += 3) { const x = gx * cell - half + 1, z = gz * cell - half + 1; if (!wetAt(x, z) || MAP.hwAt(x, z) > 9 || Math.abs(x) > half - 60 || Math.abs(z) > half - 60) continue; const d = F(x, z); if (d == null || d < lo || d > hi) continue;
       if (used.some(([a, b]) => Math.hypot(a - x, b - z) < 150)) continue; const sc = near ? Math.hypot(near[0] - x, near[1] - z) : -d; if (sc < bs) { bs = sc; best = [x, z]; } } return best; };
   const FF = field(P.fish), used = [P.fish, P.bawali, P.camp, P.khal, P.bazar];
-  P.clue1 = narrowAt(FF, 260, 420, null, used) || snap(-120, 760); used.push(P.clue1);
-  P.clue2 = narrowAt(FF, 480, 700, P.clue1, used) || snap(-250, 700); used.push(P.clue2);
-  P.kashem = narrowAt(FF, 700, 1000, P.clue2, used) || snap(-350, 650); used.push(P.kashem);
+  P.kashem = narrowAt(FF, 700, 1000, null, used) || snap(-350, 650); used.push(P.kashem);
+  { // the clues lie on the water route from the camp to Kashem, about a third and two thirds of the way
+    const FK = field(P.kashem), tot = FK(...P.fish) ?? 800; let x = P.fish[0], z = P.fish[1];
+    for (let k = 0; k < 900; k++) { const n = stepOn(FK, x, z, 5); if (!n) break; x = n[0]; z = n[1]; const r = (FK(x, z) ?? 0) / tot; if (!P.clue1 && r < 0.66) P.clue1 = [x, z]; if (!P.clue2 && r < 0.3) { P.clue2 = [x, z]; break; } }
+    P.clue1 = P.clue1 || snap(-120, 760); P.clue2 = P.clue2 || snap(-250, 700); }
   const floatM = new THREE.MeshLambertMaterial({ color: '#e8642a', emissive: '#5a1a08' });
   const clueG = [P.clue1, P.clue2].map((pt, k) => { const g = new THREE.Group(); const [x, z] = L(...pt); g.position.set(x, 0, z); scene.add(g);
     if (k === 0) { for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), floatM); f.position.set(i * 0.9 - 0.9, 0.05, i * 0.3); g.add(f); } glow(g, 0, 0.5, 0, 2.2, 0.6, false, '#ffb070'); }
@@ -143,7 +145,7 @@ export function makeQuests(C) {
     sThaanFig.g = g; sThaanFig.hut = hut; });
   // the pilgrims: grandfather (jele elder model) and two women (community sari models)
   const pilg = [['elder', ['#3f6b45', '#e8e0cc', null]], ['sareew', ['#b0263a', '#e9c46a', null]], ['ghomta', ['#2f6e5a', '#e8d9b5', null]]];
-  P.pilg = snap(P.bawali[0] - 18, P.bawali[1] + 14);
+  P.pilg = narrowAt(FB, 110, 220, null, used) || snap(P.bawali[0] - 18, P.bawali[1] + 14); used.push(P.pilg);
   const sPilg = site(P.pilg, 3, pilg.map(([c, col], k) => [c, col, (k - 1) * 0.7, k === 0 ? -0.7 : 0.3]), (j) => lampPole(j.g, 0.78, -2.6, 2.6));
   sPilg.fs.forEach(f => f.visible = false);
   sThaan.fs = sPilg.fs; // the same people stand at the shrine during the offering (moved there)
