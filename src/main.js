@@ -9,21 +9,21 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=108';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=109';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=108';
+import { loadMap } from './worldmap.js?v=109';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=108';
-import { buildNouka } from './nouka.js?v=108';
-import { createScore } from './score.js?v=108';
-import { createMission } from './mission.js?v=108';
-import { createBirds } from './birds.js?v=108';
-import { makeMeadows, makeUnder } from './meadow.js?v=108';
-import { makeHurricane } from './lantern.js?v=108';
-import { createPlaytest } from './playtest.js?v=108';
-import { makeFloats } from './flora.js?v=108';
+import { createHud } from './hud.js?v=109';
+import { buildNouka } from './nouka.js?v=109';
+import { createScore } from './score.js?v=109';
+import { createMission } from './mission.js?v=109';
+import { createBirds } from './birds.js?v=109';
+import { makeMeadows, makeUnder } from './meadow.js?v=109';
+import { makeHurricane } from './lantern.js?v=109';
+import { createPlaytest } from './playtest.js?v=109';
+import { makeFloats } from './flora.js?v=109';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -76,8 +76,8 @@ const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({canvas, powerPreference:'high-performance'});
 let dpr = Math.min(devicePixelRatio || 1, 1.5);
 // adaptive quality (Dec 21, Shawon: "too laggy"): the game watches its own frame rate and steps down until it runs smoothly; the level is remembered for the next visit
-const QLEV = [{ dpr: 1.5, refl: 0.6, shadow: 2048, rays: true, bloom: true, cull: 100 }, { dpr: 1.25, refl: 0.45, shadow: 2048, rays: true, bloom: true, cull: 60 },
-  { dpr: 1.0, refl: 0.38, shadow: 1024, rays: false, bloom: true, cull: 35 }, { dpr: 0.8, refl: 0.3, shadow: 1024, rays: false, bloom: false, cull: 15 }];
+const QLEV = [{ dpr: 1.5, refl: 0.6, shadow: 2048, rays: true, bloom: true, cull: 100, view: 380 }, { dpr: 1.25, refl: 0.45, shadow: 2048, rays: true, bloom: true, cull: 60, view: 320 },
+  { dpr: 1.0, refl: 0.38, shadow: 1024, rays: false, bloom: true, cull: 35, view: 270 }, { dpr: 0.8, refl: 0.3, shadow: 1024, rays: false, bloom: false, cull: 15, view: 220 }];
 let qLev = (() => { try { return Math.min(3, +localStorage.getItem('majhi-q') || 0); } catch (e) { return 0; } })(), QUAL = QLEV[qLev];
 dpr = Math.min(devicePixelRatio || 1, QUAL.dpr);
 renderer.setPixelRatio(dpr);
@@ -249,7 +249,7 @@ const texGolpata = canvasTex(256, g => {
   g.strokeStyle = '#7d8a3e'; g.lineWidth = 4; g.beginPath(); g.moveTo(128, 256); g.lineTo(128, 0); g.stroke();
   for (let y = 250; y > 6; y -= 6) {
     const t = 1 - y / 256, w = 118 * Math.sin(Math.min(1, t * 1.1) * Math.PI * 0.85 + 0.2) * (0.85 + rng() * 0.15);
-    for (const sd of [-1, 1]) { g.strokeStyle = t > 0.86 && rng() < 0.6 ? `hsl(${48 + rng() * 14},${40 + rng() * 15}%,${34 + rng() * 10}%)` : `hsl(${86 + rng() * 16},${34 + rng() * 14}%,${17 + rng() * 15}%)`; g.lineWidth = 3.6; /* yellowing tips, dark glossy leaflets with sky between them */ g.beginPath(); g.moveTo(128, y); g.quadraticCurveTo(128 + sd * w * 0.5, y - w * 0.3, 128 + sd * w, y - w * 0.55); g.stroke(); }
+    for (const sd of [-1, 1]) { g.strokeStyle = t > 0.9 && rng() < 0.35 ? `hsl(${58 + rng() * 14},${34 + rng() * 12}%,${28 + rng() * 8}%)` : `hsl(${86 + rng() * 16},${34 + rng() * 14}%,${17 + rng() * 15}%)`; g.lineWidth = 3.6; /* yellowing tips, dark glossy leaflets with sky between them */ g.beginPath(); g.moveTo(128, y); g.quadraticCurveTo(128 + sd * w * 0.5, y - w * 0.3, 128 + sd * w, y - w * 0.55); g.stroke(); }
   }
 });
 function foliageMat(map, sway, trans, vol = false) {
@@ -426,18 +426,18 @@ const rootCluster = () => {
     for (let j = 0; j <= 7; j++) { const q = base0.getPointAt(j / 7); if (j > 0 && j < 7) q.add(new THREE.Vector3((rng() - 0.5) * 0.12, (rng() - 0.5) * 0.08, (rng() - 0.5) * 0.12).multiplyScalar(reach)); kp.push(q); }
     const curve = new THREE.CatmullRomCurve3(kp, false, 'centripetal');
     const r0 = (aerial ? 0.04 : 0.065 + rng() * 0.04);
-    parts.push(paint(taperTube(curve, 16, r0, r0 * 0.5, 6, 0.18), rng() < 0.5 ? '#9a7962' : '#8a6e5b', '#c9c5b5'));
+    parts.push(paint(taperTube(curve, 10, r0, r0 * 0.5, 5, 0.18), rng() < 0.5 ? '#9a7962' : '#8a6e5b', '#c9c5b5'));
     if (!aerial && rng() < 0.55) { // secondary root forking down from the elbow
       const q = curve.getPointAt(0.55 + rng() * 0.15), l2 = 0.4 + rng() * 0.6, sd = rng() < 0.5 ? -1 : 1;
       const c2 = new THREE.CatmullRomCurve3([q, new THREE.Vector3(q.x + (dx * 0.25 + sx * 0.2 * sd) * l2, q.y * 0.5, q.z + (dz * 0.25 + sz * 0.2 * sd) * l2), new THREE.Vector3(q.x + (dx * 0.5 + sx * 0.4 * sd) * l2, -0.35, q.z + (dz * 0.5 + sz * 0.4 * sd) * l2)], false, 'centripetal');
-      parts.push(paint(taperTube(c2, 8, r0 * 0.6, r0 * 0.35, 6, 0.15), '#8f7360', '#c9c5b5'));
+      parts.push(paint(taperTube(c2, 5, r0 * 0.6, r0 * 0.35, 4, 0.15), '#8f7360', '#c9c5b5'));
     }
   }
   return mergeGeometries(parts);
 };
 const RV = 6, rootMat = stain(new THREE.MeshStandardMaterial({vertexColors:true, map:barkTex, bumpMap:barkTex, bumpScale:2.2, roughness:0.85, metalness:0}), 1);
 const rootMeshes = [];
-for (let v = 0; v < RV; v++) { const m = new THREE.InstancedMesh(rootCluster(), rootMat, Math.ceil(garjan.length / RV) + 1); m.count = 0; rootMeshes.push(m); }
+for (let v = 0; v < RV; v++) { const m = new THREE.InstancedMesh(rootCluster(), rootMat, Math.ceil(garjan.length / RV) + 1); m.count = 0; m.userData.range = 230; rootMeshes.push(m); } // Dec 21 diagnosis: stilt roots were 4.3M triangles in view at noon (5K each, drawn to 400 m): lighter tubes, and none past 230 m
 garjan.forEach((p, i) => {
   const yb = Math.max(p.y, -0.95), h = 3 + rng() * 3, s0 = 0.8 + rng() * 0.45, m = rootMeshes[i % RV];
   dummy.position.set(p.x, yb, p.z); dummy.rotation.set((rng() - 0.5) * 0.08, rng() * 6.28, (rng() - 0.5) * 0.08); dummy.scale.set(s0 * (0.9 + rng() * 0.25), s0, s0 * (0.9 + rng() * 0.25)); dummy.updateMatrix(); m.setMatrixAt(m.count++, dummy.matrix);
@@ -742,7 +742,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=108').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=109').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -948,8 +948,8 @@ function applyTime(name, tObj) {
   const t = tObj || TIMES[name];
   skyU.top.value.set(t.top); skyU.moon.value = t.moon ? 1 : 0; skyU.hor.value.set(t.hor); skyU.fogC.value.set(t.fog); U.sunC.value.set(t.sunC);
   sunDir.set(...t.sun).normalize();
-  scene.fog.color.set(t.fog); scene.fog.near = t.fn; scene.fog.far = t.ff;
-  WU.specK.value = 1 - 0.75 * (t.moon || 0); WU.fogN.value = t.fn; WU.fogF.value = t.ff; WU.fogC.value.set(t.fog); WU.sunC.value.set(t.sunC); WU.sunDir.value.copy(sunDir); WU.hemiS.value.set(t.hemiS);
+  scene.fog.color.set(t.fog); scene.fog.near = t.fn; scene.fog.far = Math.min(t.ff, QUAL.view || 1e9); // lower quality levels see a little less far through the haze
+  WU.specK.value = 1 - 0.75 * (t.moon || 0); WU.fogN.value = t.fn; WU.fogF.value = Math.min(t.ff, QUAL.view || 1e9); WU.fogC.value.set(t.fog); WU.sunC.value.set(t.sunC); WU.sunDir.value.copy(sunDir); WU.hemiS.value.set(t.hemiS);
   sun.color.set(t.sunC); sun.intensity = t.sunI;
   { const lv = {fog:0.35, noon:0, dusk:2.2, rain:1.2, night:1.6}[name] ?? 1; boat.userData.lamp.intensity = lv; boat.userData.lampGlass.emissiveIntensity = {fog:0.35, noon:0.15, dusk:1.3, rain:1.0, night:1.5}[name] ?? 1; boat.userData.lampBase = [lv, boat.userData.lampGlass.emissiveIntensity]; }
   hemi.color.set(t.hemiS); hemi.groundColor.set(t.hemiG); hemi.intensity = hemi.userData.base = t.hemiI;
@@ -983,7 +983,8 @@ addEventListener('resize', () => { resize(); wake.material.uniforms.uPx.value = 
 function setQuality(l) { qLev = Math.max(0, Math.min(QLEV.length - 1, l)); QUAL = QLEV[qLev]; try { localStorage.setItem('majhi-q', String(qLev)); } catch (e) {}
   dpr = Math.min(devicePixelRatio || 1, QUAL.dpr); renderer.setPixelRatio(dpr); resize(); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360);
   if (sun.shadow.mapSize.x !== QUAL.shadow) { sun.shadow.mapSize.set(QUAL.shadow, QUAL.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
-  rays.enabled = QUAL.rays; bloomPass.enabled = QUAL.bloom; }
+  rays.enabled = QUAL.rays; bloomPass.enabled = QUAL.bloom;
+  try { const ff = Math.min(TIMES[state.time].ff, QUAL.view || 1e9); if (scene.fog.far > ff || Math.abs(scene.fog.far - Math.min(TIMES[state.time].ff, 1e9)) < 1 || scene.fog.far < ff) { scene.fog.far = ff; WU.fogF.value = ff; } } catch (e) {} }
 window.majhiQuality = l => l === undefined ? qLev : setQuality(l);
 let shF = 0, qAcc = 0, qN = 0, qWait = 8; // seconds of play to ignore (shader warm-up), then 3 s windows
 function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) return; if ((qWait -= raw) > 0) return; qAcc += raw; qN++;
