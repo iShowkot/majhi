@@ -187,6 +187,7 @@ body.dev #obj{top:136px}
 #hud .spd{display:flex;align-items:baseline;justify-content:flex-end;gap:6px;filter:url(#chalk)}
 #hud .spd b{font:700 46px/0.9 var(--hud-f);font-variant-numeric:tabular-nums;color:var(--chalk)}
 #hud .spd small{font:700 13px/1 var(--hud-f);letter-spacing:.18em;opacity:.8}
+body:not(.dev) #hud .row.x,body:not(.dev) #hud .cur{display:none}/* Shawon, Dec 21: rhythm bar, current bar and the Flood readout are test info, not for players */
 #hud .row{display:grid;grid-template-columns:20px 1fr;align-items:center;gap:8px}
 #hud .row svg{position:static;inset:auto;width:20px;height:16px;overflow:visible;filter:url(#chalk)}#hud .row svg path{fill:none;stroke:var(--chalk);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .bar{position:relative;height:14px;filter:url(#rough)}
@@ -328,6 +329,6 @@ body.poster #miniRing,body.cine #miniRing{opacity:0}
   </div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="src/main.js?v=106"></script>
+<script type="module" src="src/main.js?v=107"></script>
 </body>
 </html>

@@ -9,8 +9,8 @@ export function createHud(TUNE) {
   const bar = (cls, id) => `<div class="bar ${cls}"><i class="t"></i><i class="f" id="${id}"></i><i class="mk" id="${id}M"></i></div>`;
   el.innerHTML = `<div class="warn" id="hWarn"></div><div class="spd"><b id="hSpd">0.0</b><small>KM/H</small></div>
     <div class="row" title="Speed">${oar}${bar('or', 'bSpd')}</div>
-    <div class="row" title="Stroke rhythm">${beat}${bar('gr thin', 'bRhy')}</div>
-    <div class="row" title="Tidal current">${wave}${bar('bl thin', 'bCur')}</div>
+    <div class="row x" title="Stroke rhythm">${beat}${bar('gr thin', 'bRhy')}</div>
+    <div class="row x" title="Tidal current">${wave}${bar('bl thin', 'bCur')}</div>
     <div class="cur"><span id="hArrow" class="arrow">↑</span><span id="hCur">Slack water</span></div>`;
   const $ = id => document.getElementById(id);
   const spd = $('hSpd'), cur = $('hCur'), arrow = $('hArrow'), warn = $('hWarn');
