@@ -9,8 +9,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=112';
-import { createTouch, touchText } from './touch.js?v=112';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=113';
+import { createTouch, touchText } from './touch.js?v=113';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -18,20 +18,20 @@ const tt = s => TOUCH ? touchText(s) : s;
 const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return localStorage.getItem('majhi-hi') === '1'; } catch (e) { return false; } })()); window.majhiHI = HI;
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=112';
+import { loadMap } from './worldmap.js?v=113';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=112';
-import { buildNouka } from './nouka.js?v=112';
-import { createScore } from './score.js?v=112';
-import { createMission } from './mission.js?v=112';
-import { createBirds } from './birds.js?v=112';
-import { makeMeadows, makeUnder } from './meadow.js?v=112';
-import { makeHurricane } from './lantern.js?v=112';
-import { createPlaytest } from './playtest.js?v=112';
-import { makeFloats } from './flora.js?v=112';
-import { makeHifi, loadHifiModels } from './hifi.js?v=112';
+import { createHud } from './hud.js?v=113';
+import { buildNouka } from './nouka.js?v=113';
+import { createScore } from './score.js?v=113';
+import { createMission } from './mission.js?v=113';
+import { createBirds } from './birds.js?v=113';
+import { makeMeadows, makeUnder } from './meadow.js?v=113';
+import { makeHurricane } from './lantern.js?v=113';
+import { createPlaytest } from './playtest.js?v=113';
+import { makeFloats } from './flora.js?v=113';
+import { makeHifi, loadHifiModels } from './hifi.js?v=113';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -630,7 +630,7 @@ scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = fal
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=112' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=113' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -803,7 +803,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=112').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=113').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -1504,6 +1504,9 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   warmPre(); composer.render(dt); pfm('render'); warmPost(); PT && PT.afterDraw(); pfm('after');
 }
 
+// named places on the map (map coordinates). Dec 22 (Shawon): show the bazar and the ghats.
+const MAP_PLACES = [{ n: 'Modhu Bazar', k: 'bazar', x: 395, z: 119, big: 1 }, { n: 'Home jetty', k: 'ghat', x: -227, z: 305, big: 1 }, { n: 'Bawali ghat', k: 'ghat', x: 330, z: 126, nl: 1 },
+  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -540, z: 420 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }];
 // minimap: a round, painterly chart centred on the boat (north up). Click or Enter shows the whole area.
 function setupMini() {
   const cv = document.getElementById('mini'); if (!cv) return; let S = 600; cv.width = cv.height = S;
@@ -1530,6 +1533,20 @@ function setupMini() {
     c.fillStyle = '#28381f'; c.fillRect(0, 0, S, S);
     c.imageSmoothingEnabled = true; c.drawImage(base, (cx - span / 2 + H), (cz - span / 2 + H), span, span, 0, 0, S, S);
     if (!wide) { const vg = c.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S / 2); vg.addColorStop(0, 'rgba(18,14,10,0)'); vg.addColorStop(1, 'rgba(18,14,10,.45)'); c.fillStyle = vg; c.fillRect(0, 0, S, S); }
+    { /* Dec 22 (Shawon): the map follows the time of day. Night is dark blue with lit ghats, dusk and dawn warm, rain grey. */
+      const tm = state.time, dk = mission && mission.dawn || 0, tint = { night: '#6a7aae', dusk: '#e6b48c', dawn: '#c9bfd6', rain: '#a9b2b6', fog: '#dcdcd4' }[tm];
+      if (tint) { c.globalCompositeOperation = 'multiply'; c.globalAlpha = tm === 'night' ? 1 - 0.7 * dk : 1; c.fillStyle = tint; c.fillRect(0, 0, S, S); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
+      const night = tm === 'night' && dk < 0.6, sz = wide ? 1.35 : 1.1;
+      for (const pl of MAP_PLACES) { const [u, v] = P(pl.x, pl.z); if (u < -30 || v < -30 || u > S + 30 || v > S + 30) continue;
+        if (night) { const gl = c.createRadialGradient(u, v, 0, u, v, 34 * sz); gl.addColorStop(0, 'rgba(255,196,110,.55)'); gl.addColorStop(1, 'rgba(255,196,110,0)'); c.fillStyle = gl; c.beginPath(); c.arc(u, v, 34 * sz, 0, 6.2832); c.fill(); }
+        c.save(); c.translate(u, v); c.scale(sz, sz); c.fillStyle = 'rgba(14,10,7,.78)'; c.beginPath(); c.arc(0, 0, 14, 0, 6.2832); c.fill();
+        c.strokeStyle = '#f3ece0'; c.fillStyle = pl.k === 'bazar' ? '#f2c14e' : pl.k === 'thaan' ? '#f7d98a' : '#c9a777'; c.lineWidth = 2; c.lineJoin = 'round';
+        if (pl.k === 'bazar') { c.beginPath(); c.moveTo(-9, -1); c.lineTo(0, -8); c.lineTo(9, -1); c.closePath(); c.fill(); c.stroke(); c.fillRect(-6, -1, 12, 8); c.strokeRect(-6, -1, 12, 8); c.fillStyle = '#1b1611'; c.fillRect(-2, 2, 4, 5); }
+        else if (pl.k === 'thaan') { c.beginPath(); c.moveTo(-7, 7); c.lineTo(-7, -1); c.lineTo(0, -9); c.lineTo(7, -1); c.lineTo(7, 7); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#e2643a'; c.beginPath(); c.arc(0, 2, 2.4, 0, 6.2832); c.fill(); }
+        else if (pl.k === 'camp') { c.beginPath(); c.moveTo(-9, 7); c.lineTo(0, -8); c.lineTo(9, 7); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(0, -8); c.lineTo(0, 7); c.stroke(); }
+        else { /* ghat: plank jetty running into the water */ c.fillRect(-3, -9, 6, 15); c.strokeRect(-3, -9, 6, 15); c.beginPath(); c.moveTo(-3, -4); c.lineTo(3, -4); c.moveTo(-3, 1); c.lineTo(3, 1); c.moveTo(-7, 8); c.lineTo(7, 8); c.stroke(); }
+        c.restore();
+        if (!(wide && pl.nl)) { c.font = `600 ${wide ? 24 : 22}px Barlow Condensed, sans-serif`; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = 'rgba(14,10,7,.85)'; c.fillStyle = '#f3ece0'; c.strokeText(pl.n, u, v + 22 * sz + 14); c.fillText(pl.n, u, v + 22 * sz + 14); } } }
     if (wide) { const [x0, z0] = P(OX - TW, OZ - TH); c.strokeStyle = 'rgba(246,239,226,.35)'; c.lineWidth = 3; c.setLineDash([]); c.strokeRect(x0, z0, TW * 2 * sc, TH * 2 * sc); }
     if (trail.length > 1) { c.strokeStyle = 'rgba(255,236,200,.55)'; c.lineWidth = wide ? 3 : 4; c.setLineDash([2, 10]); c.lineCap = 'round'; c.beginPath(); trail.forEach(([x, z], i) => { const [u, v] = P(x, z); i ? c.lineTo(u, v) : c.moveTo(u, v); }); const [u, v] = P(bx, bz); c.lineTo(u, v); c.stroke(); c.setLineDash([]); }
     const tg = mission && mission.target(); if (tg) { let [u, v] = P(tg[0], tg[1]); const dx = u - S / 2, dy = v - S / 2, dd = Math.hypot(dx, dy), R = S / 2 - 34; const off = !wide && dd > R; if (off) { u = S / 2 + dx / dd * R; v = S / 2 + dy / dd * R; }
@@ -1540,15 +1557,17 @@ function setupMini() {
       let near = null, nd = 1e9; for (const Sh of SHOPS) { const d = Math.hypot(Sh.tip.x - B.x, Sh.tip.z - B.z); if (d < nd) { nd = d; near = Sh; } }
       const need = eng.left <= 0 && eng.t <= 0, bl = 0.5 + 0.5 * Math.sin(performance.now() / 200);
       for (const Sh of SHOPS) { let [u, v] = P(Sh.tip.x + OX, Sh.tip.z + OZ); const dx = u - S / 2, dy = v - S / 2, dd = Math.hypot(dx, dy), R = S / 2 - 44, off = !wide && dd > R; if (off) { u = S / 2 + dx / dd * R; v = S / 2 + dy / dd * R; }
-        const k = (wide ? 1.9 : 1.7) * (off ? 0.8 : 1), hot = need && Sh === near;
+        const k = (wide ? 1.6 : 1.05) * (off ? 0.85 : 1), hot = need && Sh === near;
         if (hot) { c.fillStyle = `rgba(226,100,58,${0.2 + 0.35 * bl})`; c.beginPath(); c.arc(u, v, 26 + 12 * bl, 0, 6.2832); c.fill(); }
         c.save(); c.translate(u, v); c.scale(k, k); c.globalAlpha = off && !hot ? 0.8 : 1;
-        c.fillStyle = 'rgba(14,10,7,.75)'; c.beginPath(); c.arc(0, 0, 19, 0, 6.2832); c.fill();
-        c.fillStyle = '#e2643a'; c.strokeStyle = '#f3ece0'; c.lineWidth = 2.6; c.lineJoin = 'round';
-        c.beginPath(); c.moveTo(-8, -6); c.lineTo(3, -11); c.lineTo(9, -11); c.lineTo(9, 12); c.lineTo(-8, 12); c.closePath(); c.fill(); c.stroke(); /* can body with a sloped shoulder */
-        c.beginPath(); c.moveTo(-8, -6); c.lineTo(-11, -12); c.lineTo(-7, -14); c.lineTo(-4, -8); c.stroke(); /* spout */
-        c.beginPath(); c.moveTo(-3, 0); c.lineTo(5, 9); c.moveTo(5, 0); c.lineTo(-3, 9); c.lineWidth = 1.6; c.stroke(); /* the X press on its side */
-        if (off) { const a = Math.atan2(dy, dx); c.rotate(a); c.fillStyle = '#f3ece0'; c.beginPath(); c.moveTo(27, 0); c.lineTo(19, -6); c.lineTo(19, 6); c.closePath(); c.fill(); }
+        c.fillStyle = 'rgba(14,10,7,.78)'; c.beginPath(); c.arc(0, 0, 17, 0, 6.2832); c.fill(); c.lineJoin = 'round';
+        /* a proper jerrycan: rounded red body, handle cut-outs on top, side spout, pressed X, a highlight edge */
+        c.fillStyle = '#c8452f'; c.strokeStyle = '#f3ece0'; c.lineWidth = 1.8; c.beginPath(); c.roundRect(-8, -8, 16, 18, 2.5); c.fill(); c.stroke();
+        c.fillStyle = '#e0634a'; c.fillRect(-6.5, -6.5, 3, 15);
+        c.fillStyle = 'rgba(14,10,7,.9)'; c.fillRect(-2, -6, 3, 2.6); c.fillRect(2.5, -6, 3, 2.6);
+        c.fillStyle = '#d9b06a'; c.beginPath(); c.moveTo(-8, -6); c.lineTo(-12, -11); c.lineTo(-9.5, -13); c.lineTo(-5.5, -8); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(243,236,224,.7)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-3, 0); c.lineTo(5, 8); c.moveTo(5, 0); c.lineTo(-3, 8); c.stroke();
+        if (off) { const a = Math.atan2(dy, dx); c.rotate(a); c.fillStyle = '#f3ece0'; c.beginPath(); c.moveTo(25, 0); c.lineTo(18, -5); c.lineTo(18, 5); c.closePath(); c.fill(); }
         c.restore(); c.globalAlpha = 1; } }
     { // the boat itself, drawn as a little nouka (it blinks while the majhi is walking to it)
       const [u, v] = P(B.x + OX, B.z + OZ), hx = -Math.sin(B.psi), hz = -Math.cos(B.psi), L = wide ? 30 : 30, Wd = L * 0.32, bl = ft ? 0.5 + 0.5 * Math.sin(performance.now() / 160) : 1;
