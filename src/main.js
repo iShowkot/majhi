@@ -9,25 +9,29 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=110';
-import { createTouch, touchText } from './touch.js?v=110';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=111';
+import { createTouch, touchText } from './touch.js?v=111';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
+/* High graphics level (Shawon, Dec 21: closer to console quality on strong devices). Off unless asked for: ?hi in the address or localStorage majhi-hi = 1. It never changes the shared rng, so the world is the same at every level. */
+const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return localStorage.getItem('majhi-hi') === '1'; } catch (e) { return false; } })()); window.majhiHI = HI;
+const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=110';
+import { loadMap } from './worldmap.js?v=111';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=110';
-import { buildNouka } from './nouka.js?v=110';
-import { createScore } from './score.js?v=110';
-import { createMission } from './mission.js?v=110';
-import { createBirds } from './birds.js?v=110';
-import { makeMeadows, makeUnder } from './meadow.js?v=110';
-import { makeHurricane } from './lantern.js?v=110';
-import { createPlaytest } from './playtest.js?v=110';
-import { makeFloats } from './flora.js?v=110';
+import { createHud } from './hud.js?v=111';
+import { buildNouka } from './nouka.js?v=111';
+import { createScore } from './score.js?v=111';
+import { createMission } from './mission.js?v=111';
+import { createBirds } from './birds.js?v=111';
+import { makeMeadows, makeUnder } from './meadow.js?v=111';
+import { makeHurricane } from './lantern.js?v=111';
+import { createPlaytest } from './playtest.js?v=111';
+import { makeFloats } from './flora.js?v=111';
+import { makeHifi, loadHifiModels } from './hifi.js?v=111';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -95,7 +99,7 @@ const U = {time:{value:0}, sunView:{value:new THREE.Vector3()}, sunC:{value:new 
 const sunDir = new THREE.Vector3();
 const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
 const sun = new THREE.DirectionalLight(0xffffff, 2);
-sun.castShadow = true; sun.shadow.mapSize.set(QUAL.shadow, QUAL.shadow);
+sun.castShadow = true; sun.shadow.mapSize.set(HI ? 4096 : QUAL.shadow, HI ? 4096 : QUAL.shadow);
 Object.assign(sun.shadow.camera, {left:-55, right:55, top:55, bottom:-55, near:1, far:260});
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06;
 scene.add(hemi, sun, sun.target);
@@ -212,7 +216,29 @@ const WU = water.material.uniforms;
 // ---------- vegetation: Sundarbans mangrove ----------
 const dummy = new THREE.Object3D(), tc = new THREE.Color();
 // leaf clusters: lumpy silhouettes from sub-centres, grey twigs behind, optional red old leaves / silver undersides
-const leafCluster = (count, len, wid, hue, sat, lit, o = {}) => canvasTex(256, g => {
+const leafCluster = (count, len, wid, hue, sat, lit, o = {}) => { const base = leafClusterLo(count, len, wid, hue, sat, lit, o); if (!HI) return base; base.dispose(); return leafClusterHi(count, len, wid, hue, sat, lit, o); };
+// High level: the same species colours on a 1024 px sheet, every leaf a pointed blade with a midrib, a lit and a shaded half, finer twigs and a ragged leafy outline
+const leafClusterHi = (count, len, wid, hue, sat, lit, o = {}) => { const r = rngOf(Math.round(count * 7 + hue * 13 + lit * 31)); const t = canvasTex(1024, g => { g.scale(4, 4);
+  const lumps = (o.lumps || 4) + 3, red = o.red || 0, silver = o.silver || 0, spread = (o.spread || 1) * 1.04;
+  g.lineCap = 'round';
+  const twig = (x, y, a, l, w, d) => { if (d > 6 || l < 3) return; const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l; g.strokeStyle = d < 2 ? (o.twig || '#7d766b') : '#6f6a5e'; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + x2) / 2 + (r() - 0.5) * l * 0.25, (y + y2) / 2, x2, y2); g.stroke(); twig(x2, y2, a - 0.4 - r() * 0.35, l * (0.62 + r() * 0.14), w * 0.66, d + 1); twig(x2, y2, a + 0.4 + r() * 0.35, l * (0.62 + r() * 0.14), w * 0.66, d + 1); if (r() < 0.4) twig(x2, y2, a + (r() - 0.5) * 0.3, l * 0.7, w * 0.6, d + 1); };
+  twig(128, 256, -Math.PI / 2 + (r() - 0.5) * 0.3, 60, 5, 0);
+  const C = []; for (let k = 0; k < lumps; k++) { const a = r() * 6.28, rr = (0.2 + r() * 0.55) * 74 * spread; C.push([128 + Math.cos(a) * rr, 118 + Math.sin(a) * rr * 0.82, (26 + r() * 28) * spread]); }
+  const n = Math.round(count * 3.1), L = [];
+  for (let i = 0; i < n; i++) { const c = C[i % lumps], a = r() * 6.28, rr = Math.pow(r(), 0.62) * c[2], x = c[0] + Math.cos(a) * rr, y = c[1] + Math.sin(a) * rr * 0.85; if (x < 6 || x > 250 || y < 6 || y > 250) continue; L.push([x, y, c, r() ]); }
+  L.sort((a, b) => a[3] - b[3]);
+  for (let i = 0; i < L.length; i++) { const [x, y, c] = L[i], depth = i / L.length; /* the first leaves drawn are the back of the cluster: darker */
+    g.save(); g.translate(x, y); g.rotate(Math.atan2(y - c[1], x - c[0]) + (r() - 0.5) * 2.2);
+    const ln = len * 0.8 * (0.7 + r() * 0.6), wd = wid * 0.74 * (0.7 + r() * 0.6), q = r();
+    const l = lit - 9 + depth * 16 + r() * 8 - (y - c[1]) * 0.1; let h = hue + (r() - 0.5) * 16, sa = sat + r() * 10, li = l;
+    if (q < red) { h = 14 + r() * 24; sa = 46 + r() * 14; li = 30 + r() * 10; } else if (q < red + silver) { h = 84 + r() * 22; sa = 7 + r() * 8; li = l + 17; }
+    const blade = () => { g.beginPath(); g.moveTo(-ln, 0); g.quadraticCurveTo(-ln * 0.2, -wd * 1.25, ln, 0); g.quadraticCurveTo(-ln * 0.2, wd * 1.25, -ln, 0); };
+    blade(); g.fillStyle = `hsl(${h},${sa}%,${li}%)`; g.fill();
+    g.save(); blade(); g.clip(); g.fillStyle = `hsla(${h + 6},${sa}%,${li + 9}%,.85)`; g.fillRect(-ln, -wd * 1.3, ln * 2, wd * 1.3); if (o.gloss) { g.fillStyle = `rgba(255,255,235,${o.gloss * 1.6})`; g.beginPath(); g.ellipse(-ln * 0.15, -wd * 0.45, ln * 0.55, wd * 0.22, 0, 0, 6.28); g.fill(); } g.restore();
+    g.strokeStyle = `hsla(${h + 10},${Math.max(8, sa - 8)}%,${li + 18}%,.7)`; g.lineWidth = 0.35; g.beginPath(); g.moveTo(-ln * 0.95, 0); g.lineTo(ln * 0.9, 0); g.stroke();
+    g.restore(); }
+}); t.anisotropy = 8; return t; };
+const leafClusterLo = (count, len, wid, hue, sat, lit, o = {}) => canvasTex(256, g => {
   const lumps = o.lumps || 4, red = o.red || 0, silver = o.silver || 0, spread = o.spread || 1;
   g.strokeStyle = o.twig || '#8a8378'; g.lineCap = 'round';
   const twig = (x, y, a, l, w, d) => { if (d > 4 || l < 6) return; const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke(); twig(x2, y2, a - 0.45 - rng() * 0.3, l * 0.68, w * 0.65, d + 1); twig(x2, y2, a + 0.45 + rng() * 0.3, l * 0.68, w * 0.65, d + 1); };
@@ -257,7 +283,7 @@ const texGolpata = canvasTex(256, g => {
   }
 });
 function foliageMat(map, sway, trans, vol = false) {
-  const m = new THREE.MeshLambertMaterial({map, alphaTest:0.5, side:THREE.DoubleSide}); if (vol) m.defines = { VOL: '' };
+  const m = new THREE.MeshLambertMaterial({map, alphaTest:HI ? 0.38 : 0.5, side:THREE.DoubleSide}); if (HI) m.alphaToCoverage = true; if (vol) m.defines = { VOL: '' };
   m.onBeforeCompile = sh => {
     sh.uniforms.uTime = U.time; sh.uniforms.uSunV = U.sunView; sh.uniforms.uSunC = U.sunC;
     sh.vertexShader = 'uniform float uTime;\n#ifdef VOL\nattribute vec4 aN; varying float vIn;\n#endif\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -574,6 +600,10 @@ function buyFuel() { if (!shopNear) return; if (eng.left >= CAN_MAX) { footMsg('
   WALLET.t = WALLET.t - FUEL_P; eng.left++; engBtn && engBtn(); Sound.coin && Sound.coin(1.2); footMsg('Bought a can of oil · ৳ ' + WALLET.t + ' left', 3); shopHintT = 3.2; if (shopNear.real) shopNear.real.play('talk'); setTimeout(() => shopNear && shopNear.real && shopNear.real.play('idle'), 2500); }
 window._buyFuel = buyFuel;
 scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = false; return chunkify(m); }));
+if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
+    trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
+  const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=111' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd);
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -746,7 +776,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=110').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=111').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -986,7 +1016,7 @@ function resize() {
 addEventListener('resize', () => { resize(); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360); });
 function setQuality(l) { qLev = Math.max(0, Math.min(QLEV.length - 1, l)); QUAL = QLEV[qLev]; try { localStorage.setItem('majhi-q', String(qLev)); } catch (e) {}
   dpr = Math.min(devicePixelRatio || 1, QUAL.dpr); renderer.setPixelRatio(dpr); resize(); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360);
-  if (sun.shadow.mapSize.x !== QUAL.shadow) { sun.shadow.mapSize.set(QUAL.shadow, QUAL.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  if (!HI && sun.shadow.mapSize.x !== QUAL.shadow) { sun.shadow.mapSize.set(QUAL.shadow, QUAL.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   rays.enabled = QUAL.rays; bloomPass.enabled = QUAL.bloom;
   try { const ff = Math.min(TIMES[state.time].ff, QUAL.view || 1e9); if (scene.fog.far > ff || Math.abs(scene.fog.far - Math.min(TIMES[state.time].ff, 1e9)) < 1 || scene.fog.far < ff) { scene.fog.far = ff; WU.fogF.value = ff; } } catch (e) {} }
 window.majhiQuality = l => l === undefined ? qLev : setQuality(l);
@@ -1107,7 +1137,7 @@ window.majhiQuest = startQuest;
 document.querySelectorAll('#menu [data-q]').forEach(b => b.addEventListener('click', () => { setPaused(false); startQuest(b.dataset.q); }));
 document.getElementById('nextM').addEventListener('click', () => { const k = +(document.getElementById('nextM').dataset.k || 0); startQuest(MISSIONS[k]); });
 window.majhiWave = () => { const ud = boat.userData; if (!ud.waveA || ud.waveT > 0.8) return; ud.waveA.reset().play(); ud.waveA.setEffectiveWeight(0); ud.waveT = ud.waveDur; };
-window.majhiDebug = { B, OX, OZ, bankD, MAP, mission, chunks, boat, renderer, scene, birdSys }; if (TILE) { B.vx = TILE.vx || 0; B.vz = TILE.vz || 0; }
+window.majhiDebug = { B, OX, OZ, bankD, MAP, mission, chunks, boat, renderer, scene, birdSys, TIE, FOOT0, groundY, camera, sun, hemi }; if (TILE) { B.vx = TILE.vx || 0; B.vz = TILE.vz || 0; }
 const strokeS = createStroke(), hud = createHud(TUNE);
 // tidal current from the real map: flood runs inland (up the distance-to-sea field), ebb runs out to sea.
 // Strongest mid-channel and mid-tide, slack at high and low water. Shallows come from the real bed depth.
@@ -1426,6 +1456,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   // sun, shadows
   { const fp = foot ? foot.g.position : boat.position; sun.position.copy(fp).addScaledVector(sunDir, 120); sun.target.position.copy(fp); } sun.target.updateMatrixWorld();
   camera.updateMatrixWorld(); U.sunView.value.copy(sunDir).transformDirection(camera.matrixWorldInverse);
+  if (window._cam) { camera.position.fromArray(window._cam.p); camera.lookAt(window._cam.a[0], window._cam.a[1], window._cam.a[2]); if (window._cam.fov) { camera.fov = window._cam.fov; camera.updateProjectionMatrix(); } } /* fixed camera for comparison screenshots */
   pfm('camera'); if (noDraw) return;
   // occlusion pass for light shafts
   { const sd = Math.min(900, camera.far * 0.85); sunDisc.position.copy(camera.position).addScaledVector(sunDir, sd); sunDisc.scale.setScalar(sd / 900); }
@@ -1478,6 +1509,20 @@ function setupMini() {
       const bl = 0.5 + 0.5 * Math.sin(performance.now() / 160); // Dec 21 (Shawon): the next stop blinks
       c.fillStyle = `rgba(255,190,80,${0.15 + 0.35 * bl})`; c.beginPath(); c.arc(u, v, 22 + 14 * bl, 0, 6.2832); c.fill(); c.globalAlpha = 0.55 + 0.45 * bl; c.fillStyle = '#ffc35a'; c.strokeStyle = '#1b1611'; c.lineWidth = 4; c.beginPath(); c.arc(u, v, 13, 0, 6.2832); c.stroke(); c.fill();
       if (off) { const a = Math.atan2(dy, dx); c.beginPath(); c.moveTo(u + Math.cos(a) * 30, v + Math.sin(a) * 30); c.lineTo(u + Math.cos(a + 2.5) * 16, v + Math.sin(a + 2.5) * 16); c.lineTo(u + Math.cos(a - 2.5) * 16, v + Math.sin(a - 2.5) * 16); c.closePath(); c.fill(); } c.globalAlpha = 1; }
+    { // Dec 22 (Shawon): oil shops on the map. A red jerrycan at each tel-dokan ghat; in the close view a shop off the map sits on the rim, pointing the way. The nearest one pulses when the cans are empty.
+      let near = null, nd = 1e9; for (const Sh of SHOPS) { const d = Math.hypot(Sh.tip.x - B.x, Sh.tip.z - B.z); if (d < nd) { nd = d; near = Sh; } }
+      const need = eng.left <= 0 && eng.t <= 0, bl = 0.5 + 0.5 * Math.sin(performance.now() / 200);
+      for (const Sh of SHOPS) { let [u, v] = P(Sh.tip.x + OX, Sh.tip.z + OZ); const dx = u - S / 2, dy = v - S / 2, dd = Math.hypot(dx, dy), R = S / 2 - 44, off = dd > R; if (off) { u = S / 2 + dx / dd * R; v = S / 2 + dy / dd * R; }
+        const k = (wide ? 1.3 : 1.7) * (off ? 0.8 : 1), hot = need && Sh === near;
+        if (hot) { c.fillStyle = `rgba(226,100,58,${0.2 + 0.35 * bl})`; c.beginPath(); c.arc(u, v, 26 + 12 * bl, 0, 6.2832); c.fill(); }
+        c.save(); c.translate(u, v); c.scale(k, k); c.globalAlpha = off && !hot ? 0.8 : 1;
+        c.fillStyle = 'rgba(14,10,7,.75)'; c.beginPath(); c.arc(0, 0, 19, 0, 6.2832); c.fill();
+        c.fillStyle = '#e2643a'; c.strokeStyle = '#f3ece0'; c.lineWidth = 2.6; c.lineJoin = 'round';
+        c.beginPath(); c.moveTo(-8, -6); c.lineTo(3, -11); c.lineTo(9, -11); c.lineTo(9, 12); c.lineTo(-8, 12); c.closePath(); c.fill(); c.stroke(); /* can body with a sloped shoulder */
+        c.beginPath(); c.moveTo(-8, -6); c.lineTo(-11, -12); c.lineTo(-7, -14); c.lineTo(-4, -8); c.stroke(); /* spout */
+        c.beginPath(); c.moveTo(-3, 0); c.lineTo(5, 9); c.moveTo(5, 0); c.lineTo(-3, 9); c.lineWidth = 1.6; c.stroke(); /* the X press on its side */
+        if (off) { const a = Math.atan2(dy, dx); c.rotate(a); c.fillStyle = '#f3ece0'; c.beginPath(); c.moveTo(27, 0); c.lineTo(19, -6); c.lineTo(19, 6); c.closePath(); c.fill(); }
+        c.restore(); c.globalAlpha = 1; } }
     { // the boat itself, drawn as a little nouka (it blinks while the majhi is walking to it)
       const [u, v] = P(B.x + OX, B.z + OZ), hx = -Math.sin(B.psi), hz = -Math.cos(B.psi), L = wide ? 20 : 30, Wd = L * 0.32, bl = ft ? 0.5 + 0.5 * Math.sin(performance.now() / 160) : 1;
       if (ft) { c.fillStyle = `rgba(255,236,200,${0.12 + 0.3 * bl})`; c.beginPath(); c.arc(u, v, L * (0.9 + 0.4 * bl), 0, 6.2832); c.fill(); }
