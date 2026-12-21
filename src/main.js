@@ -9,18 +9,18 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=85';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=86';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=85';
+import { loadMap } from './worldmap.js?v=86';
 const MAP = await loadMap('map/');
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=85';
-import { buildNouka } from './nouka.js?v=85';
-import { createScore } from './score.js?v=85';
-import { createMission } from './mission.js?v=85';
-import { createBirds } from './birds.js?v=85';
-import { createPlaytest } from './playtest.js?v=85';
-import { makeFloats } from './flora.js?v=85';
+import { createHud } from './hud.js?v=86';
+import { buildNouka } from './nouka.js?v=86';
+import { createScore } from './score.js?v=86';
+import { createMission } from './mission.js?v=86';
+import { createBirds } from './birds.js?v=86';
+import { createPlaytest } from './playtest.js?v=86';
+import { makeFloats } from './flora.js?v=86';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -258,7 +258,7 @@ const BIN0 = -14, NB = 180, bins = Array.from({length:NB}, () => []);
 // open ground where people live: no trees or roots at Modhu Bazar's ghat (map 395,119) or right at the mawali's jetty (map -271,-215)
 // Dec 20 (Shawon): the game starts on foot in the forest; the majhi's boat is tied at the nearest bank to the start (TIE),
 // and a little clearing is kept there so he can walk down to it
-const TIE = TILE ? null : (() => { for (let r = 2; r < 70; r += 1.5) for (let k = 0; k < 48; k++) { const a = k / 48 * 6.283, x = SX + Math.sin(a) * r, z = SZ + Math.cos(a) * r, d = bankD(x, z); if (d > -2.6 && d < -1.1 && inTile(x, z)) { const [nx, nz] = bankN(x, z); if (hullClear(x, z, Math.atan2(-nz, nx))) return { x, z, nx, nz }; } } return null; })();
+const TIE = TILE ? null : (() => { for (const strict of [true, false]) for (let r = 2; r < 90; r += 1.5) for (let k = 0; k < 48; k++) { const a = k / 48 * 6.283, x = SX + Math.sin(a) * r, z = SZ + Math.cos(a) * r, d = bankD(x, z); if (d > -2.6 && d < -1.1 && inTile(x, z)) { const [nx, nz] = bankN(x, z); if (!strict || hullClear(x, z, Math.atan2(-nz, nx))) return { x, z, nx, nz }; } } return null; })();
 const CLEAR = [[395 - OX, 119 - OZ, 22], [-227 - OX, 305 - OZ, 9], ...(TIE ? [[TIE.x + TIE.nx * 5, TIE.z + TIE.nz * 5, 6.5]] : [])];
 for (let gz = 0; gz < MAP.N; gz++) for (let gx = 0; gx < MAP.N; gx++) {
   const x = gx * MAP.cell - MAP.half + 1 - OX, z = gz * MAP.cell - MAP.half + 1 - OZ;
@@ -662,7 +662,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=85').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=86').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -1014,6 +1014,13 @@ function flow(x, z, tidePhase, t, peak) {
   return { vx: m * gx, vz: m * gz, shallow: sstep(0.95, 0.3, depth), depth, state: Math.abs(ty) < 0.2 ? 'slack' : ty > 0 ? 'flood' : 'ebb', speed: Math.abs(m) };
 }
 const wake = createWake(THREE, scene); hideInOcc.push(wake.points);
+// the water's mirror renders the scene a second time; it was the biggest single cost on Shawon's Mac (18 -> 29 fps without it).
+// Draw only what a reflection needs: tree crowns and trunks near enough to see, not the floating plants, knees, roots, nets, rain, birds or spray
+{ const reflHide = [floatG, kneeM, nets, rainLines, flies, wake.points, ...mists, ...birds, ...rootMeshes, branchM].map(o => o && (o._ck || o)).filter(Boolean), ob = water.onBeforeRender.bind(water); let rf = 0;
+  water.onBeforeRender = (r, sc, cam, ...rest) => { if (qLev >= 2 && (rf++ & 1)) return; // low quality: refresh the mirror every second frame
+    const vis = reflHide.map(o => o.visible); reflHide.forEach(o => o.visible = false); const R2 = Math.pow(qLev >= 2 ? 110 : 170, 2), cx = cam.position.x, cz = cam.position.z, cv = [];
+    for (const c of chunks) if (c.visible) { const dx = c.userData.cx - cx, dz = c.userData.cz - cz; if (dx * dx + dz * dz > R2) { c.visible = false; cv.push(c); } }
+    try { ob(r, sc, cam, ...rest); } finally { reflHide.forEach((o, i) => o.visible = vis[i]); for (const c of cv) c.visible = true; } }; }
 // glowing water at night: a second, additive blue copy of every ripple and splash (like the plankton that lights up in the Sundarbans)
 const glowW = createWake(THREE, scene, 1600); glowW.material.blending = THREE.AdditiveBlending; glowW.material.uniforms.uCol.value.set('#47d4ff'); glowW.material.uniforms.uOp.value = 0; hideInOcc.push(glowW.points);
 { const e0 = wake.emit; wake.emit = (x, y, z, vx, vy, vz, life, s, kind) => { e0(x, y, z, vx, vy, vz, life, s, kind); if (glowW.material.uniforms.uOp.value > 0.05) glowW.emit(x, y, z, vx, vy, vz, life * 1.3, s * 0.8, kind); }; }
@@ -1127,7 +1134,7 @@ function poseMajhi(dt, t, oar) {
 function loop() { const raw = clock.getDelta(); PT && PT.tick(raw); qWatch(raw); if (paused) return; const sub = raw > 0.05 ? Math.min(3, Math.ceil(raw / 0.05)) : 1; stepDt = Math.min(raw, 0.15) / sub; // below 20 fps the world still moves at real speed (it used to slow down)
   const n = FAST * sub; for (let i = 0; i < n; i++) { noDraw = i < n - 1; step(); } }
 // ---------- on foot (Dec 20, Shawon: "the land can be explorable by the Majhi, the land, the Modhubajar as well") ----------
-let foot = null, footHintT = 0, footWas = false;
+let foot = null, footHintT = 0, footWas = false, footWait = false;
 const footEl = () => document.getElementById('foot');
 function footMsg(html, sec = 3.5) { const el = footEl(); if (!el) return; el.innerHTML = html; el.style.opacity = 1; footHintT = sec; document.body.classList.add('fmsg'); } // the row hint steps aside while this one shows
 function landNear() { for (const r of [1.6, 2.4, 3.2, 4.2, 5.4, 7]) { let best = null; for (let k = 0; k < 32; k++) { const a = k / 32 * 6.283, x = B.x + Math.sin(a) * r, z = B.z + Math.cos(a) * r, d = bankD(x, z); if (d > 0.7 && inTile(x, z) && (!best || d < best.d)) best = { x, z, d }; } if (best) return best; } return null; }
@@ -1156,7 +1163,7 @@ function footStep(dt) { const k = keys, run = !!k.shift, fw = k.w || k.arrowup, 
   B.x = foot.bx; B.z = foot.bz; B.vx = B.vz = 0; B.r = 0; // the boat waits, tied up at the bank
 }
 function startOnFoot(tries = 0) { // Begin: the boat waits at the bank, the majhi stands a few metres up in the forest
-  if (!TIE) return; const W = window.makeWalker && window.makeWalker(); if (!W) { if (tries < 60) setTimeout(() => startOnFoot(tries + 1), 500); return; }
+  if (!TIE) return; const W = window.makeWalker && window.makeWalker(); if (!W) { footWait = tries < 120; if (footWait) setTimeout(() => startOnFoot(tries + 1), 250); return; } footWait = false; // every Play starts on foot: until the walking majhi is ready the boat waits (no rowing off early)
   B.x = TIE.x; B.z = TIE.z; B.vx = B.vz = 0; B.r = 0; B.psi = Math.atan2(-TIE.nz, TIE.nx);
   let p = null, p2 = null; for (let r = 3; r < 14; r += 0.5) { const x = TIE.x + TIE.nx * r, z = TIE.z + TIE.nz * r, d = bankD(x, z); if (!p2 && d > 2.6) p2 = { x, z }; if (d > 5.2) { p = { x, z }; break; } } p = p || p2; if (!p) return;
   if (!window._landing) { // a little plank landing from the forest floor down to the tied boat, and the bamboo post it is tied to
@@ -1175,7 +1182,7 @@ function startOnFoot(tries = 0) { // Begin: the boat waits at the bank, the majh
 function step() {
   const dt = stepDt * (mission && mission.slow || 1), t = (simT += stepDt) + T0; cullChunks(0.016); // mission.slow: a second of slow motion as the tiger sails over the boat
   let fwd = keys.w || keys.arrowup, back = keys.s || keys.arrowdown, left = keys.a || keys.arrowleft, right = keys.d || keys.arrowright;
-  const held = mission && mission.hold; if (held) fwd = back = left = right = false;
+  const held = (mission && mission.hold) || footWait; if (held) fwd = back = left = right = false;
   const pil = mission && mission.pilot; if (pil) ({ fwd, back, left, right } = pil); // the majhi rows himself in to the jetty
   if (!!foot !== footWas) { footWas = !!foot; document.body.classList.toggle('onfoot', footWas); }
   if (foot) { fwd = back = left = right = false; footStep(dt); }
