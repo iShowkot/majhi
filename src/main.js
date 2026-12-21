@@ -9,21 +9,21 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=104';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=105';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=104';
+import { loadMap } from './worldmap.js?v=105';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=104';
-import { buildNouka } from './nouka.js?v=104';
-import { createScore } from './score.js?v=104';
-import { createMission } from './mission.js?v=104';
-import { createBirds } from './birds.js?v=104';
-import { makeMeadows, makeUnder } from './meadow.js?v=104';
-import { makeHurricane } from './lantern.js?v=104';
-import { createPlaytest } from './playtest.js?v=104';
-import { makeFloats } from './flora.js?v=104';
+import { createHud } from './hud.js?v=105';
+import { buildNouka } from './nouka.js?v=105';
+import { createScore } from './score.js?v=105';
+import { createMission } from './mission.js?v=105';
+import { createBirds } from './birds.js?v=105';
+import { makeMeadows, makeUnder } from './meadow.js?v=105';
+import { makeHurricane } from './lantern.js?v=105';
+import { createPlaytest } from './playtest.js?v=105';
+import { makeFloats } from './flora.js?v=105';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -737,7 +737,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=104').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=105').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -982,7 +982,11 @@ function setQuality(l) { qLev = Math.max(0, Math.min(QLEV.length - 1, l)); QUAL 
 window.majhiQuality = l => l === undefined ? qLev : setQuality(l);
 let shF = 0, qAcc = 0, qN = 0, qWait = 8; // seconds of play to ignore (shader warm-up), then 3 s windows
 function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) return; if ((qWait -= raw) > 0) return; qAcc += raw; qN++;
-  if (qAcc >= 3) { const fps = qN / qAcc; qAcc = 0; qN = 0; if (fps < 42 && qLev < QLEV.length - 1) { setQuality(qLev + 1); qWait = 4; } } }
+  if (qAcc >= 3) { const fps = qN / qAcc; qAcc = 0; qN = 0;
+    if (fps < 50 && qLev < QLEV.length - 1) { qFail = Math.max(qFail, qLev); setQuality(qLev + 1); qWait = 4; qGood = 0; } // aim for a steady 60: 45-50 fps judders more than one step less detail shows
+    else if (fps > 58.5 && qLev > qFail + 1) { if (++qGood >= 4) { qGood = 0; setQuality(qLev - 1); qWait = 4; } } // 12 smooth seconds: try one level up (once per level per session; a saved low level from an old slow build can recover)
+    else qGood = 0; } }
+let qFail = -1, qGood = 0;
 
 const keys = {};
 addEventListener('keydown', e => { if (e.key.toLowerCase() === 'l' && !e.repeat) toggleLamp(); if (e.key === 'Shift' && !e.repeat && !foot) startEngine(); if (e.key.toLowerCase() === 'f' && !e.repeat) stepAshore(); if (e.key.toLowerCase() === 'b' && !e.repeat) buyFuel(); if (e.key.toLowerCase() === 'h' && !e.repeat && mission && mission.shout) mission.shout(); keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
