@@ -4,10 +4,10 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=101';
-import { makeHurricane } from './lantern.js?v=101';
-import { makeMashal } from './fire.js?v=101';
-import { makeQuests, QUESTS } from './quests.js?v=101';
+import { createJourney } from './journey.js?v=102';
+import { makeHurricane } from './lantern.js?v=102';
+import { makeMashal } from './fire.js?v=102';
+import { makeQuests, QUESTS } from './quests.js?v=102';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -164,7 +164,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function castTick(dt) {
     for (let i = castWant.length - 1; i >= 0 && window.castClone; i--) { const [f, n] = castWant[i], R = window.castClone(n); if (!R) continue;
       for (const c of f.children) c.visible = false; f.add(R.g); f.userData.real = R; castLive.push(R); castWant.splice(i, 1); }
-    for (const R of castLive) R.mix.update(dt); }
+    for (const R of castLive) if (!R.far) R.mix.update(dt); }
   window.missionCast = (f, n) => castWant.push([f, n]);
   if (local(...PICKUP)) { // the mawali waiting at the khal mouth with their pots and lanterns
     const j = jettyAt(...PICKUP, 5); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, -3.2);

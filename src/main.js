@@ -9,21 +9,21 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=101';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=102';
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=101';
+import { loadMap } from './worldmap.js?v=102';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=101';
-import { buildNouka } from './nouka.js?v=101';
-import { createScore } from './score.js?v=101';
-import { createMission } from './mission.js?v=101';
-import { createBirds } from './birds.js?v=101';
-import { makeMeadows, makeUnder } from './meadow.js?v=101';
-import { makeHurricane } from './lantern.js?v=101';
-import { createPlaytest } from './playtest.js?v=101';
-import { makeFloats } from './flora.js?v=101';
+import { createHud } from './hud.js?v=102';
+import { buildNouka } from './nouka.js?v=102';
+import { createScore } from './score.js?v=102';
+import { createMission } from './mission.js?v=102';
+import { createBirds } from './birds.js?v=102';
+import { makeMeadows, makeUnder } from './meadow.js?v=102';
+import { makeHurricane } from './lantern.js?v=102';
+import { createPlaytest } from './playtest.js?v=102';
+import { makeFloats } from './flora.js?v=102';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -162,7 +162,16 @@ tMat.onBeforeCompile = sh => {
       + ' diffuseColor.rgb *= mix(vec3(1.), clamp(mix(mdT, ltT, hm), 0., 2.2), .8*far);')
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(.18, .95, smoothstep(.3, 1.3, vWp.y + (dn - .5)*.35));');
 };
-const terrain = new THREE.Mesh(tGeo, tMat);
+// Dec 21 deep diagnosis: the ground was one 887K-triangle mesh, drawn whole in every pass. Now 10x10 tiles that share its vertices, so the camera frustum and the fog distance cull most of it.
+const terrain = new THREE.Group(), terrainTiles = [];
+{ const G = 10, N = TSEG, src = tGeo.index.array, P = tGeo.attributes.position, per = Math.ceil(N / G);
+  for (let tz = 0; tz < G; tz++) for (let tx = 0; tx < G; tx++) { const x0 = tx * per, x1 = Math.min(N, x0 + per), z0 = tz * per, z1 = Math.min(N, z0 + per); if (x1 <= x0 || z1 <= z0) continue;
+    const idx = new Uint32Array((x1 - x0) * (z1 - z0) * 6); let k = 0, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    for (let iz = z0; iz < z1; iz++) { const o = (iz * N + x0) * 6; idx.set(src.subarray(o, o + (x1 - x0) * 6), k); k += (x1 - x0) * 6; }
+    for (let iz = z0; iz <= z1; iz++) for (let ix = x0; ix <= x1; ix++) { const v = iz * (N + 1) + ix, a = [P.getX(v), P.getY(v), P.getZ(v)]; for (let c = 0; c < 3; c++) { if (a[c] < lo[c]) lo[c] = a[c]; if (a[c] > hi[c]) hi[c] = a[c]; } }
+    const g = new THREE.BufferGeometry(); for (const n in tGeo.attributes) g.setAttribute(n, tGeo.attributes[n]); g.setIndex(new THREE.BufferAttribute(idx, 1));
+    g.boundingBox = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)); g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
+    const m = new THREE.Mesh(g, tMat); m.receiveShadow = true; terrain.add(m); terrainTiles.push(m); } }
 // ground height exactly as the terrain mesh draws it (its ~3 m grid flattens the steep bank, so height() can sit above or below the drawn mud)
 const groundY = (() => { const N = TSEG, Wd = 2 * TW + 60, Hd = 2 * TH + 60, sx = Wd / N, sz = Hd / N, P = tGeo.attributes.position, hv = (ix, iz) => P.getY(Math.max(0, Math.min(N, iz)) * (N + 1) + Math.max(0, Math.min(N, ix)));
   return (x, z) => { const fx = (x + Wd / 2) / sx, fz = (z + Hd / 2) / sz, ix = Math.floor(fx), iz = Math.floor(fz), u = fx - ix, v = fz - iz;
@@ -510,6 +519,11 @@ const chunkify = m => { const n = m.count, a = m.instanceMatrix.array, col = m.i
   Object.defineProperty(g, 'material', { get: () => m.material, set: v => { m.material = v; for (const c of g.children) c.material = v; } });
   m._ck = g; m.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(16), 16); m.instanceColor = null; m.count = 0; delete m.userData.aN; return g; }; // the chunks hold the instances now: free the big source arrays (the 1.9 km map)
 let chunkT = 0, warm = 3;
+// Dec 21 deep diagnosis: every cast model (30K triangles, skinned, never frustum-culled) was drawn and animated wherever it stood on the 1.9 km map.
+// Now a model more than 170 m from the camera is not drawn and its animation rests.
+const _cv = new THREE.Vector3();
+const castCull = () => { const A = window._castAll; if (!A) return; for (const R of A) { if (!R.g.parent) continue; R.g.getWorldPosition(_cv); const far = _cv.distanceToSquared(camera.position) > 170 * 170; if (far !== R.far) { R.far = far; for (const m of R.meshes) m.visible = !far; } }
+  const ff = scene.fog.far + 60; for (const T of terrainTiles) { const b = T.geometry.boundingSphere; T.visible = Math.hypot(b.center.x - camera.position.x, b.center.z - camera.position.z) - b.radius < ff; } };
 const cullChunks = dt => { if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + QUAL.cull, R2 = R * R, px = camera.position.x, pz = camera.position.z;
   for (const c of chunks) { const dx = Math.max(0, Math.abs(c.userData.cx - px) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - pz) - CH / 2); c.visible = dx * dx + dz * dz < R2; } }; // distance to the chunk's nearest edge, not its centre: with centre distance a 125 m chunk whose trees were 40 m away could vanish (Shawon: 'the whole forest disappeared for a while')
 scene.add(...[trunks, ...rootMeshes, branchM, kneeM, ...cardMeshes].map(chunkify));
@@ -539,7 +553,7 @@ window._shops = SHOPS;
 function glowTexMain() { if (glowTexMain.t) return glowTexMain.t; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return glowTexMain.t = new THREE.CanvasTexture(c); }
 let shopNear = null, shopHintT = 0;
 function shopTick(dt) { for (const S of SHOPS) if (!S.real && window.castClone) { const R = window.castClone('villager'); if (R) { S.real = R; S.man.add(R.g); R.play && R.play('idle'); } }
-  for (const S of SHOPS) if (S.real && S.real.mix) S.real.mix.update(dt);
+  for (const S of SHOPS) if (S.real && S.real.mix && !S.real.far) S.real.mix.update(dt);
   if (foot || posterMode) { shopNear = null; return; }
   shopNear = SHOPS.find(S => Math.hypot(B.x - S.tip.x, B.z - S.tip.z) < 16 && boatSpeed(B) < 1.6) || null;
   if (shopNear && (shopHintT -= dt) < 0) { shopHintT = 3.4; footMsg(eng.left >= CAN_MAX ? 'Fuel cans full · ৳ ' + WALLET.t : '<kbd>B</kbd> buy engine oil · ৳' + FUEL_P + ' a can · you have ৳ ' + WALLET.t, 3.5); } }
@@ -719,7 +733,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=101').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=102').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -732,7 +746,7 @@ const boat = new THREE.Group();
     g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
     const mix = new THREE.AnimationMixer(g), A = {};
     for (const c of src.animations) A[c.name.toLowerCase().replace(/^dog_/, '').split('_')[0]] = mix.clipAction(c); // goat: dog_walk -> walk, dog_dog_over -> dog (its idle)
-    const R = { g, mix, A, head: bn.Head || g, cur: null };
+    const R = { g, mix, A, head: bn.Head || g, cur: null, far: false, meshes: [] }; g.traverse(o => { if (o.isMesh) R.meshes.push(o); }); (window._castAll || (window._castAll = [])).push(R);
     R.play = (k, fade = 0.4) => { const a = A[k]; if (!a || R.cur === a) return; a.reset().setEffectiveWeight(1).play(); if (R.cur) R.cur.crossFadeTo(a, fade, false); R.cur = a; };
     R.play(A.idle ? 'idle' : 'dog', 0); if (R.cur) R.cur.time = Math.random() * 5;
     if (n === 'boatman') addGlasses(g, R.head); // his photo has clear glasses; the 3D model lost them
@@ -767,7 +781,7 @@ const occScene = new THREE.Scene();
 const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(55, 16, 8), new THREE.MeshBasicMaterial({color:0xffffff, fog:false}));
 occScene.add(sunDisc);
 const black = new THREE.MeshBasicMaterial({color:0x000000, fog:false});
-const occSwap = [[terrain, black], [trunks, black], ...rootMeshes.map(m => [m, black]), [branchM, black], ...cardMeshes.map(m => [m, new THREE.MeshBasicMaterial({color:0x000000, map:m.material.map, alphaTest:0.5, side:THREE.DoubleSide, fog:false})])];
+const occSwap = [...terrainTiles.map(m => [m, black]), [trunks, black], ...rootMeshes.map(m => [m, black]), [branchM, black], ...cardMeshes.map(m => [m, new THREE.MeshBasicMaterial({color:0x000000, map:m.material.map, alphaTest:0.5, side:THREE.DoubleSide, fog:false})])];
 const hideInOcc = [sky, water, flies, floatG, kneeM, boat, nets, rainLines, ...mists, ...birds].map(o => o._ck || o); occSwap.forEach(e => { e[0] = e[0]._ck || e[0]; });
 
 const passVS = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
@@ -1248,7 +1262,8 @@ function startOnFoot(tries = 0) { // Begin: the boat waits at the bank, the majh
   camera.position.set(foot.x + Math.sin(foot.yaw) * 4.4, foot.y + 2.5, foot.z + Math.cos(foot.yaw) * 4.4);
   footMsg('Walk down to your boat · <kbd>W</kbd> walk · <kbd>A</kbd> <kbd>D</kbd> turn', 7);
 }
-function step() {
+const pfm = n => { const P = window._pf; if (!P) return; const now = performance.now(); P[n] = (P[n] || 0) + now - (P._t || now); P._t = now; };
+function step() { if (window._pf) { window._pf._t = performance.now(); window._pf.frames = (window._pf.frames || 0) + 1; }
   const dt = stepDt * (mission && mission.slow || 1), t = (simT += stepDt) + T0; cullChunks(0.016); // mission.slow: a second of slow motion as the tiger sails over the boat
   let fwd = keys.w || keys.arrowup, back = keys.s || keys.arrowdown, left = keys.a || keys.arrowleft, right = keys.d || keys.arrowright;
   const held = (mission && mission.hold) || footWait; if (held) fwd = back = left = right = false;
@@ -1308,7 +1323,7 @@ function step() {
   if (mission && (mission.dawn || 0) !== dawnK && state.time === 'night') { const k = mission.dawn || 0; if (Math.abs(k - dawnK) > 0.01 || k === 0 || k === 1) { dawnK = k; applyTime('night', k > 0 ? blendTimes('night', 'dawn', k) : null); Sound.dawn && Sound.dawn(k); } }
   if (boltK > 0.002) { boltK *= Math.exp(-dt * 5); hemi.intensity = TIMES[state.time].hemiI + boltK * 3.2 * (0.6 + 0.4 * Math.sin(t * 70)); } else if (boltK) { boltK = 0; hemi.intensity = TIMES[state.time].hemiI; }
   if (mission && (dbgT -= dt) < 0) { dbgT = 0.5; const el = document.getElementById('dbg'); if (el && !document.getElementById('tune').hidden) el.textContent = mission.debug || ''; }
-  const spd = boatSpeed(B); if (mission) { mission.update(dt, B, spd, { tide, t }); const f = mission.force; if (f) { B.vx += f[0] * dt; B.vz += f[1] * dt; }
+  pfm('physics'); const spd = boatSpeed(B); if (mission) { mission.update(dt, B, spd, { tide, t }); const f = mission.force; if (f) { B.vx += f[0] * dt; B.vz += f[1] * dt; }
     const lb = boat.userData.lampBase, off = mission.lampOff; if (lb) { boat.userData.lamp.intensity = off ? 0 : lb[0]; boat.userData.lampGlass.emissiveIntensity = off ? 0 : lb[1]; } if (off !== lampWas) { lampWas = off; lampBtn(); } }
   boat.position.set(B.x, tide + 0.2 + Math.sin(t * 1.3) * 0.035, B.z);
   { // Dec 21 (Shawon: 'where the majhi walks you can barely see anything'): on foot he carries the lantern's light.
@@ -1318,7 +1333,7 @@ function step() {
       lamp.intensity = (mission && mission.lampOff) || base <= 0 ? 0 : Math.min(16, base * 7 + 4) * (0.94 + 0.06 * Math.sin(t * 13) * Math.sin(t * 7.3)); }
     if (!boltK) hemi.intensity = hemi.userData.base * (foot && base > 0 ? 1.5 : 1);
     if (foot) {} else if (lamp.parent !== home.par) { home.par.add(lamp); lamp.position.copy(home.p); lamp.distance = home.d; lamp.intensity = (mission && mission.lampOff) ? 0 : base; } }
-  stepPuffs(dt);
+  pfm('mission'); stepPuffs(dt);
   const kick = eng.kick || 0, lift = Math.sin(Math.min(1, 1 - kick) * Math.PI) * 0.055 * (kick > 0 ? 1 : 0); // the bow rises as the engine bites, then settles
   boat.rotation.set(B.pitch + Math.sin(t * 0.9) * 0.015 - lift - engVib * 0.012 - speedK * 0.07 + engVib * Math.sin(t * 43) * 0.0035, B.psi, B.roll + Math.sin(t * 1.1) * 0.015 + engVib * Math.sin(t * 57) * 0.004, 'YXZ');
   if (engVib > 0) boat.position.y += Math.sin(t * 39) * 0.006 * engVib;
@@ -1343,7 +1358,7 @@ function step() {
   { const gu = glowW.material.uniforms.uOp, want = state.time === 'night' ? 0.95 * (1 - Math.min(1, (mission && mission.dawn || 0) * 1.6)) : 0; gu.value += (want - gu.value) * Math.min(1, dt * 0.8);
     if (gu.value > 0.05) { if (spd > 0.4 && Math.random() < dt * spd * 9) { const sd = Math.random() < 0.5 ? -1 : 1, al = (Math.random() - 0.3) * 3; glowW.emit(B.x + Math.cos(B.psi) * 0.75 * sd - Math.sin(B.psi) * al, tide + 0.02, B.z - Math.sin(B.psi) * 0.75 * sd - Math.cos(B.psi) * al, Math.cos(B.psi) * sd * 0.3, 0, -Math.sin(B.psi) * sd * 0.3, 1.6, 0.07 + Math.random() * 0.06, 0); }
       glowW.update(dt, tide, (x, z) => flow(x, z, tidePh, t, TUNE.current)); } }
-  Sound.rush(spd);
+  pfm('wake'); Sound.rush(spd);
   { const fwdA = B.psi, ca = Math.atan2(-W.vx, -W.vz); hud.update(dt, { speed: spd, flow: W, relAngle: -(ca - fwdA), p01: strokeS.p01, phase: strokeS.phase, shallow: W.shallow }); }
   { camera.getWorldDirection(_cdir); const head = (Math.atan2(_cdir.x, -_cdir.z) * 180 / Math.PI + 360) % 360; // compass strip: where the camera looks
     if ((cmpT -= dt) < 0) { cmpT = 0.3; cmpList = compassMarks(); } hud.compass(head, cmpList); }
@@ -1352,10 +1367,10 @@ function step() {
   U.time.value = t; WU.time.value = t; WU.boat.value.copy(boat.position); WU.speed.value += (Math.min(1, spd / 3) - WU.speed.value) * dt * 2;
   if (flies.visible) { flyBase.forEach(([x, y, z, ph], i) => { flyPos[i * 3] = x + Math.sin(t * 0.7 + ph) * 0.7; flyPos[i * 3 + 1] = y + Math.sin(t * 1.1 + ph * 2) * 0.35; flyPos[i * 3 + 2] = z + Math.cos(t * 0.5 + ph) * 0.7; }); flyGeo.attributes.position.needsUpdate = true; flyMat.opacity = 0.55 + 0.45 * Math.sin(t * 2.7); }
   mists.forEach(m => { m.position.x += Math.sin(t * 0.05 + m.userData.p) * 0.01; });
-  MEAD.update(dt, t, foot ? foot.x : B.x, foot ? foot.z : B.z);
-  shopTick(dt);
+  pfm('hud+floats'); MEAD.update(dt, t, foot ? foot.x : B.x, foot ? foot.z : B.z);
+  shopTick(dt); castCull(); pfm('meadow+shops');
   birdSys.update(dt, t, B, state.time === 'night' && !((mission && mission.dawn || 0) > 0.6), tide);
-  if (!Sound.hushed && (birdTimer -= dt * (Sound.birdRate ?? 0.4) * (Sound.placeK || 1)) < 0) { birdTimer = 1 + Math.random() * 2.5; Sound.bird(); }
+  pfm('birds'); if (!Sound.hushed && (birdTimer -= dt * (Sound.birdRate ?? 0.4) * (Sound.placeK || 1)) < 0) { birdTimer = 1 + Math.random() * 2.5; Sound.bird(); }
   if (Sound.cricketRate && !Sound.hushed && (cricketTimer -= dt * Sound.cricketRate * (Sound.placeK || 1)) < 0) { cricketTimer = 1.5 + Math.random() * 3; Sound.cricket(); }
   if (!drag) yawOff *= 1 - 0.35 * dt;
   if ((placeT -= dt) < 0) { placeT = 0.3; let cl = 0; for (let k = 0; k < 8; k++) { const q = k / 8 * 6.283; cl += Math.min(25, Math.max(0, -bankD(B.x + Math.cos(q) * 12, B.z + Math.sin(q) * 12))); } openK += (Math.min(1, cl / 8 / 12) - openK) * 0.3; Sound.place(openK); }
@@ -1382,7 +1397,7 @@ function step() {
   // sun, shadows
   { const fp = foot ? foot.g.position : boat.position; sun.position.copy(fp).addScaledVector(sunDir, 120); sun.target.position.copy(fp); } sun.target.updateMatrixWorld();
   camera.updateMatrixWorld(); U.sunView.value.copy(sunDir).transformDirection(camera.matrixWorldInverse);
-  if (noDraw) return;
+  pfm('camera'); if (noDraw) return;
   // occlusion pass for light shafts
   sunDisc.position.copy(camera.position).addScaledVector(sunDir, 900);
   tmp.copy(sunDisc.position).project(camera); rays.uniforms.sunPos.value.set((tmp.x + 1) / 2, (tmp.y + 1) / 2);
@@ -1397,9 +1412,9 @@ function step() {
     renderer.setRenderTarget(null);
     occSwap.forEach(([m], i) => m.material = mats[i]); hideInOcc.forEach((o, i) => o.visible = vis[i]);
   }
-  shF = (shF + 1) & 1023; renderer.shadowMap.needsUpdate = qLev < 2 || (shF & 1) === 0; // lower levels redraw the shadows every second frame
+  pfm('occlusion'); shF = (shF + 1) & 1023; renderer.shadowMap.needsUpdate = qLev < 2 || (shF & 1) === 0; // lower levels redraw the shadows every second frame
   grade.uniforms.time.value = t;
-  warmPre(); composer.render(dt); warmPost(); PT && PT.afterDraw();
+  warmPre(); composer.render(dt); pfm('render'); warmPost(); PT && PT.afterDraw(); pfm('after');
 }
 
 // minimap: a round, painterly chart centred on the boat (north up). Click or Enter shows the whole area.
