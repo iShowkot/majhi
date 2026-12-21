@@ -247,12 +247,13 @@ export function makeQuests(C) {
   }
   // Bonbibi for the offering: the Meshy figure (her face photo) with a warm glow, faded in at the thaan
   function makeBb() { const g = new THREE.Group(), mats = []; const R = window.castClone && window.castClone('bonbibi');
-    if (R) { R.g.rotation.y = Math.PI; g.add(R.g); R.play && R.play('idle', 0); R.g.traverse(o => { if (o.isMesh) { const m = o.material; m.transparent = true; m.opacity = 0; m.fog = false; m.emissive = new THREE.Color('#ffd9a0'); m.emissiveMap = m.map; m.emissiveIntensity = 0.5; m.needsUpdate = true; mats.push(m); o.castShadow = false; } }); }
+    const glowUp = (root, list) => root.traverse(o => { if (o.isMesh) { const m = o.material; m.transparent = true; m.opacity = 0; m.fog = false; m.emissive = new THREE.Color('#ffd9a0'); m.emissiveMap = m.map; m.emissiveIntensity = 0.5; m.needsUpdate = true; list.push(m); o.castShadow = false; } });
+    if (R) { R.g.rotation.y = Math.PI; g.add(R.g); R.play && R.play('idle', 0); glowUp(R.g, mats); const W = window.warmObj && window.castClone('bonbibi'); if (W) { glowUp(W.g, []); window.warmObj(W.g); } } // warmObj takes a throwaway copy (it keeps it behind the camera for a few frames)
     else { const m = new THREE.MeshStandardMaterial({ color: '#f6ecd6', emissive: '#ffcf86', emissiveIntensity: 1.1, transparent: true, opacity: 0, fog: false }); mats.push(m); const b = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.5, 14), m); b.position.y = 0.75; g.add(b); const h = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 9), m); h.position.y = 1.6; g.add(h); }
     const ss = (size, col) => { const m = new THREE.SpriteMaterial({ map: C.glowTex || null, color: col, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0 }); const sp = new THREE.Sprite(m); sp.scale.setScalar(size); g.add(sp); return sp; };
     const aura = ss(6, '#ffe2ad'); aura.position.y = 0.95; const lg = ss(1.4, '#ffcf80'); lg.position.set(0.3, 1.4, 0.35);
     g.traverse(o => o.userData.noGround = true); sThaanFig.g.add(g); g.position.set(1.5, 0, 2.2); g.visible = false;
-    Object.assign(bonbibi, { g, mats, aura, lg, R, op: 0 }); if (window.warmObj) { g.visible = true; window.warmObj(g); g.visible = false; } }
+    Object.assign(bonbibi, { g, mats, aura, lg, R, op: 0 }); }
   const setBb = o => { bonbibi.op = o; for (const m of bonbibi.mats) m.opacity = o; bonbibi.aura.material.opacity = o * 0.5; bonbibi.lg.material.opacity = o; bonbibi.g.visible = o > 0.005; };
   function shrineScene(fin) { const st = sThaan, len = st.len, s = getMoor() ? getMoor().side : 1; faceBoat(st.fs, st.g); const gp = st.fs[0];
     // the pilgrims turn to face the shrine while they pray
@@ -260,7 +261,7 @@ export function makeQuests(C) {
     const bbAt = () => bonbibi.g.getWorldPosition(new V3()).add(_up);
     const shots = [{ dur: 4.4, cam: [[s * 9, 3.2, -len - 9], [s * 6, 2.6, -len - 6]], at: [[0, 2.0, 3]], start: () => { sfx.scene && sfx.scene('calm'); toShrine(); } },
       faceShot(gp, LN.o3, 4.2), { dur: 2.6, cam: [[s * 2.2, 2.6, -len + 0.4], [s * 2.0, 2.5, -len + 1.0]], at: [[0, 1.6, 5]], start: toShrine },
-      { dur: 6.5, cam: [[s * 4.5, 2.3, -len - 2.5], [s * 3.2, 2.0, -len - 0.8]], at: [bbAt], start: () => { if (!bonbibi.g) makeBb(); sfx.scene && sfx.scene('wonder'); sfx.bell && sfx.bell(0.8); }, act: u => setBb(Math.min(1, u * 1.6)) },
+      { dur: 6.5, cam: [[s * 4.5, 2.3, -len - 2.5], [s * 3.2, 2.0, -len - 0.8]], at: [bbAt], start: () => { if (!bonbibi.g || (!bonbibi.R && window.castClone && window.castClone('bonbibi'))) { if (bonbibi.g) bonbibi.g.removeFromParent(); makeBb(); } sfx.scene && sfx.scene('wonder'); sfx.bell && sfx.bell(0.8); }, act: u => setBb(Math.min(1, u * 1.6)) },
       majhiShot(LN.o4, 3.0, bbAt), { dur: 3.5, cam: [[s * 4.5, 2.3, -len - 2.5], [s * 4.0, 2.4, -len - 2.0]], at: [bbAt], act: u => setBb(1 - u) },
       faceShot(gp, LN.o5, 3.8)];
     runScene(shots, st.j.g, () => { setBb(0); const m = getMoor(); if (m && !m.release) m.release = true; fin(); }); }
