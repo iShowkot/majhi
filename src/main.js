@@ -9,8 +9,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=116';
-import { createTouch, touchText } from './touch.js?v=116';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=117';
+import { createTouch, touchText } from './touch.js?v=117';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -18,20 +18,20 @@ const tt = s => TOUCH ? touchText(s) : s;
 const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return localStorage.getItem('majhi-hi') === '1'; } catch (e) { return false; } })()); window.majhiHI = HI;
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=116';
+import { loadMap } from './worldmap.js?v=117';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=116';
-import { buildNouka } from './nouka.js?v=116';
-import { createScore } from './score.js?v=116';
-import { createMission } from './mission.js?v=116';
-import { createBirds } from './birds.js?v=116';
-import { makeMeadows, makeUnder } from './meadow.js?v=116';
-import { makeHurricane } from './lantern.js?v=116';
-import { createPlaytest } from './playtest.js?v=116';
-import { makeFloats } from './flora.js?v=116';
-import { makeHifi, loadHifiModels } from './hifi.js?v=116';
+import { createHud } from './hud.js?v=117';
+import { buildNouka } from './nouka.js?v=117';
+import { createScore } from './score.js?v=117';
+import { createMission } from './mission.js?v=117';
+import { createBirds } from './birds.js?v=117';
+import { makeMeadows, makeUnder } from './meadow.js?v=117';
+import { makeHurricane } from './lantern.js?v=117';
+import { createPlaytest } from './playtest.js?v=117';
+import { makeFloats } from './flora.js?v=117';
+import { makeHifi, loadHifiModels } from './hifi.js?v=117';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -396,9 +396,11 @@ const paint = (g, col, patch) => { const n = g.attributes.position.count, a = ne
 const smoothstep01 = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const card = new THREE.PlaneGeometry(1, 1);
 const nTrunks = keora.length + sundari.length + garjan.length + snags.length + saps.length;
-const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.24, 1, 7).translate(0, 0.5, 0), stain(new THREE.MeshStandardMaterial({map:barkPhoto, normalMap:barkPhotoN, normalScale:new THREE.Vector2(1.2, 1.2), color:new THREE.Color(1 / 0.219 * 0.75, 1 / 0.219 * 0.75, 1 / 0.219 * 0.75), roughness:0.92})), nTrunks);
+const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.24, 1, 12, 3).translate(0, 0.5, 0), stain(new THREE.MeshStandardMaterial({map:barkPhoto, normalMap:barkPhotoN, normalScale:new THREE.Vector2(1.7, 1.7), color:new THREE.Color(1 / 0.219 * 0.75, 1 / 0.219 * 0.75, 1 / 0.219 * 0.75), roughness:0.92})), nTrunks);
 let ti = 0;
-const trunk = (x, y, z, h, r, lean, dir, col = '#5e554b') => { tc.set(col).offsetHSL(0, 0, (rng() - 0.5) * 0.08); trunks.setColorAt(ti, tc); dummy.position.set(x, y, z); dummy.rotation.set(Math.sin(dir) * lean, 0, Math.cos(dir) * lean); dummy.scale.set(r, h, r); dummy.updateMatrix(); trunks.setMatrixAt(ti++, dummy.matrix); };
+const trunk = (x, y, z, h, r, lean, dir, col = '#5e554b') => { tc.set(col).offsetHSL(0, 0, (rng() - 0.5) * 0.08); trunks.setColorAt(ti, tc); dummy.position.set(x, y, z); dummy.rotation.set(Math.sin(dir) * lean, 0, Math.cos(dir) * lean); dummy.scale.set(r, h, r); dummy.updateMatrix(); trunks.setMatrixAt(ti++, dummy.matrix); TA[0] = x; TA[1] = y; TA[2] = z; TA[3] = Math.sin(dir) * lean; TA[4] = Math.cos(dir) * lean; };
+// Dec 22 (Shawon: 'trees are horrible'): branches and crowns used to start on the straight-up line, so on a leaning trunk they floated beside it. ax(t) = the point t metres up the last trunk's own (leaning) axis
+const TA = [0, 0, 0, 0, 0], ax = t => [TA[0] - t * Math.sin(TA[4]), TA[1] + t * Math.cos(TA[4]) * Math.cos(TA[3]), TA[2] + t * Math.cos(TA[4]) * Math.sin(TA[3])];
 // Dec 20 (Shawon: "the forest still feels not well created"): crowns are no longer a few big cards round one centre (lollipops).
 // Each crown is 3-5 lumps of smaller cards with sky between them, and every card carries the direction out from the crown
 // centre (aN) so the shader lights a crown as a volume: sunlit side, shaded side, dark inside.
@@ -423,10 +425,11 @@ const TINT = [['#eef0e6', '#e2e6da', '#f6f4ea'], ['#f2efdc', '#e6e8d0', '#fbf3dc
 const tint = (sp, i) => TINT[sp][i % 3];
 // pale grey branches and stems: a curving tube, scaled per use
 const branchCurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.12, 0.6, 0), new THREE.Vector3(0.5, 1, 0));
-const branchM = new THREE.InstancedMesh(new THREE.TubeGeometry(branchCurve, 5, 0.018, 5), stain(new THREE.MeshStandardMaterial({map:barkStem, roughness:0.9})), NK(52000));
+const branchM = new THREE.InstancedMesh((() => { const g = new THREE.TubeGeometry(branchCurve, 6, 1, 6, false), pos = g.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3(); for (let i = 0; i <= 6; i++) { branchCurve.getPointAt(i / 6, c); const r = 0.03 - 0.022 * Math.pow(i / 6, 0.8); for (let j = 0; j <= 6; j++) { const k = i * 7 + j; v.fromBufferAttribute(pos, k).sub(c).multiplyScalar(r).add(c); pos.setXYZ(k, v.x, v.y, v.z); } } g.computeVertexNormals(); return g; })(), stain(new THREE.MeshStandardMaterial({map:barkStem, roughness:0.95})), NK(52000)); // tapered: thick where it leaves the stem, a twig at the tip
 let bi = 0;
 const branch = (x, y, z, len, yaw, tilt, col = '#8c877d', th = 1) => { if (bi >= NK(52000)) return; dummy.position.set(x, y, z); dummy.rotation.set(0, yaw, -tilt); dummy.scale.set(len, len, len * th); dummy.updateMatrix(); branchM.setMatrixAt(bi, dummy.matrix); tc.set(col).offsetHSL(0, 0, (rng() - 0.5) * 0.1); branchM.setColorAt(bi++, tc); };
 
+const TIP = new THREE.Vector3(), TEU = new THREE.Euler();
 // bank shrubs by species: baen low and spreading, gewa taller and ragged, goran dense and low
 shrubs.forEach((p, i) => {
   const sp = p.sp, yb = Math.max(p.y, 1.3), ov = p.d < 4 ? 1 + rng() * 2.2 : 0, x = p.x - p.nx * ov, zo = p.z - p.nz * ov;
@@ -437,10 +440,10 @@ shrubs.forEach((p, i) => {
   // grey stems visible between mud and the leaf line
   const base = Math.max(p.y, -0.4), top = cy - h * 0.25;
   for (let k = 0; k < (sp === 2 ? 4 : 3); k++) { // crooked stems: two bent segments each
-    const sx0 = x + (rng() - 0.5) * 0.6, sz0 = zo + (rng() - 0.5) * 0.6, L = Math.max(0.6, top - base) * (0.8 + rng() * 0.3), y0 = rng() * 6.28, col = sp === 1 ? '#6f675d' : '#7f786d';
-    branch(sx0, base, sz0, L * 0.55, y0, 0.25 + rng() * 0.3, col, 1.6);
-    const ex = sx0 + Math.cos(y0) * L * 0.55 * 0.5 * 0.9, ez = sz0 - Math.sin(y0) * L * 0.55 * 0.5 * 0.9;
-    branch(ex, base + L * 0.5, ez, L * 0.55, y0 + 2 + rng() * 2.2, 0.2 + rng() * 0.4, col, 1.3); }
+    const sx0 = x + (rng() - 0.5) * 0.6, sz0 = zo + (rng() - 0.5) * 0.6, L = Math.max(0.6, top - base) * (0.8 + rng() * 0.3), y0 = rng() * 6.28, col = sp === 1 ? '#4f483f' : '#5a5349', t1 = 0.25 + rng() * 0.3;
+    branch(sx0, base, sz0, L * 0.55, y0, t1, col, 1.6);
+    const E = TIP.set(0.5, 1, 0).applyEuler(TEU.set(0, y0, -t1)).multiplyScalar(L * 0.55);
+    branch(sx0 + E.x, base + E.y - 0.03, sz0 + E.z, L * 0.5, y0 + 2 + rng() * 2.2, 0.2 + rng() * 0.4, col, 1.15); }
 });
 // stilt-root garjan (Rhizophora): many arching prop roots of different heights and reach, tapering,
 // branching near the mud, plus a few aerial drop roots; bark red-grey with pale lichen patches
@@ -473,8 +476,8 @@ garjan.forEach((p, i) => {
   dummy.position.set(p.x, yb, p.z); dummy.rotation.set((rng() - 0.5) * 0.08, rng() * 6.28, (rng() - 0.5) * 0.08); dummy.scale.set(s0 * (0.9 + rng() * 0.25), s0, s0 * (0.9 + rng() * 0.25)); dummy.updateMatrix(); m.setMatrixAt(m.count++, dummy.matrix);
   const tb = yb + 0.5 * s0;
   trunk(p.x, tb, p.z, h + 1.2 * s0, 0.62, 0.04, rng() * 6.28, '#8a7260');
-  for (let k = 0; k < 2; k++) branch(p.x, tb + h * 0.75, p.z, 1.6, rng() * 6.28, 0.5, '#6e655a', 1.6);
-  crown(GORAN, p.x, tb + 1.2 * s0 + h, p.z, 1.8, 1.6, 7, 2.2, 3.4, '#dfe6c6');
+  { const A = ax(h * 0.75); for (let k = 0; k < 2; k++) branch(A[0], A[1], A[2], 1.6, rng() * 6.28, 0.5, '#6e655a', 1.6); }
+  { const A = ax(1.2 * s0 + h); crown(GORAN, A[0], A[1], A[2], 1.8, 1.6, 7, 2.2, 3.4, '#dfe6c6'); }
 });
 // keora (Sonneratia): tall, leaning to water, weeping crown, pale bark
 const KC = 11;
@@ -483,19 +486,19 @@ keora.forEach((p, i) => {
   const h = 10 + rng() * 5, lean = 0.08 + rng() * 0.12, dir = Math.atan2(-p.nz, p.nx);
   trunk(p.x, p.y - 0.2, p.z, h, 1.0, lean, dir, '#a29b8f');
   const topX = p.x - p.nx * Math.sin(lean) * h, topZ = p.z - p.nz * Math.sin(lean) * h;
-  for (let k = 0; k < 4; k++) branch(topX + p.nx * 0.5, p.y + h * (0.6 + k * 0.08), topZ + p.nz * 0.5, 2.4 + rng() * 1.5, rng() * 6.28, 0.6 + rng() * 0.4, '#a29b8f', 1.6);
+  for (let k = 0; k < 4; k++) { const A = ax(0.2 + h * (0.6 + k * 0.08)); branch(A[0], A[1], A[2], 2.4 + rng() * 1.5, rng() * 6.28, 0.6 + rng() * 0.4, '#a29b8f', 1.6); }
   cardsFor(keoraLeaf, i * KC, topX, p.y + h * 0.88, topZ, 2.8, 2.2, KC, 3, 5, '#c8d09c', true);
 });
 // inner canopy: sundari (some with dead grey tops, "top dying"), gewa and baen trees mixed in
 sundari.forEach((p, i) => {
   const sp = p.sp, h = sp === 3 ? 7 + rng() * 7 : sp === 1 ? 5 + rng() * 4 : 4 + rng() * 3.5, lean = (rng() - 0.5) * 0.14;
   trunk(p.x, p.y - 0.2, p.z, h, sp === 3 ? 1 : 0.8, lean, rng() * 6.28, sp === 0 ? '#8f897d' : sp === 1 ? '#6b6157' : '#5e554b');
-  const R = (sp === 0 ? 2.8 : 2.4) + rng() * 1.8, cy = p.y + h * 0.84;
-  for (let k = 0; k < 3; k++) branch(p.x, p.y + h * (0.55 + rng() * 0.2), p.z, R * 0.9, rng() * 6.28, 0.7 + rng() * 0.4, sp === 0 ? '#9a9488' : '#6e655a', 1.8);
-  crown(SPECIES[sp], p.x + (rng() - 0.5) * 1.2, cy, p.z, R, Math.max(2, h * 0.3), sp === 3 ? 9 : 7, 2.4, 4.4, tint(sp, i));
-  if (h > 8 && rng() < 0.55) crown(SPECIES[sp], p.x + (rng() - 0.5) * 1.8, p.y + h * (0.32 + rng() * 0.1), p.z + (rng() - 0.5) * 1.8, R * 0.5, 1.1, 3, 1.6, 2.6, tint(sp, i + 2)); // tall trees: a third, low tier so the trunk is not a bare pole
-  if (rng() < 0.85) crown(SPECIES[sp], p.x + (rng() - 0.5) * 1.6, p.y + h * (0.5 + rng() * 0.12), p.z + (rng() - 0.5) * 1.6, R * 0.7, 1.4, 4, 2, 3.4, tint(sp, i + 1)); // a lower tier of leaves on the side branches
-  if (sp === 3 && rng() < 0.16) { crown(SNAG, p.x, cy + 1.6, p.z, 0.8, 0.8, 3, 2.4, 3.6, '#ffffff', true); for (let k = 0; k < 3; k++) branch(p.x, cy - 0.5, p.z, 2.2 + rng(), rng() * 6.28, 0.25 + rng() * 0.3, '#b3ac9f', 1.2); }
+  const R = (sp === 0 ? 2.8 : 2.4) + rng() * 1.8, cy = p.y + h * 0.84, o = f => { const A = ax(0.2 + h * f); return [A[0] - p.x, A[2] - p.z]; }, oT = o(0.84), oM = o(0.5), oL = o(0.36);
+  for (let k = 0; k < 3; k++) { const A = ax(0.2 + h * (0.55 + rng() * 0.2)); branch(A[0], A[1], A[2], R * 0.9, rng() * 6.28, 0.7 + rng() * 0.4, sp === 0 ? '#9a9488' : '#6e655a', 1.8); }
+  crown(SPECIES[sp], p.x + oT[0] + (rng() - 0.5) * 1.2, cy, p.z + oT[1], R, Math.max(2, h * 0.3), sp === 3 ? 9 : 7, 2.4, 4.4, tint(sp, i));
+  if (h > 8 && rng() < 0.55) crown(SPECIES[sp], p.x + oL[0] + (rng() - 0.5) * 1.8, p.y + h * (0.32 + rng() * 0.1), p.z + oL[1] + (rng() - 0.5) * 1.8, R * 0.5, 1.1, 3, 1.6, 2.6, tint(sp, i + 2)); // tall trees: a third, low tier so the trunk is not a bare pole
+  if (rng() < 0.85) crown(SPECIES[sp], p.x + oM[0] + (rng() - 0.5) * 1.6, p.y + h * (0.5 + rng() * 0.12), p.z + oM[1] + (rng() - 0.5) * 1.6, R * 0.7, 1.4, 4, 2, 3.4, tint(sp, i + 1)); // a lower tier of leaves on the side branches
+  if (sp === 3 && rng() < 0.16) { crown(SNAG, p.x + oT[0], cy + 1.6, p.z + oT[1], 0.8, 0.8, 3, 2.4, 3.6, '#ffffff', true); for (let k = 0; k < 3; k++) branch(p.x + oT[0], cy - 0.5, p.z + oT[1], 2.2 + rng(), rng() * 6.28, 0.25 + rng() * 0.3, '#b3ac9f', 1.2); }
 });
 saps.forEach((p, i) => { const sp = p.sp, h = 1.6 + rng() * 2.4; trunk(p.x, p.y - 0.1, p.z, h, 0.32 + rng() * 0.12, (rng() - 0.5) * 0.3, rng() * 6.28, sp === 0 ? '#8f897d' : '#6b6157');
   crown(SPECIES[sp], p.x, p.y + h * 0.92, p.z, 0.9 + rng() * 0.6, 1.0, 3, 1.3, 2.3, tint(sp, i)); });
@@ -503,8 +506,8 @@ saps.forEach((p, i) => { const sp = p.sp, h = 1.6 + rng() * 2.4; trunk(p.x, p.y 
 snags.forEach(p => {
   const h = 4 + rng() * 6, lean = (rng() - 0.5) * 0.3;
   trunk(p.x, p.y - 0.3, p.z, h, 0.8, lean, rng() * 6.28, '#aaa397');
-  for (let k = 0; k < 5; k++) branch(p.x, p.y + h * (0.5 + rng() * 0.4), p.z, 1.6 + rng() * 2, rng() * 6.28, 0.35 + rng() * 0.6, '#aaa397', 1.4);
-  crown(SNAG, p.x, p.y + h * 0.95, p.z, 0.6, 0.8, 2, 2.2, 3.2, '#ffffff', true);
+  for (let k = 0; k < 5; k++) { const A = ax(0.3 + h * (0.5 + rng() * 0.4)); branch(A[0], A[1], A[2], 1.6 + rng() * 2, rng() * 6.28, 0.35 + rng() * 0.6, '#aaa397', 1.4); }
+  { const A = ax(0.3 + h * 0.95); crown(SNAG, A[0], A[1], A[2], 0.6, 0.8, 2, 2.2, 3.2, '#ffffff', true); }
 });
 [...SPECIES, SNAG].forEach(L => { L.mesh.count = L.i; });
 branchM.count = bi;
@@ -630,7 +633,7 @@ scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = fal
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=116' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=117' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -803,7 +806,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=116').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=117').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -1413,11 +1416,11 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   boat.position.set(B.x, tide + 0.2 + Math.sin(t * 1.3) * 0.035, B.z);
   { // Dec 21 (Shawon: 'where the majhi walks you can barely see anything'): on foot he carries the lantern's light.
     // The boat's own PointLight is moved, not a new light, so no shader has to recompile
-    const lamp = boat.userData.lamp, home = lamp.userData.home || (lamp.userData.home = { p: lamp.position.clone(), d: lamp.distance, par: lamp.parent }), lb = boat.userData.lampBase, base = lb ? lb[0] : 1;
-    if (foot) { if (lamp.parent !== scene) scene.add(lamp); lamp.position.set(foot.x - Math.sin(foot.yaw) * 1.6, foot.y + 2.4, foot.z - Math.cos(foot.yaw) * 1.6); lamp.distance = 30;
-      lamp.intensity = (mission && mission.lampOff) || base <= 0 ? 0 : Math.min(16, base * 7 + 4) * (0.94 + 0.06 * Math.sin(t * 13) * Math.sin(t * 7.3)); }
+    const lamp = boat.userData.lamp, home = lamp.userData.home || (lamp.userData.home = { p: lamp.position.clone(), d: lamp.distance, dc: lamp.decay, par: lamp.parent }), lb = boat.userData.lampBase, base = lb ? lb[0] : 1;
+    if (foot) { if (lamp.parent !== scene) scene.add(lamp); lamp.position.set(foot.x - Math.sin(foot.yaw) * 0.9, foot.y + 2.0, foot.z - Math.cos(foot.yaw) * 0.9); lamp.distance = 26; lamp.decay = 1.2; // Dec 22: lower, half as strong up close and a flatter falloff (same light 5 m out); it used to burn nearby leaves flat yellow
+      lamp.intensity = (mission && mission.lampOff) || base <= 0 ? 0 : Math.min(8, base * 3.6 + 2.6) * (0.94 + 0.06 * Math.sin(t * 13) * Math.sin(t * 7.3)); }
     if (!boltK) hemi.intensity = hemi.userData.base * (foot && base > 0 ? 1.5 : 1);
-    if (foot) {} else if (lamp.parent !== home.par) { home.par.add(lamp); lamp.position.copy(home.p); lamp.distance = home.d; lamp.intensity = (mission && mission.lampOff) ? 0 : base; } }
+    if (foot) {} else if (lamp.parent !== home.par) { home.par.add(lamp); lamp.position.copy(home.p); lamp.distance = home.d; lamp.decay = home.dc; lamp.intensity = (mission && mission.lampOff) ? 0 : base; } }
   pfm('mission'); stepPuffs(dt);
   const kick = eng.kick || 0, lift = Math.sin(Math.min(1, 1 - kick) * Math.PI) * 0.055 * (kick > 0 ? 1 : 0); // the bow rises as the engine bites, then settles
   boat.rotation.set(B.pitch + Math.sin(t * 0.9) * 0.015 - lift - engVib * 0.012 - speedK * 0.07 + engVib * Math.sin(t * 43) * 0.0035, B.psi, B.roll + Math.sin(t * 1.1) * 0.015 + engVib * Math.sin(t * 57) * 0.004, 'YXZ');
