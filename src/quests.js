@@ -1,4 +1,4 @@
-import { makeFire } from './fire.js?v=129';
+import { makeFire } from './fire.js?v=130';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -382,13 +382,18 @@ export function makeQuests(C) {
     if (q.id === 'wood') {
       if (q.step === 0) moorAt(sBaw, 'Pick up the bawalis at their ghat', P.bawali, () => scene2(sBaw, [[LN.w1, 0], [LN.w2], [LN.w3, 1]], () => go(1), () => sBaw.fs.forEach(f => f.visible = true)));
       else if (q.step === 1) { if (q.t < 0.3) sBaw.fs.forEach(f => f.visible = false); moorAt(sKhal, 'Take them up the north khal to the cutting ground', P.khal, () => runScene([majhiShot(LN.w5, 2.8), { dur: 3.5, cam: [[2.6, 2.4, -5.5], [2.8, 2.6, -4]], at: [[0, 1.2, 3]], start: () => { ui.subtitle(LN.w4[2], LN.w4[3], LN.w4[1]); } }], sKhal.j.g, () => { const m = getMoor(); if (m && !m.release) m.release = true; go(2); })); }
-      else if (q.step === 2) { const T = 80, left = T - q.t; tgt = null; if (!busy) ui.objective('Keep watch while the bawalis cut golpata', 'They\u2019re back in ' + fmtT(Math.max(0, left)) + (q.tg === 1 ? ' · press H to shout!' : ''), null);
+      else if (q.step === 2) { const T = 80, left = T - q.t; tgt = null;
+        // Dec 22 (more hands-on): the bawalis carry golpata bundles down to the boat every ~14 s; hold E (touch: Load) to take each one aboard. Each loaded bundle adds to the pay.
+        if (q.bw == null) { q.bw = 0; q.ld = q.ld || 0; q.bn = 8; } if (!q.bw && q.t > q.bn && q.tg !== 1) { q.bw = 1; q.lp = 0; sfx.creak && sfx.creak(0.5); }
+        if (q.bw && q.tg !== 1) { window._handsWant = 'Load'; if (window._hands) { const p0 = q.lp; q.lp += dt / 1.4; if (Math.floor(p0 * 2) !== Math.floor(q.lp * 2)) sfx.splash && sfx.splash(0.2); } if (q.lp >= 1) { q.bw = 0; q.ld++; q.bn = q.t + 14; save(); sfx.coin && sfx.coin(0.6); } }
+        const tip = q.tg === 1 ? ' · press H to shout!' : q.bw ? ' · a bundle is on the bank: ' + (q.lp > 0.02 ? 'loading ' + Math.round(Math.min(1, q.lp) * 100) + '%' : (document.body.classList.contains('touch') ? 'hold Load' : 'hold E to load it')) : '';
+        if (!busy) ui.objective('Keep watch and load the golpata (' + q.ld + ' aboard)', 'They\u2019re back in ' + fmtT(Math.max(0, left)) + tip, null);
         if (q.t > 28 && !q.tg) { q.tg = 1; q.tgT = q.t; sayNow(SAY.tiger, 6); sfx.roar ? sfx.roar() : sfx.hiss && sfx.hiss(); }
         if (q.tg === 1 && q.t - q.tgT > 9) { q.tg = 3; q.hurt = 1; sayNow(SAY.hurt, 4.5); q.t = Math.max(q.t, T - 6); }
         if (left <= 0) { go(3); sayNow([LN.w6[2], LN.w6[3], LN.w6[1], LN.w6[0]], 4); q.exit = 110; } }
       else if (q.step === 3) { q.exit -= dt; obj('Get out of the khal before the ebb strands you', P.mouth, 'water falling · ' + fmtT(Math.max(0, q.exit)));
         if (Math.hypot(mx - P.mouth[0], mz - P.mouth[1]) < 30) go(4); else if (q.exit <= 0) return res.fail('The khal ran dry', 'The boat sat in the mud until the next tide. The golpata was late and the bawalis lost a day.'); }
-      else if (q.step === 4) moorAt(sBaw, 'Bring the bawalis and the golpata home', P.bawali, () => { sBaw.fs.forEach(f => f.visible = true); scene2(sBaw, [[LN.w7, 0]], () => res.pass(q.hurt ? 700 : q.pay, 'Golpata brought home', q.hurt ? 'The tiger chased the bawalis off early, so the load was light. Shout sooner next time (H).' : 'Every bundle home before the ebb, and the tiger sent packing.')); });
+      else if (q.step === 4) moorAt(sBaw, 'Bring the bawalis and the golpata home', P.bawali, () => { sBaw.fs.forEach(f => f.visible = true); scene2(sBaw, [[LN.w7, 0]], () => res.pass((q.hurt ? 700 : q.pay) + (q.ld || 0) * 60, 'Golpata brought home' + (q.ld ? ' (' + q.ld + ' bundles you loaded)' : ''), q.hurt ? 'The tiger chased the bawalis off early, so the load was light. Shout sooner next time (H).' : 'Every bundle home before the ebb, and the tiger sent packing.')); });
     } else if (q.id === 'guard') {
       if (q.step === 0) moorAt(sCamp, 'Report to the forest camp', P.camp, () => scene2(sCamp, [[LN.g1, 0], [LN.g2], [LN.g3, 0]], () => { sCamp.fs[0].visible = false; go(1); }));
       else if (q.step === 1) { obj('Patrol the east khal', P.cp1); if (Math.hypot(mx - P.cp1[0], mz - P.cp1[1]) < 28) { sayNow(SAY.cp1); go(2); } }
