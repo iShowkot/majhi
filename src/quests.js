@@ -1,4 +1,4 @@
-import { makeFire } from './fire.js?v=142';
+import { makeFire } from './fire.js?v=143';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -166,8 +166,16 @@ export function makeQuests(C) {
     lampPole(j.g, 0.78, -4.6, 3.0); });
   sCamp.fs.forEach(f => { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 12), lam({ color: '#2f3d1e' })); cap.position.y = 1.7; f.add(cap); });
   // the deer snare on the west khal bank: stakes and a rope noose, a net hung between them
+  // Mission 6: clay lamps in leaf bowls that float off behind the boat
+  const diyas = [0, 1, 2].map(i => { const g = new THREE.Group(), leaf = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.2, 0.07, 9), lam({ color: '#46602c' })), cup = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.08, 0.08, 10), lam({ color: '#a3562f' })), fl = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.16, 6), new THREE.MeshBasicMaterial({ color: '#ffe2a0' }));
+    cup.position.y = 0.07; fl.position.y = 0.2; g.add(leaf, cup, fl); g.visible = false; scene.add(g); return { g, gl: glow(g, 0, 0.24, 0, 1.5, 0.85, false, '#ffc46a'), ph: i * 2.1 }; });
+  const floatLamp = (i, B) => { const D = diyas[i]; if (!D) return; const side = i % 2 ? -1.6 : 1.6; D.g.position.set(B.x + Math.cos(B.psi) * side, 0.03, B.z - Math.sin(B.psi) * side); D.g.visible = true; };
+  // the guard's torch: a soft cone from our bow to the boat ahead (a mesh, not a light, so no shader has to recompile)
+  const torchG = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 20, 1, true).translate(0, -0.5, 0).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff1c8', transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); torchG.visible = false; torchG.frustumCulled = false; scene.add(torchG);
+  const torch = (on, tx, tz, B) => { torchG.visible = !!on; if (!on) return; const [wx, wz] = L(tx, tz), hx = B.x - Math.sin(B.psi) * 2.2, hz = B.z - Math.cos(B.psi) * 2.2, len = Math.hypot(wx - hx, wz - hz) + 2; torchG.position.set(hx, 1.5, hz); torchG.lookAt(wx, 0.7, wz); torchG.scale.set(len * 0.055, len * 0.055, len); };
   const snareG = new THREE.Group(); { const [x, z] = L(...P.cp2); let px = x, pz = z; for (let k = 0; k < 60 && bankD(px, pz) < 1.2; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; }
-    snareG.position.set(px, 0.9, pz); const st = lam({ color: '#6e5638' }); for (const sx of [-1.2, 1.2]) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.6, 5), st); s.position.set(sx, 0.6, 0); snareG.add(s); }
+    snareG.position.set(px, 0.9, pz); snareG.userData.at = [P.cp2[0] + px - x, P.cp2[1] + pz - z]; // where the snare stands, in map coordinates
+    const st = lam({ color: '#6e5638' }); for (const sx of [-1.2, 1.2]) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.6, 5), st); s.position.set(sx, 0.6, 0); snareG.add(s); }
     const net = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.1, 8, 4), new THREE.MeshBasicMaterial({ color: '#cfc6a8', wireframe: true, transparent: true, opacity: 0.7 })); net.position.y = 0.8; snareG.add(net); scene.add(snareG); }
   // Mission 4: a jele (fishing) camp on the big south river: drying racks of shutki, nets, a hut, the elder and a fisherman
   const sFish = site(P.fish, 5, [['elder', ['#3f6b45', '#e8e0cc', null], 0, -0.8], ['fishseller', ['#2e4a6e', '#e8e0cc', null], 1.1, 0.6]], (j, g) => {
@@ -319,7 +327,7 @@ export function makeQuests(C) {
     o.f.position.set(o.x, gY(o.x, o.z), o.z); const want = Math.atan2(dx, dz); let da = want - o.f.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); o.f.rotation.y += da * Math.min(1, dt * 6); o.yaw = o.f.rotation.y; return d; };
   function feastShow(v) { if (!FE.built) return; FE.g.visible = v; if (!v) fireLight.intensity = 0; }
   const onFoot = () => document.body.classList.contains('onfoot') && window._foot;
-  const showCargo = () => { const q = S.q || {}; feverInBoat.g.visible = q.id === 'fever' && q.step === 1; cargo.visible = S.stage === 'quest'; rafiqInBoat.visible = q.id === 'feast' && ((q.step === 1 && !(FE.rafiq && FE.rafiq.f.visible)) || q.step === 4 || (q.step === 5 && !sBaw.fs[1].visible) || (q.step === 2 && FE.rafiq && FE.rafiq.mode === 'wait' && !FE.rafiq.f.visible) || (q.step === 3 && FE.rafiq && FE.rafiq.mode === 'boat')); bawaliInBoat.forEach(f => f.visible = q.id === 'wood' && (q.step === 1 || q.step === 3 || q.step === 4)); wood.visible = q.id === 'wood' && q.step >= 3; guardInBoat.visible = q.id === 'guard' && q.step >= 1 && q.step <= 5; baskets.visible = (q.id === 'block' && q.step >= 1) || (q.id === 'crab' && q.n > 0); kashemInBoat.visible = (q.id === 'lost' && q.step === 4) || (q.id === 'ransom' && (q.step === 2 || q.step === 3)); pilgInBoat.forEach(f => f.visible = q.id === 'shrine' && (q.step === 1 || q.step === 2)); capsInBoat.forEach(f => f.visible = q.id === 'ghost' && (q.step === 4 || q.step === 5)); if (q.id === 'pugs') guardInBoat.visible = q.step >= 1 && q.step <= 5; };
+  const showCargo = () => { const q = S.q || {}; if (!(q.id === 'guard' && q.step === 4)) torchG.visible = false; if (q.id !== 'shrine') diyas.forEach(D => D.g.visible = false); feverInBoat.g.visible = q.id === 'fever' && q.step === 1; cargo.visible = S.stage === 'quest'; rafiqInBoat.visible = q.id === 'feast' && ((q.step === 1 && !(FE.rafiq && FE.rafiq.f.visible)) || q.step === 4 || (q.step === 5 && !sBaw.fs[1].visible) || (q.step === 2 && FE.rafiq && FE.rafiq.mode === 'wait' && !FE.rafiq.f.visible) || (q.step === 3 && FE.rafiq && FE.rafiq.mode === 'boat')); bawaliInBoat.forEach(f => f.visible = q.id === 'wood' && (q.step === 1 || q.step === 3 || q.step === 4)); wood.visible = q.id === 'wood' && q.step >= 3; guardInBoat.visible = q.id === 'guard' && q.step >= 1 && q.step <= 5; baskets.visible = (q.id === 'block' && q.step >= 1) || (q.id === 'crab' && q.n > 0); kashemInBoat.visible = (q.id === 'lost' && q.step === 4) || (q.id === 'ransom' && (q.step === 2 || q.step === 3)); pilgInBoat.forEach(f => f.visible = q.id === 'shrine' && (q.step === 1 || q.step === 2)); capsInBoat.forEach(f => f.visible = q.id === 'ghost' && (q.step === 4 || q.step === 5)); if (q.id === 'pugs') guardInBoat.visible = q.step >= 1 && q.step <= 5; };
 
   // ---------- boats that move: the poachers' dinghy (Mission 3) and Monir's blockade (Mission 4) ----------
   const hullM = lam({ color: '#1c1713' });
@@ -400,6 +408,9 @@ export function makeQuests(C) {
     const mx = B.x + OX, mz = B.z + OZ, busy = isScene() || getMoor();
     { const m = getMoor(); window._qdbg = { scn: isScene(), moor: m ? { rel: m.release, rt: m.rt, ph: m.phase, tied: m.tied } : null, step: q.step, t: q.t }; }
     const obj = (txt, pt, extra) => { tgt = pt; if (busy) return; const F = pt ? field(pt) : null; ui.objective(txt, (extra ? extra + (pt ? ' · ' : '') : '') + (pt ? distTxt(F, mx, mz, pt) : ''), null); };
+    // hands-on moments: hold E (touch: the named button) for a few seconds; the boat slows while his hands are off the oars
+    const hold = (key, label, secs) => { window._handsWant = label; const h = !!window._hands && !busy, p0 = q[key] || 0; if (h) { q[key] = Math.min(1, p0 + dt / secs); const k = Math.max(0, 1 - dt * 1.2); B.vx *= k; B.vz *= k; if (Math.floor(p0 * 4) !== Math.floor(q[key] * 4)) sfx.splash && sfx.splash(0.16); } else q[key] = Math.max(0, p0 - dt * 0.35); return q[key]; };
+    const press = (label, verb) => (document.body.classList.contains('touch') ? 'hold ' + label : 'hold E to ' + verb);
     const moorAt = (st, txt, pt, then) => { obj(txt, pt); if (!busy && nearMoor(st, mx, mz, B)) startMoor({ j: st.j, len: st.len }, then); };
     if (q.id === 'wood') {
       if (q.step === 0) moorAt(sBaw, 'Pick up the bawalis at their ghat', P.bawali, () => scene2(sBaw, [[LN.w1, 0], [LN.w2], [LN.w3, 1]], () => go(1), () => sBaw.fs.forEach(f => f.visible = true)));
@@ -420,23 +431,34 @@ export function makeQuests(C) {
       if (q.step === 0) moorAt(sCamp, 'Report to the forest camp', P.camp, () => scene2(sCamp, [[LN.g1, 0], [LN.g2], [LN.g3, 0]], () => { sCamp.fs[0].visible = false; go(1); }));
       else if (q.step === 1) { obj('Patrol the east khal', P.cp1); if (Math.hypot(mx - P.cp1[0], mz - P.cp1[1]) < 28) { sayNow(SAY.cp1); go(2); } }
       else if (q.step === 2) { obj('Patrol the west khal', P.cp2); if (Math.hypot(mx - P.cp2[0], mz - P.cp2[1]) < 30) { sayNow(SAY.snare, 4.5); go(3); } }
-      else if (q.step === 3) { tgt = null; if (q.t > 3 && !poach.g.visible) { place(poach, P.pstart[0], P.pstart[1], 0); poach.g.visible = true; sayNow(SAY.pboat, 4.5); }
-        if (snareG.visible && q.t > 2) snareG.visible = false; if (poach.g.visible) { q.follow = 0; go(4); } }
+      else if (q.step === 3) { tgt = null;
+        // Dec 22 (more hands-on): nose the boat in to the bank and hold E (touch: Pull) about 2.5 s to pull the snare out by hand
+        if (!q.cut) { const at = snareG.userData.at, dS = Math.hypot(mx - at[0], mz - at[1]), near = dS < 11 && spd < 2.2; snareG.visible = true;
+          if (near) { window._handsWant = 'Pull'; if (window._hands) { const p0 = q.pull || 0; q.pull = p0 + dt / 2.5; const k = Math.max(0, 1 - dt * 1.5); B.vx *= k; B.vz *= k; if (Math.floor(p0 * 4) !== Math.floor(q.pull * 4)) sfx.splash && sfx.splash(0.2); } else q.pull = Math.max(0, (q.pull || 0) - dt * 0.4); }
+          snareG.rotation.z = Math.min(1, q.pull || 0) * 0.9 + (near && window._hands ? Math.sin(env.t * 22) * 0.05 : 0); snareG.position.y = 0.9 + Math.min(1, q.pull || 0) * 0.35;
+          if ((q.pull || 0) >= 1) { q.cut = 1; q.t = 0; snareG.visible = false; sfx.coin && sfx.coin(0.5); save(); }
+          else if (!busy) ui.objective('Pull the deer snare out of the bank', near ? (q.pull > 0.02 ? 'pulling ' + Math.round(q.pull * 100) + '%' : document.body.classList.contains('touch') ? 'hold Pull' : 'hold E to pull it out') : dS < 11 ? 'slow down first' : Math.round(dS) + ' m \u00b7 bring the boat up to the bank', null); tgt = at; }
+        if (q.cut && q.t > 2 && !poach.g.visible) { place(poach, P.pstart[0], P.pstart[1], 0); poach.g.visible = true; sayNow(SAY.pboat, 4.5); }
+        if (poach.g.visible) { q.follow = 0; go(4); } }
       else if (q.step === 4) { const F = field(P.pend), nxt = stepOn(F, poach.x, poach.z, 8), d = Math.hypot(mx - poach.x, mz - poach.z);
-        const want = d < 40 ? 5.4 : d > 110 ? 2.2 : 4.2; poach.spd += (want - poach.spd) * Math.min(1, dt); if (nxt) moveTo(poach, nxt[0], nxt[1], poach.spd, dt); tgt = [poach.x, poach.z];
-        if (d < 70) q.follow += dt; else if (d > 90 && q.t - lastSay > 8) { lastSay = q.t; sayNow(SAY.close, 3); }
-        if (!busy) ui.objective('Follow the poachers\u2019 boat so the guard can read its number', Math.round(d) + ' m away · ' + Math.min(100, Math.round(q.follow / 25 * 100)) + '%', null);
-        if (q.follow >= 25) { sayNow(SAY.gotit, 4); poach.g.visible = false; go(5); } else if (d > 220 || (!nxt && q.t > 5 && d > 60)) { poach.g.visible = false; return res.fail('The poachers got away', 'Stay within 70 m of their boat. The engine (Shift) helps you catch up.'); } }
+        // hold E (touch: Torch): the guard shines his torch on their boat and reads the number much faster, but they see it and row for their lives
+        const lit = d < 70 && !!window._hands; if (d < 70) window._handsWant = 'Torch'; torch(lit, poach.x, poach.z, B);
+        const want = (d < 40 ? 5.4 : d > 110 ? 2.2 : 4.2) + (lit ? 1.1 : 0); poach.spd += (want - poach.spd) * Math.min(1, dt); if (nxt) moveTo(poach, nxt[0], nxt[1], poach.spd, dt); tgt = [poach.x, poach.z];
+        if (d < 70) q.follow += dt * (lit ? 2.2 : 0.7); else if (d > 90 && q.t - lastSay > 8) { lastSay = q.t; sayNow(SAY.close, 3); }
+        if (!busy) ui.objective('Follow the poachers\u2019 boat so the guard can read its number', Math.round(d) + ' m away · ' + Math.min(100, Math.round(q.follow / 25 * 100)) + '%' + (d < 70 ? (lit ? ' \u00b7 they have seen the light!' : document.body.classList.contains('touch') ? ' \u00b7 hold Torch to read faster' : ' \u00b7 hold E to shine the torch') : ''), null);
+        if (q.follow >= 25) { sayNow(SAY.gotit, 4); torch(false); poach.g.visible = false; go(5); } else if (d > 220 || (!nxt && q.t > 5 && d > 60)) { torch(false); poach.g.visible = false; return res.fail('The poachers got away', 'Stay within 70 m of their boat. The engine (Shift) helps you catch up.'); } }
       else if (q.step === 5) moorAt(sCamp, 'Take the guard back to camp', P.camp, () => { sCamp.fs[0].visible = true; scene2(sCamp, [[LN.g8, 0]], () => res.pass(q.pay, 'Patrol done, poachers reported', 'The snare is gone and the poachers\u2019 boat number is with the forest office.')); });
     } else if (q.id === 'block') {
       if (q.step === 0) moorAt(sFish, 'Collect the shutki at the jele camp', P.fish, () => scene2(sFish, [[LN.f1, 0], [LN.f2, 1], [LN.f3], [LN.f4, 0]], () => { go(1); setupBlock(); }));
       else if (q.step >= 1 && q.step <= 2) { if (!dak[0].g.visible) setupBlock(); const lampOn = !res.lampOff(), eng = res.engine(); let near = 1e9;
         for (const D of dak) { const d = Math.hypot(mx - D.x, mz - D.z); near = Math.min(near, d); if (D.beam) D.beam.rotation.z = Math.sin(env.t * 0.6 + D.ph) * 0.5; }
-        if (q.step === 1) { const R = (lampOn ? 85 : 30) + (eng ? 45 : 0); if (near < R) { go(2); sayNow(SAY.seen, 3); sfx.duck && sfx.duck(0.4, 2); } }
+        const low = q.step === 1 && near < 170 && !busy; if (low) { window._handsWant = 'Lie low'; if (window._hands) { const k = Math.max(0, 1 - dt * 0.6); B.vx *= k; B.vz *= k; } }
+        if (q.step === 1) { const R = ((lampOn ? 85 : 30) + (eng ? 45 : 0)) * (low && window._hands ? 0.45 : 1); if (near < R) { go(2); sayNow(SAY.seen, 3); sfx.duck && sfx.duck(0.4, 2); } }
         else { for (const D of dak) { const d = Math.hypot(mx - D.x, mz - D.z); if (d < 220) moveTo(D, mx, mz, 6.4, dt); }
           if (near < 7) { go(5); setupCaught(B, res); return; } if (near > 170 && q.t > 4) { sayNow(SAY.lost, 3); for (const D of dak) place(D, D.hx, D.hz, D.psi); go(1); } }
         res.setAlarm(q.step === 2 ? { lamp: lampOn, eng: !eng } : near < 160 && lampOn ? { lamp: true } : null);
         moorAt({ j: C.bazarJ(), len: 6, fs: [] }, q.step === 2 ? 'Pirates! Lantern out, engine, lose them!' : 'Take the shutki to Modhu Bazar, past Monir\u2019s boats', P.bazar, () => { for (const D of dak) D.g.visible = false; res.setAlarm(null); C.bazarScene(LN.f5, () => res.pass(q.pay, 'Shutki delivered past the blockade', 'Monir\u2019s boats never saw a thing.')); });
+        if (q.step === 1 && low) ui.objective('Slip past Monir\u2019s boats', Math.round(near) + ' m from them \u00b7 ' + (window._hands ? 'lying low, drifting' : press('Lie low', 'lie low')), null);
         if (q.step === 2 && !busy) ui.objective('Pirates! Lantern out (L), engine (Shift), lose them!', Math.round(near) + ' m behind you', null); }
     } else if (q.id === 'lost') {
       clueG[0].visible = q.step >= 1; clueG[1].visible = q.step >= 2; sKash.g.visible = q.step === 3; if (q.step === 3) sKash.f.visible = true;
@@ -444,8 +466,12 @@ export function makeQuests(C) {
       else if (q.step === 1) { obj('Search the khals for Kashem\u2019s net floats', P.clue1, 'look for orange floats'); if (Math.hypot(mx - P.clue1[0], mz - P.clue1[1]) < 32) { sayNow(SAY.float1, 4); go(2); } }
       else if (q.step === 2) { obj('Follow the khal further in', P.clue2); if (Math.hypot(mx - P.clue2[0], mz - P.clue2[1]) < 34) { sayNow(SAY.gamcha, 4); go(3); q.callT = 3; } }
       else if (q.step === 3) { const kp = sKash.g.getWorldPosition(new V3()), d = Math.hypot(B.x - kp.x, B.z - kp.z); obj('Follow Kashem\u2019s calls', P.kashem, d < 120 ? 'he\u2019s close' : 'listen');
-        if (!busy && (q.callT -= dt) <= 0) { q.callT = 8 + Math.random() * 3; q.callK = (q.callK || 0) + 1; sayNow(q.callK % 3 === 0 ? SAY.shout2 : d < 260 ? SAY.call : SAY.callFar, 3); }
-        if (!busy && d < 24) { const f = sKash.f; faceBoat([f], sKash.g); sfx.scene && sfx.scene('relief');
+        // Dec 22 (more hands-on): hold E (touch: Call) to shout his name and he answers with where he is; at his side, hold E (touch: Rope) to throw him a rope
+        if (!busy && d >= 24) { if ((q.cw = (q.cw || 0) - dt) <= 0 && hold('cl', 'Call', 0.5) >= 1) { q.cl = 0; q.cw = 7; q.callT = 3.2; q.callK = 0; sayNow(SAY.shout2, 2.8); }
+          if (q.ans > 0) { q.ans -= dt; let a = Math.atan2(-(kp.x - B.x), -(kp.z - B.z)) - B.psi; a = Math.atan2(Math.sin(a), Math.cos(a)); ui.objective('Follow Kashem\u2019s calls', 'his voice came from ' + (Math.abs(a) < 0.5 ? 'straight ahead' : Math.abs(a) > 2.4 ? 'behind you' : a > 0 ? 'the left' : 'the right') + ' \u00b7 ' + Math.round(d) + ' m', null); } else if (q.cw <= 0) ui.objective('Find Kashem', press('Call', 'call his name'), null); }
+        if (!busy && d >= 24 && (q.callT -= dt) <= 0) { if (q.callK === 0) q.ans = 7; q.callK = 1; q.callT = 16 + Math.random() * 6; sayNow(d < 260 ? SAY.call : SAY.callFar, 3); }
+        if (!busy && d < 24) { const k = hold('rope', 'Rope', 2.2); ui.objective('Get Kashem aboard', k > 0.02 ? 'hauling him in ' + Math.round(k * 100) + '%' : press('Rope', 'throw him the rope'), null); }
+        if (!busy && d < 24 && q.rope >= 1) { const f = sKash.f; faceBoat([f], sKash.g); sfx.scene && sfx.scene('relief');
           runScene([{ dur: 3.6, cam: [[7, 3.2, -9], [5, 2.4, -6.5]], at: [[0, 0.8, 0]] }, faceShot(f, LN.l4, 4.2), majhiShot(LN.l5, 2.8, headOf(f))], sKash.g, () => { f.visible = false; go(4); }); } }
       else if (q.step === 4) moorAt(sFish, 'Bring Kashem home to the jele camp', P.fish, () => scene2(sFish, [[LN.l6, 0]], () => res.pass(q.pay, 'Kashem brought home alive', S.t < 420 ? 'Home before his family lost hope. The jele will remember your boat.' : 'Home at last. The whole camp waited up on the bank.')));
     } else if (q.id === 'shrine') {
@@ -453,6 +479,10 @@ export function makeQuests(C) {
       else if (q.step === 1) { if (!bonbibi.g) makeBb();
         moorAt(sThaan, 'Row the pilgrims to Bonbibi\u2019s thaan', P.thaan, () => { sPilg.fs.forEach(f => { sThaan.g.add(f); f.visible = true; }); shrineScene(() => { sPilg.fs.forEach(f => f.visible = false); go(2); }); }); }
       else if (q.step === 2) moorAt(sPilg, 'Take the pilgrims home', P.pilg, () => { sPilg.fs.forEach(f => { sPilg.g.add(f); f.visible = true; }); scene2(sPilg, [], () => res.pass(q.pay, 'The offering is made', 'Bonbibi showed herself at the thaan. The jungle will be kind to this family.')); });
+      // Dec 22 (more hands-on): near the thaan, hold E (touch: Lamp) to set three clay lamps on the water for Bonbibi
+      if (q.step === 1 && !busy) { const dT = Math.hypot(mx - P.thaan[0], mz - P.thaan[1]); q.dy = q.dy || 0; if (dT < 90 && q.dy < 3) { const k = hold('lp', 'Lamp', 1.6); if (k >= 1) { q.lp = 0; floatLamp(q.dy++, B); sfx.coin && sfx.coin(0.35); save(); }
+          ui.objective('Set three lamps on the water for Bonbibi', q.dy + ' of 3 \u00b7 ' + (k > 0.02 ? 'lighting ' + Math.round(k * 100) + '%' : press('Lamp', 'light one')) + ' \u00b7 the thaan is ' + Math.round(dT) + ' m on', null); } }
+      for (const D of diyas) if (D.g.visible) { D.g.position.x += Math.sin(env.t * 0.2 + D.ph) * 0.03 * dt; D.g.position.y = (env.tide || 0) + 0.03 + Math.sin(env.t * 1.4 + D.ph) * 0.02; D.gl.s.material.opacity = 0.8 + 0.12 * Math.sin(env.t * 9 + D.ph * 3); }
       if (bonbibi.g && bonbibi.op > 0) { bonbibi.lg.material.opacity = bonbibi.op * (0.85 + 0.15 * Math.sin(env.t * 9)); if (bonbibi.fx && bonbibi.div > 0) bonbibi.fx.tick(dt, env.t); if (bonbibi.R && bonbibi.R.mix) bonbibi.R.mix.update(dt); /* her idle and walk play (she is not in the mission's cast list) */ if (bonbibi.R && bonbibi.R.g) bonbibi.R.g.position.y = bonbibi.lift + Math.sin(env.t * 1.3) * 0.04 * bonbibi.div; const dr = bonbibi.deer; if (dr) { dr.tail.rotation.z = Math.sin(env.t * 5) * 0.15; dr.head.rotation.x = Math.sin(env.t * 0.9) * 0.05; dr.neck.rotation.x = -0.15 + Math.sin(env.t * 0.6) * 0.04; const wk = bonbibi.walk || 0; dr.legs.forEach((L, i) => { L.rotation.x = Math.sin(env.t * 7.5 + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.42 * wk; }); } }
     } else if (q.id === 'ransom') {
       if (q.step === 0) moorAt(sFish, 'Go to the jele camp: Monir has taken a fisherman', P.fish, () => scene2(sFish, [[LN.r1, 0], [LN.r2], [LN.r3, 0]], () => { go(1); setupRansom(); }));
@@ -461,6 +491,7 @@ export function makeQuests(C) {
         obj(lampOn ? 'Take the ransom to Monir\u2019s boat' : 'Lantern out: slip past Monir\u2019s boat to Jamal', lampOn ? [D.x, D.z] : [poach.x, poach.z], lampOn ? 'or put the lantern out (L) and steal him back' : 'keep 30 m clear, no engine');
         if (!busy) { if (lampOn && dG < 26) runScene([faceShot(D.fs[0], LN.r4, 4.2), majhiShot(null, 2.2, headOf(D.fs[0]))], D.g, () => { q.paid = 1; poach.fs[0].visible = false; go(3); });
           else if ((!lampOn && dG < (eng ? 80 : 26)) || (lampOn && dC < 14)) { sayNow(SAY.rseen, 3); go(5); ransomCaught(res); return; }
+          else if (!lampOn && dC < 9 && hold('un', 'Untie', 3) < 1) ui.objective('Untie Jamal, quietly', q.un > 0.02 ? 'working the knot ' + Math.round(q.un * 100) + '%' : press('Untie', 'untie him'), null);
           else if (!lampOn && dC < 9) runScene([faceShot(poach.fs[0], LN.r5, 3.8)], poach.g, () => { poach.fs[0].visible = false; go(2); }); } }
       else if (q.step === 2) { let near = 1e9; for (const d of dak) near = Math.min(near, Math.hypot(mx - d.x, mz - d.z));
         if (q.t < 7) obj('Slip away with Jamal before they notice', P.fish);
@@ -550,6 +581,7 @@ export function makeQuests(C) {
       else if (q.step === 3) { lair.g.updateMatrixWorld(true); const lp = lair.g.getWorldPosition(new V3()), dl = Math.hypot(B.x - lp.x, B.z - lp.z);
         obj('Slip up to the pirates\u2019 boat and cut the jeles loose', [lp.x + OX, lp.z + OZ], lampOn ? 'lantern out (L)' : 'quietly, no engine');
         if (!busy && ((lampOn && dl < 60) || (eng && dl < 90))) { sayNow(SAY.rseen, 3); go(4); q.alarm = 1; }
+        else if (!busy && dl < 11 && spd < 2.2 && hold('ct', 'Cut', 3.2) < 1) ui.objective('Cut the jeles loose, quietly', q.ct > 0.02 ? 'cutting the rope ' + Math.round(q.ct * 100) + '%' : press('Cut', 'cut the rope'), null);
         else if (!busy && dl < 11 && spd < 2.2) { faceBoat(lair.fs, lair.g); runScene([faceShot(lair.fs[0], LN.gh4, 4.4), majhiShot(null, 2.2, headOf(lair.fs[0]))], lair.g, () => { lair.fs.forEach(f => f.visible = false); go(4); }); } }
       else if (q.step === 4) { if (q.t < 0.3) { lair.g.updateMatrixWorld(true); const lp = lair.g.getWorldPosition(new V3()); const ax = lp.x + OX - mx, az = lp.z + OZ - mz, al = Math.hypot(ax, az) || 1, ux = ax / al, uz = az / al; /* they wake beside their own boat, on the far side from you */ dak.forEach((d, i) => { place(d, lp.x + OX + ux * (5 + i * 5), lp.z + OZ + uz * (5 + i * 5), Math.atan2(ux, uz)); d.g.visible = true; d.fs.forEach(f => f.visible = true); if (d.beam) d.beam.visible = true; }); if (q.alarm) lair.fs.forEach(f => f.visible = false); sfx.scene && sfx.scene('danger'); }
         let near = 1e9; for (const d of dak) near = Math.min(near, Math.hypot(mx - d.x, mz - d.z));
@@ -761,5 +793,5 @@ export function makeQuests(C) {
       { dur: 0.1, cam: [[s * 6, 2.4, -len - 6]], at: [[0, 1.6, 4]], start: () => { R.f.visible = true; rafiqInBoat.visible = false; faceBoat([R.f], FE.g); clipOf(R, 'idle', 0); } },
       faceShot(R.f, LN.d4, 4.4), majhiShot(LN.d5, 2.8, headOf(R.f))], st.j.g, () => { const m = getMoor(); if (m && !m.release) m.release = true; go(2); }); }
   function shout() { const q = S.q; if (!q || q.id !== 'wood' || q.step !== 2) return; sayNow(SAY.shout, 2.2); if (q.tg === 1) { q.tg = 2; setTimeout(() => sayNow(SAY.gone, 3.5), 2300); } }
-  return { start, jumpFor, update, target, field, showCargo, shout, places: P, traps, _dbg: { FE, feastShow, resetFeast, makeBb, setDiv, bbFaceBoat, bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z), ghost, lair, pug, pT: () => pTiger } };
+  return { start, jumpFor, update, target, field, showCargo, shout, places: P, traps, _dbg: { snareAt: snareG.userData.at, torchG, diyas, setupBlock, setupRansom, FE, feastShow, resetFeast, makeBb, setDiv, bbFaceBoat, bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z), ghost, lair, pug, pT: () => pTiger } };
 }
