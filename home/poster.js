@@ -56,7 +56,8 @@ if (gl) {
 }
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 // through a blob, so WebGL may read the picture even where the page runs in a sandboxed frame
-const image = src => fetch(src).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => load(URL.createObjectURL(b))).catch(() => load(src));
+const DIR = document.currentScript ? new URL('.', document.currentScript.src).href : 'home/';
+const image = src => fetch(src = DIR + src).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => load(URL.createObjectURL(b))).catch(() => load(src));
 function upload(unit, i, alpha) {
   if (T[unit]) gl.deleteTexture(T[unit]);
   gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, T[unit] = gl.createTexture());
