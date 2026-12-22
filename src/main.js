@@ -9,8 +9,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=118';
-import { createTouch, touchText } from './touch.js?v=118';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=119';
+import { createTouch, touchText } from './touch.js?v=119';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -18,20 +18,20 @@ const tt = s => TOUCH ? touchText(s) : s;
 const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return localStorage.getItem('majhi-hi') === '1'; } catch (e) { return false; } })()); window.majhiHI = HI;
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=118';
+import { loadMap } from './worldmap.js?v=119';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=118';
-import { buildNouka } from './nouka.js?v=118';
-import { createScore } from './score.js?v=118';
-import { createMission } from './mission.js?v=118';
-import { createBirds } from './birds.js?v=118';
-import { makeMeadows, makeUnder } from './meadow.js?v=118';
-import { makeHurricane } from './lantern.js?v=118';
-import { createPlaytest } from './playtest.js?v=118';
-import { makeFloats } from './flora.js?v=118';
-import { makeHifi, loadHifiModels } from './hifi.js?v=118';
+import { createHud } from './hud.js?v=119';
+import { buildNouka } from './nouka.js?v=119';
+import { createScore } from './score.js?v=119';
+import { createMission } from './mission.js?v=119';
+import { createBirds } from './birds.js?v=119';
+import { makeMeadows, makeUnder } from './meadow.js?v=119';
+import { makeHurricane } from './lantern.js?v=119';
+import { createPlaytest } from './playtest.js?v=119';
+import { makeFloats } from './flora.js?v=119';
+import { makeHifi, loadHifiModels } from './hifi.js?v=119';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -404,9 +404,12 @@ const TA = [0, 0, 0, 0, 0], ax = t => [TA[0] - t * Math.sin(TA[4]), TA[1] + t * 
 // Dec 20 (Shawon: "the forest still feels not well created"): crowns are no longer a few big cards round one centre (lollipops).
 // Each crown is 3-5 lumps of smaller cards with sky between them, and every card carries the direction out from the crown
 // centre (aN) so the shader lights a crown as a volume: sunlit side, shaded side, dark inside.
+let LUMP = null;
 const cardsFor = (mesh, start, cx_, cy_, cz_, R, Ry, n, sMin, sMax, col, vertical) => {
   const aN = mesh.userData.aN, lumps = vertical ? 1 : 3 + Math.floor(rng() * 3), Lc = [];
-  for (let q = 0; q < lumps; q++) { const a = rng() * 6.28, r = vertical ? 0 : (0.22 + rng() * 0.45) * R; Lc.push([cx_ + Math.cos(a) * r, cy_ + (vertical ? 0 : (rng() - 0.3) * Ry * 0.9), cz_ + Math.sin(a) * r]); }
+  for (let q = 0; q < lumps; q++) { const a = rng() * 6.28, r = vertical ? 0 : (0.22 + rng() * 0.45) * R, dy = vertical ? 0 : (rng() - 0.3) * Ry * 0.9;
+    if (LUMP) { const t = LUMP[(q + LUMP.o) % LUMP.length]; Lc.push([t[0] + Math.cos(a) * r * 0.25, t[1] + dy * 0.2 + R * 0.12, t[2] + Math.sin(a) * r * 0.25]); } // Dec 22: leaves grow on the branch tips of the 3D trunk
+    else Lc.push([cx_ + Math.cos(a) * r, cy_ + dy, cz_ + Math.sin(a) * r]); }
   for (let k = 0; k < n; k++) {
     const c = Lc[k % lumps], a = rng() * 6.28, lr = vertical ? R : R * (0.55 + rng() * 0.25), rr = Math.sqrt(rng()) * lr;
     dummy.position.set(c[0] + Math.cos(a) * rr, c[1] + (rng() - 0.4) * (vertical ? Ry : Ry * 0.7), c[2] + Math.sin(a) * rr);
@@ -429,6 +432,36 @@ const branchM = new THREE.InstancedMesh((() => { const g = new THREE.TubeGeometr
 let bi = 0;
 const branch = (x, y, z, len, yaw, tilt, col = '#8c877d', th = 1) => { if (bi >= NK(52000)) return; dummy.position.set(x, y, z); dummy.rotation.set(0, yaw, -tilt); dummy.scale.set(len, len, len * th); dummy.updateMatrix(); branchM.setMatrixAt(bi, dummy.matrix); tc.set(col).offsetHSL(0, 0, (rng() - 0.5) * 0.1); branchM.setColorAt(bi++, tc); };
 
+
+// Dec 22 (Shawon: 'trees are horrible ... how can we have much better render?'): sundari, gewa and baen trees near and far get a real 3D frame:
+// the trunk flares at the mud, splits into 3-4 limbs, the limbs fork into twigs, and side branches come off lower down. The leaf clusters
+// then sit on those tips (LUMP), so a crown hangs on its branches instead of a ball of cards on a bare pole. 10 shapes, built with their own
+// random generator so the shared one (and so the whole planted world) stays exactly as it was. Phones keep the old light trunks.
+const SKEL = !TOUCH, SV = 10, skelMeshes = [];
+const skelShape = seed => { const r = rngOf(seed * 7919 + 17), parts = [], tips = [], twig = [], side = [], V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const tube = (pts, segs, rad, r0, r1, flare = 0) => { const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), g = new THREE.TubeGeometry(c, segs, 1, rad, false), pos = g.attributes.position, uv = g.attributes.uv, cp = new THREE.Vector3(), v = new THREE.Vector3(), L = c.getLength();
+    for (let i = 0; i <= segs; i++) { const f = i / segs; c.getPointAt(f, cp); const rr = (r0 + (r1 - r0) * Math.pow(f, 0.85)) * (1 + flare * Math.exp(-f * 10)); for (let j = 0; j <= rad; j++) { const k = i * (rad + 1) + j; v.fromBufferAttribute(pos, k).sub(cp).multiplyScalar(rr).add(cp); pos.setXYZ(k, v.x, v.y, v.z); uv.setXY(k, j / rad, f * L * 6); } }
+    parts.push(g); return c; };
+  const sy = 0.5 + r() * 0.12, bx = (r() - 0.5) * 0.05, bz = (r() - 0.5) * 0.05, top = V(bx, sy, bz);
+  tube([V(0, -0.04, 0), V(bx * 0.3 + (r() - 0.5) * 0.02, sy * 0.45, bz * 0.3 + (r() - 0.5) * 0.02), top], 7, 7, 0.026, 0.015, 0.9);
+  const n = 3 + (r() < 0.5 ? 1 : 0), a0 = r() * 6.28;
+  for (let q = 0; q < n; q++) { const a = a0 + q / n * 6.28 + (r() - 0.5) * 0.7, reach = 0.14 + r() * 0.13, rise = 0.24 + r() * 0.16, dx = Math.cos(a), dz = Math.sin(a);
+    const tip = V(top.x + dx * reach, sy + rise, top.z + dz * reach), mid = V(top.x + dx * reach * 0.38, sy + rise * 0.55, top.z + dz * reach * 0.38);
+    const c = tube([top.clone().add(V(0, -0.02, 0)), mid, tip], 5, 5, 0.012, 0.004); tips.push([tip.x, tip.y, tip.z]);
+    for (let w = 0; w < 2; w++) { const f = 0.5 + r() * 0.3, b = c.getPointAt(f), ta = a + (w ? 1 : -1) * (0.5 + r() * 0.6), tl = 0.07 + r() * 0.07;
+      const tt = V(b.x + Math.cos(ta) * tl, b.y + tl * (0.5 + r() * 0.5), b.z + Math.sin(ta) * tl); tube([b, b.clone().lerp(tt, 0.5).add(V(0, 0.01, 0)), tt], 3, 4, 0.0055, 0.0018); twig.push([tt.x, tt.y, tt.z]); } }
+  tips.push(...twig); // limb tips first, then twig tips: a crown's 3-5 lumps land on different limbs
+  for (let q = 0; q < 2; q++) { const y = 0.3 + r() * 0.17, a = a0 + 1 + q * 3.1 + (r() - 0.5), l = 0.1 + r() * 0.08, b = V(bx * y / sy, y, bz * y / sy), tt = V(b.x + Math.cos(a) * l, y + l * 0.55, b.z + Math.sin(a) * l);
+    tube([b, V(b.x + Math.cos(a) * l * 0.5, y + l * 0.15, b.z + Math.sin(a) * l * 0.5), tt], 4, 4, 0.0075, 0.0025); side.push([tt.x, tt.y, tt.z]); }
+  const g = mergeGeometries(parts); parts.forEach(p => p.dispose()); return { g, tips, side }; };
+const SKS = SKEL ? Array.from({ length: SV }, (_, v) => skelShape(v + 1)) : [];
+if (SKEL) for (let v = 0; v < SV; v++) skelMeshes.push(new THREE.InstancedMesh(SKS[v].g, trunks.material, Math.ceil(NK(3400) / SV) + 2)), skelMeshes[v].count = 0;
+const skelM = new THREE.Matrix4(), skelP = new THREE.Vector3();
+// one sundari frame: same rng use as trunk() (one call, the bark tint); returns the world tips for the leaves
+const skelTree = (i, x, y, z, h, lean, dir, col) => { tc.set(col).offsetHSL(0, 0, (rng() - 0.5) * 0.08); const v = i % SV, m = skelMeshes[v], S = SKS[v];
+  dummy.position.set(x, y, z); dummy.rotation.set(Math.sin(dir) * lean, (i * 2.399) % 6.283, Math.cos(dir) * lean); dummy.scale.set(h, h, h); dummy.updateMatrix(); skelM.copy(dummy.matrix);
+  m.setMatrixAt(m.count, skelM); m.setColorAt(m.count++, tc);
+  const W = a => a.map(t => { skelP.set(t[0], t[1], t[2]).applyMatrix4(skelM); return [skelP.x, skelP.y, skelP.z]; }); const T = W(S.tips), Sd = W(S.side); T.o = 0; Sd.o = i % 2; return { T, Sd }; };
 const TIP = new THREE.Vector3(), TEU = new THREE.Euler();
 // bank shrubs by species: baen low and spreading, gewa taller and ragged, goran dense and low
 shrubs.forEach((p, i) => {
@@ -492,12 +525,13 @@ keora.forEach((p, i) => {
 // inner canopy: sundari (some with dead grey tops, "top dying"), gewa and baen trees mixed in
 sundari.forEach((p, i) => {
   const sp = p.sp, h = sp === 3 ? 7 + rng() * 7 : sp === 1 ? 5 + rng() * 4 : 4 + rng() * 3.5, lean = (rng() - 0.5) * 0.14;
-  trunk(p.x, p.y - 0.2, p.z, h, sp === 3 ? 1 : 0.8, lean, rng() * 6.28, sp === 0 ? '#8f897d' : sp === 1 ? '#6b6157' : '#5e554b');
-  const R = (sp === 0 ? 2.8 : 2.4) + rng() * 1.8, cy = p.y + h * 0.84, o = f => { const A = ax(0.2 + h * f); return [A[0] - p.x, A[2] - p.z]; }, oT = o(0.84), oM = o(0.5), oL = o(0.36);
-  for (let k = 0; k < 3; k++) { const A = ax(0.2 + h * (0.55 + rng() * 0.2)); branch(A[0], A[1], A[2], R * 0.9, rng() * 6.28, 0.7 + rng() * 0.4, sp === 0 ? '#9a9488' : '#6e655a', 1.8); }
-  crown(SPECIES[sp], p.x + oT[0] + (rng() - 0.5) * 1.2, cy, p.z + oT[1], R, Math.max(2, h * 0.3), sp === 3 ? 9 : 7, 2.4, 4.4, tint(sp, i));
-  if (h > 8 && rng() < 0.55) crown(SPECIES[sp], p.x + oL[0] + (rng() - 0.5) * 1.8, p.y + h * (0.32 + rng() * 0.1), p.z + oL[1] + (rng() - 0.5) * 1.8, R * 0.5, 1.1, 3, 1.6, 2.6, tint(sp, i + 2)); // tall trees: a third, low tier so the trunk is not a bare pole
+  const tcol = sp === 0 ? '#8f897d' : sp === 1 ? '#6b6157' : '#5e554b', SK = SKEL ? skelTree(i, p.x, p.y - 0.2, p.z, h, lean, rng() * 6.28, tcol) : (trunk(p.x, p.y - 0.2, p.z, h, sp === 3 ? 1 : 0.8, lean, rng() * 6.28, tcol), null);
+  const R = (sp === 0 ? 2.8 : 2.4) + rng() * 1.8, cy = p.y + h * 0.84, o = f => { if (SK) return f > 0.8 ? [SK.T[0][0] - p.x, SK.T[0][2] - p.z] : [0, 0]; const A = ax(0.2 + h * f); return [A[0] - p.x, A[2] - p.z]; }, oT = o(0.84), oM = o(0.5), oL = o(0.36);
+  for (let k = 0; k < 3; k++) { if (SK) { rng(); rng(); rng(); continue; } const A = ax(0.2 + h * (0.55 + rng() * 0.2)); branch(A[0], A[1], A[2], R * 0.9, rng() * 6.28, 0.7 + rng() * 0.4, sp === 0 ? '#9a9488' : '#6e655a', 1.8); }
+  LUMP = SK && SK.T; crown(SPECIES[sp], p.x + oT[0] + (rng() - 0.5) * 1.2, cy, p.z + oT[1], SK ? R * 0.62 : R, Math.max(2, h * 0.3), sp === 3 ? 9 : 7, 2.4, 4.4, tint(sp, i));
+  LUMP = SK && SK.Sd; if (h > 8 && rng() < 0.55) crown(SPECIES[sp], p.x + oL[0] + (rng() - 0.5) * 1.8, p.y + h * (0.32 + rng() * 0.1), p.z + oL[1] + (rng() - 0.5) * 1.8, R * 0.5, 1.1, 3, 1.6, 2.6, tint(sp, i + 2)); // tall trees: a third, low tier so the trunk is not a bare pole
   if (rng() < 0.85) crown(SPECIES[sp], p.x + oM[0] + (rng() - 0.5) * 1.6, p.y + h * (0.5 + rng() * 0.12), p.z + oM[1] + (rng() - 0.5) * 1.6, R * 0.7, 1.4, 4, 2, 3.4, tint(sp, i + 1)); // a lower tier of leaves on the side branches
+  LUMP = null;
   if (sp === 3 && rng() < 0.16) { crown(SNAG, p.x + oT[0], cy + 1.6, p.z + oT[1], 0.8, 0.8, 3, 2.4, 3.6, '#ffffff', true); for (let k = 0; k < 3; k++) branch(p.x + oT[0], cy - 0.5, p.z + oT[1], 2.2 + rng(), rng() * 6.28, 0.25 + rng() * 0.3, '#b3ac9f', 1.2); }
 });
 saps.forEach((p, i) => { const sp = p.sp, h = 1.6 + rng() * 2.4; trunk(p.x, p.y - 0.1, p.z, h, 0.32 + rng() * 0.12, (rng() - 0.5) * 0.3, rng() * 6.28, sp === 0 ? '#8f897d' : '#6b6157');
@@ -542,6 +576,7 @@ const kneeM = new THREE.InstancedMesh(kneeGeo, new THREE.MeshStandardMaterial({v
 kneePts.forEach(([x, z], i) => { const y = height(x, z); dummy.position.set(x, y - 0.03, z); dummy.rotation.set((rng() - 0.5) * 0.35, rng() * 6.28, (rng() - 0.5) * 0.35); const s = 0.16 + Math.pow(rng(), 1.4) * 0.34; dummy.scale.set(0.8 + rng() * 0.6, s, 0.8 + rng() * 0.6); dummy.updateMatrix(); kneeM.setMatrixAt(i, dummy.matrix); });
 const cardMeshes = [BAEN.mesh, GEWA.mesh, GORAN.mesh, SUND.mesh, SNAG.mesh, keoraLeaf, fronds, deadFronds];
 cardMeshes.forEach(m => { m.customDepthMaterial = depthMat(m.material.map); m.castShadow = m.receiveShadow = true; });
+skelMeshes.forEach(m => { m.castShadow = m.receiveShadow = true; m.userData.range = 400; });
 branchM.castShadow = branchM.receiveShadow = trunks.castShadow = trunks.receiveShadow = kneeM.receiveShadow = true; rootMeshes.forEach(m => m.castShadow = m.receiveShadow = true);
 // the whole map is planted once; instanced meshes are split into 125 m chunks so only what is near the camera is drawn
 const CH = 125, chunks = [];
@@ -568,7 +603,8 @@ const castCull = () => { const A = window._castAll; if (!A) return; for (const R
   const ff = scene.fog.far + 60; for (const T of terrainTiles) { const b = T.geometry.boundingSphere; T.visible = Math.hypot(b.center.x - camera.position.x, b.center.z - camera.position.z) - b.radius < ff; } };
 const cullChunks = dt => { if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + Math.min(20, QUAL.cull), px = camera.position.x, pz = camera.position.z;
   for (const c of chunks) { const dx = Math.max(0, Math.abs(c.userData.cx - px) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - pz) - CH / 2), r = Math.min(R, c.userData.range); c.visible = dx * dx + dz * dz < r * r; } }; // distance to the chunk's nearest edge, not its centre: with centre distance a 125 m chunk whose trees were 40 m away could vanish (Shawon: 'the whole forest disappeared for a while')
-scene.add(...[trunks, ...rootMeshes, branchM, kneeM, ...cardMeshes].map(chunkify));
+trunks.count = ti;
+scene.add(...[trunks, ...skelMeshes, ...rootMeshes, branchM, kneeM, ...cardMeshes].map(chunkify));
 // Dec 21 (Shawon): "inside the jungle a few places where the majhi can buy oil for the engine". Three tel-dokan ghats spread over the map:
 // tie up close (slow, within 16 m) and press B to buy a can (৳150, up to 3 cans). Taka come from deliveries (localStorage 'majhi-taka').
 const WALLET = { get t() { return +(localStorage.getItem('majhi-taka') ?? 600); }, set t(v) { try { localStorage.setItem('majhi-taka', Math.max(0, Math.round(v))); } catch (e) {} } };
@@ -633,7 +669,7 @@ scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = fal
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=118' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=119' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -806,7 +842,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=118').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=119').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -854,7 +890,7 @@ const occScene = new THREE.Scene();
 const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(55, 16, 8), new THREE.MeshBasicMaterial({color:0xffffff, fog:false}));
 occScene.add(sunDisc);
 const black = new THREE.MeshBasicMaterial({color:0x000000, fog:false});
-const occSwap = [...terrainTiles.map(m => [m, black]), [trunks, black], ...rootMeshes.map(m => [m, black]), [branchM, black], ...cardMeshes.map(m => [m, new THREE.MeshBasicMaterial({color:0x000000, map:m.material.map, alphaTest:0.5, side:THREE.DoubleSide, fog:false})])];
+const occSwap = [...terrainTiles.map(m => [m, black]), [trunks, black], ...skelMeshes.map(m => [m, black]), ...rootMeshes.map(m => [m, black]), [branchM, black], ...cardMeshes.map(m => [m, new THREE.MeshBasicMaterial({color:0x000000, map:m.material.map, alphaTest:0.5, side:THREE.DoubleSide, fog:false})])];
 const hideInOcc = [sky, water, flies, floatG, kneeM, boat, nets, rainLines, ...mists, ...birds].map(o => o._ck || o); occSwap.forEach(e => { e[0] = e[0]._ck || e[0]; });
 
 const passVS = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
