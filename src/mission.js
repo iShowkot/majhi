@@ -4,11 +4,12 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=165';
-import { createJourney } from './journey.js?v=165';
-import { makeHurricane } from './lantern.js?v=165';
-import { makeMashal, mashalsLit } from './fire.js?v=165';
-import { makeQuests, QUESTS } from './quests.js?v=165';
+import { makeKantha } from './share.js?v=166';
+import { makeBazar, STALLS } from './bazar.js?v=166';
+import { createJourney } from './journey.js?v=166';
+import { makeHurricane } from './lantern.js?v=166';
+import { makeMashal, mashalsLit } from './fire.js?v=166';
+import { makeQuests, QUESTS } from './quests.js?v=166';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -211,12 +212,9 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     warmLight(j.g.localToWorld(new THREE.Vector3(-0.3, 2.0, 0.3)), 5, 22); // torch + fire light the people
   }
   if (local(...BAZAR)) { // Modhu Bazar: a ghat with tin-roofed stalls and lanterns
-    const j = jettyAt(...BAZAR, 6); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, 2.5);
-    for (let k = 0; k < 4; k++) { const st = new THREE.Group(); st.position.set((k - 1.5) * 3.2, 0, 3 + (k % 2) * 1.2);
-      for (const [sx, sz] of [[-1.2, -1], [1.2, -1], [-1.2, 1], [1.2, 1]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 6), bamboo); p.position.set(sx, 1.2, sz); st.add(p); }
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.05, 2.6), tin); roof.position.y = 2.45; roof.rotation.x = 0.12; roof.castShadow = true; st.add(roof);
-      const tbl = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 1), plank); tbl.position.set(0, 0.8, -0.6); st.add(tbl);
-      for (let q = 0; q < 3; q++) { const p = makePot(); p.position.set(-0.7 + q * 0.7, 0.84, -0.6); st.add(p); }
+    const j = jettyAt(...BAZAR, 6); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, 2.5); window._bazar = g;
+    for (let k = 0; k < STALLS.length; k++) { const st = new THREE.Group(); st.position.set(STALLS[k][0], 0, STALLS[k][1]); // thatch, counters and goods: bazar.js
+      if (k === 2) for (let q = 0; q < 3; q++) { const p = makePot(); p.position.set(-0.75 + q * 0.6, 0.8, -0.62); st.add(p); } // the honey stall
       g.add(st); litLantern(st, 0, 2.1, -1, 2.0, true); for (let q = 0; q < 2; q++) flame(st, -0.35 + q * 0.7, 0.88, -0.95, 1.3); } // stall lantern + kupi lamps on the table
     // a string of bulbs along the ghat front, and a tall lamp post at the ghat end that can be seen from far down the river
     { const bulbMat = new THREE.MeshBasicMaterial({ color: '#ffd9a0', toneMapped: false }), bg = new THREE.SphereGeometry(0.05, 6, 5);
@@ -240,7 +238,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const COLS = [['#6e2f34', '#d9cdb4', '#c0392b'], ['#3f6b45', '#7a4e33', null], ['#2e4a6e', '#e8e0cc', null], ['#8a5a2e', '#c56a6a', '#e8e0cc'], ['#5a4a6e', '#d9772f', null], ['#6b4a2e', '#ece6d6', '#3f6b45'], ['#28504a', '#b8a27a', null], ['#7a3b2a', '#5f8a8f', '#e8e0cc'], ['#3c3c50', '#e0d6c0', null], ['#9a6a3a', '#3f5f8a', '#c0392b']];
     const rnd = (a, b) => a + Math.random() * (b - a), pick = k => COLS[k % COLS.length], life = [];
     const walkers = []; for (let k = 0; k < 11; k++) { const c = pick(k + 3), w = SARIS[k % SARIS.length], f = k % 3 === 1 ? woman(w[0], w[1], w[2], rnd(0.9, 1.0)) : figure(c[0], c[1], c[2], rnd(0.88, 1.05)); const z = rnd(0.6, 2.2), x0 = rnd(-9, -2), x1 = rnd(2, 9); f.position.set(rnd(x0, x1), 0, z); g.add(f); person(f, k % 3 === 1); walkers.push({ f, x0, x1, z, dir: Math.random() < 0.5 ? 1 : -1, sp: rnd(0.6, 1.1), ph: Math.random() * 9, wait: 0 }); }
-    const talkers = []; [[-7.5, 5.2], [7.2, 4.6], [-2.2, 6.6], [3.4, 0.8]].forEach(([cx, cz], q) => { const n = 2 + (q % 2); for (let k = 0; k < n; k++) { const c = pick(q * 3 + k), f = figure(c[0], c[1], c[2], rnd(0.9, 1.04)), a = k / n * 6.283 + q; f.position.set(cx + Math.cos(a) * 0.55, 0, cz + Math.sin(a) * 0.55); f.rotation.y = Math.atan2(cx - f.position.x, cz - f.position.z); g.add(f); person(f, 0); talkers.push({ f, ph: Math.random() * 20, k: Math.random() }); } });
+    const talkers = []; [[-7.5, 5.2], [7.2, 7.4], [-2.2, 6.6], [3.4, 0.8]].forEach(([cx, cz], q) => { const n = 2 + (q % 2); for (let k = 0; k < n; k++) { const c = pick(q * 3 + k), f = figure(c[0], c[1], c[2], rnd(0.9, 1.04)), a = k / n * 6.283 + q; f.position.set(cx + Math.cos(a) * 0.55, 0, cz + Math.sin(a) * 0.55); f.rotation.y = Math.atan2(cx - f.position.x, cz - f.position.z); g.add(f); person(f, 0); talkers.push({ f, ph: Math.random() * 20, k: Math.random() }); } });
     [[1.2, 7.4], [4.6, 8.6]].forEach(([cx, cz], q) => { for (let k = 0; k < 3; k++) { const w = SARIS[(q * 3 + k) % SARIS.length], f = woman(w[0], w[1], w[2], rnd(0.9, 1.0)), a = k / 3 * 6.283 + q; f.position.set(cx + Math.cos(a) * 0.5, 0, cz + Math.sin(a) * 0.5); f.rotation.y = Math.atan2(cx - f.position.x, cz - f.position.z); g.add(f); person(f, 1); talkers.push({ f, ph: Math.random() * 20, k: Math.random() }); } }); // women chatting (Meshy community models face +z, toward the group centre) at the back of the bazar
     { const w = SARIS[1], f = woman(w[0], w[1], true, 0.95); f.scale.y = 0.6; f.position.set(6.6, 0, 3.0); f.rotation.y = Math.PI; g.add(f); castWant.push([f, 'nani', 1]); talkers.push({ f, ph: 7, k: 0.7 }); // a woman selling greens on a mat
       const mat = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.02, 0.7), lam({ color: '#a08452' })); mat.position.set(6.6, 0.01, 2.4); g.add(mat);
@@ -265,9 +263,9 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     // boats tied along the bank either side of the ghat, each with a small lantern
     const hullM = lam({ color: '#1f1a16' }); [[-1, -2.2], [1, -2.6], [-1, -4.4]].forEach(([sd, z], k) => { const b = new THREE.Group(); const h = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.45, 5.2), hullM); h.position.y = 0.05; b.add(h); const bow = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.2, 4), hullM); bow.rotation.x = -Math.PI / 2; bow.position.set(0, 0.1, -3.1); bow.scale.x = 1; b.add(bow); b.position.set(sd * (k === 2 ? 6.2 : 4.2), 0, z - 0.6); j.g.add(b); litLantern(b, 0.3, 0.7, 1.6, 1.2, true); life.push({ boat: b, ph: k * 2 }); });
     // everyone and everything stands on the drawn ground, which rises and falls a little behind the ghat
-    const lp = new THREE.Vector3(), lift = (o) => { const D = window.majhiDebug; if (!D || !D.groundY || o.position.z < -0.5) return 0; lp.set(o.position.x, 0, o.position.z); g.localToWorld(lp); return Math.max(D.groundY(lp.x, lp.z), window.deckY ? window.deckY(lp.x, lp.z) ?? -9 : -9) - lp.y; }; let settled = false;
+    const lp = new THREE.Vector3(), lift = (o) => { const D = window.majhiDebug; if (!D || !D.groundY || o.position.z < -0.5) return 0; lp.set(o.position.x, 0, o.position.z); g.localToWorld(lp); return Math.max(D.groundY(lp.x, lp.z), D.fineH(lp.x, lp.z), window.deckY ? window.deckY(lp.x, lp.z) ?? -9 : -9) - lp.y; }; let settled = false;
     function lifeStep(dt, t, tide) {
-      if (!settled && window.majhiDebug) { settled = true; for (const c of g.children) if (c.position.y < 0.5 && !c.isSprite) c.position.y += lift(c); }
+      if (!settled && window.majhiDebug) { settled = true; const at = { position: new THREE.Vector3() }, sh = makeBazar(THREE, { gAt: (x, z) => { at.position.set(x, 0, z); return lift(at); } }).g; for (const [x, z] of STALLS) for (const o of [-0.8, 0.8]) { lp.set(x + o, 0, z - 0.1); g.localToWorld(lp); window._solids && window._solids(lp.x, lp.z, 0.95); } for (const c of g.children) if (c.position.y < 0.5 && !c.isSprite) c.position.y += lift(c); g.add(sh); }
       for (const W of walkers) { const f = W.f, R = f.userData.real; if (W.wait > 0) { W.wait -= dt; f.userData.armL.rotation.x = f.userData.armR.rotation.x = 0; R && R.play('idle', 0.5); continue; }
         if (R) { R.play('walking', 0.4); W.sp = 1.05; } // the walking clip moves about 1 m/s
         f.position.x += W.dir * W.sp * dt; if (f.position.x > W.x1 || f.position.x < W.x0) { W.dir *= -1; W.wait = rnd(0.5, 4); } f.rotation.y = (W.dir > 0 ? -Math.PI / 2 : Math.PI / 2) * (R ? -1 : 1);

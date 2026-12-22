@@ -1,7 +1,7 @@
 // Mission 13 "গ্রামে বাঘ" (Dec 23). Shawon: "Tiger in the village sounds interesting, it can be interesting if we can make the story interactive with tasks and excitements."
 // A tiger swam the river in the night and lies in a cowshed. The Chairman sends the majhi for the forest guards; he turns the angry crowd back with a hand mic,
 // follows the prints between the houses, keeps the torch on the tiger while the guard aims the dart, and rows it home asleep. Nobody is hurt, and neither is the tiger.
-import { makeVillage } from './village.js?v=165';
+import { makeVillage } from './village.js?v=166';
 export const T13_LN = {
   v1: ['q_v1', 'Chairman', 'মাঝি! রাইতে গাঙ সাঁতরাইয়া একটা বাঘ গ্রামে উঠছে। ওই গোয়ালঘরে ঢুইকা আছে।', 'Majhi! A tiger swam the river in the night. It’s inside that cowshed.'],
   v2: ['q_v2', 'Majhi', 'মানুষজন ঠিক আছে তো, চেয়ারম্যান সাব?', 'Is everyone all right, Chairman shaheb?'],
@@ -29,7 +29,8 @@ for (const k in T13_SAY) T13_SAY[k][3] = 's_' + k;
 export const T13_AT = { vil: [-716, 140], post: [-764, 347], rel: [-868, 136] };
 
 export function makeTiger13(C) {
-  const { THREE, scene, boat, cargo, figure, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, bankN, bankD, OX, OZ, site, P, S, go, sayNow, gauge, onFoot, pug, fireLight, field } = C, V3 = THREE.Vector3, LN = T13_LN, SAY = T13_SAY;
+  const { THREE, scene, boat, cargo, figure, castWant, clipOf, sfx, ui, runScene, faceShot, majhiShot, headOf, bankN, bankD, OX, OZ, site, P, S, go, sayNow, gauge, onFoot, pug, fireLight, field } = C, V3 = THREE.Vector3, LN = T13_LN, SAY = T13_SAY;
+  const gY = (x, z) => { const D = window.majhiDebug, h = D && D.fineH ? D.fineH(x, z) : C.gY(x, z), k = window.deckY ? window.deckY(x, z) : null; return k == null ? h : Math.max(h, k); }, walkTo = (o, x, z, s, dt) => { const d = C.walkTo(o, x, z, s, dt); o.f.position.y = gY(o.x, o.z); return d; }; // everyone here stands on the fine ground the near patch draws
   const few = document.body.classList.contains('touch'), lam = o => new THREE.MeshLambertMaterial(o), rnd = n => { const s = Math.sin(n * 91.7) * 43758.5; return s - Math.floor(s); };
   // the jetty stands in every game; the houses and the people are built when the boat comes near
   const sVil = site(P.vil, 5, [['chairman', ['#e9e4d6', '#e9e4d6', null], 0, -0.7], ['nana', ['#5a4a6e', '#d9cdb4', null], -0.8, 1.1], ['farmer', ['#3f6b45', '#7a4e33', null], 0.75, 1.5]], (j) => C.lampPole(j.g, 0.78, -4.6, 2.9)), J = sVil.j.g;
@@ -107,9 +108,9 @@ export function makeTiger13(C) {
       moorAt(sVil, 'Bring the guards to the village', P.vil, () => { const f = sVil.fs[0]; if (!q.dart) { q.dart = 1; q.an = Math.min(0.92, q.an + 0.1); } C.faceBoat(sVil.fs, sVil.g);
         runScene([faceShot(f, LN.v6, 4.4), { dur: 4.2, cam: [pt(7.6, 24.2, 2.7), pt(6.4, 25.4, 2.2)], at: [pt(2.6, 31, 1.1)], start: () => sayNow(SAY.vmob, 3) }, faceShot(f, LN.v7, 5)], J, () => { const m = C.getMoor(); if (m) { m.release = true; m.rt = 9; } /* the boat stays at the jetty */ q.an = Math.min(q.an, 0.72); go(3); q.ash = 1; place(g1, 1.0, 9); place(g2, -1.4, 10.5); }); });
       if (!busy && !q.dart) ui.objective('Bring the guards to the village', (q.dl > 0.02 ? 'loading the dart ' + Math.round(q.dl * 100) + '%' : (touch ? 'hold Dart' : 'hold E') + ' to help load the dart') + ' · ' + U.dist(P.vil), null); }
-    else if (q.step === 3) { if (busy) return; if (anger(1 / 170)) return; if (g1.x == null) { place(g1, 1.0, 9); place(g2, -1.4, 10.5); } holdGun(false); if (!fp) { if (q.ash) { q.at = (q.at || 0) + dt; if (q.at > 0.8 && window._ashore) { q.at = 0; window._ashore(); } } ui.objective('Step ashore and take the hand mic to the crowd', (touch ? 'tap Ashore' : 'press F') + ' at the jetty', null); }
+    else if (q.step === 3) { if (busy) return; if (anger(1 / 170)) return; if (g1.x == null) { place(g1, 1.0, 9); place(g2, -1.4, 10.5); } holdGun(false); if (!fp) { if (q.ash) { q.at = (q.at || 0) + dt; if (q.at > 0.8 && window._ashore) { q.at = 0; window._ashore(); if (window._foot) { const a = W(0, 0), b = W(0, 12); window._foot.yaw = Math.atan2(a[0] - b[0], a[1] - b[1]); } } } ui.objective('Step ashore and take the hand mic to the crowd', (touch ? 'tap Ashore' : 'press F') + ' at the jetty', null); }
       else { q.ash = 0; const m0 = men.filter(m => m.st === 'mob').sort((a, b) => Math.hypot(a.x - fp.x, a.z - fp.z) - Math.hypot(b.x - fp.x, b.z - fp.z))[0], c = m0 ? [m0.x, m0.z] : W(0, 24); U.tgt([c[0] + OX, c[1] + OZ]); const d = Math.hypot(c[0] - fp.x, c[1] - fp.z); ui.objective(d > 11 ? 'Go up to the crowd by the cowshed' : 'Face the men and tell them to step back', (d > 11 ? Math.round(d) + ' m' : (touch ? 'tap Shout' : 'press H to speak')) + ' · ' + n + ' of ' + men.length + ' behind the line', null); }
-      guardTick(g2, dt, W(-3.4, 18.2)); guardTick(g1, dt, W(2.0, 20.6)); if ((Z.mt = (Z.mt || 6) - dt) <= 0 && n < men.length) { Z.mt = 9 + rnd(q.t) * 5; if (Z.mic <= 0) sayNow(SAY.vmob, 2.4); }
+      guardTick(g2, dt, W(-3.4, 18.2)); guardTick(g1, dt, W(2.0, 20.6)); if ((Z.mt = (Z.mt || 6) - dt) <= 0 && n < men.length) { Z.mt = 15 + rnd(q.t) * 8; if (Z.mic <= 0) sayNow(SAY.vmob, 2.4); }
       if (n === men.length) { q.an *= 0.55; q.m = 0; go(4); sayNow(SAY.vgone, 5); sfx.rustle && sfx.rustle(0, 1); if (T) T.g.visible = false; } }
     else if (q.step === 4) { if (busy) return; if (anger(1 / 400)) return; if (T) T.g.visible = false; holdGun(false); q.m = q.m || 0; const L = V.prints; marks.visible = true; marks.children.forEach((g, k) => g.visible = k <= q.m + 1); if (g1.x == null) { place(g1, 2, 20.6); place(g2, -3.4, 18.2); } clipOf(g2, 'idle');
       if (!fp) { ui.objective('Step ashore and follow the prints', touch ? 'tap Ashore' : 'press F', null); return; }
