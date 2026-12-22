@@ -2,17 +2,18 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { makeDeerRig } from './deer.js?v=152';
-import { makeForest } from './forest.js?v=152';
+import { makeDeerRig } from './deer.js?v=153';
+import { makeForest } from './forest.js?v=153';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=152';
-import { createTouch, touchText } from './touch.js?v=152';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=153';
+import { createTouch, touchText } from './touch.js?v=153';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -21,22 +22,22 @@ const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return 
 const NEWF = !TOUCH && /[?&]forest=1/.test(location.search), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=152';
+import { loadMap } from './worldmap.js?v=153';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=152';
-import { buildNouka } from './nouka.js?v=152';
-import { createScore } from './score.js?v=152';
-import { createMission } from './mission.js?v=152';
-import { createBirds } from './birds.js?v=152';
-import { makeMeadows, makeUnder } from './meadow.js?v=152';
-import { makeHurricane } from './lantern.js?v=152';
-import { createPlaytest } from './playtest.js?v=152';
-import { makeFloats } from './flora.js?v=152';
-import { makeHifi, loadHifiModels } from './hifi.js?v=152';
-import { makeBank } from './bank.js?v=152';
-import { makeBigMap } from './bigmap.js?v=152';
+import { createHud } from './hud.js?v=153';
+import { buildNouka } from './nouka.js?v=153';
+import { createScore } from './score.js?v=153';
+import { createMission } from './mission.js?v=153';
+import { createBirds } from './birds.js?v=153';
+import { makeMeadows, makeUnder } from './meadow.js?v=153';
+import { makeHurricane } from './lantern.js?v=153';
+import { createPlaytest } from './playtest.js?v=153';
+import { makeFloats } from './flora.js?v=153';
+import { makeHifi, loadHifiModels } from './hifi.js?v=153';
+import { makeBank } from './bank.js?v=153';
+import { makeBigMap } from './bigmap.js?v=153';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -226,7 +227,7 @@ const waterShader = {
   float foam=smoothstep(.55,1.,abs(wake))*.25;c+=foam*hemiS;
   float f=smoothstep(fogN,fogF,length(cameraPosition-vW));gl_FragColor=vec4(mix(c,fogC,f),1.);}`
 };
-const water = new Reflector(new THREE.PlaneGeometry(2 * TW + 60, 2 * TH + 60), {textureWidth:512, textureHeight:512, clipBias:0.02, shader:waterShader});
+const water = new Reflector(new THREE.PlaneGeometry(2 * TW + 60, 2 * TH + 60), {textureWidth:512, textureHeight:512, clipBias:0.02, multisample:0 /* ripples hide the edges */, shader:waterShader});
 water.rotation.x = -Math.PI / 2; scene.add(water);
 const WU = water.material.uniforms;
 
@@ -749,7 +750,7 @@ scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = fal
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=152' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=153' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -930,7 +931,7 @@ const boat = new THREE.Group();
   // clips move between Meshy humanoids by bone name: rotations as they are, the hips' travel scaled to the new leg length
   const shareClips = (G, from) => { const hip = o => { let h = null; o.traverse(b => { if (b.isBone && /Hips$/.test(b.name)) h = b; }); return h; }, a = hip(G.scene), b = hip(from.scene); if (!a || !b) return; const k = a.position.y / (b.position.y || 1), names = {}; G.scene.traverse(o => { if (o.isBone) names[o.name] = 1; });
     for (const c of from.animations) { if (G.animations.some(x => x.name === c.name)) continue; const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), bn = t.name.slice(0, i), pr = t.name.slice(i + 1); if (!names[bn]) continue; if (pr === 'quaternion') tr.push(t); else if (pr === 'position' && /Hips$/.test(bn)) { const t2 = t.clone(); for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; tr.push(t2); } } G.animations.push(new THREE.AnimationClip(c.name, c.duration, tr)); } };
-  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=152').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
+  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=153').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
     .then(async g => { for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
@@ -1008,14 +1009,6 @@ const occSwap = [...terrainTiles.map(m => [m, black]), ...(bankPatch ? bankPatch
 const hideInOcc = [...(bankPatch && bankPatch.floor ? [bankPatch.floor.grass, bankPatch.floor.leaf] : []), sky, water, flies, floatG, kneeM, boat, nets, rainLines, ...mists, ...birds].map(o => o._ck || o); occSwap.forEach(e => { e[0] = e[0]._ck || e[0]; });
 
 const passVS = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const RaysShader = {
-  uniforms:{tDiffuse:{value:null}, tOcc:{value:occRT.texture}, sunPos:{value:new THREE.Vector2()}, strength:{value:1}, sunC:{value:new THREE.Color()}},
-  vertexShader:passVS,
-  fragmentShader:`uniform sampler2D tDiffuse,tOcc;uniform vec2 sunPos;uniform float strength;uniform vec3 sunC;varying vec2 vUv;
-  void main(){vec3 base=texture2D(tDiffuse,vUv).rgb;vec2 d=(vUv-sunPos)/72.*.96;vec2 uv=vUv;float ill=1.,sum=0.;
-  for(int i=0;i<72;i++){uv-=d;sum+=texture2D(tOcc,clamp(uv,0.,1.)).r*ill;ill*=.972;}
-  sum/=72.;gl_FragColor=vec4(base+sunC*sum*strength,1.);}`
-};
 const GradeShader = {
   uniforms:{tDiffuse:{value:null}, time:{value:0}},
   vertexShader:passVS,
@@ -1031,10 +1024,22 @@ const GradeShader = {
   float v=smoothstep(1.05,.3,r*1.25);c*=mix(.7,1.,v);
   float g=h(floor(vUv*vec2(1600.,900.))/vec2(1600.,900.)+fract(time*7.3))-.5;c+=g*mix(.035,.012,smoothstep(.05,.5,l));gl_FragColor=vec4(c,1.);}`
 };
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, {type:THREE.HalfFloatType, samples:4}));
-composer.addPass(new RenderPass(scene, camera));
-const rays = new ShaderPass(RaysShader); rays.uniforms.tOcc.value = occRT.texture; composer.addPass(rays);
-const bloomPass = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.5, 0.75, 0.92); composer.addPass(bloomPass);
+// The picture is drawn once into a smoothed (4 samples a pixel) target; everything after it works on plain pixels.
+// Before Dec 23 every finishing step also ran on 4-sample targets and the light shafts read 72 points for every pixel: about 20 ms a frame on Shawon's Mac.
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, {type:THREE.HalfFloatType, depthBuffer:false}));
+const rays = { enabled: true, uniforms: { sunPos: { value: new THREE.Vector2() }, strength: { value: 1 }, sunC: { value: new THREE.Color() } } };
+class ScenePass extends Pass {
+  constructor() { super(); this.ms = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, resolveDepthBuffer: false }); this.sh = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
+    const mk = (uniforms, fragmentShader) => new FullScreenQuad(new THREE.ShaderMaterial({ uniforms, vertexShader: passVS, fragmentShader, depthTest: false, depthWrite: false }));
+    this.shaft = mk({ tOcc: { value: occRT.texture }, sunPos: rays.uniforms.sunPos }, `uniform sampler2D tOcc;uniform vec2 sunPos;varying vec2 vUv;
+      void main(){vec2 d=(vUv-sunPos)/72.*.96;vec2 uv=vUv;float ill=1.,sum=0.;for(int i=0;i<72;i++){uv-=d;sum+=texture2D(tOcc,clamp(uv,0.,1.)).r*ill;ill*=.972;}gl_FragColor=vec4(vec3(sum/72.),1.);}`);
+    this.mix = mk({ tD: { value: this.ms.texture }, tS: { value: this.sh.texture }, k: { value: 0 }, sunC: rays.uniforms.sunC }, `uniform sampler2D tD,tS;uniform float k;uniform vec3 sunC;varying vec2 vUv;void main(){gl_FragColor=vec4(texture2D(tD,vUv).rgb+(k>0.?sunC*texture2D(tS,vUv).r*k:vec3(0.)),1.);}`); }
+  setSize(w, h) { this.ms.setSize(w, h); this.sh.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2)); }
+  render(r, write) { const ac = r.autoClear; r.autoClear = false; r.setRenderTarget(this.ms); r.clear(); r.render(scene, camera); const k = rays.enabled ? rays.uniforms.strength.value : 0, on = k > 0.01;
+    if (on) { r.setRenderTarget(this.sh); this.shaft.render(r); } this.mix.material.uniforms.k.value = on ? k : 0; r.setRenderTarget(write); this.mix.render(r); r.autoClear = ac; }
+}
+const scenePass = new ScenePass(); composer.addPass(scenePass);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.5, 0.75, 0.92); { const ss = bloomPass.setSize.bind(bloomPass); bloomPass.setSize = (w, h) => ss(w >> 1, h >> 1); } composer.addPass(bloomPass); // a glow is soft: half the pixels look the same
 composer.addPass(new OutputPass()); rays.enabled = QUAL.rays; bloomPass.enabled = QUAL.bloom;
 const grade = new ShaderPass(GradeShader); composer.addPass(grade);
 
@@ -1201,7 +1206,7 @@ function resize() {
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; // the canvas's real size: on iPhone innerWidth/innerHeight and 100vw/100vh disagree, which stretched the picture
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   composer.setPixelRatio(dpr); composer.setSize(w, h);
-  occRT.setSize(Math.floor(w * dpr / 2), Math.floor(h * dpr / 2));
+  occRT.setSize(Math.floor(w * dpr / 3), Math.floor(h * dpr / 3));
   water.getRenderTarget().setSize(Math.floor(w * dpr * QUAL.refl), Math.floor(h * dpr * QUAL.refl));
 }
 const onResize = () => { resize(); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360); };
@@ -1715,9 +1720,9 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   if (QUAL.rays && rays.uniforms.strength.value > 0.01) {
     const vis = hideInOcc.map(o => o.visible); hideInOcc.forEach(o => o.visible = false);
     const mats = occSwap.map(([m, b]) => { const o = m.material; m.material = b; return o; });
-    renderer.setRenderTarget(occRT); renderer.setClearColor(0x000000, 1); renderer.clear();
+    if (FOREST) FOREST.mirror(true); renderer.setRenderTarget(occRT); renderer.setClearColor(0x000000, 1); renderer.clear();
     renderer.autoClear = false; renderer.render(occScene, camera); renderer.clearDepth(); renderer.render(scene, camera); renderer.autoClear = true;
-    renderer.setRenderTarget(null);
+    renderer.setRenderTarget(null); if (FOREST) FOREST.mirror(false);
     occSwap.forEach(([m], i) => m.material = mats[i]); hideInOcc.forEach((o, i) => o.visible = vis[i]);
   }
   pfm('occlusion'); shF = (shF + 1) & 1023; renderer.shadowMap.needsUpdate = (shF & 1) === 0; // the shadows are redrawn every second frame
