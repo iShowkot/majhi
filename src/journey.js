@@ -1,5 +1,5 @@
-import { makeHurricane } from './lantern.js?v=125';
-import { makeFire } from './fire.js?v=125';
+import { makeHurricane } from './lantern.js?v=126';
+import { makeFire } from './fire.js?v=126';
 // Mission 1 journey beats between the moual jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -361,7 +361,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     // ---- squall: gusts push the boat sideways, lightning and thunder
     if (!B_.storm && d < T_STORM[0]) { B_.storm = 1; B_.boltN = 0; save(); say(...SAY.storm, 4, 'Majhi'); sfx.storm && sfx.storm(true); B_.boltT = 2; }
     if (B_.storm === 1) {
-      if ((B_.boltN || 0) >= 1 && !B_.blow) { B_.blow = 1; save(); blowT = 6.5; setLamp(true); say('বাতি নিভে গেল!', 'The lantern!', 2, 'Majhi'); } // a gust takes the lantern: black until the next flash, then he gets it lit again
+      if ((B_.boltN || 0) >= 1 && !B_.blow) { B_.blow = 1; save(); blowT = 6.5; setLamp(true); say('বাতি নিভে গেল!', 'The lantern!', 2, 'Majhi'); voice && voice('h3'); } // a gust takes the lantern: black until the next flash, then he gets it lit again
       if (blowT > 0 && (blowT -= dt) <= 0 && lampOff) { setLamp(false); sfx.plop && sfx.plop(0.3); }
       if (d < T_STORM[1]) { B_.storm = 2; save(); sfx.storm && sfx.storm(false); say(...SAY.stormEnd, 3, 'Majhi'); reliefT = 8; dolT = 7; if (blowT > 0 && lampOff) setLamp(false); blowT = 0; }
       else { const a = env.t * 0.06 + 1.3, g = 0.55 + 0.45 * Math.sin(env.t * 0.9) * Math.sin(env.t * 0.37 + 1); force = [Math.sin(a) * 1.15 * g, Math.cos(a) * 1.15 * g];
