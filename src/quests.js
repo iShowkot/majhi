@@ -1,6 +1,6 @@
-import { makeFire } from './fire.js?v=149';
-import { makeWoodWork } from './wood.js?v=149';
-import { makePatrol } from './patrol.js?v=149';
+import { makeFire } from './fire.js?v=150';
+import { makeWoodWork } from './wood.js?v=150';
+import { makePatrol } from './patrol.js?v=150';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -262,6 +262,11 @@ export function makeQuests(C) {
   const fireLight = new THREE.PointLight('#ff8a3a', 0, 34, 1.2); scene.add(fireLight); // made once (intensity 0 away from the feast) so no shader rebuild when it lights
   const FE = { built: false };
   const gY = (x, z) => Math.max(window.deckY ? window.deckY(x, z) ?? -9 : -9, window.majhiDebug && window.majhiDebug.groundY ? window.majhiDebug.groundY(x, z) : C.groundAt ? C.groundAt(x, z) : 0); // the drawn ground (what the walking majhi stands on)
+  // a dhol: a barrel of dark wood with rope laced from skin to skin, two pale skins and a red cloth strap
+  let dholT = null; const mkDhol = k => { if (!dholT) { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#6b3418'; g.fillRect(0, 0, 512, 128); for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(${i % 2 ? '30,12,4' : '150,84,44'},.18)`; g.fillRect((i * 97) % 512, 0, 2 + i % 4, 128); } g.strokeStyle = '#e2d3a8'; g.lineWidth = 4; g.beginPath(); for (let i = 0; i <= 24; i++) g.lineTo(i * 512 / 24, i % 2 ? 10 : 118); g.stroke(); g.fillStyle = '#c9b27a'; g.fillRect(0, 0, 512, 9); g.fillRect(0, 119, 512, 9); dholT = new THREE.CanvasTexture(c); dholT.colorSpace = THREE.SRGBColorSpace; }
+    const o = new THREE.Group(), pts = [[0.165, -0.3], [0.2, -0.2], [0.222, 0], [0.2, 0.2], [0.165, 0.3]].map(([x, y]) => new THREE.Vector2(x, y)), b = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), lam({ map: dholT })), sk = lam({ color: '#e6dcc4' }); b.castShadow = true; o.add(b);
+    for (const y of [-0.3, 0.3]) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.163, 28), sk); d.rotation.x = y > 0 ? -Math.PI / 2 : Math.PI / 2; d.position.y = y; o.add(d); const e = new THREE.Mesh(new THREE.CircleGeometry(0.06, 18), lam({ color: '#2a1a12' })); e.rotation.x = d.rotation.x; e.position.y = y * 1.004; o.add(e); const t = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.014, 6, 28), sk); t.rotation.x = Math.PI / 2; t.position.y = y; o.add(t); }
+    o.scale.setScalar(k); o.userData.keep = true; return o; };
   function buildFeast() { if (FE.built || !window.majhiDebug) return; FE.built = true;
     const [sx, sz] = L(...EDGE), [cx, cz] = L(...CAMP); let ux = cx - sx, uz = cz - sz; const ul = Math.hypot(ux, uz); ux /= ul; uz /= ul; const px = -uz, pz = ux;
     const at = (f, s) => [cx + ux * f + px * s, cz + uz * f + pz * s]; // camp space: f along the path (+ = beyond the fire), s to the side
@@ -282,7 +287,7 @@ export function makeQuests(C) {
     const clips = ['funnydancing_01', 'joyful_dance_with_hand_sway', 'funnydancing_02', 'funnydancing_03'];
     FE.dancers = [0.9, 2.2, 4.0, 5.3].map((a, k) => { const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, cx + Math.cos(a) * ux * 4.2 + Math.sin(a) * px * 4.2, cz + Math.cos(a) * uz * 4.2 + Math.sin(a) * pz * 4.2); faceTo(f, cx, cz); f.rotation.y += (k % 2 ? 0.5 : -0.5); castWant.push([f, 'pcrew']); return { f, clip: clips[k], on: 0, home: [f.position.x, f.position.z], ry: f.rotation.y }; });
     { const [dx, dz] = at(1.5, 5.6); const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, dx, dz); faceTo(f, cx, cz); castWant.push([f, 'pcrew']);
-      const dhol = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.55, 14), lam({ color: '#8a4a2a' })); dhol.rotation.z = Math.PI / 2; dhol.position.set(0, 0.95, 0.32); f.add(dhol); FE.drummer = { f, dhol }; }
+      const dhol = mkDhol(1); dhol.rotation.z = Math.PI / 2; dhol.position.set(0, 0.95, 0.32); f.add(dhol); FE.drummer = { f, dhol }; }
     // Shawon Dec 22: "Need more people there": an outer ring of Monir's men dancing, two drinking by the mat, a second drummer (fewer on phones)
     { const COARSE = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches, cl = ['funnydancing_02', 'funnydancing_03', 'joyful_dance_with_hand_sway', 'funnydancing_01'];
       const ring = COARSE ? [1.45, 4.75] : [0.02, 1.3, 1.75, 2.75, 3.55, 4.45, 4.95, 5.85]; FE.crowd = [];
@@ -291,7 +296,15 @@ export function makeQuests(C) {
       for (const [fa, sa] of COARSE ? [[-2.2, -5.4]] : [[-2.2, -5.4], [-0.7, -5.7]]) { const [x, z] = at(fa, sa), f = figure('#2b2b2b', '#5a3a2a', null, 1); put(f, x, z); faceTo(f, cx, cz); castWant.push([f, 'pcrew']);
         const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.24, 8), botM); b.position.set(0.28, 1.0, 0.12); f.add(b); FE.crowd.push({ f, clip0: 'talk', on: 0 }); }
       if (!COARSE) { const [x, z] = at(2.8, 5.2), f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, x, z); faceTo(f, cx, cz); castWant.push([f, 'crew3']);
-        const dh = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.5, 14), lam({ color: '#7a3a22' })); dh.rotation.z = Math.PI / 2; dh.position.set(0, 0.95, 0.32); f.add(dh); FE.crowd.push({ f, clip0: 'talk', on: 0 }); } }
+        const dh = mkDhol(0.9); dh.rotation.z = Math.PI / 2; dh.position.set(0, 0.95, 0.32); f.add(dh); FE.crowd.push({ f, clip0: 'talk', on: 0 }); } }
+    // Dec 23 (Shawon): a woman dancing in the middle of the party, on a red rug on the near side of the fire, marigolds round it and a lantern on each side
+    { const [nx, nz] = at(-2.9, 0.1), rug = new THREE.Group(); put(rug, nx, nz, 0.03); const RC2 = document.createElement('canvas'); RC2.width = RC2.height = 256; { const c = RC2.getContext('2d'); c.fillStyle = '#5a1420'; c.beginPath(); c.arc(128, 128, 127, 0, 7); c.fill(); for (const [r2, col, n, w] of [[118, '#d9a441', 40, 5], [92, '#e8dcc0', 28, 7], [62, '#d9772f', 20, 8], [32, '#d9a441', 12, 7]]) { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.arc(128, 128, r2 - 10, 0, 7); c.stroke(); c.fillStyle = col; for (let i = 0; i < n; i++) { const a = i / n * 6.283; c.beginPath(); c.arc(128 + Math.cos(a) * r2, 128 + Math.sin(a) * r2, w * 0.7, 0, 7); c.fill(); } } }
+      const T = new THREE.CanvasTexture(RC2); T.colorSpace = THREE.SRGBColorSpace; const rg = new THREE.RingGeometry(0.001, 1.55, 44, 8).rotateX(-Math.PI / 2), rp = rg.attributes.position, y0 = rug.position.y; const drape = (x, z) => gY(nx + x, nz + z) - y0; for (let i = 0; i < rp.count; i++) rp.setY(i, drape(rp.getX(i), rp.getZ(i)) + 0.045); rg.computeVertexNormals(); const rm = new THREE.Mesh(rg, lam({ map: T, side: THREE.DoubleSide })); rm.receiveShadow = true; rug.add(rm); // laid over the uneven ground
+      const mg = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.05, 0), lam({ color: '#f0932b' }), 64), o = new THREE.Object3D(); for (let i = 0; i < 64; i++) { const a = i / 64 * 6.283; o.position.set(Math.cos(a) * 1.62, drape(Math.cos(a) * 1.62, Math.sin(a) * 1.62) + 0.05, Math.sin(a) * 1.62); o.rotation.set(i, i * 2, 0); o.scale.setScalar(0.8 + (i * 7 % 5) * 0.12); o.updateMatrix(); mg.setMatrixAt(i, o.matrix); } rug.add(mg);
+      for (const sd of [-1.95, 1.95]) { const [lx, lz] = at(-3.4, 0.1 + sd), lg = new THREE.Group(); put(lg, lx, lz); const can = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.24, 10), lam({ color: '#caa15a', emissive: '#ff9a3c', emissiveIntensity: 0.9 })); can.position.y = 0.13; lg.add(can); glow(lg, 0, 0.18, 0, 1.6, 0.75, false, '#ffb45e'); }
+      const f = woman ? woman('#a81e2e', '#c98a2e', false, 1) : figure('#a81e2e', '#7a1424', null, 1); put(f, nx, nz, 0.03); faceTo(f, FE.sx, FE.sz); castWant.push([f, 'dancer']); FE.nach = { f, clip0: 'all_night_dance', on: 0, ry: f.rotation.y }; FE.crowd.push(FE.nach);
+      // taka notes the men throw over her, only while the film runs
+      const nt = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.13, 0.06), new THREE.MeshLambertMaterial({ color: '#b9c9a0', side: THREE.DoubleSide }), 40); nt.visible = false; nt.frustumCulled = false; put(nt, nx, nz); FE.notes = { m: nt, t: 0 }; }
     // Monir on his chair beyond the fire and to one side (straight behind it the flames hid him, Shawon Dec 22), a lamp beside him, clapping, with the box of loot behind him
     { const [mx2, mz2] = at(5.6, 3.4); const ch = new THREE.Group(); put(ch, mx2, mz2); const wM = lam({ color: '#5a3a22' });
       const seat = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 0.6), wM); seat.position.y = 0.5; ch.add(seat); const back = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.8, 0.06), wM); back.position.set(0, 0.9, 0.3); ch.add(back);
@@ -547,6 +560,10 @@ export function makeQuests(C) {
         if (FE.drummer.f.userData.real && !FE.drummer.on) { FE.drummer.on = 1; FE.drummer.clip = ''; clipOf(FE.drummer, 'talk', 0); }
         if (FE.look.f.userData.real && !FE.look.clip) clipOf(FE.look, 'walking', 0);
         fireLight.intensity = FE.g.visible ? 16 + Math.sin(env.t * 13) * 1.8 + Math.sin(env.t * 7.3) * 1.2 : 0; }
+      // firelight comes back from every side of the ring: a little warm fill so faces and her dress never go black against the flames
+      if (FE.built && FE.g.visible) for (const d of [...FE.dancers, ...FE.crowd, FE.monir, FE.drummer, FE.look]) { const R = d.f.userData.real; if (R && !d.fill) { d.fill = 1; R.g.traverse(o => { if (o.isMesh && o.material.map) { const m = o.material; m.emissive.set('#ffa060'); m.emissiveMap = m.map; m.emissiveIntensity = d === FE.nach ? 0.45 : 0.16; m.needsUpdate = true; } }); } }
+      if (FE.nach && FE.g.visible && !q.cut) { const N = FE.nach; N.f.rotation.y = N.ry + Math.sin(env.t * 0.23) * 1.1; } // she turns to every side of the ring
+      if (FE.notes) { const N = FE.notes; N.m.visible = isScene() && q.step === 2 && !!q.film; if (N.m.visible) { N.t += dt; const o = FE.no || (FE.no = new THREE.Object3D()); for (let i = 0; i < 40; i++) { const h = Math.sin(i * 127.1) * 43758.5, a = (h - Math.floor(h)) * 6.283, p = (N.t * (0.16 + (i % 5) * 0.012) + i / 40) % 1; o.position.set(Math.cos(a) * (1.7 - p * 1.1) + Math.sin(N.t * 2 + i) * 0.12, 1.5 + Math.sin(Math.min(1, p * 3) * 1.57) * 1.1 - p * p * 2.6, Math.sin(a) * (1.7 - p * 1.1)); o.rotation.set(N.t * 5 + i, i, N.t * 3.1 + i * 2); o.updateMatrix(); N.m.setMatrixAt(i, o.matrix); } N.m.instanceMatrix.needsUpdate = true; } }
       if (FE.roast) FE.roast.rotation.x += dt * 0.45; // the chital turning on its spit
       if (q.step >= 1 && q.step <= 2 && dCamp < 360) { sfx.scene && sfx.scene('feast'); if ((q.mvT = (q.mvT || 0) - dt) <= 0) { q.mvT = 0.3; const fp = onFoot(), d2 = fp ? Math.hypot(fp.x - FE.cx, fp.z - FE.cz) : dCamp; sfx.musicVol && sfx.musicVol(fp ? Math.max(0.3, Math.min(1, 1.05 - d2 / 62)) : Math.max(0.05, 0.2 - d2 / 2000)); /* a faint party over the water; it only opens up once you are ashore and walking in */ } }
       if (q.step === 0) { if (q.t < 0.3) bawShow(1); bride.visible = true; moorAt(sBaw, 'Go to the bawali ghat: the bride\u2019s family is waiting', P.bawali, () => scene2(stB, [[LN.d0, 1], [LN.d1, 0], [LN.d2], [LN.d3, 0]], () => { sBaw.fs[1].visible = false; bride.visible = false; go(1); })); }
@@ -558,7 +575,7 @@ export function makeQuests(C) {
         if (!busy && lampOn && dCamp < 85) { if ((q.litT = (q.litT || 0) + dt) > 2.5) { go(9); return feastCaught(res, 'light'); } } else q.litT = 0; // a moment's grace to put it out
         if (!busy && dCamp < 300 && !q.drum) { q.drum = 1; sayNow(SAY.drums, 4); } }
       else if (q.step === 2) { const R = FE.rafiq, K = FE.look, fp = onFoot();
-        if (fp && !q.peek && !busy && Math.hypot(fp.x - FE.cx, fp.z - FE.cz) < 28) { q.peek = 1; partyScene(fp); return; } // the long close-up look at the party, once
+        { const dFi = fp ? Math.hypot(fp.x - FE.cx, fp.z - FE.cz) : 99; if (dFi > 40) q.peek = 0; if (fp && !q.peek && !busy && dFi < 28) { q.peek = 1; q.film = 1; partyScene(fp); return; } if (!isScene()) q.film = 0; } // Shawon Dec 23: every time he comes near, the whole party plays as one film; then the sneaking goes on
         if (isScene()) return; // nothing moves on during the party scene
         if (!fp) { obj('Step ashore (F) and follow the drums', CAMP, 'Rafiq goes with you'); }
         else { tgt = CAMP; if (!busy) ui.objective('Sneak to the box behind Monir\u2019s chair', 'keep out of the firelight · let Rafiq draw the lookout off · ' + Math.round(Math.hypot(fp.x - FE.box.x, fp.z - FE.box.z)) + ' m', null); }
@@ -806,17 +823,24 @@ export function makeQuests(C) {
     const ang = (f, d, deg, y) => () => { const ox = F.cx - f.position.x, oz = F.cz - f.position.z, l = Math.hypot(ox, oz) || 1, r = deg * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r), dx = (ox * c - oz * sn) / l, dz = (ox * sn + oz * c) / l, x = f.position.x + dx * d, z = f.position.z + dz * d; return new V(x, gy(x, z) + y, z); };
     const chest = (f, y) => () => new V(f.position.x, f.position.y + y, f.position.z);
     const mid = (f1, f2, y) => () => new V((f1.position.x + f2.position.x) / 2, (f1.position.y + f2.position.y) / 2 + y, (f1.position.z + f2.position.z) / 2);
-    const D = F.dancers, dr = F.drummer.f, M = F.monir.f, crowd = F.crowd || [], drink = crowd.find(c => c.clip0 === 'talk'), [ex, ez] = F.path0(0.55, 3.2), [ex2, ez2] = F.path0(0.72, 2.2);
+    const D = F.dancers, dr = F.drummer.f, M = F.monir.f, crowd = F.crowd || [], N = F.nach.f, drink = crowd.find(c => c.clip0 === 'talk'), [ex, ez] = F.path0(0.55, 3.2), [ex2, ez2] = F.path0(0.72, 2.2);
     const [hx, hz] = F.at(-4.5, -4.5), [hx2, hz2] = F.at(3.5, -5.5);
+    const C2 = (f0, s0, y) => () => { const [x, z] = F.at(f0, s0); return new V(x, gy(x, z) + y, z); }; // a point in camp space
+    const orbit = (f, r0, r1, d0, d1, y0, y1) => { const st = { u: 0 }; return { st, cam: [() => { const e = st.u, a = (d0 + (d1 - d0) * e) * Math.PI / 180, l = Math.hypot(F.ux, F.uz) || 1, bx = -F.ux / l, bz = -F.uz / l, c = Math.cos(a), sn = Math.sin(a), d = r0 + (r1 - r0) * e, x = f.position.x + (bx * c - bz * sn) * d, z = f.position.z + (bx * sn + bz * c) * d; return new V(x, gy(x, z) + y0 + (y1 - y0) * e, z); }] }; }; // round a figure; 0 deg = the side away from the fire
+    const orb = (dur, f, args, at) => { const o = orbit(f, ...args); return { dur, cam: [...o.cam], at, act: u => { o.st.u = u; }, start: () => { o.st.u = 0; } }; };
     const shots = [
-      { dur: 6.0, cam: [W(ex, ez, 1.25), W(ex2, ez2, 1.45)], at: [W(F.cx, F.cz, 1.3)], start: () => { sfx.musicVol && sfx.musicVol(1); } },
-      { dur: 5.0, cam: [near(D[0].f, 2.3, -0.9, 1.45), near(D[0].f, 2.0, 0.9, 1.25)], at: [chest(D[0].f, 1.2)] },
-      { dur: 4.2, cam: [ang(dr, 1.9, -75, 1.2), ang(dr, 1.5, -55, 1.3)], at: [chest(dr, 1.0)] },
-      { dur: 5.0, cam: [ang(D[1].f, 4.2, -70, 1.6), ang(D[2].f, 4.4, 70, 1.55)], at: [mid(D[1].f, D[2].f, 1.3)] },
-      { dur: 6.0, cam: [near(M, 2.4, 0.7, 1.25), near(M, 1.15, 0.2, 1.3)], at: [headOf(M)] },
-      ...(drink ? [{ dur: 4.2, cam: [near(drink.f, 1.9, 0.8, 1.5), near(drink.f, 1.6, -0.3, 1.55)], at: [chest(drink.f, 1.45)] }] : []),
-      { dur: 4.6, cam: [near(D[3].f, 1.8, 0.4, 0.5), near(D[3].f, 2.4, -0.6, 0.7)], at: [chest(D[3].f, 1.3)] },
-      { dur: 5.4, cam: [W(hx, hz, 5.2), W(hx2, hz2, 4.6)], at: [W(F.cx, F.cz, 0.8)] },
+      { dur: 6.5, cam: [W(ex, ez, 1.25), W(ex2, ez2, 1.5)], at: [C2(-2.4, 0, 1.2)], start: () => { sfx.musicVol && sfx.musicVol(1); } }, // through the trees to the light
+      { dur: 3.6, cam: [ang(dr, 2.4, -34, 1.3), ang(dr, 1.95, -12, 1.35)], at: [chest(dr, 1.2)] }, // the dhol
+      orb(8.5, N, [3.0, 2.6, -80, 40, 1.15, 1.35], [chest(N, 1.0)]), // she dances, the fire behind her
+      { dur: 4.0, cam: [near(D[0].f, 2.3, -0.9, 1.45), near(D[0].f, 2.0, 0.9, 1.25)], at: [chest(D[0].f, 1.2)] },
+      orb(3.6, N, [1.9, 1.7, 30, -10, 0.28, 0.4], [chest(N, 0.35)]), // feet and the turning hem
+      { dur: 5.5, cam: [near(M, 2.4, 0.7, 1.25), near(M, 1.15, 0.2, 1.3)], at: [headOf(M)] }, // Monir, pleased with himself
+      { dur: 3.4, cam: [near(F.box.g, -1.6, 0.7, 1.15), near(F.box.g, -0.95, 0.2, 0.95)], at: [chest(F.box.g, 0.42)] }, // the stolen gold behind him
+      orb(6.0, N, [1.75, 1.45, -48, -12, 1.5, 1.45], [headOf(N)]), // her face
+      ...(drink ? [{ dur: 3.8, cam: [near(drink.f, 1.9, 0.8, 1.5), near(drink.f, 1.6, -0.3, 1.55)], at: [chest(drink.f, 1.45)] }] : []),
+      { dur: 4.2, cam: [near(D[3].f, 1.8, 0.4, 0.5), near(D[3].f, 2.4, -0.6, 0.7)], at: [chest(D[3].f, 1.3)] },
+      { dur: 3.6, cam: [near(F.look.f, 2.6, 1.0, 1.3), near(F.look.f, 2.1, 0.7, 1.4)], at: [chest(F.look.f, 1.4)] }, // the lookout with his torch
+      { dur: 7.0, cam: [W(hx, hz, 5.4), W(hx2, hz2, 4.4)], at: [C2(-1.2, 0, 0.8)] }, // the whole ring from above
       { dur: 3.2, cam: [() => new V(fp.g.position.x - (F.cx - fp.g.position.x) * 0.12, fp.g.position.y + 1.7, fp.g.position.z - (F.cz - fp.g.position.z) * 0.12)], at: [W(F.cx, F.cz, 1.2)] }];
     runScene(shots, F.g, () => {}); }
   // the majhi is ashore: lay the way in from here to the fire (never shorter than 32 m, so the lookout's beat stays outside the dancing), put the lookout on it, and Rafiq beside him
@@ -832,5 +856,5 @@ export function makeQuests(C) {
       { dur: 0.1, cam: [[s * 6, 2.4, -len - 6]], at: [[0, 1.6, 4]], start: () => { R.f.visible = true; rafiqInBoat.visible = false; faceBoat([R.f], FE.g); clipOf(R, 'idle', 0); } },
       faceShot(R.f, LN.d4, 4.4), majhiShot(LN.d5, 2.8, headOf(R.f))], st.j.g, () => { const m = getMoor(); if (m && !m.release) m.release = true; go(2); }); }
   function shout() { const q = S.q; if (!q || q.id !== 'wood' || q.step !== 2) return; sayNow(SAY.shout, 2.2); if (q.tg === 1) { q.tg = 2; setTimeout(() => sayNow(SAY.gone, 3.5), 2300); } }
-  return { get look() { return lookQ; }, get ebb() { return S.q ? ebb : 0; }, start, jumpFor, update, target, field, showCargo, shout, places: P, traps, _dbg: { snareAt: trapM, get PW() { return PW; }, get herd() { return herd; }, torchG, diyas, setupBlock, setupRansom, FE, feastShow, resetFeast, makeBb, setDiv, bbFaceBoat, bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z), ghost, lair, pug, pT: () => pTiger } };
+  return { get look() { return lookQ; }, get ebb() { return S.q ? ebb : 0; }, start, jumpFor, update, target, field, showCargo, shout, places: P, traps, _dbg: { party: p => partyScene(p), snareAt: trapM, get PW() { return PW; }, get herd() { return herd; }, torchG, diyas, setupBlock, setupRansom, FE, feastShow, resetFeast, makeBb, setDiv, bbFaceBoat, bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z), ghost, lair, pug, pT: () => pTiger } };
 }
