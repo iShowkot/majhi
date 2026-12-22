@@ -1,4 +1,4 @@
-import { makeFire } from './fire.js?v=133';
+import { makeFire } from './fire.js?v=134';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -7,14 +7,14 @@ import { makeFire } from './fire.js?v=133';
 export const QUESTS = {
   wood: { n: 2, title: 'Mission 2 · The woodcutters\u2019 khal', time: 'fog' },
   guard: { n: 3, title: 'Mission 3 · Forest guard patrol', time: 'noon' },
-  block: { n: 4, title: 'Mission 4 · Monir\u2019s blockade', time: 'night' },
-  lost: { n: 5, title: 'Mission 5 · The lost jele', time: 'night' },
+  block: { n: 4, title: 'Mission 4 · Monir\u2019s blockade', time: 'dusk' },
+  lost: { n: 5, title: 'Mission 5 · The lost jele', time: 'dawn' },
   shrine: { n: 6, title: 'Mission 6 · Bonbibi\u2019s offering', time: 'dusk' },
   feast: { n: 7, title: 'Mission 7 · The pirates\u2019 feast', time: 'night' },
   ransom: { n: 8, title: 'Mission 8 · Monir\u2019s ransom', time: 'night' },
   crab: { n: 9, title: 'Mission 9 · Crab tide', time: 'fog' },
   ghost: { n: 10, title: 'Mission 10 · The ghost boat', time: 'night' },
-  pugs: { n: 11, title: 'Mission 11 · Pugmarks', time: 'night' },
+  pugs: { n: 11, title: 'Mission 11 · Pugmarks', time: 'noon' },
   fever: { n: 12, title: 'Mission 12 · The fever night', time: 'night' }
 };
 const LN = {
@@ -72,7 +72,7 @@ const LN = {
   gh4: ['q_g7', 'Captive jele', 'মাঝি ভাই! খালি নাওটা ওগো ফাঁদ। বাঁধন খুইলা দাও, তাড়াতাড়ি!', 'Majhi bhai! The empty boat is their trap. Untie us, quick!'],
   gh5: ['q_g9', 'Jele elder', 'ফিরা আইছস! মাঝি, তুমি ভূতরেও হারাইলা।', 'You’re back! Majhi, you beat the ghost itself.'],
   t1: ['q_t1', 'Forest guard', 'মাঝি, শিকারিরা একটা বাঘরে গুলি করছে। জখমি বাঘ বড় বিপদ। ছাপ ধইরা দেখতে হইবো কোন দিকে গেছে।', 'Majhi, poachers shot a tiger. A wounded tiger is big trouble. We have to follow its prints and see where it went.'],
-  t2: ['q_t2', 'Majhi', 'আমি হারিকেন নিয়া পাড়ে নামমু। আপনে নৌকায় থাকেন।', 'I’ll go ashore with the lantern. You stay in the boat.'],
+  t2: ['q_t2', 'Majhi', 'আমি পাড়ে নামমু। আপনে নৌকায় থাকেন।', 'I’ll go ashore. You stay in the boat.'],
   t3: ['q_t3', 'Forest guard', 'বেশি ভিতরে যাইও না। বাঘ দেখলেই ফিরা আইসো, দৌড়াইও না।', 'Don’t go in too deep. The moment you see it, come back. Don’t run.'],
   t4: ['q_t4', 'Forest guard', 'বাইচা ফিরছ! কোন দিকে গেছে বুঝছি। কাইল টিম নিয়া যামু।', 'You made it back! Now I know where it went. We’ll go in tomorrow with the team.'],
   m1: ['q_m1', 'Mother', 'মাঝি ভাই, আমার মাইয়াডার জ্বর! গা পুইড়া যাইতেছে। ডাক্তারের কাছে নিয়া চলেন!', 'Majhi bhai, my girl has a fever! She’s burning up. Please take us to the doctor!'],
@@ -559,7 +559,7 @@ export function makeQuests(C) {
         else { tgt = [sx + OX, sz + OZ]; if (!busy) ui.objective('Find the pugmarks on the bank', Math.round(Math.hypot(fp.x - sx, fp.z - sz)) + ' m', null); if (Math.hypot(fp.x - sx, fp.z - sz) < 14) { q.m = 0; go(2); } } }
       else if (q.step === 2) { q.m = q.m || 0; pug.marks.forEach((m, k) => m.forEach(p => p.visible = k <= q.m + 2)); const T = pug.trail, [tx, tz] = T[Math.min(q.m, T.length - 1)];
         if (!fp) { obj('Step ashore (F) and follow the prints', [sx + OX, sz + OZ]); }
-        else { tgt = [tx + OX, tz + OZ]; if (!busy) ui.objective('Follow the pugmarks inland', 'the lantern shows the next prints · ' + (q.m) + ' of ' + T.length, null);
+        else { tgt = [tx + OX, tz + OZ]; if (!busy) ui.objective('Follow the pugmarks inland', 'print ' + (q.m) + ' of ' + T.length, null);
           if (Math.hypot(fp.x - tx, fp.z - tz) < 2.8) { q.m++; if (q.m === 1) sayNow(SAY.pmark, 4); if (q.m === 5) sayNow(SAY.pblood, 3.5); sfx.coin && sfx.coin(0.4); }
           if (q.m >= T.length) { const R = pTig(), [nx, nz] = P.pnorm, [lx, lz] = T[T.length - 1], ex = lx + nx * 8, ez = lz + nz * 8; q.tx = ex; q.tz = ez; q.tm = 0; q.back = 0;
             if (R) { const gy = gY(ex, ez); R.g.position.set(ex, gy, ez); R.g.rotation.y = Math.atan2(fp.x - ex, fp.z - ez) + Math.PI; R.g.visible = true; R.g.scale.set(1, 0.7, 1); pPose('cat_idle', 0); }
@@ -573,7 +573,7 @@ export function makeQuests(C) {
         if (d > 0.1) { const st = Math.min(d, want * dt); q.tx += dx / d * st; q.tz += dz / d * st; q.tm += st; }
         if (q.tm > 2.4) { q.tm = 0; const yaw = Math.atan2(-dx, -dz) + Math.PI; pug.back.push(pug.print(q.tx, q.tz, yaw, true)); if (pug.back.length > 24) pug.back.shift().removeFromParent(); }
         if ((q.gw = (q.gw || 0) - dt) <= 0) { q.gw = 5 + Math.random() * 3; sfx.growl && sfx.growl(); if (d < 16) sayNow(SAY.pgrowl, 1.6); }
-        const R = pTiger; if (R) { R.g.visible = d < 13; R.g.position.set(q.tx, gY(q.tx, q.tz), q.tz); R.g.rotation.y = Math.atan2(dx, dz) + Math.PI; pPose(run ? 'cat_run' : 'cat_walk', dt, run ? 1.2 : 0.8); }
+        const R = pTiger; if (R) { R.g.visible = d < 20; R.g.position.set(q.tx, gY(q.tx, q.tz), q.tz); R.g.rotation.y = Math.atan2(dx, dz) + Math.PI; pPose(run ? 'cat_run' : 'cat_walk', dt, run ? 1.2 : 0.8); }
         tgt = [sx + OX, sz + OZ]; ui.objective('Back to the boat. Walk, don\u2019t run!', Math.round(Math.hypot(fp.x - sx, fp.z - sz)) + ' m to the boat · it is ' + Math.round(d) + ' m behind you', null);
         if (d < 2.6) { sfx.roar && sfx.roar(); if (R) R.g.visible = true; go(9); return res.fail('The wounded tiger caught you', 'Walk back steadily. Running makes a wounded tiger charge, and standing still lets it close in.'); } }
       else if (q.step === 4) { if (q.t < 0.3) { sfx.roar && sfx.roar(); pug.back.forEach(p => p.removeFromParent()); pug.back.length = 0; }
