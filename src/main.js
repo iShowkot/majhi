@@ -9,8 +9,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=119';
-import { createTouch, touchText } from './touch.js?v=119';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=120';
+import { createTouch, touchText } from './touch.js?v=120';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -18,20 +18,20 @@ const tt = s => TOUCH ? touchText(s) : s;
 const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return localStorage.getItem('majhi-hi') === '1'; } catch (e) { return false; } })()); window.majhiHI = HI;
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=119';
+import { loadMap } from './worldmap.js?v=120';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=119';
-import { buildNouka } from './nouka.js?v=119';
-import { createScore } from './score.js?v=119';
-import { createMission } from './mission.js?v=119';
-import { createBirds } from './birds.js?v=119';
-import { makeMeadows, makeUnder } from './meadow.js?v=119';
-import { makeHurricane } from './lantern.js?v=119';
-import { createPlaytest } from './playtest.js?v=119';
-import { makeFloats } from './flora.js?v=119';
-import { makeHifi, loadHifiModels } from './hifi.js?v=119';
+import { createHud } from './hud.js?v=120';
+import { buildNouka } from './nouka.js?v=120';
+import { createScore } from './score.js?v=120';
+import { createMission } from './mission.js?v=120';
+import { createBirds } from './birds.js?v=120';
+import { makeMeadows, makeUnder } from './meadow.js?v=120';
+import { makeHurricane } from './lantern.js?v=120';
+import { createPlaytest } from './playtest.js?v=120';
+import { makeFloats } from './flora.js?v=120';
+import { makeHifi, loadHifiModels } from './hifi.js?v=120';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -87,7 +87,8 @@ let dpr = Math.min(devicePixelRatio || 1, 1.5);
 const QLEV = [{ dpr: 1.5, refl: 0.6, shadow: 2048, rays: true, bloom: true, cull: 100, view: 380 }, { dpr: 1.25, refl: 0.45, shadow: 2048, rays: true, bloom: true, cull: 60, view: 320 },
   { dpr: 1.0, refl: 0.38, shadow: 1024, rays: false, bloom: true, cull: 35, view: 270 }, { dpr: 0.8, refl: 0.3, shadow: 1024, rays: false, bloom: false, cull: 15, view: 220 }];
 let qLev = (() => { try { const v = localStorage.getItem('majhi-q'); return v == null ? (TOUCH ? 2 : 0) : Math.min(3, +v || 0); } catch (e) { return 0; } })(), QUAL = QLEV[qLev];
-dpr = Math.min(devicePixelRatio || 1, QUAL.dpr);
+const dprOf = Q => Math.min(devicePixelRatio || 1, Q.dpr * (TOUCH ? 1.6 : 1)); // Dec 22 (iPhone 17 Pro looked blocky at 1 pixel per point on a 3x screen): phones draw 1.3-2.4x
+dpr = dprOf(QUAL);
 renderer.setPixelRatio(dpr);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
@@ -95,7 +96,7 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xffffff, 20, 300);
 const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 1400);
 
-const U = {time:{value:0}, sunView:{value:new THREE.Vector3()}, sunC:{value:new THREE.Color()}};
+const U = {nearR:{value:-1e9}, time:{value:0}, sunView:{value:new THREE.Vector3()}, sunC:{value:new THREE.Color()}};
 const sunDir = new THREE.Vector3();
 const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
 const sun = new THREE.DirectionalLight(0xffffff, 2);
@@ -282,21 +283,33 @@ const texGolpata = canvasTex(256, g => {
     for (const sd of [-1, 1]) { g.strokeStyle = t > 0.9 && rng() < 0.35 ? `hsl(${58 + rng() * 14},${34 + rng() * 12}%,${28 + rng() * 8}%)` : `hsl(${86 + rng() * 16},${34 + rng() * 14}%,${17 + rng() * 15}%)`; g.lineWidth = 3.6; /* yellowing tips, dark glossy leaflets with sky between them */ g.beginPath(); g.moveTo(128, y); g.quadraticCurveTo(128 + sd * w * 0.5, y - w * 0.3, 128 + sd * w, y - w * 0.55); g.stroke(); }
   }
 });
-function foliageMat(map, sway, trans, vol = false) {
-  const m = new THREE.MeshLambertMaterial({map, alphaTest:HI ? 0.38 : 0.5, side:THREE.DoubleSide}); if (HI) m.alphaToCoverage = true; if (vol) m.defines = { VOL: '' };
+function foliageMat(map, sway, trans, vol = false, near = 0) {
+  const m = new THREE.MeshLambertMaterial({map, alphaTest:HI ? 0.38 : 0.5, side:THREE.DoubleSide}); if (HI) m.alphaToCoverage = true; m.defines = {}; if (vol) m.defines.VOL = ''; if (near) m.defines.NEAR = near;
   m.onBeforeCompile = sh => {
-    sh.uniforms.uTime = U.time; sh.uniforms.uSunV = U.sunView; sh.uniforms.uSunC = U.sunC;
-    sh.vertexShader = 'uniform float uTime;\n#ifdef VOL\nattribute vec4 aN; varying float vIn;\n#endif\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.uniforms.uTime = U.time; sh.uniforms.uSunV = U.sunView; sh.uniforms.uSunC = U.sunC; sh.uniforms.uNearR = U.nearR;
+    sh.vertexShader = 'uniform float uTime;\n#ifdef NEAR\nvarying vec3 vNW;\n#endif\n#ifdef VOL\nattribute vec4 aN; varying float vIn;\n#endif\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec4 iw = modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.);
       float k = (position.y + .5) * ${sway.toFixed(3)};
       transformed.x += sin(uTime*1.7 + iw.x*.35 + iw.z*.27) * k;
-      transformed.z += cos(uTime*1.3 + iw.x*.21 - iw.z*.3) * k * .7;`).replace('#include <defaultnormal_vertex>', `#include <defaultnormal_vertex>
+      transformed.z += cos(uTime*1.3 + iw.x*.21 - iw.z*.3) * k * .7;
+      #ifdef NEAR
+      vNW = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;
+      #endif`).replace('#include <defaultnormal_vertex>', `#include <defaultnormal_vertex>
       #ifdef VOL
       transformedNormal = normalize(mix(normalize(mat3(viewMatrix) * mat3(modelMatrix) * aN.xyz), normalize(mat3(viewMatrix) * vec3(0.,1.,0.)), .22)); vIn = aN.w;
       #else
       transformedNormal = normalize(mix(transformedNormal, normalize(mat3(viewMatrix) * vec3(0.,1.,0.)), .75));
       #endif`);
-    sh.fragmentShader = 'uniform vec3 uSunV; uniform vec3 uSunC;\n#ifdef VOL\nvarying float vIn;\n#endif\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    sh.fragmentShader = 'uniform vec3 uSunV; uniform vec3 uSunC; uniform float uNearR;\n#ifdef NEAR\nvarying vec3 vNW;\n#endif\n#ifdef VOL\nvarying float vIn;\n#endif\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      #ifdef NEAR
+      { float nd = distance(vNW, cameraPosition) - uNearR, hz = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) * 4. - 4.;
+      #if NEAR == 1
+      if (nd < hz) discard;
+      #else
+      if (nd >= hz) discard;
+      #endif
+      }
+      #endif
       #ifdef VOL
       diffuseColor.rgb *= mix(.55, 1.0, smoothstep(.1, .95, vIn));
       #endif`).replace('#include <normal_fragment_begin>', `float faceDirection = gl_FrontFacing ? 1.0 : -1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -420,7 +433,7 @@ const cardsFor = (mesh, start, cx_, cy_, cz_, R, Ry, n, sMin, sMax, col, vertica
   }
 };
 // one instanced card mesh per species; crowns are appended and count trimmed at the end
-const leafSet = (tex, sway, trans, max, vol = true) => { const g = card.clone(), aN = vol ? new Float32Array(max * 4) : null; if (vol) g.setAttribute('aN', new THREE.InstancedBufferAttribute(aN, 4)); const mesh = new THREE.InstancedMesh(g, foliageMat(tex, sway, trans, vol), max); mesh.userData.aN = aN; return { mesh, i:0, aN }; };
+const leafSet = (tex, sway, trans, max, vol = true) => { const near = vol && !TOUCH ? 1 : 0; const g = card.clone(), aN = vol ? new Float32Array(max * 4) : null; if (vol) g.setAttribute('aN', new THREE.InstancedBufferAttribute(aN, 4)); const mesh = new THREE.InstancedMesh(g, foliageMat(tex, sway, trans, vol, near), max); mesh.userData.aN = aN; return { mesh, i:0, aN, tex, sway, trans }; };
 const crown = (L, x, y, z, R, Ry, n, sMin, sMax, col, vert = false) => { if (!vert && L.aN) { n = Math.round(n * 1.7); sMin *= 0.86; sMax *= 0.86; } n = Math.min(n, L.mesh.instanceMatrix.count - L.i); if (n <= 0) return; cardsFor(L.mesh, L.i, x, y, z, R, Ry, n, sMin, sMax, col, vert); L.i += n; };
 const BAEN = leafSet(texBaen, 0.06, 0.9, NK(160000)), GEWA = leafSet(texGewa, 0.08, 0.8, NK(160000)), GORAN = leafSet(texGoran, 0.06, 0.7, NK(140000)), SUND = leafSet(texSundari, 0.07, 0.75, NK(115000)), SNAG = leafSet(texSnag, 0.03, 0.1, NK(5000), false);
 const SPECIES = [BAEN, GEWA, GORAN, SUND];
@@ -438,30 +451,35 @@ const branch = (x, y, z, len, yaw, tilt, col = '#8c877d', th = 1) => { if (bi >=
 // then sit on those tips (LUMP), so a crown hangs on its branches instead of a ball of cards on a bare pole. 10 shapes, built with their own
 // random generator so the shared one (and so the whole planted world) stays exactly as it was. Phones keep the old light trunks.
 const SKEL = !TOUCH, SV = 10, skelMeshes = [];
-const skelShape = seed => { const r = rngOf(seed * 7919 + 17), parts = [], tips = [], twig = [], side = [], V = (x, y, z) => new THREE.Vector3(x, y, z);
+const SKD = { sy: [0.5, 0.62], n: 3, reach: [0.14, 0.27], rise: [0.24, 0.4], twigs: 2, side: 2, r0: 0.026, r1: 0.015, flare: 0.9, droop: 0 };
+const skelShape = (seed, K = SKD) => { const r = rngOf(seed * 7919 + 17), U = a => a[0] + r() * (a[1] - a[0]), parts = [], tips = [], twig = [], side = [], V = (x, y, z) => new THREE.Vector3(x, y, z);
   const tube = (pts, segs, rad, r0, r1, flare = 0) => { const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), g = new THREE.TubeGeometry(c, segs, 1, rad, false), pos = g.attributes.position, uv = g.attributes.uv, cp = new THREE.Vector3(), v = new THREE.Vector3(), L = c.getLength();
     for (let i = 0; i <= segs; i++) { const f = i / segs; c.getPointAt(f, cp); const rr = (r0 + (r1 - r0) * Math.pow(f, 0.85)) * (1 + flare * Math.exp(-f * 10)); for (let j = 0; j <= rad; j++) { const k = i * (rad + 1) + j; v.fromBufferAttribute(pos, k).sub(cp).multiplyScalar(rr).add(cp); pos.setXYZ(k, v.x, v.y, v.z); uv.setXY(k, j / rad, f * L * 6); } }
     parts.push(g); return c; };
-  const sy = 0.5 + r() * 0.12, bx = (r() - 0.5) * 0.05, bz = (r() - 0.5) * 0.05, top = V(bx, sy, bz);
-  tube([V(0, -0.04, 0), V(bx * 0.3 + (r() - 0.5) * 0.02, sy * 0.45, bz * 0.3 + (r() - 0.5) * 0.02), top], 7, 7, 0.026, 0.015, 0.9);
-  const n = 3 + (r() < 0.5 ? 1 : 0), a0 = r() * 6.28;
-  for (let q = 0; q < n; q++) { const a = a0 + q / n * 6.28 + (r() - 0.5) * 0.7, reach = 0.14 + r() * 0.13, rise = 0.24 + r() * 0.16, dx = Math.cos(a), dz = Math.sin(a);
+  const sy = U(K.sy), bx = (r() - 0.5) * 0.05, bz = (r() - 0.5) * 0.05, top = V(bx, sy, bz);
+  tube([V(0, -0.04, 0), V(bx * 0.3 + (r() - 0.5) * 0.02, sy * 0.45, bz * 0.3 + (r() - 0.5) * 0.02), top], 7, 7, K.r0, K.r1, K.flare);
+  const n = K.n + (r() < 0.5 ? 1 : 0), a0 = r() * 6.28;
+  for (let q = 0; q < n; q++) { const a = a0 + q / n * 6.28 + (r() - 0.5) * 0.7, reach = U(K.reach), rise = U(K.rise), dx = Math.cos(a), dz = Math.sin(a);
     const tip = V(top.x + dx * reach, sy + rise, top.z + dz * reach), mid = V(top.x + dx * reach * 0.38, sy + rise * 0.55, top.z + dz * reach * 0.38);
-    const c = tube([top.clone().add(V(0, -0.02, 0)), mid, tip], 5, 5, 0.012, 0.004); tips.push([tip.x, tip.y, tip.z]);
-    for (let w = 0; w < 2; w++) { const f = 0.5 + r() * 0.3, b = c.getPointAt(f), ta = a + (w ? 1 : -1) * (0.5 + r() * 0.6), tl = 0.07 + r() * 0.07;
-      const tt = V(b.x + Math.cos(ta) * tl, b.y + tl * (0.5 + r() * 0.5), b.z + Math.sin(ta) * tl); tube([b, b.clone().lerp(tt, 0.5).add(V(0, 0.01, 0)), tt], 3, 4, 0.0055, 0.0018); twig.push([tt.x, tt.y, tt.z]); } }
+    const c = tube([top.clone().add(V(0, -0.02, 0)), mid, tip], 5, 5, K.r1 * 0.8, K.r1 * 0.27); tips.push([tip.x, tip.y, tip.z]);
+    for (let w = 0; w < K.twigs; w++) { const f = 0.5 + r() * 0.3, b = c.getPointAt(f), ta = a + (w ? 1 : -1) * (0.5 + r() * 0.6), tl = 0.07 + r() * 0.07;
+      const tt = V(b.x + Math.cos(ta) * tl, b.y + tl * (0.5 + r() * 0.5 - K.droop), b.z + Math.sin(ta) * tl); tube([b, b.clone().lerp(tt, 0.5).add(V(0, 0.01, 0)), tt], 3, 4, 0.0055, 0.0018); twig.push([tt.x, tt.y, tt.z]); } }
   tips.push(...twig); // limb tips first, then twig tips: a crown's 3-5 lumps land on different limbs
-  for (let q = 0; q < 2; q++) { const y = 0.3 + r() * 0.17, a = a0 + 1 + q * 3.1 + (r() - 0.5), l = 0.1 + r() * 0.08, b = V(bx * y / sy, y, bz * y / sy), tt = V(b.x + Math.cos(a) * l, y + l * 0.55, b.z + Math.sin(a) * l);
+  for (let q = 0; q < K.side; q++) { const y = 0.3 + r() * 0.17, a = a0 + 1 + q * 3.1 + (r() - 0.5), l = 0.1 + r() * 0.08, b = V(bx * y / sy, y, bz * y / sy), tt = V(b.x + Math.cos(a) * l, y + l * 0.55, b.z + Math.sin(a) * l);
     tube([b, V(b.x + Math.cos(a) * l * 0.5, y + l * 0.15, b.z + Math.sin(a) * l * 0.5), tt], 4, 4, 0.0075, 0.0025); side.push([tt.x, tt.y, tt.z]); }
   const g = mergeGeometries(parts); parts.forEach(p => p.dispose()); return { g, tips, side }; };
-const SKS = SKEL ? Array.from({ length: SV }, (_, v) => skelShape(v + 1)) : [];
-if (SKEL) for (let v = 0; v < SV; v++) skelMeshes.push(new THREE.InstancedMesh(SKS[v].g, trunks.material, Math.ceil(NK(3400) / SV) + 2)), skelMeshes[v].count = 0;
+// a set = SV shapes of one kind, one InstancedMesh each
+const skelSet = (K, seed0, max) => { if (!SKEL) return null; const S = [], M = []; for (let v = 0; v < SV; v++) { S.push(skelShape(seed0 + v, K)); const m = new THREE.InstancedMesh(S[v].g, trunks.material, Math.ceil(max / SV) + 2); m.count = 0; M.push(m); skelMeshes.push(m); } return { S, M }; };
+const SK_SUND = skelSet(SKD, 1, NK(3400));
+const SK_KEORA = skelSet({ sy: [0.62, 0.74], n: 3, reach: [0.1, 0.18], rise: [0.16, 0.26], twigs: 2, side: 1, r0: 0.02, r1: 0.011, flare: 0.7, droop: 0.9 }, 101, keora.length); // tall, thin, twigs hang down
+const SK_GARJ = skelSet({ sy: [0.42, 0.52], n: 4, reach: [0.18, 0.27], rise: [0.22, 0.34], twigs: 2, side: 1, r0: 0.032, r1: 0.02, flare: 0, droop: 0 }, 201, garjan.length); // short, wide, on its stilt roots
+const SK_SNAG = skelSet({ sy: [0.5, 0.75], n: 2, reach: [0.08, 0.17], rise: [0.1, 0.3], twigs: 1, side: 1, r0: 0.024, r1: 0.013, flare: 0.5, droop: 0.4 }, 301, snags.length); // dead: few broken limbs
 const skelM = new THREE.Matrix4(), skelP = new THREE.Vector3();
 // one sundari frame: same rng use as trunk() (one call, the bark tint); returns the world tips for the leaves
-const skelTree = (i, x, y, z, h, lean, dir, col) => { tc.set(col).offsetHSL(0, 0, (rng() - 0.5) * 0.08); const v = i % SV, m = skelMeshes[v], S = SKS[v];
+const skelTree = (set, i, x, y, z, h, lean, dir, col) => { tc.set(col).offsetHSL(0, 0, (rng() - 0.5) * 0.08); const v = i % SV, m = set.M[v], S = set.S[v];
   dummy.position.set(x, y, z); dummy.rotation.set(Math.sin(dir) * lean, (i * 2.399) % 6.283, Math.cos(dir) * lean); dummy.scale.set(h, h, h); dummy.updateMatrix(); skelM.copy(dummy.matrix);
   m.setMatrixAt(m.count, skelM); m.setColorAt(m.count++, tc);
-  const W = a => a.map(t => { skelP.set(t[0], t[1], t[2]).applyMatrix4(skelM); return [skelP.x, skelP.y, skelP.z]; }); const T = W(S.tips), Sd = W(S.side); T.o = 0; Sd.o = i % 2; return { T, Sd }; };
+  const W = a => a.map(t => { skelP.set(t[0], t[1], t[2]).applyMatrix4(skelM); return [skelP.x, skelP.y, skelP.z]; }); const T = W(S.tips), Sd = W(S.side); T.o = 0; Sd.o = i % 2; let mx = 0, my = 0, mz = 0; for (const t of T) { mx += t[0]; my += t[1]; mz += t[2]; } return { T, Sd, mid: [mx / T.length, my / T.length, mz / T.length] }; };
 const TIP = new THREE.Vector3(), TEU = new THREE.Euler();
 // bank shrubs by species: baen low and spreading, gewa taller and ragged, goran dense and low
 shrubs.forEach((p, i) => {
@@ -508,6 +526,7 @@ garjan.forEach((p, i) => {
   const yb = Math.max(p.y, -0.95), h = 3 + rng() * 3, s0 = 0.8 + rng() * 0.45, m = rootMeshes[i % RV];
   dummy.position.set(p.x, yb, p.z); dummy.rotation.set((rng() - 0.5) * 0.08, rng() * 6.28, (rng() - 0.5) * 0.08); dummy.scale.set(s0 * (0.9 + rng() * 0.25), s0, s0 * (0.9 + rng() * 0.25)); dummy.updateMatrix(); m.setMatrixAt(m.count++, dummy.matrix);
   const tb = yb + 0.5 * s0;
+  if (SK_GARJ) { const SK = skelTree(SK_GARJ, i, p.x, tb, p.z, h + 1.2 * s0, 0.04, rng() * 6.28, '#8a7260'); rng(); rng(); LUMP = SK.T; crown(GORAN, SK.mid[0], SK.mid[1], SK.mid[2], 1.25, 1.6, 7, 2.2, 3.4, '#dfe6c6'); LUMP = null; return; }
   trunk(p.x, tb, p.z, h + 1.2 * s0, 0.62, 0.04, rng() * 6.28, '#8a7260');
   { const A = ax(h * 0.75); for (let k = 0; k < 2; k++) branch(A[0], A[1], A[2], 1.6, rng() * 6.28, 0.5, '#6e655a', 1.6); }
   { const A = ax(1.2 * s0 + h); crown(GORAN, A[0], A[1], A[2], 1.8, 1.6, 7, 2.2, 3.4, '#dfe6c6'); }
@@ -517,6 +536,7 @@ const KC = 11;
 const keoraLeaf = new THREE.InstancedMesh(card, foliageMat(texKeora, 0.14, 0.9), keora.length * KC);
 keora.forEach((p, i) => {
   const h = 10 + rng() * 5, lean = 0.08 + rng() * 0.12, dir = Math.atan2(-p.nz, p.nx);
+  if (SK_KEORA) { const SK = skelTree(SK_KEORA, i, p.x, p.y - 0.2, p.z, h, lean, dir, '#a29b8f'); for (let k = 0; k < 12; k++) rng(); cardsFor(keoraLeaf, i * KC, SK.mid[0], SK.mid[1] - 0.4, SK.mid[2], 2.4, 2.2, KC, 3, 5, '#c8d09c', true); return; }
   trunk(p.x, p.y - 0.2, p.z, h, 1.0, lean, dir, '#a29b8f');
   const topX = p.x - p.nx * Math.sin(lean) * h, topZ = p.z - p.nz * Math.sin(lean) * h;
   for (let k = 0; k < 4; k++) { const A = ax(0.2 + h * (0.6 + k * 0.08)); branch(A[0], A[1], A[2], 2.4 + rng() * 1.5, rng() * 6.28, 0.6 + rng() * 0.4, '#a29b8f', 1.6); }
@@ -525,7 +545,7 @@ keora.forEach((p, i) => {
 // inner canopy: sundari (some with dead grey tops, "top dying"), gewa and baen trees mixed in
 sundari.forEach((p, i) => {
   const sp = p.sp, h = sp === 3 ? 7 + rng() * 7 : sp === 1 ? 5 + rng() * 4 : 4 + rng() * 3.5, lean = (rng() - 0.5) * 0.14;
-  const tcol = sp === 0 ? '#8f897d' : sp === 1 ? '#6b6157' : '#5e554b', SK = SKEL ? skelTree(i, p.x, p.y - 0.2, p.z, h, lean, rng() * 6.28, tcol) : (trunk(p.x, p.y - 0.2, p.z, h, sp === 3 ? 1 : 0.8, lean, rng() * 6.28, tcol), null);
+  const tcol = sp === 0 ? '#8f897d' : sp === 1 ? '#6b6157' : '#5e554b', SK = SKEL ? skelTree(SK_SUND, i, p.x, p.y - 0.2, p.z, h, lean, rng() * 6.28, tcol) : (trunk(p.x, p.y - 0.2, p.z, h, sp === 3 ? 1 : 0.8, lean, rng() * 6.28, tcol), null);
   const R = (sp === 0 ? 2.8 : 2.4) + rng() * 1.8, cy = p.y + h * 0.84, o = f => { if (SK) return f > 0.8 ? [SK.T[0][0] - p.x, SK.T[0][2] - p.z] : [0, 0]; const A = ax(0.2 + h * f); return [A[0] - p.x, A[2] - p.z]; }, oT = o(0.84), oM = o(0.5), oL = o(0.36);
   for (let k = 0; k < 3; k++) { if (SK) { rng(); rng(); rng(); continue; } const A = ax(0.2 + h * (0.55 + rng() * 0.2)); branch(A[0], A[1], A[2], R * 0.9, rng() * 6.28, 0.7 + rng() * 0.4, sp === 0 ? '#9a9488' : '#6e655a', 1.8); }
   LUMP = SK && SK.T; crown(SPECIES[sp], p.x + oT[0] + (rng() - 0.5) * 1.2, cy, p.z + oT[1], SK ? R * 0.62 : R, Math.max(2, h * 0.3), sp === 3 ? 9 : 7, 2.4, 4.4, tint(sp, i));
@@ -537,8 +557,9 @@ sundari.forEach((p, i) => {
 saps.forEach((p, i) => { const sp = p.sp, h = 1.6 + rng() * 2.4; trunk(p.x, p.y - 0.1, p.z, h, 0.32 + rng() * 0.12, (rng() - 0.5) * 0.3, rng() * 6.28, sp === 0 ? '#8f897d' : '#6b6157');
   crown(SPECIES[sp], p.x, p.y + h * 0.92, p.z, 0.9 + rng() * 0.6, 1.0, 3, 1.3, 2.3, tint(sp, i)); });
 // dead snags: bleached grey trunks with bare branches, scattered in the bank and forest
-snags.forEach(p => {
+snags.forEach((p, i) => {
   const h = 4 + rng() * 6, lean = (rng() - 0.5) * 0.3;
+  if (SK_SNAG) { const SK = skelTree(SK_SNAG, i, p.x, p.y - 0.3, p.z, h, lean, rng() * 6.28, '#aaa397'); for (let k = 0; k < 20; k++) rng(); const A = SK.T[0]; crown(SNAG, A[0], A[1], A[2], 0.6, 0.8, 2, 2.2, 3.2, '#ffffff', true); return; }
   trunk(p.x, p.y - 0.3, p.z, h, 0.8, lean, rng() * 6.28, '#aaa397');
   for (let k = 0; k < 5; k++) { const A = ax(0.3 + h * (0.5 + rng() * 0.4)); branch(A[0], A[1], A[2], 1.6 + rng() * 2, rng() * 6.28, 0.35 + rng() * 0.6, '#aaa397', 1.4); }
   { const A = ax(0.3 + h * 0.95); crown(SNAG, A[0], A[1], A[2], 0.6, 0.8, 2, 2.2, 3.2, '#ffffff', true); }
@@ -601,9 +622,35 @@ window.majhiTrimShadows = trimShadows; for (const ms of [4000, 12000, 40000]) se
 const _cv = new THREE.Vector3();
 const castCull = () => { const A = window._castAll; if (!A) return; for (const R of A) { if (!R.g.parent) continue; R.g.getWorldPosition(_cv); const far = _cv.distanceToSquared(camera.position) > 170 * 170; if (far !== R.far) { R.far = far; for (const m of R.meshes) m.visible = !far; } }
   const ff = scene.fog.far + 60; for (const T of terrainTiles) { const b = T.geometry.boundingSphere; T.visible = Math.hypot(b.center.x - camera.position.x, b.center.z - camera.position.z) - b.radius < ff; } };
-const cullChunks = dt => { if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + Math.min(20, QUAL.cull), px = camera.position.x, pz = camera.position.z;
+const cullChunks = dt => { if (nearLeaves) nearLeaves.tick(dt, camera); if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + Math.min(20, QUAL.cull), px = camera.position.x, pz = camera.position.z;
   for (const c of chunks) { const dx = Math.max(0, Math.abs(c.userData.cx - px) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - pz) - CH / 2), r = Math.min(R, c.userData.range); c.visible = dx * dx + dz * dz < r * r; } }; // distance to the chunk's nearest edge, not its centre: with centre distance a 125 m chunk whose trees were 40 m away could vanish (Shawon: 'the whole forest disappeared for a while')
 trunks.count = ti;
+
+// Dec 22 (Shawon: 'push the highest possible bar ... as much reality as possible'): within ~30 m of the camera every leaf card is swapped for a
+// cluster of 24 small leaf sprays, each turned its own way, so a crown up close is a volume of leaves and never one flat sheet. The cards
+// fade out and the clusters in through the same screen dither (NEAR 1 / NEAR 2 in foliageMat), so there is no visible line. Desktop only.
+const nearLeaves = (() => { if (TOUCH) return null;
+  const r = rngOf(4242), parts = [];
+  for (let k = 0; k < 24; k++) { const q = 0.3 + r() * 0.14, g = new THREE.PlaneGeometry(q, q * (0.85 + r() * 0.3), 2, 1), ps = g.attributes.position, fl = r() < 0.5;
+    for (let i = 0; i < ps.count; i++) { if (fl) g.attributes.uv.setX(i, 1 - g.attributes.uv.getX(i)); if (Math.abs(ps.getX(i)) < 1e-4) ps.setZ(i, q * 0.14); } // a whole spray of leaves at a third of the card's size, folded down the middle
+    const a = r() * 6.283, e = Math.acos(1 - 2 * r()) - Math.PI / 2, d = Math.cbrt(r()) * 0.3, o = new THREE.Vector3(Math.cos(a) * Math.cos(e) * d, Math.sin(e) * d * 0.7, Math.sin(a) * Math.cos(e) * d);
+    g.applyMatrix4(new THREE.Matrix4().compose(o, new THREE.Quaternion().setFromEuler(new THREE.Euler((r() - 0.5) * 2.4, a + (r() - 0.5) * 1.6, (r() - 0.5) * 1.2)), new THREE.Vector3(1, 1, 1))); parts.push(g); }
+  const geo = mergeGeometries(parts); parts.forEach(g => g.dispose());
+  const sets = SPECIES.map(L => { const n = L.i, a = L.mesh.instanceMatrix.array, c = L.mesh.instanceColor.array, aN = L.aN, rec = new Float32Array(n * 11);
+    for (let i = 0; i < n; i++) { const o = i * 16, w = i * 11; rec[w] = a[o + 12]; rec[w + 1] = a[o + 13]; rec[w + 2] = a[o + 14]; rec[w + 3] = Math.hypot(a[o], a[o + 1], a[o + 2]); rec[w + 4] = c[i * 3]; rec[w + 5] = c[i * 3 + 1]; rec[w + 6] = c[i * 3 + 2]; for (let j = 0; j < 4; j++) rec[w + 7 + j] = aN[i * 4 + j]; }
+    const C = 32, cell = new Int32Array(n), keys = new Map(); for (let i = 0; i < n; i++) { const k = Math.floor(rec[i * 11] / C) * 4096 + Math.floor(rec[i * 11 + 2] / C); let b = keys.get(k); if (!b) keys.set(k, b = []); b.push(i); }
+    const MAX = 6000, g = geo.clone(), an = new Float32Array(MAX * 4); g.setAttribute('aN', new THREE.InstancedBufferAttribute(an, 4));
+    const m = new THREE.InstancedMesh(g, foliageMat(L.tex, L.sway, L.trans, true, 2), MAX); m.count = 0; m.frustumCulled = false; m.receiveShadow = true; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
+    return { rec, keys, C, m, an, MAX }; });
+  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0); let t = 0, lx = 1e9, lz = 1e9;
+  return { meshes: sets.map(s => s.m), tick(dt, cam) { t -= dt; const cx = cam.position.x, cz = cam.position.z; if (t > 0 && Math.hypot(cx - lx, cz - lz) < 3) return; t = 0.3; lx = cx; lz = cz; const RR = U.nearR.value + 4, R2 = RR * RR;
+    for (const st of sets) { const { rec, keys, C, m, an, MAX } = st; let n = 0; const ia = m.instanceMatrix.array, ca = m.instanceColor.array;
+      for (let ix = Math.floor((cx - RR) / C); ix <= Math.floor((cx + RR) / C); ix++) for (let iz = Math.floor((cz - RR) / C); iz <= Math.floor((cz + RR) / C); iz++) { const b = keys.get(ix * 4096 + iz); if (!b) continue;
+        for (const i of b) { const w = i * 11, dx = rec[w] - cx, dz = rec[w + 2] - cz; if (dx * dx + dz * dz > R2 || n >= MAX) continue; const sc = rec[w + 3];
+          P.set(rec[w], rec[w + 1], rec[w + 2]); Q.setFromAxisAngle(Y, (i * 2.399) % 6.283); S.set(sc, sc, sc); M4.compose(P, Q, S); M4.toArray(ia, n * 16); ca[n * 3] = rec[w + 4]; ca[n * 3 + 1] = rec[w + 5]; ca[n * 3 + 2] = rec[w + 6]; for (let j = 0; j < 4; j++) an[n * 4 + j] = rec[w + 7 + j]; n++; } }
+      m.count = n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; m.geometry.attributes.aN.needsUpdate = true; } } };
+})();
+if (nearLeaves) { U.nearR.value = 30; scene.add(...nearLeaves.meshes); window._nearLeaves = nearLeaves; }
 scene.add(...[trunks, ...skelMeshes, ...rootMeshes, branchM, kneeM, ...cardMeshes].map(chunkify));
 // Dec 21 (Shawon): "inside the jungle a few places where the majhi can buy oil for the engine". Three tel-dokan ghats spread over the map:
 // tie up close (slow, within 16 m) and press B to buy a can (৳150, up to 3 cans). Taka come from deliveries (localStorage 'majhi-taka').
@@ -669,7 +716,7 @@ scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = fal
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=119' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=120' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -842,7 +889,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=119').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=120').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -890,7 +937,7 @@ const occScene = new THREE.Scene();
 const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(55, 16, 8), new THREE.MeshBasicMaterial({color:0xffffff, fog:false}));
 occScene.add(sunDisc);
 const black = new THREE.MeshBasicMaterial({color:0x000000, fog:false});
-const occSwap = [...terrainTiles.map(m => [m, black]), [trunks, black], ...skelMeshes.map(m => [m, black]), ...rootMeshes.map(m => [m, black]), [branchM, black], ...cardMeshes.map(m => [m, new THREE.MeshBasicMaterial({color:0x000000, map:m.material.map, alphaTest:0.5, side:THREE.DoubleSide, fog:false})])];
+const occSwap = [...terrainTiles.map(m => [m, black]), [trunks, black], ...skelMeshes.map(m => [m, black]), ...rootMeshes.map(m => [m, black]), [branchM, black], ...cardMeshes.map(m => [m, new THREE.MeshBasicMaterial({color:0x000000, map:m.material.map, alphaTest:0.5, side:THREE.DoubleSide, fog:false})]), ...(nearLeaves ? nearLeaves.meshes.map(m => [m, new THREE.MeshBasicMaterial({color:0x000000, map:m.material.map, alphaTest:0.5, side:THREE.DoubleSide, fog:false})]) : [])];
 const hideInOcc = [sky, water, flies, floatG, kneeM, boat, nets, rainLines, ...mists, ...birds].map(o => o._ck || o); occSwap.forEach(e => { e[0] = e[0]._ck || e[0]; });
 
 const passVS = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
@@ -1074,15 +1121,16 @@ let exploreMode = false;
 document.getElementById('go').addEventListener('click', () => { try { Sound.start(); } catch (e) {} if (TOUCH) goFull(); if (Sound.music) { Sound.music.explore(exploreMode); Sound.music.scene('calm'); } Sound.ui && Sound.ui('go'); posterMode = false; document.body.classList.remove('poster'); if (mission) { exploreMode ? mission.explore() : mission.start(); } startOnFoot(); const i = document.getElementById('intro'); i.style.opacity = 0; i.style.pointerEvents = 'none'; setTimeout(() => i.remove(), 1700); setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 9000); });
 
 function resize() {
-  const w = innerWidth, h = innerHeight;
+  const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; // the canvas's real size: on iPhone innerWidth/innerHeight and 100vw/100vh disagree, which stretched the picture
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   composer.setPixelRatio(dpr); composer.setSize(w, h);
   occRT.setSize(Math.floor(w * dpr / 2), Math.floor(h * dpr / 2));
   water.getRenderTarget().setSize(Math.floor(w * dpr * QUAL.refl), Math.floor(h * dpr * QUAL.refl));
 }
-addEventListener('resize', () => { resize(); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360); });
+const onResize = () => { resize(); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360); };
+addEventListener('resize', onResize); if (window.visualViewport) visualViewport.addEventListener('resize', onResize); addEventListener('orientationchange', () => { for (const ms of [120, 400, 900]) setTimeout(onResize, ms); }); // iOS reports the new size late after turning
 function setQuality(l) { qLev = Math.max(0, Math.min(QLEV.length - 1, l)); QUAL = QLEV[qLev]; try { localStorage.setItem('majhi-q', String(qLev)); } catch (e) {}
-  dpr = Math.min(devicePixelRatio || 1, QUAL.dpr); renderer.setPixelRatio(dpr); resize(); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360);
+  dpr = dprOf(QUAL); renderer.setPixelRatio(dpr); resize(); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360);
   if (!HI && sun.shadow.mapSize.x !== QUAL.shadow) { sun.shadow.mapSize.set(QUAL.shadow, QUAL.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   rays.enabled = QUAL.rays; bloomPass.enabled = QUAL.bloom;
   try { const ff = Math.min(TIMES[state.time].ff, QUAL.view || 1e9); if (scene.fog.far > ff || Math.abs(scene.fog.far - Math.min(TIMES[state.time].ff, 1e9)) < 1 || scene.fog.far < ff) { scene.fog.far = ff; WU.fogF.value = ff; } } catch (e) {} }

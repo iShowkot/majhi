@@ -2,7 +2,7 @@
 Original lyrics: Claude draft, final edits by Shawon (Dec 22, 3:17 AM Dhaka).
 
 [Chorus]
-হেইয়া রে হেইয়া, মনির ভাইয়ের রাজ (হো! হো!)
+হেইয়া রে হেইয়া, মনির ডাকাইতের রাজ (হো! হো!)
 বাদা বনে আইজ রাইতে জমছে বিরাট সাজ (হো! হো!)
 
 [Verse 1]
@@ -17,7 +17,7 @@ Original lyrics: Claude draft, final edits by Shawon (Dec 22, 3:17 AM Dhaka).
 সোনার হার, সোনার চুড়ি, বিয়ার নাওয়ের মাল
 নাচ রে নাচ, খা রে খা, ঢালরে নেশার মাল!
 
-[Shout] মনির ভাই জিন্দাবাদ!
+[Shout] মনির ডাকাইত জিন্দাবাদ!
 [Chorus]
 
 Style prompt (Gemini Create music): rowdy 1990s Dhallywood party song, rough male lead, drunk gang chorus shouting হো! হো!, dhol, dhak, kartal, harmonium riff, brass band hook, ~120 BPM. Type it on ONE line (a newline sends the prompt early). Free limit ~1 track a day.
