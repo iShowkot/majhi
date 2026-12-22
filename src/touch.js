@@ -68,7 +68,7 @@ export function createTouch({ keys, actions }) {
     // st: { foot, fKind: null | 'foot' | 'boat', shop, shout, lamp, lampAlert, cans, engOn, engAlert }
     update(st) { const k = JSON.stringify(st); if (k === last) return; last = k;
       B.foot.hidden = !st.fKind; if (st.fKind) { B.foot.firstChild.outerHTML = ICON[st.fKind]; B.foot.querySelector('span').textContent = st.fKind === 'boat' ? 'Get in' : 'Ashore'; }
-      B.buy.hidden = !st.shop; B.shout.hidden = !st.shout; B.bail.hidden = !st.bail; if (!st.bail) keys.bail = false; B.engine.hidden = !!st.foot;
+      B.buy.hidden = !st.shop; B.shout.hidden = !st.shout; B.bail.hidden = !st.bail; if (st.bail) B.bail.querySelector('span').textContent = st.bail; if (!st.bail) keys.bail = false; B.engine.hidden = !!st.foot;
       B.lamp.classList.toggle('on', !!st.lamp); B.lamp.classList.toggle('alert', !!st.lampAlert);
       B.engine.classList.toggle('on', !!st.engOn); B.engine.classList.toggle('alert', !!st.engAlert); B.engine.classList.toggle('empty', !st.cans && !st.engOn);
       B.engine.querySelector('em').textContent = st.cans; },

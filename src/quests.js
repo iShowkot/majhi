@@ -1,4 +1,4 @@
-import { makeFire } from './fire.js?v=128';
+import { makeFire } from './fire.js?v=129';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -496,9 +496,12 @@ export function makeQuests(C) {
       if (q.step === 0) { if (q.t < 0.3) sBaw.fs.forEach(f => f.visible = true); moorAt(sBaw, 'Meet the crab catcher at the village ghat', P.bawali, () => scene2(sBaw, [[LN.k1, 0], [LN.k2]], () => { traps.forEach(T => T.got = false); q.n = 0; q.left = 360; go(1); })); }
       else if (q.step === 1) { if (q.left == null) { q.left = 360; q.n = q.n || 0; } q.left -= dt; if (q.gl) traps.forEach((T, i) => { if (q.gl.includes(i)) T.got = true; }); /* lifted traps survive a map reload */ let best = null, bd = 1e9; for (const T of traps) { if (T.got) continue; const d = Math.hypot(mx - T.pt[0], mz - T.pt[1]); if (d < bd) { bd = d; best = T; } }
         if (best) obj('Lift the crab traps before the flood: ' + q.n + ' of ' + traps.length, best.pt, 'flood in ' + fmtT(Math.max(0, q.left)));
-        if (best && bd < 9 && spd < 2.2) { best.got = true; q.n++; (q.gl = q.gl || []).push(traps.indexOf(best)); save(); sayNow(SAY.trap, 2.2); showCargo(); sfx.coin && sfx.coin(1); }
+        // Dec 22 (more hands-on): beside a stake, hold E (touch: Haul) about 2 s to pull the trap up hand over hand; drift off and the rope slips back
+        const near = best && bd < 9 && spd < 2.2; if (near) { window._handsWant = 'Haul'; if (window._hands) { const p0 = q.pull || 0; q.pull = p0 + dt / 2.2; if (Math.floor(p0 * 3) !== Math.floor(q.pull * 3)) sfx.splash && sfx.splash(0.3); } else q.pull = Math.max(0, (q.pull || 0) - dt * 0.6);
+          obj('Lift the crab traps before the flood: ' + q.n + ' of ' + traps.length, best.pt, (q.pull > 0.02 ? 'Hauling the rope ' + Math.round(Math.min(1, q.pull) * 100) + '%' : (document.body.classList.contains('touch') ? 'Hold Haul to pull the trap up' : 'Hold E to pull the trap up')) + ' · flood in ' + fmtT(Math.max(0, q.left))); } else q.pull = 0;
+        if (near && q.pull >= 1) { q.pull = 0; best.got = true; q.n++; (q.gl = q.gl || []).push(traps.indexOf(best)); save(); sayNow(SAY.trap, 2.2); showCargo(); sfx.coin && sfx.coin(1); }
         if (!best || q.left <= 0) { if (q.left <= 0) sayNow(SAY.flood, 3.5); go(2); } }
-      else if (q.step === 2) moorAt(sBaw, q.n ? 'Bring the traps back to the ghat' : 'The flood has covered the traps: go back', P.bawali, () => { sBaw.fs.forEach(f => f.visible = true); const n = q.n || 0, all = n === traps.length; if (!n) return res.fail('No traps lifted', 'The flood covered every trap. Slow down beside a stake (under 8 km/h) and the trap comes up.');
+      else if (q.step === 2) moorAt(sBaw, q.n ? 'Bring the traps back to the ghat' : 'The flood has covered the traps: go back', P.bawali, () => { sBaw.fs.forEach(f => f.visible = true); const n = q.n || 0, all = n === traps.length; if (!n) return res.fail('No traps lifted', 'The flood covered every trap. Slow down beside a stake and hold E (Haul on a phone) to pull each trap up.');
         scene2(sBaw, [[LN.k3, 0]], () => res.pass(n * 250, n + ' of ' + traps.length + ' crab traps brought in', all ? 'Every trap up before the flood. The catcher will send for you again.' : 'The flood took the rest. The engine (Shift) saves time on the open river.')); });
     } else if (q.id === 'ghost') { const gd = Math.hypot(mx - ghost.x, mz - ghost.z), lampOn = !res.lampOff(), eng = res.engine();
       const vanish = (why) => { ghost.g.visible = false; res.setAlarm(null); go(9); res.fail('The ghost boat vanished', why); };
