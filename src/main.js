@@ -9,8 +9,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=130';
-import { createTouch, touchText } from './touch.js?v=130';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=131';
+import { createTouch, touchText } from './touch.js?v=131';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -18,20 +18,20 @@ const tt = s => TOUCH ? touchText(s) : s;
 const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return localStorage.getItem('majhi-hi') === '1'; } catch (e) { return false; } })()); window.majhiHI = HI;
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=130';
+import { loadMap } from './worldmap.js?v=131';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=130';
-import { buildNouka } from './nouka.js?v=130';
-import { createScore } from './score.js?v=130';
-import { createMission } from './mission.js?v=130';
-import { createBirds } from './birds.js?v=130';
-import { makeMeadows, makeUnder } from './meadow.js?v=130';
-import { makeHurricane } from './lantern.js?v=130';
-import { createPlaytest } from './playtest.js?v=130';
-import { makeFloats } from './flora.js?v=130';
-import { makeHifi, loadHifiModels } from './hifi.js?v=130';
+import { createHud } from './hud.js?v=131';
+import { buildNouka } from './nouka.js?v=131';
+import { createScore } from './score.js?v=131';
+import { createMission } from './mission.js?v=131';
+import { createBirds } from './birds.js?v=131';
+import { makeMeadows, makeUnder } from './meadow.js?v=131';
+import { makeHurricane } from './lantern.js?v=131';
+import { createPlaytest } from './playtest.js?v=131';
+import { makeFloats } from './flora.js?v=131';
+import { makeHifi, loadHifiModels } from './hifi.js?v=131';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -716,7 +716,7 @@ scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = fal
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=130' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=131' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -889,7 +889,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=130').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=131').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -992,7 +992,7 @@ const Sound = {
         this.rainG = loop(this.white, 'lowpass', 1700, 0.3, 0); this.rumbleG = loop(this.brown, 'lowpass', 220, 0.6, 0);
     this.crickets = true;
     this.rushG = loop(this.brown, 'lowpass', 380, 0.7, 0);
-    this.music = createScore(ctx, master); this.music.set(state.music !== false); this.music.mood(state.time === 'night' ? 'rain' : state.time); this.music.scene(!TILE && (posterMode || document.getElementById('load')) ? 'title' : 'calm'); musBtn();
+    this.music = createScore(ctx, master); if (this.music.user) this.music.user(this.uvol.m ?? 1); this.music.set(state.music !== false); this.music.mood(state.time === 'night' ? 'rain' : state.time); this.music.scene(!TILE && (posterMode || document.getElementById('load')) ? 'title' : 'calm'); musBtn();
     this.set(true); this.setTime(state.time);
   },
   // wide water is windier, close banks are louder with insects: k = 0 tight khal .. 1 open river
@@ -1065,7 +1065,9 @@ const Sound = {
     o.type = 'sawtooth'; o.frequency.setValueAtTime(190 + Math.random() * 60, t); o.frequency.linearRampToValueAtTime(150 + Math.random() * 40, t + 0.35); f.type = 'bandpass'; f.frequency.value = 800; f.Q.value = 2.5; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03, t + 0.05); g.gain.linearRampToValueAtTime(0, t + 0.38);
     o.connect(f).connect(g).connect(this.master); o.start(t); o.stop(t + 0.4); } },
   bump(k) { this.burst(this.brown, 'lowpass', 160, 0.7, Math.min(0.6, 0.25 + k * 0.4), 0.5); this.burst(this.white, 'bandpass', 700, 0.6, 0.1 * k, 0.3, 0.02); },
-  set(on) { this.on = on; if (this.master) this.master.gain.setTargetAtTime(on ? 0.7 : 0, this.ctx.currentTime, 0.4); const b = document.getElementById('snd'); b.textContent = on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', on); },
+  uvol: (() => { try { return JSON.parse(localStorage.getItem('majhi-vol') || '{}'); } catch (e) { return {}; } })(),
+  setVol(k, v) { this.uvol[k] = v; try { localStorage.setItem('majhi-vol', JSON.stringify(this.uvol)); } catch (e) {} if (k === 's' && this.master && this.on) this.master.gain.setTargetAtTime(0.7 * v, this.ctx.currentTime, 0.08); if (k === 'm' && this.music && this.music.user) this.music.user(v); },
+  set(on) { this.on = on; if (this.master) this.master.gain.setTargetAtTime(on ? 0.7 * (this.uvol.s ?? 1) : 0, this.ctx.currentTime, 0.4); const b = document.getElementById('snd'); b.textContent = on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', on); },
   setTime(t) { if (t === 'night') t = 'rain'; if (this.crickets) { this.rainOn = t === 'rain'; this.rainSet(); if (this.music) this.music.mood(t); } this.cricketRate = t === 'dusk' ? 0.5 : t === 'rain' ? 0 : t === 'fog' ? 0.1 : 0; this.birdRate = t === 'rain' ? 0.05 : t === 'dusk' ? 0.25 : t === 'fog' ? 0.6 : 0.4; },
   splash(k) { if (!this.on) return; const ctx = this.ctx, s = ctx.createBufferSource(); s.buffer = this.white; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700 + Math.random() * 600; f.Q.value = 0.9; const g = ctx.createGain(), t = ctx.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.3 * k, t + 0.04); g.gain.exponentialRampToValueAtTime(0.001, t + 0.55); s.connect(f).connect(g).connect(this.master); s.start(t, Math.random() * 3, 0.6); },
   cricket() { // a few soft chirps from somewhere in the forest, not a constant tone
@@ -1204,7 +1206,11 @@ document.getElementById('skip').addEventListener('click', e => { e.stopPropagati
 const setDev = on => { document.body.classList.toggle('dev', on); try { localStorage.setItem('majhi-dev', on ? '1' : ''); } catch (e) {} };
 setDev(location.hash.includes('dev') || (() => { try { return !!localStorage.getItem('majhi-dev'); } catch (e) { return false; } })());
 let paused = false; const menu = document.getElementById('menu');
-const menuLabels = () => { document.getElementById('mSnd').textContent = document.getElementById('snd').textContent; document.getElementById('mMus').textContent = document.getElementById('mus').textContent; };
+const menuLabels = () => { const sOn = /on/i.test(document.getElementById('snd').textContent), mOn = /on/i.test(document.getElementById('mus').textContent);
+  for (const [b, r, n, on, k] of [['mSnd', 'vSnd', 'vSndN', sOn, 's'], ['mMus', 'vMus', 'vMusN', mOn, 'm']]) { const B = document.getElementById(b), R = document.getElementById(r), N = document.getElementById(n); if (!B || !R) continue;
+    B.textContent = on ? 'On' : 'Off'; B.classList.toggle('off', !on); B.setAttribute('aria-pressed', on); const v = Math.round((Sound.uvol[k] ?? 1) * 100); R.value = v; R.style.setProperty('--p', v + '%'); R.disabled = !on; if (N) N.textContent = v; } };
+document.querySelectorAll('#menu [data-tab]').forEach(t => t.addEventListener('click', () => { document.querySelectorAll('#menu [data-tab]').forEach(x => { x.classList.toggle('sel', x === t); x.setAttribute('aria-selected', x === t); }); document.querySelectorAll('#menu .pane').forEach(p => p.hidden = p.dataset.p !== t.dataset.tab); }));
+for (const [r, k] of [['vSnd', 's'], ['vMus', 'm']]) { const R = document.getElementById(r); if (R) R.addEventListener('input', () => { const v = R.value / 100; Sound.setVol(k, v); R.style.setProperty('--p', R.value + '%'); const N = document.getElementById(r + 'N'); if (N) N.textContent = R.value; }); }
 const doneSet = () => { try { return new Set(JSON.parse(localStorage.getItem('majhi-done') || '[]')); } catch (e) { return new Set(); } };
 const menuMarks = () => { const D = doneSet(), cur = mission && mission.quest ? mission.quest : (mission && mission.stage && mission.stage !== 'done' && mission.stage !== 'explore' ? 'honey' : null); let n = 0;
   document.querySelectorAll('#menu .ms [data-q]').forEach(b => { const d = D.has(b.dataset.q); if (d) n++; b.classList.toggle('done', d); b.classList.toggle('cur', b.dataset.q === cur); });

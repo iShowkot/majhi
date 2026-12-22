@@ -19,7 +19,7 @@ const CALMISH = new Set(['calm', 'night', 'explore', 'wonder', 'relief']);
 
 export function createScore(ctx, dest, base = 'music/', ver = '3') {
   const out = ctx.createGain(); out.gain.value = 0; out.connect(dest);
-  const duckG = ctx.createGain(); duckG.gain.value = 1; duckG.disconnect(); out.disconnect(); duckG.connect(dest); out.connect(duckG);
+  const duckG = ctx.createGain(); duckG.gain.value = 1; duckG.disconnect(); out.disconnect(); const userG = ctx.createGain(); userG.gain.value = 1; userG.connect(dest); duckG.connect(userG); out.connect(duckG); /* Dec 22: the player's music slider */
   const tracks = {}; let on = true, mood = 'dusk', scene = '', cur = null, restUntil = 0, explore = false; const idx = {};
   const now = () => ctx.currentTime;
   function T(n) { let t = tracks[n]; if (t) return t;
@@ -44,6 +44,7 @@ export function createScore(ctx, dest, base = 'music/', ver = '3') {
     mood(t) { const was = listName(); mood = t; if (scene === 'calm' && listName() !== was && cur && !cur.a.loop) { /* the next piece follows the new time of day */ } },
     explore(v) { explore = !!v; },
     scene(n) { if (!SC[n] && n !== 'calm') return; if (n === scene) return; scene = n; apply(); },
+    user(v) { userG.gain.setTargetAtTime(Math.max(0, Math.min(1, v)), now(), 0.08); },
     vol(v) { if (cur && scene === 'feast') cur.g.gain.setTargetAtTime(SC.feast.vol * v, now(), 0.4); },
     duck(k) { duckG.gain.setTargetAtTime(k ? 0.45 : 1, now(), k ? 0.15 : 0.8); }, // under a spoken line
     get sceneName() { return scene; },
