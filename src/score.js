@@ -13,7 +13,7 @@ const SC = {
   danger:  { list: ['danger'], vol: 0.5, loop: true },
   storm:   { list: ['storm'], vol: 0.42, loop: true },
   bazar:   { list: ['bazar'], vol: 0.36, loop: true },
-  feast:   { list: ['feast'], vol: 0.6, loop: true }, // Mission 7: the dakaits' party song (our own)
+  feast:   { list: ['feast'], vol: 0.6, loop: true }, // Mission 7: the pirates' party song (our own)
 };
 const CALMISH = new Set(['calm', 'night', 'explore', 'wonder', 'relief']);
 

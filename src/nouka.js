@@ -1,4 +1,4 @@
-import { makeHurricane } from './lantern.js?v=132';
+import { makeHurricane } from './lantern.js?v=134';
 // The nouka: a Sundarbans plank boat as seen in the khals. Tarred black outside with a painted band and
 // bow eyes, raw plank inside, flat-ish bottom and flared sides with lapped strakes, a tall bow post (golui),
 // a woven bamboo chhoi with a blue tarp, a shaped haal (stern oar) lashed to a post, a hurricane lantern
@@ -93,7 +93,7 @@ export function buildNouka(THREE, { canvasTex, rng, vnoise }) {
   // hurricane lantern hanging at the front of the chhoi
   const HL = makeHurricane(THREE, { tone: 'green', rust: 0.7 }), lantern = HL.g, glass = HL.glass; lantern.scale.setScalar(0.8);
   lantern.position.set(0.12, cb + ch - 0.42, cz - cl * 0.5 - 0.05); boat.add(lantern);
-  const lamp = new THREE.PointLight('#ffb35c', 0, 9, 1.6); lamp.position.set(0.12, cb + ch - 0.3, cz - cl * 0.5 - 0.05); boat.add(lamp);
+  const lamp = new THREE.PointLight('#ffb35c', 0, 15, 1.5); lamp.position.set(0.12, cb + ch - 0.3, cz - cl * 0.5 - 0.05); boat.add(lamp);
   { const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.2, 4), new THREE.MeshStandardMaterial({ color: '#3a3833', metalness: 0.7, roughness: 0.5 })); hook.position.set(0.12, cb + ch - 0.1, cz - cl * 0.5 - 0.05); boat.add(hook); }
 
   // gear: aluminium handi and lid, clay kolshi, clay chula with firewood, blue drum, grapnel anchor, rope, net, bamboo lagi

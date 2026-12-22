@@ -1,5 +1,5 @@
-import { makeHurricane } from './lantern.js?v=132';
-import { makeFire } from './fire.js?v=132';
+import { makeHurricane } from './lantern.js?v=134';
+import { makeFire } from './fire.js?v=134';
 // Mission 1 journey beats between the moual jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -10,7 +10,7 @@ const SAY = { // no narration: the majhi only mutters a word or two (an empty li
   hush: ['', ''], eyes: ['চুপ…', 'Hush…'], roar: ['আল্লাহ! হাঁড়ি গেল!', 'A pot is gone!'], miss: ['ইয়া আল্লাহ…', 'Ya Allah…'], close: ['', ''],
   tigerGone: ['মা বনবিবি…', 'Ma Bonbibi…'], tigerLeft: ['', ''], shrine: ['মা, পথ দেখাও।', 'Ma, show the way.'], shrineSeen: ['', ''], fish: ['', ''], flies: ['', ''],
   storm: ['ঝড়!', 'Squall!'], stormEnd: ['', ''], log: ['কুমির!', 'Crocodile!'], crocHit: ['হাঁড়ি ফাটল!', 'A pot cracked!'], crocGone: ['', ''],
-  pirates: ['ডাকাত… বাতি নেভাও।', 'Pirates… douse the lantern.'], seen: ['দেখে ফেলেছে! ইঞ্জিন চালাও!', 'They saw us! Start the engine!'], robbed: ['সব নিয়ে গেল…', 'They took it…'], passed: ['', ''], lost: ['', '']
+  pirates: ['জলদস্যু… বাতি নেভাও।', 'Pirates… douse the lantern.'], seen: ['দেখে ফেলেছে! ইঞ্জিন চালাও!', 'They saw us! Start the engine!'], robbed: ['সব নিয়ে গেল…', 'They took it…'], passed: ['', ''], lost: ['', '']
 };
 
 export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice, caught }) {
@@ -257,7 +257,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
   let pir = null, pirG = null;
   function makePirates() { if (pirG) { pirG.g.position.y = 0; pirG.light.intensity = 7; Object.assign(pirG, { s: 0, mode: 'search', t: 0, d: 0 }); return pirG; } // built once (a new light would recompile every material)
     pirG = buildPirates(); return makePirates(); }
-  // Shawon (Dec 20): the dakait boat must look frightening. A long tarred trawler-style hull with a high hooked bow, a torn black tarp,
+  // Shawon (Dec 20): the pirate boat must look frightening. A long tarred trawler-style hull with a high hooked bow, a torn black tarp,
   // red rags, a burning mashal, blades and guns along the gunwale, and a searchlight that sweeps the banks.
   function buildPirates() { const g = new THREE.Group(), tar = lam({ color: '#0d0b09' }), rib = lam({ color: '#2a1d14' }), rust = lam({ color: '#5a2c18' }), steel = lam({ color: '#6d6a66' }), rag = lam({ color: '#7a0f0b', side: THREE.DoubleSide }), tarp = lam({ color: '#15130f', side: THREE.DoubleSide }), cloth = lam({ color: '#2a201a' });
     const hg = new THREE.BoxGeometry(2.0, 0.9, 9.2, 4, 2, 24), P = hg.attributes.position;
@@ -278,7 +278,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     const eng = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.6), rust); eng.position.set(0, 0.75, 4.0); const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.2, 5), rust); shaft.rotation.x = 1.15; shaft.position.set(0, 0.35, 4.9); g.add(eng, shaft); // smoky shallow engine
     const men = [];
     for (const [px, pz] of [[0, -2.4], [-0.3, 0.2], [0.3, 2.8]]) { const f = new THREE.Group(); f.position.set(px, 0.42, pz); f.rotation.y = Math.PI; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 1.1, 8), cloth); b.position.y = 0.55; const hd = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), cloth); hd.position.y = 1.2; f.add(b, hd); g.add(f); men.push(f); }
-    // Shawon's cast: Monir Dakait at the bow, the young pirate at the stern (mission.js swaps the stand-ins when the models are parsed)
+    // Shawon's cast: Monir Joldossu at the bow, the young pirate at the stern (mission.js swaps the stand-ins when the models are parsed)
     window.missionCast && (window.missionCast(men[0], 'monir'), window.missionCast(men[2], 'pcrew'));
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.7, 5), rib); pole.position.set(-0.55, 1.35, -3.3); pole.rotation.z = 0.12; g.add(pole); // burning mashal at the bow
     const flame = new THREE.Group(); flame.position.set(-0.65, 2.42, -3.3); { const F = makeFire(THREE, 1.25); F.position.set(-0.65, 2.18, -3.3); g.add(F); const rag = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshStandardMaterial({ color: '#22170f', roughness: 1 })); rag.scale.y = 1.4; rag.position.set(-0.64, 2.2, -3.3); g.add(rag); } // a real burning rag head (fire.js); flame stays as a handle for anim()
@@ -430,11 +430,11 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
       p.g.position.y = env.tide + Math.sin(env.t * 1.1) * 0.04; p.anim && p.anim(dt, env.t, p.mode);
       if (p.mode === 'search') { hint = lampOff ? null : 'Lantern · L'; if (dd < 90 && !lampOff) alarm = { lamp: true, eng: false };
         const seeR = lampOff ? (spd < 1.2 ? 6 : 15) : 55;
-        if (dd < 24 && !p.sp) { p.sp = 1; p.spT = 3.4; say('এই, এদিকে কেউ আছে নাকি?', 'Hey, anyone over here?', 3, 'Dakat'); voice && voice('p1'); }
-        if (p.sp === 1 && (p.spT -= dt) < 0) { p.sp = 2; say('না রে, কিছু দেখি না। চল, সামনে যাই।', 'No, nothing. Come on, move.', 3.2, 'Dakat'); voice && voice('p2'); }
-        if (dd < seeR) { p.mode = 'chase'; p.t = 0; p.sp = 3; say('ওই যে নৌকা! ধর ওরে!', 'There, a boat! Get him!', 2.4, 'Dakat'); voice && voice('p3'); say(...SAY.seen, 3, 'Majhi'); }
+        if (dd < 24 && !p.sp) { p.sp = 1; p.spT = 3.4; say('এই, এদিকে কেউ আছে নাকি?', 'Hey, anyone over here?', 3, 'Joldossu'); voice && voice('p1'); }
+        if (p.sp === 1 && (p.spT -= dt) < 0) { p.sp = 2; say('না রে, কিছু দেখি না। চল, সামনে যাই।', 'No, nothing. Come on, move.', 3.2, 'Joldossu'); voice && voice('p2'); }
+        if (dd < seeR) { p.mode = 'chase'; p.t = 0; p.sp = 3; say('ওই যে নৌকা! ধর ওরে!', 'There, a boat! Get him!', 2.4, 'Joldossu'); voice && voice('p3'); say(...SAY.seen, 3, 'Majhi'); }
         else if (p.d > d + 25) { p.mode = 'leave'; say(...SAY.passed, 4, 'Majhi'); reliefT = 10; } }
-      else if (p.mode === 'chase') { // Shawon (Dec 20): once seen, the dakaits follow. Only the engine WITH the lantern out shakes them off; otherwise they close in and catch him.
+      else if (p.mode === 'chase') { // Shawon (Dec 20): once seen, the pirates follow. Only the engine WITH the lantern out shakes them off; otherwise they close in and catch him.
         const eng = window.majhiEngineOn && window.majhiEngineOn(), flee = eng && lampOff, sp = flee ? 3.0 : Math.max(3.8, spd + 1.0);
         hint = flee ? null : !lampOff ? 'Lantern · L   Engine · Shift' : 'Engine · Shift'; alarm = flee ? null : { lamp: !lampOff, eng: !eng };
         p.g.position.x += dx / dd * sp * dt; p.g.position.z += dz / dd * sp * dt; p.g.rotation.y = Math.atan2(-dx, -dz);
