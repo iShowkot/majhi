@@ -6,6 +6,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 
 | id | who | line |
 | --- | --- | --- |
+| call | মৌয়াল (far away, at mission start and every 14 s until you come near) | ও মাঝি, এই দিকে, এই দিকে! (Gemini TTS, voice Daro, then filtered + river echo) |
 | j1 | মৌয়াল | কি মাঝি, কি খবর? |
 | j2 | মাঝি | ভালোই তো! |
 | j3 | মৌয়াল | কি মিয়া, পারবা তো মধু পৌঁছায় দিতে? |

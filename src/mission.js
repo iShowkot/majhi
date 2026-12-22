@@ -4,10 +4,10 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=122';
-import { makeHurricane } from './lantern.js?v=122';
-import { makeMashal } from './fire.js?v=122';
-import { makeQuests, QUESTS } from './quests.js?v=122';
+import { createJourney } from './journey.js?v=123';
+import { makeHurricane } from './lantern.js?v=123';
+import { makeMashal } from './fire.js?v=123';
+import { makeQuests, QUESTS } from './quests.js?v=123';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -40,7 +40,7 @@ const DAKAIT_LINES = [
 ];
 const MOOR_R = 26; // inside this radius of the jetty or the ghat the boat glides in and is tied up by itself
 const LINES = {
-  call: [['মাঝি ভাই! এদিকে!', 'Majhi bhai! Over here!']],
+  call: [['ও মাঝি, এই দিকে, এই দিকে!', 'O majhi, this way, this way!']], // Shawon Dec 22: a distant call from the moual's jetty (voice/call.mp3, played softer the farther you are)
   load: [
     ['ছয় হাঁড়ি মধু। ভোরের আগে মধু বাজারে পৌঁছে দিতে হবে।', 'Six pots of honey. They must reach Modhu Bazar before dawn.'],
     ['নদীর মাঝখান দিয়ে যেও। পাড়ের কাছে থেমো না।', 'Keep to the middle of the river. Don’t stop near the banks.'],
@@ -297,7 +297,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function speakRoot(f) { return f === 'majhi' ? boat.userData.majhi : f && f.userData && f.userData.real ? f.userData.real.g : null; }
   function mouthTick(dt) { const k = speakR ? mouthLevel(performance.now() / 1000) : 0; mouthK += (k - mouthK) * Math.min(1, dt * 22); const r = speakRoot(speakR); r && window.setMouth && window.setMouth(r, mouthK); }
   function setSpeaker(f) { if (speakR && speakR !== f) { const r = speakRoot(speakR); r && window.setMouth && window.setMouth(r, 0); } speakR = f; mouthK = 0; }
-  function voice(id) { if (sfx.on === false || typeof Audio === 'undefined' || /^q_/.test(id)) return; try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; tapVoice(a); curVoice = a; a.currentTime = 0; a.volume = 0.95; a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
+  function voice(id, vol = 0.95) { if (sfx.on === false || typeof Audio === 'undefined' || /^q_/.test(id)) return; try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; tapVoice(a); curVoice = a; a.currentTime = 0; a.volume = Math.max(0, Math.min(1, vol)); a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
   const preloadVoices = ids => typeof Audio !== 'undefined' && ids.forEach(id => { if (!voices[id]) { const a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); a.addEventListener('canplaythrough', () => { a.ok = true; }); } });
   const voiceDbg = () => { const v = Object.values(voices); return v.length ? ' · voices ' + v.filter(a => a.ok).length + '/' + v.length + (v.some(a => a.bad) ? ' (missing ' + v.filter(a => a.bad).length + ')' : '') : ''; };
   window._arriveNow = () => { if (bazarProps && lastB && !scn) startBazarScene(lastB); };
@@ -421,7 +421,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const objective = () => S.stage === 'pickup' ? 'Row to the mouals waiting on the bank' : S.stage === 'loading' || S.stage === 'cutscene' ? 'Loading the honey…' : S.stage === 'carry' ? 'Carry the honey to Modhu Bazar' : '';
   function setStage(st) { S.stage = st; save(); showPots(); const t = target(); if (t && t !== fieldFor) buildField(t); }
   function explore() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; save(); showPots(); ui.subtitle(null); ui.objective(null); } // free roaming: no beats, no objective
-  function start() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; if (setWeather) setWeather('night'); setStage('pickup'); say(...LINES.call[0]); }
+  function start() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; if (setWeather) setWeather('night'); setStage('pickup'); say(...LINES.call[0]); voice('call', 0.55); }
   // Dec 21: Missions 2-4 (quests.js) share the jetties, scenes, faces and mooring of Mission 1
   let qAlarm = null;
   const RES = { pass: (pay, what, note) => endQuest(false, pay, what, note), fail: (what, note) => endQuest(true, 0, what, note), lampOff: () => freeLamp, engine: () => !!(window.majhiEngineOn && window.majhiEngineOn()), setAlarm: a => { qAlarm = a; } };
@@ -455,7 +455,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     // subtitles
     if (lineT > 0) { lineT -= dt; if (lineT <= 0) ui.subtitle(null); }
     if (lineT <= 0 && lineQ.length) { const [bn, en, d, who] = lineQ.shift(); ui.subtitle(bn, en, who); lineT = d; }
-    if (pickupProps && S.stage === 'pickup') { const a = performance.now() / 1000; pickupProps.sardar.userData.armR.rotation.z = -1.9 + Math.sin(a * 5) * 0.5; if ((callT -= dt) < 0 && Math.hypot(mx - PICKUP[0], mz - PICKUP[1]) > 40) { callT = 14; say(...LINES.call[0], 3); } }
+    if (pickupProps && S.stage === 'pickup') { const a = performance.now() / 1000; pickupProps.sardar.userData.armR.rotation.z = -1.9 + Math.sin(a * 5) * 0.5; if ((callT -= dt) < 0 && Math.hypot(mx - PICKUP[0], mz - PICKUP[1]) > 40) { callT = 14; say(...LINES.call[0], 3); voice('call', Math.max(0.18, 0.7 - Math.hypot(mx - PICKUP[0], mz - PICKUP[1]) / 400)); } } // farther away = fainter
     if (moor) stepMoor(dt, B);
     if (scn) stepScene(dt);
     if (bazarProps && bazarProps.lifeStep) bazarProps.lifeStep(dt, env.t, env.tide);
