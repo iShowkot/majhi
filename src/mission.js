@@ -4,10 +4,10 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=140';
-import { makeHurricane } from './lantern.js?v=140';
-import { makeMashal } from './fire.js?v=140';
-import { makeQuests, QUESTS } from './quests.js?v=140';
+import { createJourney } from './journey.js?v=141';
+import { makeHurricane } from './lantern.js?v=141';
+import { makeMashal } from './fire.js?v=141';
+import { makeQuests, QUESTS } from './quests.js?v=141';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -178,7 +178,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const [nx, nz] = bankN(px, pz), g = new THREE.Group(); g.position.set(px, 0, pz); g.rotation.y = Math.atan2(nx, nz); // local -z runs out over the water
     const deck = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, len + 1.5), plank); deck.position.set(0, 1.0, -len / 2 + 0.5); deck.receiveShadow = deck.castShadow = true; g.add(deck);
     for (let i = 0; i <= len; i += 1.5) for (const sx of [-0.65, 0.65]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.2, 6), bamboo); p.position.set(sx, -0.4, -i + 0.5); g.add(p); }
-    scene.add(g); return { g, tip: [px - nx * len, pz - nz * len], nx, nz };
+    scene.add(g); (window._decks || (window._decks = [])).push({ g, w: 0.75, z0: -len - 0.25, z1: 1.25, y: 1.03 }); return { g, tip: [px - nx * len, pz - nz * len], nx, nz };
   }
   const MAPH = window.majhiMapHalf || 500; const local = (mx, mz) => { const [x, z] = L(mx, mz); return Math.abs(x) < MAPH - 4 && Math.abs(z) < MAPH - 4; };
   let pickupProps = null, bazarProps = null, light = null;
@@ -338,7 +338,12 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     sh.act && sh.act(u, dt, scn.t); if (scn.t >= sh.dur && scn) nextShot(); }
   const headOf = f => () => f.userData.real ? f.userData.real.head.getWorldPosition(new V3()).add(_q.set(0, 0.06, 0)) : f.localToWorld(_q.set(0, 1.6, 0)).clone();
   // close-ups (Shawon, Dec 20: every face must be seen closely while they talk): camera in front of the speaker's face, a slow push in
-  const faceCam = (f, dist, side = 0.3) => () => { const h = headOf(f)(), fw = new V3(0, 0, 1).applyQuaternion(f.getWorldQuaternion(new THREE.Quaternion())); fw.y = 0; fw.normalize();
+  // a tree trunk between the camera and the face: turn the camera round the speaker (up to 70 degrees) to the first clear side, chosen once when the shot starts
+  const RC = new THREE.Raycaster(); let barks = null, faceTurn = 0;
+  const barkBetween = (a, b) => { if (!barks || !barks.length) { barks = []; const m = window._barkOf && window._barkOf(); scene.traverse(o => { if (o.isInstancedMesh && o.visible && (o.material === m || (o.material.isMeshStandardMaterial && !o.material.alphaTest && !o.material.transparent))) barks.push(o); }); } const d = b.clone().sub(a), l = d.length(); RC.set(b.clone().addScaledVector(d.normalize(), 0.35), d.negate()); RC.near = 0; RC.far = l + 0.1; return RC.intersectObjects(barks, false).length > 0; };
+  const blocked = (f, dist, side) => { const h = headOf(f)(), c = faceCam(f, dist, side)(), r = new V3(c.z - h.z, 0, h.x - c.x).normalize().multiplyScalar(0.3); let n = 0; for (const [x, y] of [[0, 0], [1.5, 0.3], [-1.5, 0.3], [0.8, -0.8], [-0.8, -0.8], [0, -1.2], [1.6, -0.8], [-1.6, -0.8]]) { const t = h.clone().addScaledVector(r, x); t.y += y * 0.3; if (barkBetween(t, c)) n += x || y ? 1 : 3; } return n; };
+  const pickTurn = (f, dist, side) => { barks = null; let best = 0, worst = 99; for (const a of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2]) { faceTurn = a; const n = blocked(f, dist, side); if (!n) return; if (n < worst) { worst = n; best = a; } } faceTurn = best; };
+  const faceCam = (f, dist, side = 0.3) => () => { const h = headOf(f)(), fw = new V3(0, 0, 1).applyQuaternion(f.getWorldQuaternion(new THREE.Quaternion())); fw.y = 0; fw.normalize().applyAxisAngle(_q.set(0, 1, 0), faceTurn);
     return h.addScaledVector(fw, dist).add(new V3(fw.z, 0, -fw.x).multiplyScalar(side)).add(_q.set(0, -0.04, 0)); };
   const majhiHead = () => { const r = boat.userData.rig; return r && r.Head ? r.Head.getWorldPosition(new V3()).add(_q.set(0, 0.05, 0)) : majhiAt(); };
   // the majhi sits at the stern facing the bow: film him from the front quarter on the side of whoever he answers (the chhoi stays out of frame)
@@ -348,7 +353,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   // voice lengths in seconds (Dec 22 ElevenLabs set): a talking shot lasts at least as long as its voice line + 0.7 s
   const VDUR = { b1: 3.03, b2: 3.92, b2x: 3.92, b3: 4.62, b3x: 5.2, b4: 1.75, call: 4.99, d1: 1.8, d2: 2.98, d3: 3.42, d4: 2.01, d5: 4.08, d6: 3.06, h1: 1.93, h2: 2.06, h3: 1.33, j1: 1.75, j2: 1.28, j3: 2.61, j4: 2.14, j5: 5.33, j6: 2.12, j7: 4.18, j8: 2.04, p1: 2.14, p2: 3.08, p3: 2.06, q_c1: 2.77, q_c2: 2.43, q_d0: 3.87, q_d1: 5.46, q_d2: 1.07, q_d3: 5.46, q_d4: 3.76, q_d5: 2.4, q_d7: 3.08, q_d7b: 3.58, q_d8: 4.47, q_d9: 3.32, q_f1: 3.63, q_f2: 4.86, q_f3: 2.95, q_f4: 1.12, q_f5: 4.34, q_g1: 4.91, q_g2: 1.41, q_g3: 3.27, q_g4: 7.89, q_g5: 3.19, q_g6: 4.68, q_g7: 4.73, q_g8: 2.38, q_g9: 3.32, q_k1: 5.54, q_k2: 2.17, q_k3: 3.29, q_l1: 4.78, q_l2: 2.72, q_l3: 2.51, q_l4: 3.74, q_l5: 1.93, q_l6: 4.31, q_o1: 4.73, q_o2: 2.46, q_o3: 3.74, q_o4: 2.17, q_o5: 2.8, q_r1: 4.57, q_r2: 2.01, q_r3: 5.41, q_r4: 2.98, q_r5: 3.94, q_r6: 2.27, q_r7: 2.95, q_t1: 8.33, q_t2: 2.46, q_t3: 4.75, q_t4: 4.52, q_w1: 3.79, q_w2: 2.48, q_w3: 2.77, q_w4: 3.21, q_w5: 1.59, q_w6: 2.59, q_w7: 2.27, s_call: 4.6, s_callFar: 2.43, s_close: 1.23, s_cp1: 2.3, s_dlamp: 2.85, s_drums: 4.1, s_float1: 3.03, s_flood: 2.46, s_gamcha: 3.6, s_gfar: 2.87, s_glair: 3.68, s_gnear: 2.69, s_gone: 2.17, s_gotit: 2.32, s_grab: 2.74, s_gsee: 3.34, s_hurt: 2.4, s_look: 2.3, s_lost: 1.23, s_pback: 3.76, s_pblood: 2.69, s_pboat: 3.58, s_pmark: 4.1, s_pseen: 4.55, s_rseen: 1.91, s_seen: 2.35, s_shout: 2.82, s_shout2: 2.27, s_snare: 3.11, s_stone: 2.69, s_stop: 3.03, s_tiger: 2.43, s_trap: 1.41, q_m3: 2.01, q_m7: 3.37, s_mgust: 2.93, s_mcalm: 3.24, s_mchild: 1.78, q_m1: 5.69, q_m4: 3.16, q_m6: 2.14, s_mlamp: 2.77, s_mhot: 2.51, s_mcool: 2.9, q_m2: 4.94, q_m5: 4.52 };
   const fitDur = (line, dur) => line && VDUR[line[0]] ? Math.max(dur, VDUR[line[0]] + 0.7) : dur;
-  const faceShot = (f, line, dur, act) => ({ dur: fitDur(line, dur), line, cam: [faceCam(f, 1.35), faceCam(f, 1.0, 0.22)], at: [f.userData.real ? headOf(f) : () => headOf(f)().add(_q.set(0, -0.1, 0))], start: () => { talkStart(f); glowWant = 0.3; setSpeaker(f); }, act: (u, dt, t) => { talk(f, u, t, true); act && act(u, dt, t); }, end: () => { rest(f); glowWant = 1; setSpeaker(null); } });
+  const faceShot = (f, line, dur, act) => ({ dur: fitDur(line, dur), line, cam: [faceCam(f, 1.35), faceCam(f, 1.0, 0.22)], at: [f.userData.real ? headOf(f) : () => headOf(f)().add(_q.set(0, -0.1, 0))], start: () => { pickTurn(f, 1.35, 0.3); f._look = 0; talkStart(f); glowWant = 0.3; setSpeaker(f); }, act: (u, dt, t) => { talk(f, u, t, true); if (f._look < 3 && t > [0.05, 0.4, 1.1][f._look]) { f._look++; if (blocked(f, 1.25, 0.26)) pickTurn(f, 1.25, 0.26); } /* whoever talks may still be turning when the shot opens: look again */ act && act(u, dt, t); }, end: () => { rest(f); glowWant = 1; setSpeaker(null); } });
   const majhiShot = (line, dur, toward) => ({ dur: fitDur(line, dur), line, cam: [majhiCam(1.0, 1.05, toward), majhiCam(0.8, 0.85, toward)], at: [majhiHead], start: () => setSpeaker(line ? 'majhi' : null), end: () => setSpeaker(null) });
   // Dec 20 (Shawon: "the majhi is on a different side"): turn the speakers to where the majhi will SIT once moored
   // (the stern of the boat at its tied-up spot), for stand-ins and real models alike, before the shots are framed

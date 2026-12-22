@@ -9,8 +9,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=140';
-import { createTouch, touchText } from './touch.js?v=140';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=141';
+import { createTouch, touchText } from './touch.js?v=141';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -18,22 +18,22 @@ const tt = s => TOUCH ? touchText(s) : s;
 const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return localStorage.getItem('majhi-hi') === '1'; } catch (e) { return false; } })()); window.majhiHI = HI;
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=140';
+import { loadMap } from './worldmap.js?v=141';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=140';
-import { buildNouka } from './nouka.js?v=140';
-import { createScore } from './score.js?v=140';
-import { createMission } from './mission.js?v=140';
-import { createBirds } from './birds.js?v=140';
-import { makeMeadows, makeUnder } from './meadow.js?v=140';
-import { makeHurricane } from './lantern.js?v=140';
-import { createPlaytest } from './playtest.js?v=140';
-import { makeFloats } from './flora.js?v=140';
-import { makeHifi, loadHifiModels } from './hifi.js?v=140';
-import { makeBank } from './bank.js?v=140';
-import { makeBigMap } from './bigmap.js?v=140';
+import { createHud } from './hud.js?v=141';
+import { buildNouka } from './nouka.js?v=141';
+import { createScore } from './score.js?v=141';
+import { createMission } from './mission.js?v=141';
+import { createBirds } from './birds.js?v=141';
+import { makeMeadows, makeUnder } from './meadow.js?v=141';
+import { makeHurricane } from './lantern.js?v=141';
+import { createPlaytest } from './playtest.js?v=141';
+import { makeFloats } from './flora.js?v=141';
+import { makeHifi, loadHifiModels } from './hifi.js?v=141';
+import { makeBank } from './bank.js?v=141';
+import { makeBigMap } from './bigmap.js?v=141';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -427,6 +427,7 @@ const taperTube = (curve, segs, r0, r1, rad, knob = 0) => { const ph = rng() * 6
 const paint = (g, col, patch) => { const n = g.attributes.position.count, a = new Float32Array(n * 3), c1 = new THREE.Color(col), c2 = new THREE.Color(patch); const seg = Math.floor(rng() * 6); for (let k = 0; k < n; k++) { const ring = Math.floor(k / 6), t = vnoise(ring * 0.35 + seg * 7, (k % 6) * 0.5 + seg) ; const c = c1.clone().lerp(c2, smoothstep01(t, 0.6, 0.85) * 0.8); a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 const smoothstep01 = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const card = new THREE.PlaneGeometry(1, 1);
+window._barkOf = () => trunks.material; // mission.js: which meshes are tree trunks (close-ups dodge them)
 const nTrunks = keora.length + sundari.length + garjan.length + snags.length + saps.length;
 const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.24, 1, 12, 3).translate(0, 0.5, 0), stain(new THREE.MeshStandardMaterial({map:barkPhoto, normalMap:barkPhotoN, normalScale:new THREE.Vector2(1.7, 1.7), color:new THREE.Color(1 / 0.219 * 1.2, 1 / 0.219 * 1.16, 1 / 0.219 * 1.1), roughness:0.92})), nTrunks);
 let ti = 0;
@@ -687,7 +688,7 @@ window._shops = SHOPS;
   const sign = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#e8d9a8'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#7a1f12'; g.font = '700 54px "Noto Serif Bengali", serif'; g.textAlign = 'center'; g.fillText('তেল', 128, 62); g.font = '700 18px sans-serif'; g.fillText('DIESEL · KEROSENE', 128, 86); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshLambertMaterial({ map: t }); })();
   for (const S of SHOPS) { const g = new THREE.Group(), yaw = Math.atan2(S.nx, S.nz); g.position.set(S.x, 0, S.z); g.rotation.y = yaw; scene.add(g); // local +z runs inland, -z out over the water
     const gy = (lx, lz) => { const v = g.localToWorld(new THREE.Vector3(lx, 0, lz)); return Math.max(groundY(v.x, v.z), -0.3); }; g.updateMatrixWorld(true);
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 7), wood); deck.position.set(0, 1.0, -2.2); deck.castShadow = deck.receiveShadow = true; g.add(deck);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 7), wood); deck.position.set(0, 1.0, -2.2); deck.castShadow = deck.receiveShadow = true; g.add(deck); (window._decks || (window._decks = [])).push({ g, w: 0.75, z0: -5.7, z1: 1.3, y: 1.03 });
     for (let i = 0; i <= 6; i += 1.5) for (const sx of [-0.65, 0.65]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.2, 6), bam); p.position.set(sx, -0.4, -i + 0.8); g.add(p); }
     // Dec 22 (Shawon): the oil is sold from a small hut, not an open shed. A mud plinth, woven bamboo-mat (bera) walls,
     // a two-slope roof of dried golpata thatch over a small verandah, and a wide counter window facing the water.
@@ -733,7 +734,7 @@ scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = fal
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=140' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=141' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -906,7 +907,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=140').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=141').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -1425,10 +1426,15 @@ function poseMajhi(dt, t, oar) {
 function loop() { const raw = clock.getDelta(); PT && PT.tick(raw); qWatch(raw); if (paused) return; const sub = raw > 0.05 ? Math.min(3, Math.ceil(raw / 0.05)) : 1; stepDt = Math.min(raw, 0.15) / sub; // below 20 fps the world still moves at real speed (it used to slow down)
   const n = FAST * sub; for (let i = 0; i < n; i++) { noDraw = i < n - 1; step(); } }
 // ---------- on foot (Dec 20, Shawon: "the land can be explorable by the Majhi, the land, the Modhubajar as well") ----------
+// Dec 22 (Shawon: the majhi sank through the jetty): the height of a jetty deck at (x,z), or null when there is none; each deck is a box in its jetty's own space
+window.deckY = (x, z) => { let y = null; for (const D of window._decks || []) { const p = D.g.position, dx = x - p.x, dz = z - p.z; if (dx * dx + dz * dz > 200) continue; const c = Math.cos(D.g.rotation.y), s = Math.sin(D.g.rotation.y), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < D.w && lz > D.z0 && lz < D.z1) y = Math.max(y ?? -9, D.y); } return y; };
+const walkY = (x, z) => Math.max(fineH(x, z), window.deckY(x, z) ?? -9);
 let foot = null, footHintT = 0, footWas = false, footWait = false;
 const footEl = () => document.getElementById('foot');
 function footMsg(html, sec = 3.5) { const el = footEl(); if (!el) return; html = tt(html); if (!html) return; el.innerHTML = html; el.style.opacity = 1; footHintT = sec; document.body.classList.add('fmsg'); } // the row hint steps aside while this one shows
-function landNear() { for (const r of [1.6, 2.4, 3.2, 4.2, 5.4, 7]) { let best = null; for (let k = 0; k < 32; k++) { const a = k / 32 * 6.283, x = B.x + Math.sin(a) * r, z = B.z + Math.cos(a) * r, d = bankD(x, z); if (d > 0.7 && inTile(x, z) && (!best || d < best.d)) best = { x, z, d }; } if (best) return best; } return null; }
+function landNear() {
+  { let best = null; for (const D of window._decks || []) { const p = D.g.position, dx = B.x - p.x, dz = B.z - p.z; if (dx * dx + dz * dz > 400) continue; const c = Math.cos(D.g.rotation.y), s = Math.sin(D.g.rotation.y), lz = Math.min(D.z1 - 0.5, Math.max(D.z0 + 0.5, dx * s + dz * c)), x = p.x + lz * s, z = p.z + lz * c, d = Math.hypot(B.x - x, B.z - z); if (d < 6 && (!best || d < best.d)) best = { x, z, d, yaw: D.g.rotation.y + Math.PI }; } if (best) return best; } // beside a jetty he steps up onto its planks, facing the land
+  for (const r of [1.6, 2.4, 3.2, 4.2, 5.4, 7]) { let best = null; for (let k = 0; k < 32; k++) { const a = k / 32 * 6.283, x = B.x + Math.sin(a) * r, z = B.z + Math.cos(a) * r, d = bankD(x, z); if (d > 0.7 && inTile(x, z) && (!best || d < best.d)) best = { x, z, d }; } if (best) return best; } return null; }
 function stepAshore() {
   if (foot) { const dd = Math.hypot(foot.x - B.x, foot.z - B.z); if (dd > 7.5) { footMsg('Walk back to the boat to get in · <kbd>F</kbd>'); return; }
     const first = foot.intro; scene.remove(foot.g); foot = null; boat.userData.majhi.visible = true; footMsg(first ? '<kbd>W</kbd> row · <kbd>A</kbd> <kbd>D</kbd> steer with the haal' : 'Back in the boat', first ? 5 : 2); return; }
@@ -1436,7 +1442,7 @@ function stepAshore() {
   if (boatSpeed(B) > 1.3) { footMsg('Slow down to step ashore'); return; }
   const p = landNear(); if (!p) { footMsg('Row closer to the bank to step ashore'); return; }
   const W = window.makeWalker && window.makeWalker(); if (!W) { footMsg('The majhi is still getting ready…', 2); return; }
-  const [nx, nz] = bankN(p.x, p.z); foot = Object.assign(W, { x: p.x, z: p.z, y: fineH(p.x, p.z), yaw: Math.atan2(-nx, -nz), spd: 0, bx: B.x, bz: B.z });
+  const [nx, nz] = bankN(p.x, p.z); foot = Object.assign(W, { x: p.x, z: p.z, y: walkY(p.x, p.z), yaw: p.yaw ?? Math.atan2(-nx, -nz), spd: 0, bx: B.x, bz: B.z });
   W.g.position.set(foot.x, foot.y, foot.z); W.g.rotation.y = foot.yaw; scene.add(W.g); boat.userData.majhi.visible = false; window._foot = foot;
   footMsg('<kbd>W</kbd> walk · <kbd>Shift</kbd> run · <kbd>A</kbd> <kbd>D</kbd> turn · <kbd>F</kbd> back to the boat', 6);
 }
@@ -1444,8 +1450,8 @@ function footStep(dt) { const k = keys, run = !!k.shift, fw = k.w || k.arrowup, 
   const want = fw ? (run ? 3.4 : 1.45) : bk ? -0.8 : 0; foot.spd += (want - foot.spd) * Math.min(1, dt * 4);
   foot.yaw += (((k.a || k.arrowleft) ? 1 : 0) - ((k.d || k.arrowright) ? 1 : 0)) * 2.1 * dt;
   const nx = foot.x - Math.sin(foot.yaw) * foot.spd * dt, nz = foot.z - Math.cos(foot.yaw) * foot.spd * dt;
-  if (bankD(nx, nz) > 0.2 && inTile(nx, nz)) { foot.x = nx; foot.z = nz; } else foot.spd *= 0.3; // the water's edge stops him
-  foot.y += (fineH(foot.x, foot.z) - foot.y) * Math.min(1, dt * 10); foot.g.position.set(foot.x, foot.y, foot.z); foot.g.rotation.y = foot.yaw;
+  if ((bankD(nx, nz) > 0.2 || window.deckY(nx, nz) != null) && inTile(nx, nz)) { foot.x = nx; foot.z = nz; } else foot.spd *= 0.3; // the water's edge stops him
+  foot.y += (walkY(foot.x, foot.z) - foot.y) * Math.min(1, dt * 10); foot.g.position.set(foot.x, foot.y, foot.z); foot.g.rotation.y = foot.yaw;
   const sp = Math.abs(foot.spd), wr = Math.min(1, Math.max(0, (sp - 1.6) / 1.4)), ww = Math.min(1, sp / 1.2) * (1 - wr), A = foot.A;
   A.walking && (A.walking.setEffectiveWeight(ww), A.walking.timeScale = (foot.spd < 0 ? -0.8 : Math.max(0.7, sp / 1.35)));
   A.running && (A.running.setEffectiveWeight(wr), A.running.timeScale = Math.max(0.8, sp / 3.2)); A.idle && A.idle.setEffectiveWeight(Math.max(0, 1 - ww - wr));
