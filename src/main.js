@@ -9,8 +9,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=121';
-import { createTouch, touchText } from './touch.js?v=121';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=122';
+import { createTouch, touchText } from './touch.js?v=122';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -18,20 +18,20 @@ const tt = s => TOUCH ? touchText(s) : s;
 const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return localStorage.getItem('majhi-hi') === '1'; } catch (e) { return false; } })()); window.majhiHI = HI;
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=121';
+import { loadMap } from './worldmap.js?v=122';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=121';
-import { buildNouka } from './nouka.js?v=121';
-import { createScore } from './score.js?v=121';
-import { createMission } from './mission.js?v=121';
-import { createBirds } from './birds.js?v=121';
-import { makeMeadows, makeUnder } from './meadow.js?v=121';
-import { makeHurricane } from './lantern.js?v=121';
-import { createPlaytest } from './playtest.js?v=121';
-import { makeFloats } from './flora.js?v=121';
-import { makeHifi, loadHifiModels } from './hifi.js?v=121';
+import { createHud } from './hud.js?v=122';
+import { buildNouka } from './nouka.js?v=122';
+import { createScore } from './score.js?v=122';
+import { createMission } from './mission.js?v=122';
+import { createBirds } from './birds.js?v=122';
+import { makeMeadows, makeUnder } from './meadow.js?v=122';
+import { makeHurricane } from './lantern.js?v=122';
+import { createPlaytest } from './playtest.js?v=122';
+import { makeFloats } from './flora.js?v=122';
+import { makeHifi, loadHifiModels } from './hifi.js?v=122';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -424,11 +424,11 @@ const cardsFor = (mesh, start, cx_, cy_, cz_, R, Ry, n, sMin, sMax, col, vertica
     if (LUMP) { const t = LUMP[(q + LUMP.o) % LUMP.length]; Lc.push([t[0] + Math.cos(a) * r * 0.25, t[1] + dy * 0.2 + R * 0.12, t[2] + Math.sin(a) * r * 0.25]); } // Dec 22: leaves grow on the branch tips of the 3D trunk
     else Lc.push([cx_ + Math.cos(a) * r, cy_ + dy, cz_ + Math.sin(a) * r]); }
   for (let k = 0; k < n; k++) {
-    const c = Lc[k % lumps], a = rng() * 6.28, lr = vertical ? R : R * (0.55 + rng() * 0.25), rr = Math.sqrt(rng()) * lr;
-    dummy.position.set(c[0] + Math.cos(a) * rr, c[1] + (rng() - 0.4) * (vertical ? Ry : Ry * 0.7), c[2] + Math.sin(a) * rr);
+    const c = Lc[k % lumps], a = rng() * 6.28, lr = vertical ? R : R * (0.55 + rng() * 0.25), rr = Math.sqrt(rng()) * lr * (LUMP ? 0.5 : 1); // on a 3D frame the leaves stay close round their branch tip
+    dummy.position.set(c[0] + Math.cos(a) * rr, c[1] + (rng() - 0.4) * (vertical ? Ry : Ry * 0.7) * (LUMP ? 0.45 : 1), c[2] + Math.sin(a) * rr);
     if (aN) { let nx = dummy.position.x - cx_, ny = (dummy.position.y - cy_) * 1.2 + R * 0.12, nz = dummy.position.z - cz_; const l = Math.hypot(nx, ny, nz) || 1; aN[(start + k) * 4] = nx / l; aN[(start + k) * 4 + 1] = ny / l; aN[(start + k) * 4 + 2] = nz / l; aN[(start + k) * 4 + 3] = Math.min(1, l / (R * 1.1)); }
     dummy.rotation.set(vertical ? (rng() - 0.5) * 0.3 : (rng() - 0.5) * 1.2, rng() * 6.28, (rng() - 0.5) * (vertical ? 0.2 : 0.6), 'YXZ');
-    const s = sMin + rng() * (sMax - sMin); dummy.scale.set(s, s, s); dummy.updateMatrix(); mesh.setMatrixAt(start + k, dummy.matrix);
+    const s = (sMin + rng() * (sMax - sMin)) * (LUMP ? 0.72 : 1); dummy.scale.set(s, s, s); dummy.updateMatrix(); mesh.setMatrixAt(start + k, dummy.matrix);
     tc.set(col).offsetHSL((rng() - 0.5) * 0.02, 0, (rng() - 0.5) * 0.06 + (dummy.position.y - cy_) * 0.012); mesh.setColorAt(start + k, tc);
   }
 };
@@ -489,7 +489,7 @@ shrubs.forEach((p, i) => {
   const cy = yb + 0.9 + h * 0.5 + (sp === 1 ? 0.6 : 0);
   crown(SPECIES[sp], x + (rng() - 0.5) * (sp === 1 ? 1.4 : 0.4), cy, zo, R, h * (sp === 0 ? 0.45 : 0.6), sp === 0 ? 7 : 6, sp === 0 ? 1.8 : 1.4, sp === 0 ? 3.0 : sp === 1 ? 2.8 : 2.2, tint(sp, i));
   // grey stems visible between mud and the leaf line
-  const base = Math.max(p.y, -0.4), top = cy - h * 0.25;
+  const base = Math.max(p.y, -0.4), top = cy - h * 0.05; // stems run up into the leaves, not stop below them
   for (let k = 0; k < (sp === 2 ? 4 : 3); k++) { // crooked stems: two bent segments each
     const sx0 = x + (rng() - 0.5) * 0.6, sz0 = zo + (rng() - 0.5) * 0.6, L = Math.max(0.6, top - base) * (0.8 + rng() * 0.3), y0 = rng() * 6.28, col = sp === 1 ? '#4f483f' : '#5a5349', t1 = 0.25 + rng() * 0.3;
     branch(sx0, base, sz0, L * 0.55, y0, t1, col, 1.6);
@@ -552,14 +552,14 @@ sundari.forEach((p, i) => {
   LUMP = SK && SK.Sd; if (h > 8 && rng() < 0.55) crown(SPECIES[sp], p.x + oL[0] + (rng() - 0.5) * 1.8, p.y + h * (0.32 + rng() * 0.1), p.z + oL[1] + (rng() - 0.5) * 1.8, R * 0.5, 1.1, 3, 1.6, 2.6, tint(sp, i + 2)); // tall trees: a third, low tier so the trunk is not a bare pole
   if (rng() < 0.85) crown(SPECIES[sp], p.x + oM[0] + (rng() - 0.5) * 1.6, p.y + h * (0.5 + rng() * 0.12), p.z + oM[1] + (rng() - 0.5) * 1.6, R * 0.7, 1.4, 4, 2, 3.4, tint(sp, i + 1)); // a lower tier of leaves on the side branches
   LUMP = null;
-  if (sp === 3 && rng() < 0.16) { crown(SNAG, p.x + oT[0], cy + 1.6, p.z + oT[1], 0.8, 0.8, 3, 2.4, 3.6, '#ffffff', true); for (let k = 0; k < 3; k++) branch(p.x + oT[0], cy - 0.5, p.z + oT[1], 2.2 + rng(), rng() * 6.28, 0.25 + rng() * 0.3, '#b3ac9f', 1.2); }
+  if (sp === 3 && rng() < 0.16) { const s0 = SNAG.i, b0 = bi; crown(SNAG, p.x + oT[0], cy + 1.6, p.z + oT[1], 0.8, 0.8, 3, 2.4, 3.6, '#ffffff', true); if (SK) SNAG.i = s0; for (let k = 0; k < 3; k++) branch(p.x + oT[0], cy - 0.5, p.z + oT[1], 2.2 + rng(), rng() * 6.28, 0.25 + rng() * 0.3, '#b3ac9f', 1.2);  if (SK) bi = b0; } // Dec 22 (Shawon: 'floating branches'): with the 3D frame these painted dead tops hung in the air: still planted (same random numbers), not drawn
 });
 saps.forEach((p, i) => { const sp = p.sp, h = 1.6 + rng() * 2.4; trunk(p.x, p.y - 0.1, p.z, h, 0.32 + rng() * 0.12, (rng() - 0.5) * 0.3, rng() * 6.28, sp === 0 ? '#8f897d' : '#6b6157');
   crown(SPECIES[sp], p.x, p.y + h * 0.92, p.z, 0.9 + rng() * 0.6, 1.0, 3, 1.3, 2.3, tint(sp, i)); });
 // dead snags: bleached grey trunks with bare branches, scattered in the bank and forest
 snags.forEach((p, i) => {
   const h = 4 + rng() * 6, lean = (rng() - 0.5) * 0.3;
-  if (SK_SNAG) { const SK = skelTree(SK_SNAG, i, p.x, p.y - 0.3, p.z, h, lean, rng() * 6.28, '#aaa397'); for (let k = 0; k < 20; k++) rng(); const A = SK.T[0]; crown(SNAG, A[0], A[1], A[2], 0.6, 0.8, 2, 2.2, 3.2, '#ffffff', true); return; }
+  if (SK_SNAG) { const SK = skelTree(SK_SNAG, i, p.x, p.y - 0.3, p.z, h, lean, rng() * 6.28, '#aaa397'); for (let k = 0; k < 20; k++) rng(); const A = SK.T[0], s0 = SNAG.i; crown(SNAG, A[0], A[1], A[2], 0.6, 0.8, 2, 2.2, 3.2, '#ffffff', true); SNAG.i = s0; return; } // the frame is the dead tree: no painted branch card
   trunk(p.x, p.y - 0.3, p.z, h, 0.8, lean, rng() * 6.28, '#aaa397');
   for (let k = 0; k < 5; k++) { const A = ax(0.3 + h * (0.5 + rng() * 0.4)); branch(A[0], A[1], A[2], 1.6 + rng() * 2, rng() * 6.28, 0.35 + rng() * 0.6, '#aaa397', 1.4); }
   { const A = ax(0.3 + h * 0.95); crown(SNAG, A[0], A[1], A[2], 0.6, 0.8, 2, 2.2, 3.2, '#ffffff', true); }
@@ -716,7 +716,7 @@ scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = fal
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=121' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=122' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -889,7 +889,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=121').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=122').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
