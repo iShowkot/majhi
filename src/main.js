@@ -9,11 +9,11 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { makeDeerRig } from './deer.js?v=159';
-import { makeForest } from './forest.js?v=159';
+import { makeDeerRig } from './deer.js?v=160';
+import { makeForest } from './forest.js?v=160';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=159';
-import { createTouch, touchText } from './touch.js?v=159';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=160';
+import { createTouch, touchText } from './touch.js?v=160';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -22,22 +22,22 @@ const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return 
 const NEWF = !TOUCH && !/[?&]forest=0/.test(location.search), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=159';
+import { loadMap } from './worldmap.js?v=160';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=159';
-import { buildNouka } from './nouka.js?v=159';
-import { createScore } from './score.js?v=159';
-import { createMission } from './mission.js?v=159';
-import { createBirds } from './birds.js?v=159';
-import { makeMeadows, makeUnder } from './meadow.js?v=159';
-import { makeHurricane } from './lantern.js?v=159';
-import { createPlaytest } from './playtest.js?v=159';
-import { makeFloats } from './flora.js?v=159';
-import { makeHifi, loadHifiModels } from './hifi.js?v=159';
-import { makeBank } from './bank.js?v=159';
-import { makeBigMap } from './bigmap.js?v=159';
+import { createHud } from './hud.js?v=160';
+import { buildNouka } from './nouka.js?v=160';
+import { createScore } from './score.js?v=160';
+import { createMission } from './mission.js?v=160';
+import { createBirds } from './birds.js?v=160';
+import { makeMeadows, makeUnder } from './meadow.js?v=160';
+import { makeHurricane } from './lantern.js?v=160';
+import { createPlaytest } from './playtest.js?v=160';
+import { makeFloats } from './flora.js?v=160';
+import { makeHifi, loadHifiModels } from './hifi.js?v=160';
+import { makeBank } from './bank.js?v=160';
+import { makeBigMap } from './bigmap.js?v=160';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -536,19 +536,19 @@ const rootCluster = () => {
     const pts = aerial ? [P(0.15, h0), P(reach * 0.45, h0 + 0.12), P(reach * 0.85, h0 * 0.5, w), P(reach, -0.35, w)]
       : [P(0.12, h0), P(reach * 0.32, h0 + 0.2 + rng() * 0.35, w * 0.3), P(reach * 0.72, h0 * 0.55 + 0.1, w), P(reach, -0.35, w * 1.4)];
     const base0 = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), kp = [];
-    for (let j = 0; j <= 7; j++) { const q = base0.getPointAt(j / 7); if (j > 0 && j < 7) q.add(new THREE.Vector3((rng() - 0.5) * 0.12, (rng() - 0.5) * 0.08, (rng() - 0.5) * 0.12).multiplyScalar(reach)); kp.push(q); }
+    for (let j = 0; j <= 7; j++) { const q = base0.getPointAt(j / 7); if (j > 0 && j < 7) q.add(new THREE.Vector3((rng() - 0.5) * 0.12, (rng() - 0.5) * 0.08, (rng() - 0.5) * 0.12).multiplyScalar(reach * (NEWF ? 0.42 : 1))); kp.push(q); }
     const curve = new THREE.CatmullRomCurve3(kp, false, 'centripetal');
     const r0 = (aerial ? 0.04 : 0.065 + rng() * 0.04);
-    parts.push(paint(taperTube(curve, 10, r0, r0 * 0.5, 5, 0.18), rng() < 0.5 ? '#9a7962' : '#8a6e5b', '#c9c5b5'));
+    parts.push(paint(taperTube(curve, NEWF ? 16 : 10, r0, r0 * 0.5, NEWF ? 7 : 5, 0.18), rng() < 0.5 ? '#9a7962' : '#8a6e5b', '#c9c5b5'));
     if (!aerial && rng() < 0.55) { // secondary root forking down from the elbow
       const q = curve.getPointAt(0.55 + rng() * 0.15), l2 = 0.4 + rng() * 0.6, sd = rng() < 0.5 ? -1 : 1;
       const c2 = new THREE.CatmullRomCurve3([q, new THREE.Vector3(q.x + (dx * 0.25 + sx * 0.2 * sd) * l2, q.y * 0.5, q.z + (dz * 0.25 + sz * 0.2 * sd) * l2), new THREE.Vector3(q.x + (dx * 0.5 + sx * 0.4 * sd) * l2, -0.35, q.z + (dz * 0.5 + sz * 0.4 * sd) * l2)], false, 'centripetal');
-      parts.push(paint(taperTube(c2, 5, r0 * 0.6, r0 * 0.35, 4, 0.15), '#8f7360', '#c9c5b5'));
+      parts.push(paint(taperTube(c2, NEWF ? 8 : 5, r0 * 0.6, r0 * 0.35, NEWF ? 5 : 4, 0.15), '#8f7360', '#c9c5b5'));
     }
   }
   return mergeGeometries(parts);
 };
-const RV = 6, rootMat = stain(new THREE.MeshStandardMaterial({vertexColors:true, map:barkTex, bumpMap:barkTex, bumpScale:2.2, roughness:0.85, metalness:0}), 1);
+const RV = 6, rootMat = stain(new THREE.MeshStandardMaterial(NEWF ? { vertexColors: true, map: barkPhoto, normalMap: barkPhotoN, normalScale: new THREE.Vector2(1.3, 1.3), color: new THREE.Color(5.4, 5.2, 5), roughness: 0.85, metalness: 0 } : {vertexColors:true, map:barkTex, bumpMap:barkTex, bumpScale:2.2, roughness:0.85, metalness:0}), 1);
 const rootMeshes = [];
 for (let v = 0; v < RV; v++) { const m = new THREE.InstancedMesh(rootCluster(), rootMat, Math.ceil(garjan.length / RV) + 1); m.count = 0; m.userData.range = 230; rootMeshes.push(m); } // Dec 21 diagnosis: stilt roots were 4.3M triangles in view at noon (5K each, drawn to 400 m): lighter tubes, and none past 230 m
 garjan.forEach((p, i) => {
@@ -755,7 +755,7 @@ scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = fal
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=159' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=160' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -936,7 +936,7 @@ const boat = new THREE.Group();
   // clips move between Meshy humanoids by bone name: rotations as they are, the hips' travel scaled to the new leg length
   const shareClips = (G, from) => { const hip = o => { let h = null; o.traverse(b => { if (b.isBone && /Hips$/.test(b.name)) h = b; }); return h; }, a = hip(G.scene), b = hip(from.scene); if (!a || !b) return; const k = a.position.y / (b.position.y || 1), names = {}; G.scene.traverse(o => { if (o.isBone) names[o.name] = 1; });
     for (const c of from.animations) { if (G.animations.some(x => x.name === c.name)) continue; const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), bn = t.name.slice(0, i), pr = t.name.slice(i + 1); if (!names[bn]) continue; if (pr === 'quaternion') tr.push(t); else if (pr === 'position' && /Hips$/.test(bn)) { const t2 = t.clone(); for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; tr.push(t2); } } G.animations.push(new THREE.AnimationClip(c.name, c.duration, tr)); } };
-  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=159').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
+  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=160').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
     .then(async g => { for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
