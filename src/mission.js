@@ -4,10 +4,10 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=146';
-import { makeHurricane } from './lantern.js?v=146';
-import { makeMashal } from './fire.js?v=146';
-import { makeQuests, QUESTS } from './quests.js?v=146';
+import { createJourney } from './journey.js?v=147';
+import { makeHurricane } from './lantern.js?v=147';
+import { makeMashal, mashalsLit } from './fire.js?v=147';
+import { makeQuests, QUESTS } from './quests.js?v=147';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -148,7 +148,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function glow(parent, x, y, z, size, k = 1, streak = false, color = '#ffb866') {
     const m = new THREE.SpriteMaterial({ map: glowTex, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: k });
     const s = new THREE.Sprite(m); s.position.set(x, y, z); s.scale.setScalar(size); s.renderOrder = 2; parent.add(s);
-    const G = { s, k, size, ph: Math.random() * 100, st: null, w: null };
+    const G = { s, k, size, ph: Math.random() * 100, st: null, w: null, lamp: color === '#ffb866' };
     if (streak) { parent.updateMatrixWorld(true); s.getWorldPosition(_v); G.w = _v.clone();
       const st = new THREE.Mesh(streakGeo, new THREE.MeshBasicMaterial({ map: streakTex, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.9 * k, toneMapped: false }));
       st.position.set(G.w.x, 0, G.w.z); st.renderOrder = 1; scene.add(st); G.st = st; }
@@ -159,18 +159,21 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function lampPole(parent, x, z, h = 2.8, streak = true) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.055, h, 6), bamboo); p.position.set(x, h / 2 - 0.4, z); parent.add(p);
     const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 5), bamboo); arm.rotation.z = Math.PI / 2; arm.position.set(x + 0.22, h - 0.45, z); parent.add(arm);
     return litLantern(parent, x + 0.42, h - 0.68, z, 2.2, streak); }
-  function flame(parent, x, y, z, s = 1) { const f = new THREE.Mesh(flameGeo, flameMat); f.position.set(x, y, z); f.scale.setScalar(s); parent.add(f); flick.push({ f, s, ph: Math.random() * 50 }); glow(parent, x, y + 0.06 * s, z, 0.9 * s, 0.9); return f; }
+  function flame(parent, x, y, z, s = 1) { const f = new THREE.Mesh(flameGeo, flameMat); f.position.set(x, y, z); f.scale.setScalar(s); parent.add(f); const lamp = s < 1.5; flick.push({ f, s, lamp, ph: Math.random() * 50 }); glow(parent, x, y + 0.06 * s, z, 0.9 * s, 0.9).lamp = lamp; return f; } // small ones are kupi lamps (out by day), big ones cooking fires
   const warmLight = (pos, i, d) => { const l = new THREE.PointLight('#ffa350', i, d, 1.5); l.position.copy(pos); scene.add(l); flick.push({ l, base: i, ph: Math.random() * 50 }); return l; };
   let glowK = 1, glowWant = 1; // halos dim during face close-ups so the faces don't wash out
   const faceL = new THREE.PointLight(0xffc890, 0, 3.2, 1.6); scene.add(faceL); // soft lantern-warm key on faces in close-ups
-  function lights(dt, env, cam) { glowK += (glowWant - glowK) * Math.min(1, dt * 4);
+  // Dec 23 (Shawon: "At daylight lanterns were on"): window._day (set by applyTime: noon, fog, rain) puts out lanterns, lamps and torches; fires keep burning
+  let dayWas = null;
+  function lights(dt, env, cam) { const night = window._day ? 0 : 1; if (dayWas !== night) { dayWas = night; mashalsLit(!!night); for (const F of flick) if (F.lamp) F.f.visible = !!night; }
+    glowK += (glowWant - glowK) * Math.min(1, dt * 4);
     if (cam) { faceL.intensity = Math.max(0, (1 - glowK) / 0.7) * 2.2; faceL.position.copy(cam.position); faceL.position.y += 0.35; } // flicker + aim the water streaks at the camera
     const t = performance.now() / 1000;
     for (const F of flick) { const n = 0.82 + 0.1 * Math.sin(t * 9 + F.ph) + 0.08 * Math.sin(t * 23.7 + F.ph * 2);
-      if (F.l) F.l.intensity = F.base * n; if (F.f) { F.f.scale.set(F.s * (0.9 + 0.15 * n), F.s * (0.7 + 0.5 * n), F.s * (0.9 + 0.15 * n)); } }
-    for (const G of glows) { const n = 0.9 + 0.06 * Math.sin(t * 7 + G.ph) + 0.04 * Math.sin(t * 19 + G.ph); G.s.material.opacity = G.k * n * glowK;
+      if (F.l) F.l.intensity = F.base * n * night; if (F.f) { F.f.scale.set(F.s * (0.9 + 0.15 * n), F.s * (0.7 + 0.5 * n), F.s * (0.9 + 0.15 * n)); } }
+    for (const G of glows) { const n = 0.9 + 0.06 * Math.sin(t * 7 + G.ph) + 0.04 * Math.sin(t * 19 + G.ph); const gk = G.lamp ? G.k * night : G.k; G.s.material.opacity = gk * n * glowK;
       if (G.st && cam) { const dx = cam.position.x - G.w.x, dz = cam.position.z - G.w.z, dd = Math.hypot(dx, dz); G.st.rotation.y = Math.atan2(dx, dz);
-        const L = Math.min(28, 3 + dd * 0.45), h = G.w.y - (env ? env.tide : 0); G.st.scale.set(0.5 + h * 0.25, 1, L); G.st.position.y = (env ? env.tide : 0) + 0.04; G.st.material.opacity = G.k * n * 0.85; } } }
+        const L = Math.min(28, 3 + dd * 0.45), h = G.w.y - (env ? env.tide : 0); G.st.scale.set(0.5 + h * 0.25, 1, L); G.st.position.y = (env ? env.tide : 0) + 0.04; G.st.material.opacity = gk * n * 0.85; } } }
   // a bamboo jetty from the bank out over the water at map point (mx,mz), pointing toward the water
   function jettyAt(mx, mz, len) {
     const [wx, wz] = L(mx, mz); let px = wx, pz = wz; // walk to the bank
@@ -282,9 +285,15 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const V3 = THREE.Vector3; let moor = null;
   function startMoor(P, done) { const j = P.j, len = P.len; j.g.updateMatrixWorld(true);
     const a = j.g.localToWorld(new V3(-2.6, 0, -len + 0.5)), b = j.g.localToWorld(new V3(2.6, 0, -len + 0.5)), side = bankD(a.x, a.z) < bankD(b.x, b.z) ? -1 : 1; // the side with more water
-    const p = j.g.localToWorld(new V3(side * 1.6, 0, -len + 0.3)), f = j.g.localToWorld(new V3(side * 1.6, 0, -len - 1)).sub(p); // bow pointing out to the river
-    const q = j.g.localToWorld(new V3(side * 4.8, 0, -len - 2.2));
-    moor = { P, side, gx: q.x, gz: q.z, x: p.x, z: p.z, psi: Math.atan2(-f.x, -f.z), fx: f.x / f.length(), fz: f.z / f.length(), px: null, pz: null, t: 0, tied: false, done, release: false, rt: 0 }; }
+    // Dec 23 (Shawon: the majhi was buried in the mud at the khal landing): the whole hull must lie in water. First bow out beside the jetty,
+    // slid outward until the stern clears the bank; where the khal is too narrow for that, alongside the bank across the jetty's end.
+    const o0 = j.g.localToWorld(new V3()), ax = (x, z) => j.g.localToWorld(new V3(x, 0, z)), dirOf = (x, z) => ax(x, z).sub(o0).normalize(), out = dirOf(0, -1), along = dirOf(1, 0);
+    const worst = (c, f) => { let w = -9; for (const h of [-4.3, -2.2, 0, 2.2, 4.0]) for (const r of [-0.55, 0.55]) w = Math.max(w, bankD(c.x + f.x * h - f.z * r, c.z + f.z * h + f.x * r)); return w; };
+    const cand = []; for (let s = 0; s <= 3.2; s += 0.2) cand.push([ax(side * 1.6, -len + 0.3 - s), out, s]);
+    if (lastB) { const k = -Math.sin(lastB.psi) * along.x - Math.cos(lastB.psi) * along.z < 0 ? -1 : 1, f = along.clone().multiplyScalar(k); for (let s = 0; s <= 1.8; s += 0.2) cand.push([ax(0, -len - 1.15 - s), f, 4 + s]); }
+    let best = null, bw = 1e9; for (const c of cand) { const w = Math.max(-0.35, worst(c[0], c[1])) + c[2] * 1e-3; if (w < bw - 1e-6) { bw = w; best = c; } }
+    const [p, f] = best, par = f !== out, q = par ? p.clone().addScaledVector(f, -4).addScaledVector(out, 0.7) : p.clone().addScaledVector(out, 2.5).addScaledVector(along, side * 3.2);
+    moor = { P, side, par, gx: q.x, gz: q.z, x: p.x, z: p.z, psi: Math.atan2(-f.x, -f.z), fx: f.x, fz: f.z, px: null, pz: null, t: 0, tied: false, done, release: false, rt: 0 }; }
   // approach: the majhi rows in himself (real strokes, real steering) toward a point off the jetty; dock: the last few metres
   // the boat is eased alongside and turned parallel, as if pulled in on the rope
   function routeHeading(B) { if (fieldFor !== BAZAR) buildField(BAZAR); const x0 = B.x + OX, z0 = B.z + OZ; let best = null, bv = fieldAt(x0, z0) ?? 1e9;
@@ -300,7 +309,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const dx = M.x - B.x, dz = M.z - B.z, dist = Math.hypot(dx, dz), spd = Math.hypot(B.vx, B.vz);
     if (M.phase === 'approach') { // a soft cut: the screen dips to black while the boat coasts, and the scene opens on the boat drifting the last metres alongside
       M.ft = (M.ft || 0) + dt; ui.black && ui.black(M.ft / 0.6); B.vx *= Math.exp(-dt * 1.5); B.vz *= Math.exp(-dt * 1.5);
-      if (M.ft >= 0.75) { B.x = M.gx; B.z = M.gz; B.psi = M.psi + M.side * 0.32; B.vx = B.vz = 0; B.r = 0; M.phase = 'dock'; M.glide = true; M.fi = 0; M.px = B.x; M.pz = B.z; M.x0 = B.x; M.z0 = B.z; M.psi0 = B.psi; M.vx0 = 0; M.vz0 = 0; M.dT = 4.6; M.dt = 0; const cb = M.done; M.done = null; cb && cb(); }
+      if (M.ft >= 0.75) { B.x = M.gx; B.z = M.gz; B.psi = M.psi + (M.par ? 0.08 : M.side * 0.32); B.vx = B.vz = 0; B.r = 0; M.phase = 'dock'; M.glide = true; M.fi = 0; M.px = B.x; M.pz = B.z; M.x0 = B.x; M.z0 = B.z; M.psi0 = B.psi; M.vx0 = 0; M.vz0 = 0; M.dT = 4.6; M.dt = 0; const cb = M.done; M.done = null; cb && cb(); }
       return; }
     // dock
     M.dt += dt; const u = Math.min(1, M.dt / M.dT), e = M.glide ? 1 - (1 - u) * (1 - u) * (1 - u) : u * u * (3 - 2 * u), drift = (1 - u) * (1 - u) * M.dT * 0.35; // carry a little of the incoming speed at first
@@ -323,7 +332,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function voice(id, vol = 0.95) { if (sfx.on === false || typeof Audio === 'undefined') return; /* Dec 22: quest (q_) lines now have ElevenLabs voices too */ try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; tapVoice(a); curVoice = a; a.currentTime = 0; a.volume = Math.max(0, Math.min(1, vol)); a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
   const preloadVoices = ids => typeof Audio !== 'undefined' && ids.forEach(id => { if (!voices[id]) { const a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); a.addEventListener('canplaythrough', () => { a.ok = true; }); } });
   const voiceDbg = () => { const v = Object.values(voices); return v.length ? ' · voices ' + v.filter(a => a.ok).length + '/' + v.length + (v.some(a => a.bad) ? ' (missing ' + v.filter(a => a.bad).length + ')' : '') : ''; };
-  window._arriveNow = () => { if (bazarProps && lastB && !scn) startBazarScene(lastB); };
+  window._moorTest = (g, len) => { startMoor({ j: { g }, len }, null); const m = moor; moor = null; return { x: m.x, z: m.z, psi: m.psi, par: m.par }; }; window._arriveNow = () => { if (bazarProps && lastB && !scn) startBazarScene(lastB); };
   window._scnNext = () => { if (scn) scn.t = 1e3; }; // test helper: jump to the next shot
   window._dakaitNow = () => journey && journey._catchNow && (lastB ? journey._catchNow() : 0); let lastB = null;
   function runScene(shots, frame, fin) { scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); nextShot(); }
@@ -482,7 +491,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const hx = ax - OX - wx, hz = az - OZ - wz; B.x = wx; B.z = wz; B.vx = B.vz = 0; B.r = 0; if (hx || hz) B.psi = Math.atan2(-hx, -hz); const l = Math.hypot(hx, hz) || 1; B.vx = -Math.sin(B.psi) * 1.5; B.vz = -Math.cos(B.psi) * 1.5;
   }
   function loseHoney(n, line, crack) { const k = Math.min(n, S.pots); if (k <= 0) return; S.pots -= k; S.cracked += k; save(); showPots(); ui.subtitle(line[0], line[1], 'Majhi'); lineQ = []; lineT = 3.5; }
-  function update(dt, B, spd, env = { tide: 0, t: performance.now() / 1000 }) {
+  function update(dt, B, spd, env = { tide: 0, t: performance.now() / 1000 }) { if (S.stage !== 'carry') bilgeUI(-1); if (S.lampDay !== !!window._day) { S.lampDay = !!window._day; freeLamp = S.lampOff = S.lampDay; save(); } // day or night begins: his own lantern goes out or on; after that L decides
+
     castTick(dt); potTick(); lastB = B; mouthTick(dt);
     lights(dt, env, camera);
     if (S.stage === 'idle' || S.stage === 'done') { ui.subtitle(null); ui.objective(null);
@@ -513,9 +523,9 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       if (!journey && fieldFor === BAZAR) journey = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice: id => voice(id), caught: p => startDakaitScene(p, lastB) }); if (journey && window.warmAll) window.warmAll(2);
       if (journey) journey.update(dt, B, spd, d, env);
       // Dec 22 (Shawon: missions should be more hands-on): the rain fills the boat; hold E (touch: Bail) to scoop it out. You can't row while you bail; a full boat is slow and floats a pot away.
-      if (rainK > 0.15 && !moor && !scn) S.bilge = Math.min(1, (S.bilge || 0) + dt * rainK * 0.012);
+      if (rainK > 0.15 && !moor && !scn) S.bilge = Math.min(1, (S.bilge || 0) + dt * rainK * 0.005);
       if ((S.bilge || 0) >= 1 && S.pots > 0) { S.pots--; S.cracked++; S.bilge = 0.55; save(); showPots(); ui.subtitle('পানিতে একটা হাঁড়ি ভাইসা গেল!', 'The water took a pot!'); lineT = 2.5; ui.flash(); }
-      bilgeUI(scn || moor ? 0 : S.bilge || 0);
+      bilgeUI(scn || moor ? -1 : S.bilge || 0);
       const dist = (d == null ? Math.round(crow) + ' m' : (d > 950 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m')) + ' by water';
       if (!scn) ui.objective(objective(), moor ? 'Tying up at Modhu Bazar' : journey && journey.hint ? journey.hint + ' · ' + dist : dist, S.pots);
       dawn = Math.max(0, Math.min(1, (190 - (d ?? 999)) / 150));
@@ -527,10 +537,13 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     if (S.stage === 'arrive') { dawn = 1; rainK = 0; }
     if (S.stage === 'pickup' || S.stage === 'cutscene') rainK = 1;
   }
-  let bilgeEl = null, scoopT = 0, bilgeSv = 0;
-  function bilgeUI(v) { if (!bilgeEl) { const o = document.getElementById('obj'); if (!o) return; bilgeEl = document.createElement('div'); bilgeEl.className = 'bilge'; bilgeEl.innerHTML = '<span>Water in the boat</span><i><b></b></i><em><kbd>E</kbd> hold to bail</em>'; o.appendChild(bilgeEl); }
-    bilgeEl.hidden = v < 0.04; bilgeEl.classList.toggle('hi', v > 0.7); bilgeEl.querySelector('b').style.width = (v * 100).toFixed(0) + '%'; }
-  function bail(dt) { if (S.stage !== 'carry' || !(S.bilge > 0) || scn || moor) return false; S.bilge = Math.max(0, S.bilge - dt * 0.11);
+  let bilgeEl = null, scoopT = 0, bilgeSv = 0, bilgeV = -2;
+  // Dec 22 (Shawon): the water sits with the speed meter as one more painted bar. It stays up for the whole carry, so the speed number never jumps; v < 0 hides it.
+  function bilgeUI(v) { if (!bilgeEl) { const o = document.getElementById('hud'); if (!o || v < 0) return; bilgeEl = document.createElement('div'); bilgeEl.className = 'bilge'; bilgeEl.title = 'Water in the boat';
+      bilgeEl.innerHTML = '<div class="row"><svg viewBox="0 0 20 16"><path d="M1 5 Q3 13 7 13 H13 Q17 13 19 5 M4 8.5 Q6 7 8 8.5 T12 8.5 T16 8.5 M7 1 V4 M13 1 V4"/></svg><div class="bar bl"><i class="t"></i><i class="f"></i><i class="mk"></i></div></div><div class="lab"><span>Water in the boat</span><em><kbd>E</kbd> hold to bail</em></div>'; o.appendChild(bilgeEl); }
+    if (Math.abs(v - bilgeV) < 0.002) return; bilgeV = v; const p = (Math.max(0, v) * 100).toFixed(1) + '%';
+    bilgeEl.hidden = v < 0; document.body.classList.toggle('bilgeOn', v >= 0); bilgeEl.classList.toggle('hi', v > 0.7); bilgeEl.classList.toggle('wet', v > 0.1); bilgeEl.querySelector('.f').style.width = p; bilgeEl.querySelector('.mk').style.left = p; }
+  function bail(dt) { if (S.stage !== 'carry' || !(S.bilge > 0) || scn || moor) return false; S.bilge = Math.max(0, S.bilge - dt * 0.045);
     if ((scoopT -= dt) <= 0) { scoopT = 0.7; sfx.splash && sfx.splash(0.22); } if ((bilgeSv -= dt) <= 0) { bilgeSv = 2; save(); } return true; }
   function skip() { if (scn) endScene(); } // Dec 20: Skip ends the whole scene at once (it used to jump to the pot-loading shot and still play ~13 s)
   function bump(vn) { // a hard bank hit can crack a pot

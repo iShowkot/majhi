@@ -56,6 +56,8 @@ export function makeFire(THREE, s = 1) {
     for (const S of smoke) { const u = (t * 0.22 + S.ph + seed) % 1; S.s.position.set(Math.sin(t * 0.7 + S.ph * 6) * 0.08 * u, 0.55 + u * 1.5, Math.cos(t * 0.5 + S.ph * 4) * 0.06 * u); S.s.scale.setScalar(0.25 + u * 0.9); S.s.material.opacity = Math.sin(u * Math.PI) * 0.32; } };
   return g;
 }
+const mashals = [];
+export function mashalsLit(on) { for (const f of mashals) f.visible = on; } // torches are out in daylight
 export function makeMashal(THREE, { h = 2.1 } = {}) {
   const g = new THREE.Group();
   const bamboo = new THREE.MeshStandardMaterial({ color: '#8a7448', roughness: 0.8 }), node = new THREE.MeshStandardMaterial({ color: '#5e4a2a', roughness: 0.9 });
@@ -67,6 +69,6 @@ export function makeMashal(THREE, { h = 2.1 } = {}) {
   { const cap = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 7), rag); cap.scale.y = 0.8; cap.position.y = h + 0.17; g.add(cap); }
   for (const y of [h - 0.03, h + 0.1]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.004, 4, 14).rotateX(Math.PI / 2), wire); w.position.y = y; g.add(w); }
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  const fire = makeFire(THREE, 0.9); fire.position.y = h - 0.02; g.add(fire);
+  const fire = makeFire(THREE, 0.9); fire.position.y = h - 0.02; g.add(fire); fire.visible = !window._day; mashals.push(fire);
   return { g, fire, tip: new THREE.Vector3(0, h + 0.2, 0) };
 }

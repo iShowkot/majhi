@@ -1,6 +1,7 @@
 // A hurricane (kerosene storm) lantern as used on Sundarbans boats and ghats: a round fuel fount at the
 // bottom, two air tubes up the sides, a bulging glass globe inside a wire guard, a vented chimney cap on top,
 // a wire bail handle, a wick burner and a live flame. Origin = bottom of the fount, about 0.36 m tall.
+// By day (window._day) every lantern is out, except one made with own: true, whose flame the caller drives (the majhi's).
 // Returns { g, glass, flame, globe }: set flame.emissiveIntensity (0 = out); the globe glow follows it.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 // Dec 20: Shawon found the hand-built lantern "can be better", so the look now comes from Poly Haven's CC0 photo-scanned
@@ -11,9 +12,9 @@ function useScan(L) { if (!scan || L.done) return; L.done = true; const lod = ne
   const s = scan.clone(true); s.scale.setScalar(MS); s.traverse(o => { if (!o.isMesh) return; o.castShadow = false;
     if (/glass/i.test(o.material.name)) { o.material = L.globe; o.castShadow = false; o.renderOrder = 3; } }); lod.addLevel(s, 0); lod.addLevel(L.proc, 14); L.fl.position.y = 0.03; L.fl.userData.fs = 0.8; }
 function loadScan(THREE) { if (T3) return; T3 = THREE;
-  fetch('lantern.txt?v=146').then(r => r.text()).then(t => { const b = Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0));
+  fetch('lantern.txt?v=147').then(r => r.text()).then(t => { const b = Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0));
     new GLTFLoader().parse(b.buffer, '', g => { scan = g.scene; scan.traverse(o => { if (o.isMesh && !/glass/i.test(o.material.name)) { o.material.envMapIntensity = 0.5; o.material.color.set('#8f8476'); o.material.roughness = Math.min(1, (o.material.roughness ?? 1) * 1.25); /* weathered, less shiny copper */ } }); live.forEach(useScan); }, e => console.warn('lantern scan', e)); }).catch(e => console.warn('lantern scan', e)); }
-export function makeHurricane(THREE, { tone = 'red', rust = 0.5 } = {}) {
+export function makeHurricane(THREE, { tone = 'red', rust = 0.5, own = false } = {}) {
   const key = tone + rust;
   if (!cache[key]) {
     const col = { red: '#8e2a20', green: '#3f5a36', tin: '#7d7f78', black: '#24221f' }[tone] || tone;
@@ -50,11 +51,11 @@ export function makeHurricane(THREE, { tone = 'red', rust = 0.5 } = {}) {
   const globe = M(C.globeG, glass); globe.renderOrder = 3; proc.add(globe);
   const fl = M(C.flameG, flame); g.add(fl);
   // the flame breathes and the globe glow follows whatever the flame is set to (0 = put out)
-  let ph = Math.random() * 50;
-  fl.onBeforeRender = () => { const t = performance.now() * 0.001 + ph, on = flame.emissiveIntensity > 0.01;
+  let ph = Math.random() * 50; const lit = () => flame.emissiveIntensity > 0.01 && (own || !window._day);
+  fl.onBeforeRender = () => { const t = performance.now() * 0.001 + ph, on = lit();
     const f = on ? 1 + Math.sin(t * 17) * 0.06 + Math.sin(t * 7.3) * 0.05 : 0.001; const fs = fl.userData.fs || 1; fl.scale.set(on ? fs / Math.sqrt(f) : 0.001, on ? f * fs : 0.001, on ? fs / Math.sqrt(f) : 0.001); fl.rotation.z = Math.sin(t * 3.1) * 0.06;
-    glass.emissiveIntensity = flame.emissiveIntensity * 0.35 * (0.92 + 0.08 * Math.sin(t * 11)); };
-  globe.onBeforeRender = () => { if (flame.emissiveIntensity <= 0.01) glass.emissiveIntensity = 0; };
+    glass.emissiveIntensity = (on ? flame.emissiveIntensity : 0) * 0.35 * (0.92 + 0.08 * Math.sin(t * 11)); };
+  globe.onBeforeRender = () => { if (!lit()) glass.emissiveIntensity = 0; };
   proc.traverse(o => { if (o.isMesh && o !== globe) o.castShadow = true; });
   const L = { g, proc, globe: glass, fl, done: false }; live.push(L); useScan(L);
   return { g, glass: flame, globe: glass, flame };
