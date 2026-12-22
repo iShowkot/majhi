@@ -4,10 +4,10 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=123';
-import { makeHurricane } from './lantern.js?v=123';
-import { makeMashal } from './fire.js?v=123';
-import { makeQuests, QUESTS } from './quests.js?v=123';
+import { createJourney } from './journey.js?v=124';
+import { makeHurricane } from './lantern.js?v=124';
+import { makeMashal } from './fire.js?v=124';
+import { makeQuests, QUESTS } from './quests.js?v=124';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -16,10 +16,10 @@ const JETTY_LINES = [
   ['j3', 'Moual', 'কি মিয়া, পারবা তো মধু পৌঁছায় দিতে?', 'So, can you get the honey there?'],
   ['j4', 'Majhi', 'হ হ, পারবো না কেন!', 'Sure, why wouldn’t I!'],
   // Shawon (Dec 20): the moual warn the majhi about dakait, kumir and tiger; on seeing dakait: lantern off, run on the engine
-  ['j5', 'Moual', 'পাড় ঘেঁইষা যাইও না, বাঘ আছে।', 'Don’t hug the bank. There are tigers.'],
+  ['j5', 'Moual’s helper', 'মাঝি, শুনছি তল্লাটে বাঘ আসছে, নৌকা কিনারা দিয়া নিয়ে যাইও না ভুলেও।', 'Majhi, I hear a tiger has come round these parts. Don’t ever take the boat along the bank.'], // Shawon Dec 22: said by the helper WITHOUT glasses (crew2)
   ['j6', 'Moual', 'পানিতে হাত দিও না। কুমির।', 'Keep your hands out of the water. Crocs.'],
   ['j7', 'Moual', 'ডাকাত দেখলে হারিকেন নিভায় দিবা, ইঞ্জিন চালায় পালাইবা।', 'See dakaits? Put out the lantern and run on the engine.'],
-  ['j8', 'Majhi', 'আচ্ছা, মনে থাকবো।', 'Alright. I’ll remember.']
+  ['j8', 'Majhi', 'জ্বি সর্দার, মনে থাকবো।', 'Yes, sardar. I’ll remember.']
 ];
 const BAZAR_LINES = {
   b1: ['b1', 'Bepari', 'আইছো মাঝি? পথে কোনো ঝামেলা হয় নাই তো?', 'You made it, majhi? No trouble on the way?'],
@@ -94,6 +94,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     g.add(legs, lungi, torso, armL, armR, head);
     if (hc) { const band = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.04, 6, 14).rotateX(Math.PI / 2), lam({ color: hc })); band.position.y = 1.63; g.add(band); }
     g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.scale.setScalar(s); Object.assign(g.userData, { armR, armL, head, torso, s }); return g; };
+  window.simpleFigure = figure; // main.js shopkeepers
   // a woman in a sari: long pleated skirt to the ground, blouse, the anchal across the chest and over one shoulder, hair in a bun or the sari end over the head
   const woman = (sc, bc, veil = false, s = 1) => { const g = new THREE.Group(); const sm = lam({ color: sc });
     const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.25, 0.92, 12), sm); skirt.position.y = 0.46;
@@ -202,7 +203,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       const fm = new THREE.MeshStandardMaterial({ color: '#b9c3c8', metalness: 0.55, roughness: 0.3 });
       for (let k = 0; k < 9; k++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 5), fm); f.scale.set(1, 0.45, 3.2); f.position.set(3.9 + (Math.random() - 0.5) * 0.5, 0.1, 1.6 + (Math.random() - 0.5) * 0.4); f.rotation.y = Math.random() * 6.28; g.add(f); } }
     // people waiting on the ghat at dawn: they wave you in
-    const crowd = []; [['#6e2f34', '#d9cdb4', '#c0392b'], ['#3f6b45', '#7a4e33', null], ['#2e4a6e', '#e8e0cc', null], ['#8a5a2e', '#c56a6a', '#e8e0cc'], ['#5a4a6e', '#d9772f', null], ['#6b4a2e', '#ece6d6', '#3f6b45']].forEach((c, k) => { const f = figure(c[0], c[1], c[2], 0.9 + Math.random() * 0.15); f.position.set(-4 + k * 1.6 + (Math.random() - 0.5) * 0.6, 0, -1.2 - (k % 2) * 0.9); f.rotation.y = Math.PI + (Math.random() - 0.5) * 0.6; g.add(f); crowd.push(f); castWant.push([f, ['villager', 'sareew', 'villager', 'ghomta', 'villager', 'sareew'][k]]); });
+    const crowd = []; [['#6e2f34', '#d9cdb4', '#c0392b'], ['#3f6b45', '#7a4e33', null], ['#2e4a6e', '#e8e0cc', null], ['#8a5a2e', '#c56a6a', '#e8e0cc'], ['#5a4a6e', '#d9772f', null], ['#6b4a2e', '#ece6d6', '#3f6b45']].forEach((c, k) => { const f = k % 2 ? woman(c[0], c[1], k === 3, 0.9 + Math.random() * 0.08) : figure(c[0], c[1], c[2], 0.9 + Math.random() * 0.15); f.position.set(-4 + k * 1.6 + (Math.random() - 0.5) * 0.6, 0, -1.2 - (k % 2) * 0.9); f.rotation.y = Math.PI + (Math.random() - 0.5) * 0.6; g.add(f); crowd.push(f); castWant.push([f, ['villager', 'sareew', 'villager', 'ghomta', 'villager', 'sareew'][k]]); });
     // a busy morning ghat: shoppers walking between the stalls, people gossiping in twos and threes, sellers squatting by their goods,
     // children running about, a tea stall with a smoking chula, a goat, and a few boats tied up along the bank
     const COLS = [['#6e2f34', '#d9cdb4', '#c0392b'], ['#3f6b45', '#7a4e33', null], ['#2e4a6e', '#e8e0cc', null], ['#8a5a2e', '#c56a6a', '#e8e0cc'], ['#5a4a6e', '#d9772f', null], ['#6b4a2e', '#ece6d6', '#3f6b45'], ['#28504a', '#b8a27a', null], ['#7a3b2a', '#5f8a8f', '#e8e0cc'], ['#3c3c50', '#e0d6c0', null], ['#9a6a3a', '#3f5f8a', '#c0392b']];
@@ -297,7 +298,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function speakRoot(f) { return f === 'majhi' ? boat.userData.majhi : f && f.userData && f.userData.real ? f.userData.real.g : null; }
   function mouthTick(dt) { const k = speakR ? mouthLevel(performance.now() / 1000) : 0; mouthK += (k - mouthK) * Math.min(1, dt * 22); const r = speakRoot(speakR); r && window.setMouth && window.setMouth(r, mouthK); }
   function setSpeaker(f) { if (speakR && speakR !== f) { const r = speakRoot(speakR); r && window.setMouth && window.setMouth(r, 0); } speakR = f; mouthK = 0; }
-  function voice(id, vol = 0.95) { if (sfx.on === false || typeof Audio === 'undefined' || /^q_/.test(id)) return; try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; tapVoice(a); curVoice = a; a.currentTime = 0; a.volume = Math.max(0, Math.min(1, vol)); a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
+  function voice(id, vol = 0.95) { if (sfx.on === false || typeof Audio === 'undefined') return; /* Dec 22: quest (q_) lines now have ElevenLabs voices too */ try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; tapVoice(a); curVoice = a; a.currentTime = 0; a.volume = Math.max(0, Math.min(1, vol)); a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
   const preloadVoices = ids => typeof Audio !== 'undefined' && ids.forEach(id => { if (!voices[id]) { const a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); a.addEventListener('canplaythrough', () => { a.ok = true; }); } });
   const voiceDbg = () => { const v = Object.values(voices); return v.length ? ' · voices ' + v.filter(a => a.ok).length + '/' + v.length + (v.some(a => a.bad) ? ' (missing ' + v.filter(a => a.bad).length + ')' : '') : ''; };
   window._arriveNow = () => { if (bazarProps && lastB && !scn) startBazarScene(lastB); };
@@ -322,8 +323,11 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const majhiCam = (dist, side, toward) => () => { const fw = new V3(0, 0, -1).transformDirection(boat.matrixWorld); fw.y = 0; fw.normalize();
     const pp = new V3(fw.z, 0, -fw.x), w = toward ? toward() : null, sg = w && pp.dot(w.sub(boat.position)) < 0 ? -1 : 1;
     return majhiHead().addScaledVector(fw, dist).addScaledVector(pp, side * sg).add(_q.set(0, 0.02, 0)); };
-  const faceShot = (f, line, dur, act) => ({ dur, line, cam: [faceCam(f, 1.35), faceCam(f, 1.0, 0.22)], at: [headOf(f)], start: () => { talkStart(f); glowWant = 0.3; setSpeaker(f); }, act: (u, dt, t) => { talk(f, u, t, true); act && act(u, dt, t); }, end: () => { rest(f); glowWant = 1; setSpeaker(null); } });
-  const majhiShot = (line, dur, toward) => ({ dur, line, cam: [majhiCam(1.0, 1.05, toward), majhiCam(0.8, 0.85, toward)], at: [majhiHead], start: () => setSpeaker(line ? 'majhi' : null), end: () => setSpeaker(null) });
+  // voice lengths in seconds (Dec 22 ElevenLabs set): a talking shot lasts at least as long as its voice line + 0.7 s
+  const VDUR = {"b2":3.92,"b2x":3.92,"b4":1.75,"call":4.99,"d1":1.8,"d2":2.98,"d3":3.42,"d4":2.01,"d5":4.13,"d6":3.06,"h1":2.42,"h2":2.04,"j1":1.75,"j2":1.28,"j3":2.61,"j4":2.14,"j5":5.33,"j6":2.12,"j7":4.36,"j8":2.04,"p1":2.38,"p2":3.24,"p3":2.33,"q_c1":2.77,"q_c2":2.43,"q_d1":5.46,"q_d2":1.07,"q_d3":5.46,"q_d4":3.76,"q_d5":2.4,"q_d7":3.08,"q_d7b":3.58,"q_d8":4.47,"q_d9":3.32,"q_f1":3.63,"q_f2":4.83,"q_f3":2.95,"q_f4":1.12,"q_g1":4.91,"q_g2":1.41,"q_g3":3.27,"q_g8":2.38,"q_k1":5.54,"q_k2":2.17,"q_k3":3.29,"q_l1":4.78,"q_l2":2.72,"q_l3":2.51,"q_l4":3.74,"q_l5":1.93,"q_l6":4.31,"q_o1":4.73,"q_o2":2.46,"q_o3":3.74,"q_o4":2.17,"q_o5":2.8,"q_r1":4.99,"q_r2":2.01,"q_r3":5.41,"q_r4":2.98,"q_r5":3.94,"q_r6":2.27,"q_r7":2.95,"q_w1":3.79,"q_w2":2.48,"q_w3":2.77,"q_w4":3.21,"q_w5":1.59,"q_w6":2.59,"q_w7":2.27};
+  const fitDur = (line, dur) => line && VDUR[line[0]] ? Math.max(dur, VDUR[line[0]] + 0.7) : dur;
+  const faceShot = (f, line, dur, act) => ({ dur: fitDur(line, dur), line, cam: [faceCam(f, 1.35), faceCam(f, 1.0, 0.22)], at: [headOf(f)], start: () => { talkStart(f); glowWant = 0.3; setSpeaker(f); }, act: (u, dt, t) => { talk(f, u, t, true); act && act(u, dt, t); }, end: () => { rest(f); glowWant = 1; setSpeaker(null); } });
+  const majhiShot = (line, dur, toward) => ({ dur: fitDur(line, dur), line, cam: [majhiCam(1.0, 1.05, toward), majhiCam(0.8, 0.85, toward)], at: [majhiHead], start: () => setSpeaker(line ? 'majhi' : null), end: () => setSpeaker(null) });
   // Dec 20 (Shawon: "the majhi is on a different side"): turn the speakers to where the majhi will SIT once moored
   // (the stern of the boat at its tied-up spot), for stand-ins and real models alike, before the shots are framed
   function faceBoat(fs, grp) { grp.updateMatrixWorld(true); const w = moor ? new V3(moor.x + Math.sin(moor.psi) * 2.5, 0, moor.z + Math.cos(moor.psi) * 2.5) : majhiAt(), b = grp.worldToLocal(w);
@@ -351,8 +355,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       majhiShot(JETTY_LINES[1], 2.8, headOf(sard)),
       faceShot(sard, JETTY_LINES[2], 4.4),
       majhiShot(JETTY_LINES[3], 3.0, headOf(sard)),
-      faceShot(P.crew1, JETTY_LINES[4], 3.6),
-      faceShot(P.crew2, JETTY_LINES[5], 3.4),
+      faceShot(P.crew2, JETTY_LINES[4], 4.8),
+      faceShot(P.crew1, JETTY_LINES[5], 3.4),
       faceShot(sard, JETTY_LINES[6], 5.2),
       majhiShot(JETTY_LINES[7], 2.6, headOf(sard)),
       { dur: 6.8, cam: [[s * 7.5, 3.0, -len - 3.5], [s * 6.5, 2.8, -len - 2.5]], at: [[s * 0.9, 1.2, -3.1]], start: () => loadPots(), act: (u, dt) => stepPots(dt) },
@@ -426,7 +430,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   let qAlarm = null;
   const RES = { pass: (pay, what, note) => endQuest(false, pay, what, note), fail: (what, note) => endQuest(true, 0, what, note), lampOff: () => freeLamp, engine: () => !!(window.majhiEngineOn && window.majhiEngineOn()), setAlarm: a => { qAlarm = a; } };
   function endQuest(failed, pay, what, note) { const q = S.q, kickT = q ? QUESTS[q.id].title : ''; qAlarm = null; S.stage = 'done'; S.q = null; save(); Q.showCargo(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: 0, pay, time: S.t, quest: { id: q ? q.id : '', kick: kickT, what, note, failed } }); }
-  const Q = window._Q = makeQuests({ groundAt, glowTex, THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, castWant, jettyAt, startMoor, getMoor: () => moor, runScene, faceShot, majhiShot, headOf, faceBoat, glow, litLantern, lampPole, flame, makeMashal, makePot, get S() { return S; }, save, setWeather, isScene: () => !!scn, getB: () => lastB,
+  const Q = window._Q = makeQuests({ groundAt, glowTex, THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, woman, castWant, jettyAt, startMoor, getMoor: () => moor, runScene, faceShot, majhiShot, headOf, faceBoat, glow, litLantern, lampPole, flame, makeMashal, makePot, get S() { return S; }, save, setWeather, isScene: () => !!scn, getB: () => lastB,
     bazarJ: () => bazarProps ? bazarProps.j : jettyAt(...BAZAR, 6),
     bazarScene: (line, fin) => { const P = bazarProps; if (!P) return fin(); faceBoat([P.buyer], P.g); const s = moor ? moor.side : 1; runScene([{ dur: 4, cam: [[s * 12, 3.8, -P.len - 12], [s * 8, 2.8, -P.len - 8]], at: [[0, 2, 1]] }, faceShot(P.buyer, line, 4.4)], P.j.g, () => { if (moor && !moor.release) moor.release = true; fin(); }); } });
   if (S.stage !== 'idle') setStage(S.stage);

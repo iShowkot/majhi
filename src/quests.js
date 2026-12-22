@@ -1,4 +1,4 @@
-import { makeFire } from './fire.js?v=123';
+import { makeFire } from './fire.js?v=124';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -93,7 +93,7 @@ const SAY = { // in-play lines (subtitles only)
   shout2: ['কাশেম ভাই! কোথায় আপনে?', 'Kashem bhai! Where are you?', 'Majhi']
 };
 export function makeQuests(C) {
-  const { THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, castWant, jettyAt, startMoor, getMoor, runScene, faceShot, majhiShot, headOf, faceBoat, glow, litLantern, lampPole, flame, makeMashal, makePot, save, setWeather, isScene, getB } = C;
+  const { THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, woman, castWant, jettyAt, startMoor, getMoor, runScene, faceShot, majhiShot, headOf, faceBoat, glow, litLantern, lampPole, flame, makeMashal, makePot, save, setWeather, isScene, getB } = C;
   const S = new Proxy({}, { get: (_, k) => C.S[k], set: (_, k, v) => { C.S[k] = v; return true; } }); // the live mission state (mission.js replaces its S object)
   const N = MAP.N, cell = MAP.cell, half = MAP.half, L = (mx, mz) => [mx - OX, mz - OZ], V3 = THREE.Vector3;
   const lam = o => new THREE.MeshLambertMaterial(o);
@@ -113,7 +113,7 @@ export function makeQuests(C) {
 
   // ---------- places ----------
   const P = { bawali: snap(330, 126), khal: snap(300, -318), mouth: snap(160, -190), camp: snap(-540, 420), cp1: snap(-330, 625), cp2: snap(-690, 318), pstart: snap(-780, 400), pend: snap(-760, 860), fish: snap(60, 850), bazar: [395, 119] };
-  const site = (pt, len, people, extra) => { const j = jettyAt(pt[0], pt[1], len); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, -len + 1.6); const fs = people.map(([cast, col, x, z, s = 1]) => { const f = figure(col[0], col[1], col[2], s); f.position.set(x, 0, z); g.add(f); if (cast) castWant.push([f, cast]); return f; }); extra && extra(j, g); j.g.updateMatrixWorld(true); return { j, g, len, fs }; };
+  const site = (pt, len, people, extra) => { const j = jettyAt(pt[0], pt[1], len); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, -len + 1.6); const fs = people.map(([cast, col, x, z, s = 1]) => { const f = (cast === 'sareew' || cast === 'ghomta') && woman ? woman(col[0], col[1], cast === 'ghomta', s) : figure(col[0], col[1], col[2], s); f.position.set(x, 0, z); g.add(f); if (cast) castWant.push([f, cast]); return f; }); extra && extra(j, g); j.g.updateMatrixWorld(true); return { j, g, len, fs }; };
   // Mission 2: a small bawali ghat west of the bazar (axes, golpata bundles), and a bamboo landing at the end of the wood khal
   const sBaw = site(P.bawali, 4, [['villager', ['#6b4a2e', '#d9cdb4', '#c0392b'], 0, -0.6], ['crew1', ['#3f6b45', '#7a4e33', null], -0.6, 0.4], ['crew2', ['#5a4a6e', '#d9772f', null], 0.6, 0.5]], (j, g) => {
     for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.8, 7), lam({ color: '#8a7a3a' })); b.rotation.z = Math.PI / 2; b.position.set(-1.1, 0.18 + k * 0.3, 1.4); g.add(b); }
@@ -200,7 +200,7 @@ export function makeQuests(C) {
   // the box behind Monir's chair, run when the music stops, and outrun Monir's boat home.
   P.dland = snap(700, -740); const CAMP = [740.2, -751.9], EDGE = [704.2, -741.4]; // main.js SITES/CLEAR keep the forest off the landing and the clearing
   const sDland = site(P.dland, 3, [], (j) => lampPole(j.g, 0.78, -2.4, 2.4, false));
-  const bride = (() => { const f = figure('#b0263a', '#e9c46a', null, 0.95); f.position.set(1.0, 0, 0.9); sBaw.g.add(f); castWant.push([f, 'sareew']); f.visible = false; return f; })();
+  const bride = (() => { const f = woman ? woman('#b0263a', '#e9c46a', true, 0.95) : figure('#b0263a', '#e9c46a', null, 0.95); f.position.set(1.0, 0, 0.9); sBaw.g.add(f); castWant.push([f, 'sareew']); f.visible = false; return f; })();
   const rafiqInBoat = (() => { const f = figure('#d9772f', '#6e4a2e', '#1a1a1a', 1.0); f.scale.y = 0.62; f.position.set(0, -0.42, -1.25); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); return f; })();
   const fireLight = new THREE.PointLight('#ff8a3a', 0, 34, 1.2); scene.add(fireLight); // made once (intensity 0 away from the feast) so no shader rebuild when it lights
   const FE = { built: false };

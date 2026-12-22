@@ -9,8 +9,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=123';
-import { createTouch, touchText } from './touch.js?v=123';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=124';
+import { createTouch, touchText } from './touch.js?v=124';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -18,20 +18,20 @@ const tt = s => TOUCH ? touchText(s) : s;
 const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return localStorage.getItem('majhi-hi') === '1'; } catch (e) { return false; } })()); window.majhiHI = HI;
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=123';
+import { loadMap } from './worldmap.js?v=124';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=123';
-import { buildNouka } from './nouka.js?v=123';
-import { createScore } from './score.js?v=123';
-import { createMission } from './mission.js?v=123';
-import { createBirds } from './birds.js?v=123';
-import { makeMeadows, makeUnder } from './meadow.js?v=123';
-import { makeHurricane } from './lantern.js?v=123';
-import { createPlaytest } from './playtest.js?v=123';
-import { makeFloats } from './flora.js?v=123';
-import { makeHifi, loadHifiModels } from './hifi.js?v=123';
+import { createHud } from './hud.js?v=124';
+import { buildNouka } from './nouka.js?v=124';
+import { createScore } from './score.js?v=124';
+import { createMission } from './mission.js?v=124';
+import { createBirds } from './birds.js?v=124';
+import { makeMeadows, makeUnder } from './meadow.js?v=124';
+import { makeHurricane } from './lantern.js?v=124';
+import { createPlaytest } from './playtest.js?v=124';
+import { makeFloats } from './flora.js?v=124';
+import { makeHifi, loadHifiModels } from './hifi.js?v=124';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -704,7 +704,7 @@ window._shops = SHOPS;
     const man = new THREE.Group(); man.position.set(0.15, 0.3, -0.6); man.rotation.y = Math.PI; sh.add(man); S.man = man; S.tip = g.localToWorld(new THREE.Vector3(0, 0, -5.5)); S.g = g; } }
 function glowTexMain() { if (glowTexMain.t) return glowTexMain.t; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return glowTexMain.t = new THREE.CanvasTexture(c); }
 let shopNear = null, shopHintT = 0;
-function shopTick(dt) { for (const S of SHOPS) if (!S.real && window.castClone) { const R = window.castClone('villager'); if (R) { S.real = R; S.man.add(R.g); R.play && R.play('idle'); } }
+function shopTick(dt) { for (const S of SHOPS) if (!S.real && window.simpleFigure) { const f = window.simpleFigure('#6b4a2e', '#d9cdb4', '#e8e0cc', 0.97); S.real = { g: f }; S.man.add(f); }
   for (const S of SHOPS) if (S.real && S.real.mix && !S.real.far) S.real.mix.update(dt);
   if (foot || posterMode) { shopNear = null; return; }
   shopNear = SHOPS.find(S => Math.hypot(B.x - S.tip.x, B.z - S.tip.z) < 16 && boatSpeed(B) < 1.6) || null;
@@ -716,7 +716,7 @@ scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = fal
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=123' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=124' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -889,11 +889,13 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=123').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=124').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
-  setTimeout(() => { for (const n of ['elder', 'bepari', 'fishseller', 'boatman', 'villager', 'sareew', 'ghomta', 'goat', 'rowboat', 'bonbibi']) castLoad(n); }, 6000);
+  setTimeout(() => { for (const n of ['elder', 'bepari', 'fishseller', 'boatman', 'goat', 'rowboat', 'bonbibi']) castLoad(n); }, 6000);
+  // Shawon Dec 22: no stock (community) bodies for people without a real face. villager / sareew / ghomta are NOT loaded, so the bazar crowd, walkers,
+  // tea-stall men, pilgrims, bride and shopkeepers stay as our own built figures (figure()/woman() in mission.js) until each gets a face-made model.
   // a Meshy community wooden boat (CC0) for the tied-up and passing boats: 5.2 m long along z, keel about 0.35 m under the water
   window.boatModel = () => { const src = castSrc.rowboat; if (!src) return null; const m = src.scene.clone(), w = new THREE.Group(); m.scale.setScalar(2.72); m.rotation.y = Math.PI / 2; m.position.y = 0.32;
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.9; } }); w.add(m); return w; };
