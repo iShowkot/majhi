@@ -1,9 +1,10 @@
-import { makeThaan } from './shrine.js?v=166';
-import { makeKantha } from './share.js?v=166';
-import { makeFire } from './fire.js?v=166';
-import { makeWoodWork } from './wood.js?v=166';
-import { makePatrol } from './patrol.js?v=166';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=166';
+import { makeThaan } from './shrine.js?v=167';
+import { makeKantha } from './share.js?v=167';
+import { makeFire } from './fire.js?v=167';
+import { makeWoodWork } from './wood.js?v=167';
+import { makePatrol } from './patrol.js?v=167';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=165';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=167';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -167,12 +168,9 @@ export function makeQuests(C) {
   let sCampFlag = null;
   // Mission 3: a Forest Department camp: a jetty, a tin hut, a flag pole with the green flag, the guard in khaki
   const sCamp = site(P.camp, 5, [['guard', ['#4d5a32', '#8f8a5a', '#2f3d1e'], 0, -0.8, 1.02], ['guard', ['#4d5a32', '#8f8a5a', '#2f3d1e'], 1.2, 1.4, 0.98]], (j, g) => {
-    const hut = new THREE.Group(); hut.position.set(0, 0, 4.5); g.add(hut); const wall = lam({ color: '#9aa18f' }), tin = new THREE.MeshStandardMaterial({ color: '#7f8a86', metalness: 0.5, roughness: 0.4 });
-    const box = new THREE.Mesh(new THREE.BoxGeometry(4, 2.4, 3), wall); box.position.y = 1.2; hut.add(box); const roof = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.06, 3.6), tin); roof.position.y = 2.55; roof.rotation.x = 0.1; hut.add(roof);
-    const door = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.8), lam({ color: '#3e4a2a' })); door.position.set(0, 0.9, -1.51); door.rotation.y = Math.PI; hut.add(door);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 6, 6), lam({ color: '#d8d4c8' })); pole.position.set(2.8, 3, 2.5); g.add(pole);
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.72), lam({ color: '#1f6b3a', side: THREE.DoubleSide })); fl.position.set(3.42, 5.5, 2.5); g.add(fl);
-    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.17, 16), lam({ color: '#c8352a', side: THREE.DoubleSide })); dot.position.set(3.38, 5.5, 2.49); g.add(dot); sCampFlag = fl;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 6, 6), lam({ color: '#d8d4c8' })); pole.position.set(4.3, 3, 5.6); g.add(pole);
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.72), lam({ color: '#1f6b3a', side: THREE.DoubleSide })); fl.position.set(4.92, 5.5, 5.6); g.add(fl);
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.17, 16), lam({ color: '#c8352a', side: THREE.DoubleSide })); dot.position.set(4.88, 5.5, 5.59); g.add(dot); sCampFlag = fl;
     lampPole(j.g, 0.78, -4.6, 3.0); });
   sCamp.fs.forEach(f => { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 12), lam({ color: '#2f3d1e' })); cap.position.y = 1.7; f.add(cap); });
   // the deer snare on the west khal bank: stakes and a rope noose, a net hung between them
@@ -188,11 +186,6 @@ export function makeQuests(C) {
   const trapW = bankSpot(P.trap, 3.4), trapM = [trapW[0] + OX, trapW[1] + OZ], herdW = bankSpot(P.herd, 1.3); let PW = null, herd = null;
   // Mission 4: a jele (fishing) camp on the big south river: drying racks of shutki, nets, a hut, the elder and a fisherman
   const sFish = site(P.fish, 5, [['elder', ['#3f6b45', '#e8e0cc', null], 0, -0.8], ['fishseller', ['#2e4a6e', '#e8e0cc', null], 1.1, 0.6]], (j, g) => {
-    const rack = lam({ color: '#7a6a4a' }), fishM = new THREE.MeshStandardMaterial({ color: '#b39b74', roughness: 0.7 });
-    for (let r = 0; r < 2; r++) { const rk = new THREE.Group(); rk.position.set(-2.2 + r * 4.4, 0, 3.2); g.add(rk); for (const sx of [-1.2, 1.2]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.8, 5), rack); p.position.set(sx, 0.9, 0); rk.add(p); }
-      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.6, 5), rack); bar.rotation.z = Math.PI / 2; bar.position.y = 1.7; rk.add(bar);
-      for (let k = 0; k < 14; k++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), fishM); f.scale.set(0.6, 3.2, 0.35); f.position.set(-1.1 + k * 0.17, 1.42, 0); rk.add(f); } }
-    for (let k = 0; k < 4; k++) { const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.4, 10), lam({ color: '#a08452' })); bk.position.set(-0.9 + (k % 2) * 0.7, 0.2, 1.2 + Math.floor(k / 2) * 0.7); g.add(bk); }
     litLantern(g, 0.6, 1.0, -0.5, 1.5); lampPole(j.g, -0.78, -4.6, 3.0); });
   // Mission 5: the lost jele: clues along narrow khals at rising distance by water from the jele camp, and Kashem on his split boat
   P.kashem = snap(23, 149); // picked once with narrowAt(field(fish), 700..1000); fixed so main.js SITES can clear the forest there
@@ -863,7 +856,10 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     runScene([{ dur: 4.2, cam: [[s * 9, 3.0, -len - 9], [s * 6, 2.4, -len - 6]], at: [[0, 1.6, 4]] },
       { dur: 0.1, cam: [[s * 6, 2.4, -len - 6]], at: [[0, 1.6, 4]], start: () => { R.f.visible = true; rafiqInBoat.visible = false; faceBoat([R.f], FE.g); clipOf(R, 'idle', 0); } },
       faceShot(R.f, LN.d4, 4.4), majhiShot(LN.d5, 2.8, headOf(R.f))], st.j.g, () => { const m = getMoor(); if (m && !m.release) m.release = true; go(2); }); }
-  function world(B, env) { const d = T13.near(B); if (d < 280) { T13.build(); if (!(S.stage === 'quest' && S.q && S.q.id === 'tigervil')) { T13.tick(env.t); window._solids = T13.solid; window._camIn = T13.camIn; } } if (T13.V) T13.V.g.visible = d < 300; }
+  // the two camps are built the first time the boat comes near (camps.js), on the ground that is really drawn there
+  const camps = [[sCamp, makeForestCamp], [sFish, makeJeleCamp]].map(([s, make]) => ({ s, make, g: null, at: s.g.getWorldPosition(new THREE.Vector3()) }));
+  function campsNear(B) { const D = window.majhiDebug; if (!D || !D.fineH) return; for (const c of camps) { const d = Math.hypot(B.x - c.at.x, B.z - c.at.z); if (!c.g && d < 260) { const v = new THREE.Vector3(); c.g = c.make(THREE, { gAt: (x, z) => { v.set(x, 0, z); c.s.g.localToWorld(v); return Math.max(D.groundY(v.x, v.z), D.fineH(v.x, v.z)) - c.at.y; } }).g; c.s.g.add(c.g); } if (c.g) c.g.visible = d < 300; } }
+  function world(B, env) { campsNear(B); const d = T13.near(B); if (d < 280) { T13.build(); if (!(S.stage === 'quest' && S.q && S.q.id === 'tigervil')) { T13.tick(env.t); window._solids = T13.solid; window._camIn = T13.camIn; } } if (T13.V) T13.V.g.visible = d < 300; }
   function shout() { const q = S.q; if (q && q.id === 'tigervil') return T13.shout(); if (!q || q.id !== 'wood' || q.step !== 2) return; sayNow(SAY.shout, 2.2); if (q.tg === 1) { q.tg = 2; setTimeout(() => sayNow(SAY.gone, 3.5), 2300); } }
-  return { get look() { return lookQ; }, get ebb() { return S.q ? ebb : 0; }, start, jumpFor, update, world, bump: vn => T13.bump(vn), get canShout() { return T13.canShout; }, get T13() { return T13; }, target, field, showCargo, shout, places: P, traps, _dbg: { party: p => partyScene(p), snareAt: trapM, get PW() { return PW; }, get herd() { return herd; }, torchG, diyas, setupBlock, setupRansom, FE, feastShow, resetFeast, makeBb, setDiv, bbFaceBoat, bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z), ghost, lair, pug, pT: () => pTiger } };
+  return { _camps: camps.map(c => c.s.g), get look() { return lookQ; }, get ebb() { return S.q ? ebb : 0; }, start, jumpFor, update, world, bump: vn => T13.bump(vn), get canShout() { return T13.canShout; }, get T13() { return T13; }, target, field, showCargo, shout, places: P, traps, _dbg: { party: p => partyScene(p), snareAt: trapM, get PW() { return PW; }, get herd() { return herd; }, torchG, diyas, setupBlock, setupRansom, FE, feastShow, resetFeast, makeBb, setDiv, bbFaceBoat, bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z), ghost, lair, pug, pT: () => pTiger } };
 }

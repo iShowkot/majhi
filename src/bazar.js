@@ -1,7 +1,7 @@
 // Dec 23: the stalls of Modhu Bazar. Heavy golpata roofs on bamboo posts, and what a Sundarbans bazar really sells:
 // fish on bamboo trays, vegetables, honey and clay pots, open sacks of rice, dal and spice under a hand scale, and saris.
 // One merged mesh per material for the whole bazar (village.js does the merging). Everything is in the space of the bazar group.
-import { makeVillage } from './village.js?v=166';
+import { makeVillage } from './village.js?v=167';
 export const STALLS = [[-4.8, 3], [-1.6, 4.2], [1.6, 3], [4.8, 4.2], [8.9, 4.4]];
 export function makeBazar(THREE, { gAt }) {
   return makeVillage(THREE, { gAt, only: K => {
@@ -23,6 +23,7 @@ export function makeBazar(THREE, { gAt }) {
     const T = 0.8, stall = ([x, z], h = 2.16) => { const F = frame(x, z, 0); for (const a of [-1.3, 1.3]) for (const b of [-1.05, 1.05]) pole('bam', F, 0.055, h + 0.8, a, h / 2 - 0.4, b, rr(-0.02, 0.02), 0, rr(-0.02, 0.02)); for (const b of [-1.05, 1.05]) pole('bam', F, 0.042, 3.0, 0, h - 0.02, b, 0, 0, PI / 2);
       box('mat', F, 2.6, 1.3, 0.03, 0, 0.75, 1.05); box('mat', F, 0.03, 0.95, 1.5, -1.3, 0.55, 0.28); box('mat', F, 0.03, 0.95, 1.5, 1.3, 0.55, 0.28);
       for (let k = 0; k < 6; k++) box(k % 3 === 1 ? 'ridge' : 'wood', F, 2.45, 0.045, 0.165, rr(-0.02, 0.02), T - 0.03, -1.0 + k * 0.175); for (const a of [-1.1, 1.1]) for (const b of [-0.95, -0.15]) pole('bam', F, 0.035, 1.3, a, 0.13, b);
+      for (const a of [-0.35, 0.35]) { put('brass', new THREE.CylinderGeometry(0.03, 0.045, 0.06, 12), loc(F, a, T + 0.03, -0.95)); put('brass', new THREE.CylinderGeometry(0.009, 0.012, 0.03, 8), loc(F, a, T + 0.072, -0.95)); } /* the little tin lamps under the flames */
       roof(F, 1.62, 1.45, h - 0.06, 0.95, 0.6, 'thatch', 0, 0.3); return F; };
     let F = stall(STALLS[0]); // ---- fish: hilsa, rui and prawns on banana leaf, dried fish strung along the beam
     add(new THREE.PlaneGeometry(2.2, 0.8).rotateX(-PI / 2), '#3f6426', F, 0, T + 0.004, -0.5); for (const [x, hex, L, back] of [[-0.75, '#c3cdd2', 0.36, 0.5], [0, '#a58a66', 0.42, 0.45]]) { tray(F, x, T, -0.45, 0.35); for (let k = 0; k < 9; k++) fish(F, x + rr(-0.05, 0.05), T + 0.06 + k * 0.012, -0.64 + (k % 5) * 0.09, L, (k % 2 ? 0 : PI) + rr(-0.22, 0.22), hex, back); }

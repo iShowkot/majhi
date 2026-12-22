@@ -4,12 +4,12 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=166';
-import { makeBazar, STALLS } from './bazar.js?v=166';
-import { createJourney } from './journey.js?v=166';
-import { makeHurricane } from './lantern.js?v=166';
-import { makeMashal, mashalsLit } from './fire.js?v=166';
-import { makeQuests, QUESTS } from './quests.js?v=166';
+import { makeKantha } from './share.js?v=167';
+import { makeBazar, STALLS } from './bazar.js?v=167';
+import { createJourney } from './journey.js?v=167';
+import { makeHurricane } from './lantern.js?v=167';
+import { makeMashal, mashalsLit } from './fire.js?v=167';
+import { makeQuests, QUESTS } from './quests.js?v=167';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -144,7 +144,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     for (let y = 0; y < 128; y++) { const along = Math.pow(1 - y / 128, 1.6), band = 0.55 + 0.45 * Math.sin(y * 0.9 + Math.sin(y * 0.23) * 3); for (let x = 0; x < 32; x++) { const w = 1 - y / 200, ax = Math.exp(-Math.pow((x - 15.5) / (5 * w + 1), 2)); const k = (y * 32 + x) * 4; im.data[k] = 255; im.data[k + 1] = 190; im.data[k + 2] = 110; im.data[k + 3] = 255 * along * band * ax; } }
     g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const streakGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5);
-  const flameMat = new THREE.MeshBasicMaterial({ color: '#ffcf7a', toneMapped: false }), flameGeo = new THREE.ConeGeometry(0.035, 0.12, 6).translate(0, 0.06, 0);
+  const flameMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), flameGeo = (() => { const g = new THREE.LatheGeometry([[0, 0], [0.014, 0.008], [0.023, 0.028], [0.022, 0.045], [0.013, 0.078], [0.005, 0.108], [0, 0.13]].map(p => new THREE.Vector2(...p)), 10), P = g.attributes.position, a = new Float32Array(P.count * 3), c = new THREE.Color(), d = new THREE.Color(); for (let i = 0; i < P.count; i++) { const y = P.getY(i) / 0.13; c.set('#ff8a2e').lerp(d.set('#ffe6ae'), Math.min(1, y * 3.2)); if (y > 0.6) c.lerp(d.set('#ff9a3c'), (y - 0.6) * 1.8); c.toArray(a, i * 3); } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; })(); // a drop of fire: orange at the wick, pale in the belly
+ 
   const glows = [], flick = [], _v = new THREE.Vector3();
   // a halo (sprite) at a local point of `parent`; streak = also lay a reflection on the water below it
   function glow(parent, x, y, z, size, k = 1, streak = false, color = '#ffb866') {
@@ -223,7 +224,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     lampPole(j.g, 0.8, -6.6, 4.2); glow(j.g, 1.22, 3.52, -6.6, 7, 0.55); // the ghat lamp and its big halo
     const buyer = figure('#5f8a8f', '#ece6d6', null); buyer.position.set(0, 0, -3.5); g.add(buyer); castWant.push([buyer, 'bepari']);
     // Dec 20: the ghat boatman (Meshy model from Shawon's photo) waits by the tied boats; the fish seller stands at his tray of fish
-    const ghatMan = figure('#3f6b45', '#e8e0cc', '#c0392b'); ghatMan.position.set(-5.2, 0, -3.0); ghatMan.rotation.y = Math.PI * 0.85; g.add(ghatMan); castWant.push([ghatMan, 'boatman']);
+    const ghatMan = figure('#3f6b45', '#e8e0cc', '#c0392b'); ghatMan.position.set(-5.2, 0, -0.9); ghatMan.rotation.y = Math.PI * 0.85; g.add(ghatMan); castWant.push([ghatMan, 'boatman']);
     const fishMan = figure('#2e4a6e', '#e8e0cc', null); fishMan.position.set(3.9, 0, 2.3); fishMan.rotation.y = Math.PI; g.add(fishMan); castWant.push([fishMan, 'fishseller']);
     { const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.08, 16), lam({ color: '#9c7a45' })); tray.position.set(3.9, 0.04, 1.6); g.add(tray);
       const fm = new THREE.MeshStandardMaterial({ color: '#b9c3c8', metalness: 0.55, roughness: 0.3 });
@@ -232,7 +233,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     // the free community people, spread so that neighbours differ; a repeated body wears other colours. Phones keep a few of them, the rest stay simple figures
     const FEW = matchMedia('(pointer:coarse)').matches, MEN = ['villager', 'fruitman', 'batik', 'farmer', 'nana'], WOMEN = ['mom', 'sareew', 'nani'], used = {}; let few = 0;
     const person = (f, w, sit) => { if (FEW && few++ > 7) return; const L = w ? WOMEN : MEN, i = used[w] = (used[w] ?? -1) + 1, n = L[i % L.length], t = Math.floor(i / L.length); castWant.push([f, n, sit || 0, [0, 2.1, -1.7, 3.0, 1.1][(t + (n === 'mom' ? 1 : 0)) % 5]]); }; // the mother of Mission 12 has this body in its own red: here it always wears another colour
-    const crowd = []; [['#6e2f34', '#d9cdb4', '#c0392b'], ['#3f6b45', '#7a4e33', null], ['#2e4a6e', '#e8e0cc', null], ['#8a5a2e', '#c56a6a', '#e8e0cc'], ['#5a4a6e', '#d9772f', null], ['#6b4a2e', '#ece6d6', '#3f6b45']].forEach((c, k) => { const f = k % 2 ? woman(c[0], c[1], k === 3, 0.9 + Math.random() * 0.08) : figure(c[0], c[1], c[2], 0.9 + Math.random() * 0.15); f.position.set(-4 + k * 1.6 + (Math.random() - 0.5) * 0.6, 0, -1.2 - (k % 2) * 0.9); f.rotation.y = Math.PI + (Math.random() - 0.5) * 0.6; g.add(f); crowd.push(f); person(f, k % 2); });
+    const crowd = []; [['#6e2f34', '#d9cdb4', '#c0392b'], ['#3f6b45', '#7a4e33', null], ['#2e4a6e', '#e8e0cc', null], ['#8a5a2e', '#c56a6a', '#e8e0cc'], ['#5a4a6e', '#d9772f', null], ['#6b4a2e', '#ece6d6', '#3f6b45']].forEach((c, k) => { const f = k % 2 ? woman(c[0], c[1], k === 3, 0.9 + Math.random() * 0.08) : figure(c[0], c[1], c[2], 0.9 + Math.random() * 0.15); f.position.set(-4 + k * 1.6 + (Math.random() - 0.5) * 0.6, 0, -0.45 - (k % 2) * 0.45); f.rotation.y = Math.PI + (Math.random() - 0.5) * 0.6; g.add(f); crowd.push(f); person(f, k % 2); });
     // a busy morning ghat: shoppers walking between the stalls, people gossiping in twos and threes, sellers squatting by their goods,
     // children running about, a tea stall with a smoking chula, a goat, and a few boats tied up along the bank
     const COLS = [['#6e2f34', '#d9cdb4', '#c0392b'], ['#3f6b45', '#7a4e33', null], ['#2e4a6e', '#e8e0cc', null], ['#8a5a2e', '#c56a6a', '#e8e0cc'], ['#5a4a6e', '#d9772f', null], ['#6b4a2e', '#ece6d6', '#3f6b45'], ['#28504a', '#b8a27a', null], ['#7a3b2a', '#5f8a8f', '#e8e0cc'], ['#3c3c50', '#e0d6c0', null], ['#9a6a3a', '#3f5f8a', '#c0392b']];
@@ -263,7 +264,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     // boats tied along the bank either side of the ghat, each with a small lantern
     const hullM = lam({ color: '#1f1a16' }); [[-1, -2.2], [1, -2.6], [-1, -4.4]].forEach(([sd, z], k) => { const b = new THREE.Group(); const h = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.45, 5.2), hullM); h.position.y = 0.05; b.add(h); const bow = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.2, 4), hullM); bow.rotation.x = -Math.PI / 2; bow.position.set(0, 0.1, -3.1); bow.scale.x = 1; b.add(bow); b.position.set(sd * (k === 2 ? 6.2 : 4.2), 0, z - 0.6); j.g.add(b); litLantern(b, 0.3, 0.7, 1.6, 1.2, true); life.push({ boat: b, ph: k * 2 }); });
     // everyone and everything stands on the drawn ground, which rises and falls a little behind the ghat
-    const lp = new THREE.Vector3(), lift = (o) => { const D = window.majhiDebug; if (!D || !D.groundY || o.position.z < -0.5) return 0; lp.set(o.position.x, 0, o.position.z); g.localToWorld(lp); return Math.max(D.groundY(lp.x, lp.z), D.fineH(lp.x, lp.z), window.deckY ? window.deckY(lp.x, lp.z) ?? -9 : -9) - lp.y; }; let settled = false;
+    const lp = new THREE.Vector3(), lift = (o) => { const D = window.majhiDebug; if (!D || !D.groundY || (o.position.z < -0.5 && Math.abs(o.position.x) < 1.15)) return 0; lp.set(o.position.x, 0, o.position.z); g.localToWorld(lp); return Math.max(D.groundY(lp.x, lp.z), D.fineH(lp.x, lp.z), window.deckY ? window.deckY(lp.x, lp.z) ?? -9 : -9) - lp.y; }; let settled = false;
     function lifeStep(dt, t, tide) {
       if (!settled && window.majhiDebug) { settled = true; const at = { position: new THREE.Vector3() }, sh = makeBazar(THREE, { gAt: (x, z) => { at.position.set(x, 0, z); return lift(at); } }).g; for (const [x, z] of STALLS) for (const o of [-0.8, 0.8]) { lp.set(x + o, 0, z - 0.1); g.localToWorld(lp); window._solids && window._solids(lp.x, lp.z, 0.95); } for (const c of g.children) if (c.position.y < 0.5 && !c.isSprite) c.position.y += lift(c); g.add(sh); }
       for (const W of walkers) { const f = W.f, R = f.userData.real; if (W.wait > 0) { W.wait -= dt; f.userData.armL.rotation.x = f.userData.armR.rotation.x = 0; R && R.play('idle', 0.5); continue; }
