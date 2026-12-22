@@ -4,10 +4,10 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=124';
-import { makeHurricane } from './lantern.js?v=124';
-import { makeMashal } from './fire.js?v=124';
-import { makeQuests, QUESTS } from './quests.js?v=124';
+import { createJourney } from './journey.js?v=125';
+import { makeHurricane } from './lantern.js?v=125';
+import { makeMashal } from './fire.js?v=125';
+import { makeQuests, QUESTS } from './quests.js?v=125';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -324,7 +324,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const pp = new V3(fw.z, 0, -fw.x), w = toward ? toward() : null, sg = w && pp.dot(w.sub(boat.position)) < 0 ? -1 : 1;
     return majhiHead().addScaledVector(fw, dist).addScaledVector(pp, side * sg).add(_q.set(0, 0.02, 0)); };
   // voice lengths in seconds (Dec 22 ElevenLabs set): a talking shot lasts at least as long as its voice line + 0.7 s
-  const VDUR = {"b2":3.92,"b2x":3.92,"b4":1.75,"call":4.99,"d1":1.8,"d2":2.98,"d3":3.42,"d4":2.01,"d5":4.13,"d6":3.06,"h1":2.42,"h2":2.04,"j1":1.75,"j2":1.28,"j3":2.61,"j4":2.14,"j5":5.33,"j6":2.12,"j7":4.36,"j8":2.04,"p1":2.38,"p2":3.24,"p3":2.33,"q_c1":2.77,"q_c2":2.43,"q_d1":5.46,"q_d2":1.07,"q_d3":5.46,"q_d4":3.76,"q_d5":2.4,"q_d7":3.08,"q_d7b":3.58,"q_d8":4.47,"q_d9":3.32,"q_f1":3.63,"q_f2":4.83,"q_f3":2.95,"q_f4":1.12,"q_g1":4.91,"q_g2":1.41,"q_g3":3.27,"q_g8":2.38,"q_k1":5.54,"q_k2":2.17,"q_k3":3.29,"q_l1":4.78,"q_l2":2.72,"q_l3":2.51,"q_l4":3.74,"q_l5":1.93,"q_l6":4.31,"q_o1":4.73,"q_o2":2.46,"q_o3":3.74,"q_o4":2.17,"q_o5":2.8,"q_r1":4.99,"q_r2":2.01,"q_r3":5.41,"q_r4":2.98,"q_r5":3.94,"q_r6":2.27,"q_r7":2.95,"q_w1":3.79,"q_w2":2.48,"q_w3":2.77,"q_w4":3.21,"q_w5":1.59,"q_w6":2.59,"q_w7":2.27};
+  const VDUR = {"b1":3.03,"b2":3.92,"b2x":3.92,"b3":4.62,"b3x":5.2,"b4":1.75,"call":4.99,"d1":1.8,"d2":2.98,"d3":3.42,"d4":2.01,"d5":4.13,"d6":3.06,"h1":2.42,"h2":2.04,"j1":1.75,"j2":1.28,"j3":2.61,"j4":2.14,"j5":5.33,"j6":2.12,"j7":4.36,"j8":2.04,"p1":2.38,"p2":3.24,"p3":2.33,"q_c1":2.77,"q_c2":2.43,"q_d0":3.87,"q_d1":5.46,"q_d2":1.07,"q_d3":5.46,"q_d4":3.76,"q_d5":2.4,"q_d7":3.08,"q_d7b":3.58,"q_d8":4.47,"q_d9":3.32,"q_f1":3.63,"q_f2":4.83,"q_f3":2.95,"q_f4":1.12,"q_f5":4.34,"q_g1":4.91,"q_g2":1.41,"q_g3":3.27,"q_g8":2.38,"q_k1":5.54,"q_k2":2.17,"q_k3":3.29,"q_l1":4.78,"q_l2":2.72,"q_l3":2.51,"q_l4":3.74,"q_l5":1.93,"q_l6":4.31,"q_o1":4.73,"q_o2":2.46,"q_o3":3.74,"q_o4":2.17,"q_o5":2.8,"q_r1":4.99,"q_r2":2.01,"q_r3":5.41,"q_r4":2.98,"q_r5":3.94,"q_r6":2.27,"q_r7":2.95,"q_w1":3.79,"q_w2":2.48,"q_w3":2.77,"q_w4":3.21,"q_w5":1.59,"q_w6":2.59,"q_w7":2.27};
   const fitDur = (line, dur) => line && VDUR[line[0]] ? Math.max(dur, VDUR[line[0]] + 0.7) : dur;
   const faceShot = (f, line, dur, act) => ({ dur: fitDur(line, dur), line, cam: [faceCam(f, 1.35), faceCam(f, 1.0, 0.22)], at: [headOf(f)], start: () => { talkStart(f); glowWant = 0.3; setSpeaker(f); }, act: (u, dt, t) => { talk(f, u, t, true); act && act(u, dt, t); }, end: () => { rest(f); glowWant = 1; setSpeaker(null); } });
   const majhiShot = (line, dur, toward) => ({ dur: fitDur(line, dur), line, cam: [majhiCam(1.0, 1.05, toward), majhiCam(0.8, 0.85, toward)], at: [majhiHead], start: () => setSpeaker(line ? 'majhi' : null), end: () => setSpeaker(null) });
