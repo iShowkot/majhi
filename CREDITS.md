@@ -35,6 +35,7 @@ Downloaded from Meshy's free community library (CC0), then remeshed, rigged and 
 - indian man (woodcutter) and indian solider (forest guard, recoloured), by numaan.k99
 - Traditional Woman in Crimson Attire (dancer), by DriftingOtter
 - Crimson Silk and Gold (bride), by kasivelv
+- Deer (spotted deer), by williamsukhadeve
 - Floral saree woman, by pkpraveer6397
 - Open Arms Saree Pose (woman with ghomta), by Itopian
 - Goat, by D-Ash
