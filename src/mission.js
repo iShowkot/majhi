@@ -4,10 +4,10 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=127';
-import { makeHurricane } from './lantern.js?v=127';
-import { makeMashal } from './fire.js?v=127';
-import { makeQuests, QUESTS } from './quests.js?v=127';
+import { createJourney } from './journey.js?v=128';
+import { makeHurricane } from './lantern.js?v=128';
+import { makeMashal } from './fire.js?v=128';
+import { makeQuests, QUESTS } from './quests.js?v=128';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -475,6 +475,10 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       if (S.jump && fieldFor === BAZAR) { S.jump = 0; save(); placeDownstream(B, 70); }
       if (!journey && fieldFor === BAZAR) journey = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice: id => voice(id), caught: p => startDakaitScene(p, lastB) }); if (journey && window.warmAll) window.warmAll(2);
       if (journey) journey.update(dt, B, spd, d, env);
+      // Dec 22 (Shawon: missions should be more hands-on): the rain fills the boat; hold E (touch: Bail) to scoop it out. You can't row while you bail; a full boat is slow and floats a pot away.
+      if (rainK > 0.15 && !moor && !scn) S.bilge = Math.min(1, (S.bilge || 0) + dt * rainK * 0.012);
+      if ((S.bilge || 0) >= 1 && S.pots > 0) { S.pots--; S.cracked++; S.bilge = 0.55; save(); showPots(); ui.subtitle('পানিতে একটা হাঁড়ি ভাইসা গেল!', 'The water took a pot!'); lineT = 2.5; ui.flash(); }
+      bilgeUI(scn || moor ? 0 : S.bilge || 0);
       const dist = (d == null ? Math.round(crow) + ' m' : (d > 950 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m')) + ' by water';
       if (!scn) ui.objective(objective(), moor ? 'Tying up at Modhu Bazar' : journey && journey.hint ? journey.hint + ' · ' + dist : dist, S.pots);
       dawn = Math.max(0, Math.min(1, (190 - (d ?? 999)) / 150));
@@ -486,8 +490,14 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     if (S.stage === 'arrive') { dawn = 1; rainK = 0; }
     if (S.stage === 'pickup' || S.stage === 'cutscene') rainK = 1;
   }
+  let bilgeEl = null, scoopT = 0, bilgeSv = 0;
+  function bilgeUI(v) { if (!bilgeEl) { const o = document.getElementById('obj'); if (!o) return; bilgeEl = document.createElement('div'); bilgeEl.className = 'bilge'; bilgeEl.innerHTML = '<span>Water in the boat</span><i><b></b></i><em><kbd>E</kbd> hold to bail</em>'; o.appendChild(bilgeEl); }
+    bilgeEl.hidden = v < 0.04; bilgeEl.classList.toggle('hi', v > 0.7); bilgeEl.querySelector('b').style.width = (v * 100).toFixed(0) + '%'; }
+  function bail(dt) { if (S.stage !== 'carry' || !(S.bilge > 0) || scn || moor) return false; S.bilge = Math.max(0, S.bilge - dt * 0.11);
+    if ((scoopT -= dt) <= 0) { scoopT = 0.7; sfx.splash && sfx.splash(0.22); } if ((bilgeSv -= dt) <= 0) { bilgeSv = 2; save(); } return true; }
   function skip() { if (scn) endScene(); } // Dec 20: Skip ends the whole scene at once (it used to jump to the pot-loading shot and still play ~13 s)
   function bump(vn) { // a hard bank hit can crack a pot
+    if (S.stage === 'carry' && vn > 0.8) S.bilge = Math.min(0.98, (S.bilge || 0) + 0.06); // a hard knock ships water
     if (S.stage !== 'carry' || crackCool > 0 || vn < 0.8 || S.pots <= 0) return;
     if (Math.random() < Math.min(1, (vn - 0.6) * 0.9)) { S.pots--; S.cracked++; crackCool = 1.5; save(); showPots(); ui.subtitle(...LINES.crack); lineT = 2.5; ui.flash(); }
   }
@@ -514,5 +524,5 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const hx = toPickup ? PICKUP[0] - x : nx - x, hz = toPickup ? PICKUP[1] - z : nz - z;
     return { mx: x, mz: z, psi: Math.atan2(-hx, -hz), state: st };
   }
-  return { start, explore, update, bump, reset, skip, lamp, testJump, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && q.id === 'wood' && q.step === 2); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get look() { return S.stage === 'carry' && journey ? journey.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get kin() { return !!moor || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get mist() { return S.stage === 'quest' && S.q && S.q.id === 'ghost' ? 1 : 0; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
+  return { start, explore, update, bump, reset, skip, lamp, testJump, bail, get bilge() { return S.stage === 'carry' ? S.bilge || 0 : 0; }, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && q.id === 'wood' && q.step === 2); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get look() { return S.stage === 'carry' && journey ? journey.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get kin() { return !!moor || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get mist() { return S.stage === 'quest' && S.q && S.q.id === 'ghost' ? 1 : 0; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
 }

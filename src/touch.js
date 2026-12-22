@@ -8,6 +8,7 @@ const ICON = {
   foot: '<svg viewBox="0 0 30 30"><path d="M4 22 H26"/><path d="M9 17 L15 9 L21 17"/><path d="M15 9 V20"/></svg>',
   boat: '<svg viewBox="0 0 30 30"><path d="M3 14 Q15 25 27 14"/><path d="M6 14 H24"/><path d="M15 14 V6"/></svg>',
   buy: '<svg viewBox="0 0 30 30"><text x="15" y="22" text-anchor="middle" font-size="20" font-weight="700" stroke="none" fill="currentColor">৳</text></svg>',
+  bail: '<svg viewBox="0 0 30 30"><path d="M4 12 H22 Q22 22 13 22 Q4 22 4 12Z"/><path d="M22 14 H27"/><path d="M9 7 Q10 4 12 6 M15 8 Q16 5 18 7"/></svg>',
   shout: '<svg viewBox="0 0 30 30"><path d="M5 12 V18 H9 L17 23 V7 L9 12Z"/><path d="M21 11 Q24 15 21 19"/><path d="M24 8 Q29 15 24 22"/></svg>',
   pause: '<svg viewBox="0 0 30 30"><path d="M11 8 V22 M19 8 V22"/></svg>',
   eng: '<svg viewBox="0 0 30 30"><path d="M8 10 H22 V26 H8Z"/><path d="M11 10 V6 H17 V10"/><path d="M11.5 14 L18.5 22 M18.5 14 L11.5 22" opacity=".45"/></svg>',
@@ -30,6 +31,7 @@ export function createTouch({ keys, actions }) {
   root.innerHTML = '<div id="tZone"><div id="tStick"><i></i></div></div>' +
     '<button id="tPause" aria-label="Pause">' + ICON.pause + '</button>' +
     '<div id="tBtns">' +
+    '<button data-a="bail" hidden>' + ICON.bail + '<span>Bail</span></button>' +
     '<button data-a="shout" hidden>' + ICON.shout + '<span>Shout</span></button>' +
     '<button data-a="buy" hidden>' + ICON.buy + '<span>Buy oil</span></button>' +
     '<button data-a="foot" hidden>' + ICON.foot + '<span>Ashore</span></button>' +
@@ -55,6 +57,7 @@ export function createTouch({ keys, actions }) {
 
   // ---- buttons
   const B = {}; root.querySelectorAll('#tBtns button').forEach(b => { B[b.dataset.a] = b;
+    if (b.dataset.a === 'bail') { const up = () => { keys.bail = false; b.classList.remove('down'); }; b.addEventListener('pointerdown', e => { e.preventDefault(); keys.bail = true; b.classList.add('down'); }); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); return; }
     b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('down'); const f = actions[b.dataset.a]; f && f(); });
     const up = () => b.classList.remove('down'); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); });
   root.querySelector('#tPause').addEventListener('click', () => actions.pause && actions.pause());
@@ -65,7 +68,7 @@ export function createTouch({ keys, actions }) {
     // st: { foot, fKind: null | 'foot' | 'boat', shop, shout, lamp, lampAlert, cans, engOn, engAlert }
     update(st) { const k = JSON.stringify(st); if (k === last) return; last = k;
       B.foot.hidden = !st.fKind; if (st.fKind) { B.foot.firstChild.outerHTML = ICON[st.fKind]; B.foot.querySelector('span').textContent = st.fKind === 'boat' ? 'Get in' : 'Ashore'; }
-      B.buy.hidden = !st.shop; B.shout.hidden = !st.shout; B.engine.hidden = !!st.foot;
+      B.buy.hidden = !st.shop; B.shout.hidden = !st.shout; B.bail.hidden = !st.bail; if (!st.bail) keys.bail = false; B.engine.hidden = !!st.foot;
       B.lamp.classList.toggle('on', !!st.lamp); B.lamp.classList.toggle('alert', !!st.lampAlert);
       B.engine.classList.toggle('on', !!st.engOn); B.engine.classList.toggle('alert', !!st.engAlert); B.engine.classList.toggle('empty', !st.cans && !st.engOn);
       B.engine.querySelector('em').textContent = st.cans; },
