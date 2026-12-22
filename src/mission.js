@@ -4,11 +4,11 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=164';
-import { createJourney } from './journey.js?v=164';
-import { makeHurricane } from './lantern.js?v=164';
-import { makeMashal, mashalsLit } from './fire.js?v=164';
-import { makeQuests, QUESTS } from './quests.js?v=164';
+import { makeKantha } from './share.js?v=165';
+import { createJourney } from './journey.js?v=165';
+import { makeHurricane } from './lantern.js?v=165';
+import { makeMashal, mashalsLit } from './fire.js?v=165';
+import { makeQuests, QUESTS } from './quests.js?v=165';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -519,6 +519,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     if (moor) stepMoor(dt, B);
     if (scn) stepScene(dt);
     if (bazarProps && bazarProps.lifeStep) bazarProps.lifeStep(dt, env.t, env.tide);
+    Q.world(B, env);
     if (S.stage === 'quest') { Q.update(dt, B, spd, env, RES); rainK = S.q && S.q.id === 'block' ? 0.25 : S.q && S.q.id === 'fever' ? 1 : 0; dawn = 0; return; }
     if (S.stage === 'pickup') {
       const d = Math.hypot(mx - PICKUP[0], mz - PICKUP[1]);
@@ -555,7 +556,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function bail(dt) { if (S.stage !== 'carry' || !(S.bilge > 0) || scn || moor) return false; S.bilge = Math.max(0, S.bilge - dt * 0.045);
     if ((scoopT -= dt) <= 0) { scoopT = 0.7; sfx.splash && sfx.splash(0.22); } if ((bilgeSv -= dt) <= 0) { bilgeSv = 2; save(); } return true; }
   function skip() { if (scn) endScene(); } // Dec 20: Skip ends the whole scene at once (it used to jump to the pot-loading shot and still play ~13 s)
-  function bump(vn) { // a hard bank hit can crack a pot
+  function bump(vn) { if (S.stage === 'quest') Q.bump(vn); // a hard bank hit can crack a pot
     if (S.stage === 'carry' && vn > 0.8) S.bilge = Math.min(0.98, (S.bilge || 0) + 0.06); // a hard knock ships water
     if (S.stage !== 'carry' || crackCool > 0 || vn < 0.8 || S.pots <= 0) return;
     if (Math.random() < Math.min(1, (vn - 0.6) * 0.9)) { S.pots--; S.cracked++; crackCool = 1.5; save(); showPots(); ui.subtitle(...LINES.crack); lineT = 2.5; ui.flash(); }
@@ -583,5 +584,5 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const hx = toPickup ? PICKUP[0] - x : nx - x, hz = toPickup ? PICKUP[1] - z : nz - z;
     return { mx: x, mz: z, psi: Math.atan2(-hx, -hz), state: st };
   }
-  return { start, explore, update, bump, reset, skip, lamp, testJump, bail, get bilge() { return S.stage === 'carry' ? S.bilge || 0 : 0; }, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && q.id === 'wood' && q.step === 2); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get ebb() { return S.stage === 'quest' ? Q.ebb : 0; }, get look() { return S.stage === 'carry' && journey ? journey.look : S.stage === 'quest' && !scn && !moor ? Q.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get kin() { return !!moor || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get mist() { return S.stage === 'quest' && S.q && S.q.id === 'ghost' ? 1 : 0; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
+  return { start, explore, update, bump, reset, skip, lamp, testJump, bail, get bilge() { return S.stage === 'carry' ? S.bilge || 0 : 0; }, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && ((q.id === 'wood' && q.step === 2) || Q.canShout)); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get ebb() { return S.stage === 'quest' ? Q.ebb : 0; }, get look() { return S.stage === 'carry' && journey ? journey.look : S.stage === 'quest' && !scn && !moor ? Q.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get kin() { return !!moor || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get mist() { return S.stage === 'quest' && S.q && S.q.id === 'ghost' ? 1 : 0; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
 }
