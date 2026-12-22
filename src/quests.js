@@ -1,18 +1,18 @@
-import { makeFire } from './fire.js?v=141';
+import { makeFire } from './fire.js?v=142';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
 //   block:  Mission 4 · Monir's blockade (carry shutki past the pirates' boats on the big river)
 // Built inside createMission (mission.js), which passes its helpers in C. Map coordinates are in metres on the 1.9 km map.
 export const QUESTS = {
-  wood: { n: 2, title: 'মিশন ২ · বাওয়ালির খাল', time: 'fog' },
-  guard: { n: 3, title: 'মিশন ৩ · বন পাহারা', time: 'noon' },
+  wood: { n: 2, title: 'মিশন ২ · বাওয়ালির খাল', time: 'noon' },
+  guard: { n: 3, title: 'মিশন ৩ · বন পাহারা', time: 'fog' },
   block: { n: 4, title: 'মিশন ৪ · জলদস্যুর অবরোধ', time: 'dusk' },
   lost: { n: 5, title: 'মিশন ৫ · হারানো জেলে', time: 'dawn' },
   shrine: { n: 6, title: 'মিশন ৬ · বনবিবির মানত', time: 'dusk' },
   feast: { n: 7, title: 'মিশন ৭ · জলদস্যুর ভোজ', time: 'night' },
   ransom: { n: 8, title: 'মিশন ৮ · জলদস্যুর মুক্তিপণ', time: 'night' },
-  crab: { n: 9, title: 'মিশন ৯ · কাঁকড়ার জোয়ার', time: 'fog' },
+  crab: { n: 9, title: 'মিশন ৯ · কাঁকড়ার জোয়ার', time: 'noon' },
   ghost: { n: 10, title: 'মিশন ১০ · ভুতুড়ে নৌকা', time: 'night' },
   pugs: { n: 11, title: 'মিশন ১১ · বাঘের পায়ের ছাপ', time: 'noon' },
   fever: { n: 12, title: 'মিশন ১২ · জ্বরের রাত', time: 'night' }
@@ -478,7 +478,7 @@ export function makeQuests(C) {
         if (FE.look.f.userData.real && !FE.look.clip) clipOf(FE.look, 'walking', 0);
         fireLight.intensity = FE.g.visible ? 16 + Math.sin(env.t * 13) * 1.8 + Math.sin(env.t * 7.3) * 1.2 : 0; }
       if (FE.roast) FE.roast.rotation.x += dt * 0.45; // the chital turning on its spit
-      if (q.step >= 1 && q.step <= 2 && dCamp < 360) { sfx.scene && sfx.scene('feast'); if ((q.mvT = (q.mvT || 0) - dt) <= 0) { q.mvT = 0.3; const fp = onFoot(), d2 = fp ? Math.hypot(fp.x - FE.cx, fp.z - FE.cz) : dCamp; sfx.musicVol && sfx.musicVol(Math.max(0.12, Math.min(1, 1.25 - d2 / 280))); } }
+      if (q.step >= 1 && q.step <= 2 && dCamp < 360) { sfx.scene && sfx.scene('feast'); if ((q.mvT = (q.mvT || 0) - dt) <= 0) { q.mvT = 0.3; const fp = onFoot(), d2 = fp ? Math.hypot(fp.x - FE.cx, fp.z - FE.cz) : dCamp; sfx.musicVol && sfx.musicVol(fp ? Math.max(0.3, Math.min(1, 1.05 - d2 / 62)) : Math.max(0.05, 0.2 - d2 / 2000)); /* a faint party over the water; it only opens up once you are ashore and walking in */ } }
       if (q.step === 0) { bride.visible = true; moorAt(sBaw, 'Go to the bawali ghat: the bride\u2019s family is waiting', P.bawali, () => scene2(stB, [[LN.d0, 1], [LN.d1, 0], [LN.d2], [LN.d3, 0]], () => { sBaw.fs[1].visible = false; bride.visible = false; go(1); })); }
       else if (q.step === 1) { if (!FE.boats) { FE.boats = 1; feastBoats(); }
         const lampOn = !res.lampOff(); obj('Row to the pirates\u2019 landing deep in the north forest', P.dland, lampOn ? 'put the lantern out (L) before you get close' : 'lantern out · row quietly');

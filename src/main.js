@@ -9,8 +9,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=141';
-import { createTouch, touchText } from './touch.js?v=141';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=142';
+import { createTouch, touchText } from './touch.js?v=142';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -18,29 +18,29 @@ const tt = s => TOUCH ? touchText(s) : s;
 const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return localStorage.getItem('majhi-hi') === '1'; } catch (e) { return false; } })()); window.majhiHI = HI;
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=141';
+import { loadMap } from './worldmap.js?v=142';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=141';
-import { buildNouka } from './nouka.js?v=141';
-import { createScore } from './score.js?v=141';
-import { createMission } from './mission.js?v=141';
-import { createBirds } from './birds.js?v=141';
-import { makeMeadows, makeUnder } from './meadow.js?v=141';
-import { makeHurricane } from './lantern.js?v=141';
-import { createPlaytest } from './playtest.js?v=141';
-import { makeFloats } from './flora.js?v=141';
-import { makeHifi, loadHifiModels } from './hifi.js?v=141';
-import { makeBank } from './bank.js?v=141';
-import { makeBigMap } from './bigmap.js?v=141';
+import { createHud } from './hud.js?v=142';
+import { buildNouka } from './nouka.js?v=142';
+import { createScore } from './score.js?v=142';
+import { createMission } from './mission.js?v=142';
+import { createBirds } from './birds.js?v=142';
+import { makeMeadows, makeUnder } from './meadow.js?v=142';
+import { makeHurricane } from './lantern.js?v=142';
+import { createPlaytest } from './playtest.js?v=142';
+import { makeFloats } from './flora.js?v=142';
+import { makeHifi, loadHifiModels } from './hifi.js?v=142';
+import { makeBank } from './bank.js?v=142';
+import { makeBigMap } from './bigmap.js?v=142';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
   noon:{top:'#5b8fc9',hor:'#dfe8ea',sun:[0.35,0.86,-0.37],sunC:'#fff2d8',sunI:2.8,hemiS:'#d3e3ee',hemiG:'#5e5040',hemiI:1.05,fog:'#c9d6da',fn:40,ff:380,mist:0.05,rays:0.3,flies:0,exp:1.0,chop:1.0,mirror:0.55,rain:0},
   dusk:{top:'#29366c',hor:'#ff8646',sun:[-0.22,0.075,-0.97],sunC:'#ff8a42',sunI:2.2,hemiS:'#9888bf',hemiG:'#5a4030',hemiI:1.0,fog:'#d27f5e',fn:18,ff:270,mist:0.2,rays:1.3,flies:1,exp:1.1,chop:0.55,mirror:0.8,rain:0},
-  // Dec 22 (Shawon: "at night it is too difficult to see"): brighter moonlight, sky and haze, and a longer view
-  night:{top:'#101a2c',hor:'#41587c',moon:1,sun:[0.35,0.24,-0.9],sunC:'#a8bde8',sunI:1.35,hemiS:'#7c94c4',hemiG:'#39373a',hemiI:1.5,fog:'#31435f',fn:14,ff:210,mist:0.16,rays:0,flies:0,exp:1.28,chop:1.4,mirror:0.6,rain:1},
+  // Dec 22 (Shawon: "at night it is too difficult to see", then "now the night doesnt feel like night, its almost dawn"): a dark sky and haze, with strong moonlight on the banks, boat and water
+  night:{top:'#060a14',hor:'#1c2a45',moon:1,sun:[0.35,0.24,-0.9],sunC:'#a8bde8',sunI:1.9,hemiS:'#7086bc',hemiG:'#38353a',hemiI:1.65,fog:'#1a2740',fn:12,ff:200,mist:0.16,rays:0,flies:0,exp:1.2,chop:1.4,mirror:0.7,rain:1},
   dawn:{top:'#34446a',hor:'#f2a88a',sun:[0.62,0.07,-0.78],sunC:'#ffb38a',sunI:1.3,hemiS:'#a3a6c6',hemiG:'#6a5848',hemiI:1.45,fog:'#b79a9c',fn:12,ff:220,mist:0.38,rays:0.9,flies:0,exp:1.0,chop:0.45,mirror:0.85,rain:0},
   rain:{top:'#454f59',hor:'#8a949b',sun:[0.2,0.6,-0.5],sunC:'#b9c4cc',sunI:0.5,hemiS:'#aab7c1',hemiG:'#4c4a44',hemiI:1.35,fog:'#7f898f',fn:6,ff:160,mist:0.3,rays:0,flies:0,exp:1.0,chop:1.5,mirror:0.5,rain:1}
 };
@@ -116,16 +116,17 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 48, 24), new THREE.Sha
   fragmentShader:GLSL_NOISE + `uniform vec3 top,hor,fogC,sunDir,sunC;uniform float time,moon;varying vec3 vDir;
   void main(){vec3 d=normalize(vDir);float y=d.y;float s=max(dot(d,normalize(sunDir)),0.);
   vec3 c=mix(hor,top,pow(smoothstep(0.,.6,y),.7));
-  c=mix(c,hor*1.15+sunC*.25,pow(s,4.)*smoothstep(.4,0.,y)*.8);
+  c=mix(c,hor*1.15+sunC*(moon>.5?.05:.25),pow(s,4.)*smoothstep(.4,0.,y)*.8);
   c=mix(c,fogC,smoothstep(.04,-.08,y));
   vec2 cp=d.xz/(y+.18)*1.2+vec2(time*.003,0.);float cl=fbm(cp)*.7+fbm(cp*2.7+7.)*.3;
   float cm=smoothstep(.42,.72,cl)*smoothstep(.015,.22,y);
-  vec3 cc=mix(top*1.4+hor*.2,hor*1.3+sunC*.7,pow(s,2.)*.8+.2);cc=mix(cc,sunC*2.2,pow(s,10.)*.7);
+  vec3 cc=mix(top*1.4+hor*.2,hor*1.3+sunC*.7,pow(s,2.)*.8+.2);cc=mix(cc,sunC*2.2,pow(s,10.)*.7);if(moon>.5)cc=mix(top*1.7+hor*.18,sunC*.34,pow(s,16.)*.8);
   c=mix(c,cc,cm*.85);
   if(moon>.5){ // Dec 20: a full moon low over the forest, with a halo; clouds drift across it
     vec3 md=normalize(sunDir),mu=normalize(cross(md,vec3(0.,1.,0.))),mv=cross(mu,md);vec2 mq=vec2(dot(d,mu),dot(d,mv))*70.;float disc=smoothstep(1.02,.98,length(mq));
     float mare=fbm(mq*1.3+3.)*.55+fbm(mq*3.1)*.25;vec3 mc=vec3(1.,.97,.9)*(1.25-mare*.6);
-    c=mix(c,mc*2.2,disc*(1.-cm*.75));c+=vec3(.55,.62,.75)*(pow(s,700.)*.9+pow(s,90.)*.35+pow(s,12.)*.12)*(1.-cm*.4);
+    {vec2 sp=vec2(atan(d.z,d.x)*95.,asin(clamp(d.y,-1.,1.))*95.);vec2 si=floor(sp),sf=fract(sp)-.5;float sh=hash(si+11.);vec2 so=(vec2(hash(si+3.),hash(si+27.))-.5)*.6;float st=step(.93,sh)*smoothstep(.13,.02,length(sf-so))*(.55+.45*sin(time*(1.+sh*2.)+sh*60.));c+=vec3(.75,.84,1.)*st*(sh-.9)*9.*(1.-cm)*smoothstep(.06,.3,y);} // stars in the gaps between the clouds
+    c=mix(c,mc*2.2,disc*(1.-cm*.75));c+=vec3(.55,.62,.75)*(pow(s,700.)*.9+pow(s,90.)*.26+pow(s,14.)*.05)*(1.-cm*.4);
   } else
   c+=sunC*(pow(s,2200.)*30.+pow(s,60.)*.6+pow(s,6.)*.25)*(1.-cm*.6);
   gl_FragColor=vec4(c,1.);}`
@@ -734,7 +735,7 @@ scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = fal
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=141' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=142' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -907,7 +908,7 @@ const boat = new THREE.Group();
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
   const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=141').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  const castLoad = n => fetch('cast/' + n + '.txt?v=142').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -1134,6 +1135,7 @@ function applyTime(name, tObj) {
   flies.visible = !!t.flies; rays.uniforms.sunC.value.set(t.sunC); timeExp = t.exp; renderer.toneMappingExposure = timeExp * brightK;
   if (!tObj) Sound.setTime(name);
 }
+
 function applyState() {
   applyTime(state.time);
   document.querySelectorAll('#times button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === state.time));
@@ -1233,12 +1235,27 @@ let paused = false; const menu = document.getElementById('menu');
 const menuLabels = () => { const sOn = /on/i.test(document.getElementById('snd').textContent), mOn = /on/i.test(document.getElementById('mus').textContent);
   for (const [b, r, n, on, k] of [['mSnd', 'vSnd', 'vSndN', sOn, 's'], ['mMus', 'vMus', 'vMusN', mOn, 'm']]) { const B = document.getElementById(b), R = document.getElementById(r), N = document.getElementById(n); if (!B || !R) continue;
     B.textContent = on ? 'On' : 'Off'; B.classList.toggle('off', !on); B.setAttribute('aria-pressed', on); const v = Math.round((Sound.uvol[k] ?? 1) * 100); R.value = v; R.parentNode.style.setProperty('--p', v + '%'); R.disabled = !on; if (N) N.textContent = v; } };
-document.querySelectorAll('#menu [data-tab]').forEach(t => t.addEventListener('click', () => { document.querySelectorAll('#menu [data-tab]').forEach(x => { x.classList.toggle('sel', x === t); x.setAttribute('aria-selected', x === t); }); document.querySelectorAll('#menu .pane').forEach(p => p.hidden = p.dataset.p !== t.dataset.tab); }));
+document.querySelectorAll('#menu [data-tab]').forEach(t => t.addEventListener('click', () => { document.querySelectorAll('#menu [data-tab]').forEach(x => { x.classList.toggle('sel', x === t); x.setAttribute('aria-selected', x === t); }); document.querySelectorAll('#menu .pane').forEach(p => p.hidden = p.dataset.p !== t.dataset.tab); if (t.dataset.tab === 'mis') menuMarks(); }));
 for (const [r, k] of [['vSnd', 's'], ['vMus', 'm']]) { const R = document.getElementById(r); if (R) R.addEventListener('input', () => { const v = R.value / 100; Sound.setVol(k, v); R.parentNode.style.setProperty('--p', R.value + '%'); const N = document.getElementById(r + 'N'); if (N) N.textContent = R.value; }); }
 { const R = document.getElementById('vBri'), N = document.getElementById('vBriN'), B = document.getElementById('mBri'); if (R) { const show = () => { const v = window.majhiBright(); R.value = v; N.textContent = v; R.parentNode.style.setProperty('--p', (v - 60) / 1.2 + '%'); }; show(); R.addEventListener('input', () => { window.majhiBright(+R.value); show(); }); B.addEventListener('click', () => { window.majhiBright(100); show(); }); } }
 const doneSet = () => { try { return new Set(JSON.parse(localStorage.getItem('majhi-done') || '[]')); } catch (e) { return new Set(); } };
+const triedSet = () => { try { return new Set(JSON.parse(localStorage.getItem('majhi-tried') || '[]')); } catch (e) { return new Set(); } };
+// the mission path (Dec 22): twelve small paintings down a winding brush line; the line is painted up to the last mission done in a row
+function misPath(cur) { const box = document.querySelector('#menu .ms'), W = box && box.clientWidth; if (!W) return; const B = [...box.querySelectorAll('[data-q]')], small = innerHeight <= 560 || innerWidth <= 900;
+  const iw = Math.min(small ? 124 : 188, W * 0.23), ih = iw * 0.625, step = Math.max(ih * 0.8, small ? 69 : 88), sway = Math.min(W * 0.035, 34), r = small ? 15 : 19, P = [];
+  let next = B.findIndex(b => !b.classList.contains('done')); if (next < 0) next = B.length - 1; const now = cur ? B.findIndex(b => b.dataset.q === cur) : next, H = step * (B.length - 1) + ih + 84;
+  B.forEach((b, i) => { const L = i % 2 === 0, x = W / 2 + (L ? 1 : -1) * sway, y = 38 + ih / 2 + i * step, tw = Math.min(W / 2 - sway - iw - r - 26, 250), gap = r + 10, w = iw + 10 + tw; P.push([x, y]); b.classList.toggle('r', L); b.classList.toggle('next', !cur && i === next && !b.classList.contains('done'));
+    b.style.cssText = `width:${w + gap}px;height:${ih * 0.8}px;top:${y - ih * 0.4}px;left:${L ? x - gap - w : x}px`; const g = b.querySelector('img'), t = b.querySelector('.x'), n = b.querySelector('b');
+    g.style.cssText = `width:${iw}px;top:${-ih * 0.1}px;` + (L ? `right:${gap}px` : `left:${gap}px`); t.style.cssText = `width:${tw}px;` + (L ? `right:${gap + iw + 10}px` : `left:${gap + iw + 10}px`); n.style.left = (L ? w + gap : 0) + 'px'; n.style.top = '50%'; });
+  const seg = P.slice(1).map((p, i) => { const q = P[i], m = (p[1] - q[1]) / 2; return `C${q[0]} ${q[1] + m} ${p[0]} ${p[1] - m} ${p[0]} ${p[1]}`; }), D = k => `M${P[0][0]} ${P[0][1]}` + seg.slice(0, k).join(''), br = (k, c, o) => { const d = D(k), w = small ? 8 : 11; return `<g fill="none" stroke="${c}" stroke-linecap="round" opacity="${o}"><path d="${d}" stroke-width="${w}"/><path d="${d}" stroke-width="2" transform="translate(3 ${w * 0.7})" opacity=".7"/><path d="${d}" stroke-width="1.6" transform="translate(-4 ${-w * 0.7})" opacity=".6"/></g>`; };
+  const node = (b, i) => { const [x, y] = P[i], k = b.classList, hot = i === now, dn = k.contains('done'), tr = k.contains('tried'), R = hot ? r + 5 : r; return (hot ? `<circle cx="${x}" cy="${y}" r="${R + 9}" fill="#ffb45a" opacity=".28"/>` : '') + `<circle cx="${x}" cy="${y}" r="${R}" fill="${hot ? '#e2643a' : dn ? '#3f8a55' : tr ? '#6b5140' : '#26312f'}" stroke="#f3ece0" stroke-width="2.5" stroke-opacity="${hot || dn || tr ? 1 : 0.5}" ${tr && !hot ? 'stroke-dasharray="7 5"' : ''}/>` + (dn ? `<path d="M${x + R * 0.45} ${y - R * 0.95}l5 6 11-14" fill="none" stroke="#bdf0c8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` : ''); };
+  let v = box.querySelector(':scope>svg'); if (!v) { v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('aria-hidden', 'true'); box.prepend(v); } v.setAttribute('width', W); v.setAttribute('height', H);
+  v.innerHTML = `<defs><filter id="misR" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#misR)">${br(12, '#7f8a84', 0.55)}${next > 0 ? br(next, '#efcf9e', 0.95) : ''}${B.map(node).join('')}</g>`;
+  B.forEach((b, i) => b.classList.toggle('hot', i === now)); if (misPath.at !== now + '/' + W) { misPath.at = now + '/' + W; box.scrollTop = Math.max(0, P[now][1] - box.clientHeight * 0.45); } }
+addEventListener('resize', () => { if (paused) menuMarks(); });
 const menuMarks = () => { const D = doneSet(), cur = mission && mission.quest ? mission.quest : (mission && mission.stage && mission.stage !== 'done' && mission.stage !== 'explore' ? 'honey' : null); let n = 0;
-  document.querySelectorAll('#menu .ms [data-q]').forEach(b => { const d = D.has(b.dataset.q); if (d) n++; b.classList.toggle('done', d); b.classList.toggle('cur', b.dataset.q === cur); });
+  document.querySelectorAll('#menu .ms [data-q]').forEach(b => { const d = D.has(b.dataset.q); if (d) n++; b.classList.toggle('done', d); b.classList.toggle('cur', b.dataset.q === cur); b.classList.toggle('tried', !d && b.dataset.q !== cur && triedSet().has(b.dataset.q)); });
+  misPath(cur);
   const el = document.getElementById('mDone'); if (el) el.textContent = n + ' of ' + MISSIONS.length + ' done'; };
 function setPaused(on) { if (on && (posterMode || document.body.classList.contains('cine'))) return; paused = on; menu.hidden = !on; if (on) { menuLabels(); menuMarks(); document.getElementById('mResume').focus(); } }
 document.getElementById('mResume').addEventListener('click', () => setPaused(false));
@@ -1281,7 +1298,7 @@ document.getElementById('again').addEventListener('click', () => { try { session
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
 // Dec 21: mission select (pause menu) and "Next mission" on the result card. Missions 2-4 start at their own ghat (the world reloads centred there).
 const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever'];
-function startQuest(id) { if (!mission) return; try { sessionStorage.removeItem('majhi-mission'); } catch (e) {}
+function startQuest(id) { if (!mission) return; try { localStorage.setItem('majhi-tried', JSON.stringify([...triedSet().add(id)])); } catch (e) {} try { sessionStorage.removeItem('majhi-mission'); } catch (e) {}
   if (id === 'honey') { try { sessionStorage.setItem('majhi-autoplay', '1'); } catch (e) {} location.reload(); return; }
   const j = mission.questJump(id); if (!j) return;
   try { sessionStorage.setItem('majhi-mission', JSON.stringify(j.state)); sessionStorage.setItem('majhi-tile', JSON.stringify({ ox: 0, oz: 0, x: j.mx - OX, z: j.mz - OZ, psi: j.psi, vx: 0, vz: 0, t: 0, snd: !!(Sound.ctx && Sound.on), auto: false, time: j.time })); } catch (e) {}
@@ -1751,3 +1768,4 @@ function start() {
 }
 start();
 }
+

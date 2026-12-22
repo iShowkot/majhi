@@ -27,6 +27,7 @@ export function createScore(ctx, dest, base = 'music/', ver = '4') {
     try { ctx.createMediaElementSource(a).connect(g); } catch (e) {} g.connect(out);
     t = tracks[n] = { n, a, g }; a.addEventListener('ended', () => { if (cur === t) { cur = null; const r = (SC[listName()] || SC.calm).rest || [30, 60]; restUntil = now() + r[0] + Math.random() * (r[1] - r[0]); } });
     return t; }
+  let feastK = 0.12; // how near the party is (Mission 7), so it never starts loud out on the water
   function fadeOut(t, sec = 2.5) { if (!t) return; t.g.gain.cancelScheduledValues(now()); t.g.gain.setTargetAtTime(0, now(), sec / 3); setTimeout(() => { if (cur !== t) t.a.pause(); }, sec * 1000 + 400); }
   function play(n, vol, loop, fade = 3) { const t = T(n); if (cur === t) { t.g.gain.setTargetAtTime(vol, now(), fade / 3); t.a.loop = loop; return; }
     fadeOut(cur, fade * 0.8); cur = t; t.a.loop = loop; try { t.a.currentTime = 0; } catch (e) {} if (on) t.a.play().catch(() => {});
@@ -36,7 +37,7 @@ export function createScore(ctx, dest, base = 'music/', ver = '4') {
   function apply() { const name = listName(), s = SC[name]; if (!s) return;
     if (s.soft) { if (cur && SC.calm.list.concat(SC.night.list, SC.explore.list).includes(cur.n) && !cur.a.paused) return; play(next(name), s.vol, false, 2.5); return; } // a moment of wonder: a flute, unless calm music is already playing
     if (s.rest) { if (cur && CALMISH.has(scene) && !cur.a.loop && !cur.a.paused) { cur.g.gain.setTargetAtTime(s.vol, now(), 1.5); return; } fadeOut(cur, 3); cur = null; restUntil = now() + 6; return; } // back to calm: let the river breathe first
-    play(next(name), s.vol, !!s.loop, name === 'danger' ? 1 : 3); }
+    play(next(name), name === 'feast' ? s.vol * feastK : s.vol, !!s.loop, name === 'danger' ? 1 : 3); }
   const timer = setInterval(() => { if (!on || cur || !SC[listName()] || !SC[listName()].rest || now() < restUntil) return; const name = listName(); play(next(name), SC[name].vol, false, 4); }, 1000);
   const M = {
     get on() { return on; },
@@ -45,7 +46,7 @@ export function createScore(ctx, dest, base = 'music/', ver = '4') {
     explore(v) { explore = !!v; },
     scene(n) { if (!SC[n] && n !== 'calm') return; if (n === scene) return; scene = n; apply(); },
     user(v) { userG.gain.setTargetAtTime(Math.max(0, Math.min(1, v)), now(), 0.08); },
-    vol(v) { if (cur && scene === 'feast') cur.g.gain.setTargetAtTime(SC.feast.vol * v, now(), 0.4); },
+    vol(v) { feastK = v; if (cur && scene === 'feast') cur.g.gain.setTargetAtTime(SC.feast.vol * v, now(), 0.4); },
     duck(k) { duckG.gain.setTargetAtTime(k ? 0.45 : 1, now(), k ? 0.15 : 0.8); }, // under a spoken line
     get sceneName() { return scene; },
     kick() { if (on && cur && cur.a.paused) cur.a.play().catch(() => {}); },
