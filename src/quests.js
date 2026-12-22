@@ -1,7 +1,8 @@
-import { makeKantha } from './share.js?v=163';
-import { makeFire } from './fire.js?v=163';
-import { makeWoodWork } from './wood.js?v=163';
-import { makePatrol } from './patrol.js?v=163';
+import { makeThaan } from './shrine.js?v=164';
+import { makeKantha } from './share.js?v=164';
+import { makeFire } from './fire.js?v=164';
+import { makeWoodWork } from './wood.js?v=164';
+import { makePatrol } from './patrol.js?v=164';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -214,15 +215,9 @@ export function makeQuests(C) {
   // Mission 6: Bonbibi's shrine (thaan) at the end of a quiet khal: a thatched hut, clay figures, lamps and marigolds
   const sThaanFig = {};
   P.thaan = snap(767, -157); // narrowAt(field(bawali), 520..800), fixed for the forest clearing
-  const sThaan = site(P.thaan, 3, [], (j, g) => { const hut = new THREE.Group(); hut.position.set(0, 0, 3.4); g.add(hut);
-    for (const [sx, sz] of [[-1, -0.8], [1, -0.8], [-1, 0.8], [1, 0.8]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.8, 6), lam({ color: '#8a7a52' })); p.position.set(sx, 0.9, sz); hut.add(p); }
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.7, 1.0, 4), lam({ color: '#9c8648' })); roof.rotation.y = Math.PI / 4; roof.position.y = 2.25; hut.add(roof);
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.35, 1.2), lam({ color: '#b9a27a' })); plinth.position.y = 0.17; hut.add(plinth);
-    const idol = new THREE.Group(); idol.position.set(0, 0.35, 0.1); hut.add(idol); const clayW = lam({ color: '#d8b48a' }), red = lam({ color: '#b3261e' });
-    const body = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.7, 10), red); body.position.y = 0.35; idol.add(body); const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), clayW); head.position.y = 0.78; idol.add(head);
-    const crown = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.16, 6), lam({ color: '#d9a42c' })); crown.position.y = 0.92; idol.add(crown);
-    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI - Math.PI; const m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), lam({ color: k % 2 ? '#f2a516' : '#e8681e' })); m.position.set(Math.cos(a) * 0.55, 0.38, -0.35 + Math.sin(a) * 0.1); hut.add(m); }
-    for (const sx of [-0.45, 0.45]) flame(hut, sx, 0.36, -0.45, 1.4);
+  const sThaan = site(P.thaan, 3, [], (j, g) => { const TH = makeThaan(THREE, { flame }), hut = TH.g; hut.position.set(0, 0.5, 8.0); g.add(hut); // on the flat ground behind the bank, with a plank way up from the jetty
+    { const w = lam({ color: '#7d6242' }), a = new THREE.Vector3(0, 0.0, 1.2), b = new THREE.Vector3(0, 0.36, 5.0), L = a.distanceTo(b), rp = new THREE.Group(); rp.position.copy(a); rp.rotation.x = -Math.atan2(b.y - a.y, b.z - a.z); g.add(rp); for (let k = 0; k < 3; k++) { const o = new THREE.Mesh(new THREE.BoxGeometry(0.325, 0.05, L), w); o.position.set((k - 1) * 0.33, 0.015 + (k % 2) * 0.01, L / 2); o.castShadow = o.receiveShadow = true; rp.add(o); } for (let k = 0; k < 9; k++) { const o = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.03, 0.05), w); o.position.set(0, 0.055, 0.2 + k * L / 9); rp.add(o); } for (const z of [1.7, 3.2]) for (const x of [-0.45, 0.45]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 2.6, 6), lam({ color: '#8a7a52' })); p.position.set(x, -1.3, z); g.add(p); }
+      (window._decks || (window._decks = [])).push({ g, w: 0.55, z0: 1.0, z1: 5.0, y: 1.1 }); } sThaanFig.TH = TH;
     sThaanFig.g = g; sThaanFig.hut = hut; });
   // the pilgrims: grandfather (a free community model, Dec 23) and two women (community sari models)
   const pilg = [['nana', ['#3f6b45', '#e8e0cc', null]], ['sareew', ['#b0263a', '#e9c46a', null]], ['mom', ['#2f6e5a', '#e8d9b5', null]]];
@@ -536,7 +531,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       if (q.step === 1 && !busy) { const dT = Math.hypot(mx - P.thaan[0], mz - P.thaan[1]); q.dy = q.dy || 0; if (dT < 90 && q.dy < 3) { const k = hold('lp', 'Lamp', 1.6); if (k >= 1) { q.lp = 0; floatLamp(q.dy++, B); sfx.coin && sfx.coin(0.35); save(); }
           ui.objective('Set three lamps on the water for Bonbibi', q.dy + ' of 3 \u00b7 ' + (k > 0.02 ? 'lighting ' + Math.round(k * 100) + '%' : press('Lamp', 'light one')) + ' \u00b7 the thaan is ' + Math.round(dT) + ' m on', null); } }
       for (const D of diyas) if (D.g.visible) { D.g.position.x += Math.sin(env.t * 0.2 + D.ph) * 0.03 * dt; D.g.position.y = (env.tide || 0) + 0.03 + Math.sin(env.t * 1.4 + D.ph) * 0.02; D.gl.s.material.opacity = 0.8 + 0.12 * Math.sin(env.t * 9 + D.ph * 3); }
-      if (bonbibi.g && bonbibi.op > 0) { bonbibi.lg.material.opacity = bonbibi.op * (0.85 + 0.15 * Math.sin(env.t * 9)); if (bonbibi.fx && bonbibi.div > 0) bonbibi.fx.tick(dt, env.t); if (bonbibi.R && bonbibi.R.mix) bonbibi.R.mix.update(dt); /* her idle and walk play (she is not in the mission's cast list) */ if (bonbibi.R && bonbibi.R.g) bonbibi.R.g.position.y = bonbibi.lift + Math.sin(env.t * 1.3) * 0.04 * bonbibi.div; const dr = bonbibi.deer; if (dr) { dr.tail.rotation.z = Math.sin(env.t * 5) * 0.15; dr.head.rotation.x = Math.sin(env.t * 0.9) * 0.05; dr.neck.rotation.x = -0.15 + Math.sin(env.t * 0.6) * 0.04; const wk = bonbibi.walk || 0; dr.legs.forEach((L, i) => { L.rotation.x = Math.sin(env.t * 7.5 + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.42 * wk; }); } }
+      if (bonbibi.g && bonbibi.op > 0) { bonbibi.lg.material.opacity = bonbibi.op * (0.85 + 0.15 * Math.sin(env.t * 9)); if (bonbibi.fx && bonbibi.div > 0) bonbibi.fx.tick(dt, env.t); if (bonbibi.R && bonbibi.R.mix) bonbibi.R.mix.update(dt); /* her idle and walk play (she is not in the mission's cast list) */ if (bonbibi.R && bonbibi.R.g) bonbibi.R.g.position.y = bonbibi.lift + Math.sin(env.t * 1.3) * 0.04 * bonbibi.div; const dr = bonbibi.deer; if (dr) { dr.pose(bonbibi.walk ? 'walk' : 'look', dt, 0.9); dr.glow(); } bbGround(); }
     } else if (q.id === 'ransom') {
       if (q.step === 0) moorAt(sFish, 'Go to the jele camp: Monir has taken a fisherman', P.fish, () => scene2(sFish, [[LN.r1, 0], [LN.r2], [LN.r3, 0]], () => { go(1); setupRansom(); }));
       else if (q.step === 1) { if (!dak[0].g.visible) setupRansom(); const lampOn = !res.lampOff(), eng = res.engine(), D = dak[0], dG = Math.hypot(mx - D.x, mz - D.z), dC = Math.hypot(mx - poach.x, mz - poach.z);
@@ -706,8 +701,8 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     const ss = (size, col) => { const m = new THREE.SpriteMaterial({ map: C.glowTex || null, color: col, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0 }); const sp = new THREE.Sprite(m); sp.scale.setScalar(size); g.add(sp); return sp; };
     const aura = ss(6, '#ffe2ad'); aura.position.y = 0.95; const lg = ss(1.4, '#ffcf80'); lg.position.set(0.3, 1.4, 0.35);
     // Dec 22 (Shawon): a deer with Bonbibi. A chital stag stands at her side, glowing with her, and lifts its head to her
-    let deer = null; if (window.makeChital) { deer = window.makeChital(true); deer.g.traverse(o => { if (o.isMesh) { const m = o.material.clone(); m.transparent = true; m.opacity = 0; m.fog = false; if ('emissive' in m) { m.emissive = new THREE.Color('#ffd9a0'); m.emissiveIntensity = 0.25; if (m.map) m.emissiveMap = m.map; } o.material = m; mats.push(m); o.castShadow = false; } });
-      deer.g.position.set(1.05, 0, -0.15); deer.g.rotation.y = 0.25; deer.g.scale.multiplyScalar(0.85); deer.neck.rotation.x = -0.1; deer.head.rotation.y = 0.35; g.add(deer.g); }
+    // Dec 23: the real spotted deer walks with her, in her light
+    const deer = mkDeer(); deer.g.position.set(1.1, 0, 0.1); deer.g.rotation.y = Math.PI - 0.15; deer.g.scale.setScalar(0.95); g.add(deer.g); deer.glow = () => { if (deer.lit) return; let any = false; deer.g.traverse(o => { if (o.isMesh) { any = true; const m = o.material = o.material.clone(); m.transparent = true; m.opacity = bonbibi.op || 0; m.fog = false; m.emissive = new THREE.Color('#ffd9a0'); m.emissiveMap = m.map; m.emissiveIntensity = 0.22; m.needsUpdate = true; mats.push(m); o.castShadow = false; } }); if (any) deer.lit = true; }; deer.pose('look', 0.01); deer.glow();
     const fx = mkBbFx(); g.add(fx.g); if (window.warmObj) window.warmObj(mkBbFx().g); // warm the new shaders on a throwaway copy so the reveal does not stall
     g.traverse(o => o.userData.noGround = true); sThaanFig.g.add(g); g.position.set(1.5, 0, 2.2); g.visible = false;
     Object.assign(bonbibi, { g, mats, aura, lg, R, op: 0, fx, div: 0, lift: 0, deer }); }
@@ -715,9 +710,10 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   // a shaft of light from the canopy, a halo behind her head, a glowing ring at her feet and golden motes rising round her
   function mkBbFx() { const g = new THREE.Group(), add = m => { m.blending = THREE.AdditiveBlending; m.transparent = true; m.depthWrite = false; m.fog = false; m.opacity = 0; return m; };
     const cv = (n, draw) => { const c = document.createElement('canvas'); c.width = c.height = n; draw(c.getContext('2d'), n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
-    const shaftT = cv(128, (x, n) => { const gr = x.createLinearGradient(0, 0, 0, n); gr.addColorStop(0, 'rgba(255,240,200,0)'); gr.addColorStop(0.35, 'rgba(255,236,190,.55)'); gr.addColorStop(0.92, 'rgba(255,220,160,.9)'); gr.addColorStop(1, 'rgba(255,220,160,0)'); x.fillStyle = gr; x.fillRect(0, 0, n, n);
-      const h = x.createLinearGradient(0, 0, n, 0); h.addColorStop(0, 'rgba(0,0,0,1)'); h.addColorStop(0.5, 'rgba(0,0,0,0)'); h.addColorStop(1, 'rgba(0,0,0,1)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = h; x.fillRect(0, 0, n, n); });
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.5, 16, 24, 1, true), add(new THREE.MeshBasicMaterial({ map: shaftT, color: '#ffe6b8', side: THREE.DoubleSide }))); shaft.position.y = 7.6; g.add(shaft);
+    // a round, soft shaft: bright where the eye looks through its middle, gone at its edges; only the far half is drawn, so she stands in front of it
+    const shM = add(new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { o: { value: 0 }, tm: { value: 0 } }, vertexShader: 'varying vec3 n,e; varying float h,a; void main(){ n = normalize(normalMatrix * normal); vec4 p = modelViewMatrix * vec4(position, 1.); e = normalize(p.xyz); h = uv.y; a = uv.x; gl_Position = projectionMatrix * p; }',
+      fragmentShader: 'uniform float o,tm; varying vec3 n,e; varying float h,a; void main(){ float f = pow(abs(dot(normalize(n), normalize(e))), 2.6), r = .72 + .28 * sin(a * 75.4 + tm * .5) * sin(a * 31.4 - tm * .3); float v = smoothstep(1., .55, h) * smoothstep(0., .05, h) * (.45 + .55 * (1. - h)); gl_FragColor = vec4(vec3(1., .8, .47) * f * r * v * o, 1.); }' }));
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.7, 13, 48, 1, true), shM); shaft.position.y = 6.4; shaft.onBeforeRender = () => { shM.uniforms.o.value = shM.opacity * 1.5; shM.uniforms.tm.value = performance.now() / 1000; }; g.add(shaft);
     const ringT = cv(256, (x, n) => { const c = n / 2; for (let k = 0; k < 48; k++) { const a = k / 48 * 6.283, l = k % 2 ? 0.34 : 0.46; x.strokeStyle = `rgba(255,226,160,${k % 2 ? 0.35 : 0.6})`; x.lineWidth = k % 2 ? 1.5 : 2.5; x.beginPath(); x.moveTo(c + Math.cos(a) * c * 0.2, c + Math.sin(a) * c * 0.2); x.lineTo(c + Math.cos(a) * c * l * 2, c + Math.sin(a) * c * l * 2); x.stroke(); }
       const gr = x.createRadialGradient(c, c, c * 0.3, c, c, c * 0.62); gr.addColorStop(0, 'rgba(255,230,170,0)'); gr.addColorStop(0.55, 'rgba(255,236,190,.95)'); gr.addColorStop(0.7, 'rgba(255,214,140,.4)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = gr; x.beginPath(); x.arc(c, c, c * 0.62, 0, 6.283); x.fill(); });
     const halo = new THREE.Sprite(add(new THREE.SpriteMaterial({ map: ringT, color: '#ffe2a8' }))); halo.scale.setScalar(1.25); halo.position.set(0, 1.5, 0.32); g.add(halo);
@@ -734,26 +730,28 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   const bbFaceBoat = () => { const b = getB ? getB() : null, g = bonbibi.g; if (!b || !g || !g.parent) return; g.parent.updateMatrixWorld(true); const L = g.parent.worldToLocal(new THREE.Vector3(b.x, 0, b.z)); g.rotation.y = Math.atan2(L.x - g.position.x, L.z - g.position.z) + Math.PI; };
   // Dec 22 (Shawon: "Bonbibi can come walking with the deer and go away walking and vanish"): she walks a path in her shrine's space, facing the way she goes
   const bbDir = () => { const b = getB ? getB() : null, g = bonbibi.g; g.parent.updateMatrixWorld(true); const L = g.parent.worldToLocal(new THREE.Vector3(b.x, 0, b.z)); const dx = L.x - bonbibi.home.x, dz = L.z - bonbibi.home.z, d = Math.hypot(dx, dz) || 1; return [dx / d, dz / d]; };
-  const bbPath = (a, b, u) => { const g = bonbibi.g, e = u * u * (3 - 2 * u) * 0.35 + u * 0.65; g.position.set(a[0] + (b[0] - a[0]) * e, 0, a[1] + (b[1] - a[1]) * e); const want = Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI; let da = want - g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); g.rotation.y += da * Math.min(1, 0.12 + u * 2); };
+  const bbPath = (a, b, u) => { const g = bonbibi.g, e = u * u * (3 - 2 * u) * 0.35 + u * 0.65; g.position.set(a[0] + (b[0] - a[0]) * e, g.position.y, a[1] + (b[1] - a[1]) * e); const want = Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI; let da = want - g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); g.rotation.y += da * Math.min(1, 0.12 + u * 2); };
   const bbAnim = k => { const R = bonbibi.R; if (R && R.play) R.play(k, 0.5); bonbibi.walk = k === 'walking' ? 1 : 0; };
   const setBb = o => { bonbibi.op = o; for (const m of bonbibi.mats) m.opacity = o; bonbibi.aura.material.opacity = o * 0.5; bonbibi.lg.material.opacity = o; bonbibi.g.visible = o > 0.005; };
+  const bbGround = () => { const g = bonbibi.g; if (!g || !g.parent) return; const w = g.parent.localToWorld(new THREE.Vector3(g.position.x, 0, g.position.z)); g.position.y += (gY(w.x, w.z) - w.y - g.position.y) * 0.2; };
   function shrineScene(fin) { const st = sThaan, len = st.len, s = getMoor() ? getMoor().side : 1; faceBoat(st.fs, st.g); const gp = st.fs[0];
     // the pilgrims turn to face the shrine while they pray
-    const toShrine = () => st.fs.forEach(f => { f.rotation.y = Math.atan2(0 - f.position.x, 3.4 - f.position.z); });
+    // they leave the jetty and gather at the shrine's other side: the two women kneel down, grandfather stands with them
+    const pos0 = st.fs.map(f => [f.position.x, f.position.y, f.position.z]), toShrine = () => st.fs.forEach((f, k) => { const p = [[1.7, 4.7], [2.95, 5.35], [3.6, 5.75]][k]; f.position.set(p[0] * s, 0, p[1]); st.g.updateMatrixWorld(true); const w = st.g.localToWorld(new V3(f.position.x, 0, f.position.z)); f.position.y = gY(w.x, w.z) - w.y; f.rotation.y = Math.atan2(0 - f.position.x, 8.0 - f.position.z); const R = f.userData.real; if (k && R && R.sit) R.sit(); });
     const bbAt = () => bonbibi.g.getWorldPosition(new V3()).add(_up);
     // camera spots in front of her: dist ahead along the way she faces, at height h, a little to the side
     const bbFw = () => { const q = bonbibi.g.getWorldQuaternion(new THREE.Quaternion()), f = new V3(0, 0, -1).applyQuaternion(q); f.y = 0; return f.normalize(); };
     const bbCam = (dist, h, side) => () => { const p = bonbibi.g.getWorldPosition(new V3()), f = bbFw(); return p.add(f.clone().multiplyScalar(dist)).add(new V3(-f.z, 0, f.x).multiplyScalar(side * dist)).add(new V3(0, h, 0)); };
     // a camera spot fixed by her shrine place: dist toward the boat from where she stood, a little to the side (for watching her walk away)
-    const bbHome = (dist, h, side) => () => { const [fx, fz] = bbDir(), hm = bonbibi.home, L = new V3(hm.x + fx * dist - fz * side * dist, h, hm.z + fz * dist + fx * side * dist); return bonbibi.g.parent.localToWorld(L); };
+    const bbHome = (dist, h, side) => () => { const [fx, fz] = bbDir(), hm = bonbibi.home, L = new V3(hm.x + fx * dist - fz * side * dist, h + 0.5, hm.z + fz * dist + fx * side * dist); return bonbibi.g.parent.localToWorld(L); };
     const bbPt = h => () => bonbibi.g.getWorldPosition(new V3()).add(new V3(0, h + (bonbibi.lift || 0), 0));
-    const shots = [{ dur: 4.4, cam: [[s * 9, 3.2, -len - 9], [s * 6, 2.6, -len - 6]], at: [[0, 2.0, 3]], start: () => { sfx.scene && sfx.scene('calm'); toShrine(); } },
-      faceShot(gp, LN.o3, 4.2), { dur: 2.6, cam: [[s * 2.2, 2.6, -len + 0.4], [s * 2.0, 2.5, -len + 1.0]], at: [[0, 1.6, 5]], start: toShrine },
+    const shots = [{ dur: 4.4, cam: [[s * 6.5, 3.0, -len - 3.5], [s * 3.6, 2.7, -len + 0.4]], at: [[0, 2.7, 6.4]], act: () => st.fs.forEach((f, k) => { const R = f.userData.real; if (k && R && R.sit && !R.sitQ) R.sit(); }), start: () => { sfx.scene && sfx.scene('calm'); toShrine(); } },
+      faceShot(gp, LN.o3, 4.2), { dur: 2.6, cam: [[-s * 0.8, 2.95, 1.9], [-s * 0.45, 2.9, 3.3]], at: [[0, 2.8, 6.6]], start: toShrine },
       // she appears: the light comes down first, then she forms inside it and rises a hand's breadth off the ground
       // she comes walking out of the forest with the deer, inside the light, and stops facing the boat
       { dur: 6.4, cam: [bbCam(5.2, 1.1, 0.45), bbCam(3.6, 1.0, 0.3)], at: [bbPt(1.0), bbPt(1.2)], start: () => { if (!bonbibi.g || (!bonbibi.R && window.castClone && window.castClone('bonbibi'))) { if (bonbibi.g) bonbibi.g.removeFromParent(); makeBb(); }
-          bonbibi.home = new V3(-s * 1.5, 0, 2.2); const [fx, fz] = bbDir(), sx = -fz * s, sz = fx * s; bonbibi.from = [bonbibi.home.x - fx * 3.2 + sx * 3.0, bonbibi.home.z - fz * 3.2 + sz * 3.0]; bonbibi.to = [bonbibi.home.x, bonbibi.home.z];
-          bonbibi.g.position.set(bonbibi.from[0], 0, bonbibi.from[1]); bonbibi.g.rotation.y = Math.atan2(bonbibi.to[0] - bonbibi.from[0], bonbibi.to[1] - bonbibi.from[1]) + Math.PI; bonbibi.lift = 0; bbAnim('walking'); sfx.scene && sfx.scene('wonder'); sfx.bell && sfx.bell(0.8); },
+          bonbibi.home = new V3(-s * 1.9, 0.5, 5.3); const [fx, fz] = bbDir(), sx = -fz * s, sz = fx * s; bonbibi.from = [bonbibi.home.x - fx * 3.2 - sx * 2.2, bonbibi.home.z - fz * 3.2 - sz * 2.2]; bonbibi.to = [bonbibi.home.x, bonbibi.home.z];
+          bonbibi.g.position.set(bonbibi.from[0], 0.5, bonbibi.from[1]); bonbibi.g.rotation.y = Math.atan2(bonbibi.to[0] - bonbibi.from[0], bonbibi.to[1] - bonbibi.from[1]) + Math.PI; bonbibi.lift = 0; bbAnim('walking'); sfx.scene && sfx.scene('wonder'); sfx.bell && sfx.bell(0.8); },
         act: u => { setDiv(Math.min(1, u * 1.6)); setBb(Math.max(0, Math.min(1, u * 2.4))); const w = Math.min(1, u / 0.82); bbPath(bonbibi.from, bonbibi.to, w); if (u > 0.82 && bonbibi.walk) bbAnim('idle'); if (u > 0.82) { const g = bonbibi.g, r0 = g.rotation.y; bbFaceBoat(); const want = g.rotation.y; let da = want - r0; da = Math.atan2(Math.sin(da), Math.cos(da)); g.rotation.y = r0 + da * 0.08; } } },
       // the divine shot, 7.5 s: fully seen, the camera low and slowly closing from her whole figure to her face
       { dur: 7.5, cam: [bbCam(4.8, 0.55, 0.42), bbCam(2.2, 1.25, 0.12)], at: [bbPt(0.95), bbPt(1.5)], start: () => { setBb(1); bbAnim('idle'); bbFaceBoat(); setTimeout(() => sfx.bell && sfx.bell(1), 400); setTimeout(() => sfx.bell && sfx.bell(0.7), 3200); }, act: u => { setDiv(1); setBb(1); bonbibi.lift = 0.12 * Math.min(1, u * 1.5); } },
@@ -762,7 +760,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       { dur: 6.5, cam: [bbHome(2.6, 1.5, 0.5), bbHome(3.2, 1.7, 0.6)], at: [bbPt(1.1)], start: () => { const [fx, fz] = bbDir(), sx = -fz * s, sz = fx * s, h = bonbibi.home; bonbibi.from = [bonbibi.g.position.x, bonbibi.g.position.z]; bonbibi.to = [h.x - fx * 4.2 - sx * 2.6, h.z - fz * 4.2 - sz * 2.6]; bbAnim('walking'); },
         act: u => { bonbibi.lift = 0.12 * Math.max(0, 1 - u * 5); bbPath(bonbibi.from, bonbibi.to, Math.min(1, u * 1.05)); setBb(1 - Math.max(0, Math.min(1, (u - 0.4) / 0.5))); setDiv(Math.max(0, 1 - u * 1.2)); } },
       faceShot(gp, LN.o5, 3.8)];
-    runScene(shots, st.j.g, () => { setBb(0); setDiv(0); bonbibi.lift = 0; bbAnim('idle'); const m = getMoor(); if (m && !m.release) m.release = true; fin(); }); }
+    runScene(shots, st.j.g, () => { st.fs.forEach((f, k) => { f.position.set(...pos0[k]); const R = f.userData.real; if (R && R.stand) R.stand(); }); setBb(0); setDiv(0); bonbibi.lift = 0; bbAnim('idle'); const m = getMoor(); if (m && !m.release) m.release = true; fin(); }); }
   const _up = new THREE.Vector3(0, 1.1, 0);
   function setupBlock() { const F = field(P.bazar), d0 = F(...P.fish) ?? 2000; let x = P.fish[0], z = P.fish[1];
     for (let k = 0; k < 600; k++) { const n = stepOn(F, x, z, 6); if (!n) break; x = n[0]; z = n[1]; if ((F(x, z) ?? 0) < d0 * 0.5) break; }
