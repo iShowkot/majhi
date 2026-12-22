@@ -301,25 +301,24 @@ body.touch #obj{max-width:46vw}
 #mapUI[hidden]{display:none}
 #mapUI{position:fixed;inset:0;z-index:31;font-family:var(--hud-f);color:#f3ece0}
 #bigMap{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-#mapUI .ms1{position:absolute;left:0;top:0;bottom:0;width:300px;box-sizing:border-box;padding:26px 24px 20px;display:flex;flex-direction:column;background:#19110b;border-right:2px solid rgba(243,236,224,.18);overflow:auto}
-#mapUI h2{margin:0;font:300 34px/1.3 "Noto Serif Bengali",serif;text-align:center}
-#mapUI .kk{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 18px;font:700 13px/1 var(--hud-f);letter-spacing:.3em;text-transform:uppercase;color:var(--amber)}
-#mapUI .kk i{width:7px;height:7px;background:currentColor;transform:rotate(45deg)}
+#mapUI .ms1{position:absolute;left:0;top:0;bottom:0;width:308px;box-sizing:border-box;padding:22px 20px 18px;display:flex;flex-direction:column;background:#14110e;border-right:2px solid rgba(243,236,224,.45);overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(243,236,224,.35) transparent}
+#mapUI h2{margin:0;font:300 44px/1.2 "Noto Serif Bengali",serif;filter:url(#chalk)}
+#mapUI .kk{margin:0 0 16px;font:700 15px/1 var(--hud-f);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}#mapUI .kk i{display:none}
 #mapList{display:flex;flex-direction:column;gap:2px}
-#mapList button{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:4px 10px;border:0;border-radius:6px 9px 7px 8px;background:none;color:#f3ece0;font:600 17px/1.1 var(--hud-f);letter-spacing:.03em;text-align:left;cursor:pointer}
-#mapList canvas{width:28px;height:28px;border-radius:50%;background:#f0e2c0;flex:none}
-#mapList button:hover,#mapList button:focus-visible{background:rgba(255,190,110,.14);outline:none}#mapList button.sel{background:rgba(255,190,110,.2);color:var(--amber)}
-#mapCard{margin:0 0 14px;padding:14px 16px;background:#f0e2c0;color:#2d1f14;border-radius:5px 8px 6px 9px}#mapCard[hidden]{display:none}
-#mapCard b{display:block;font:700 21px/1.1 var(--hud-f)}#mapCard i{display:block;font:400 15px/1.5 "Hind Siliguri",sans-serif;opacity:.8}#mapCard p{margin:5px 0 0;font:500 16px/1.3 var(--hud-f)}
-#mapCard .ds{display:inline-block;margin-top:9px;font:700 17px/1 var(--hud-f);color:#a3201a}
-#mapCard .ms2{display:flex;flex-direction:column;gap:5px;margin-top:11px;padding-top:10px;border-top:1px solid rgba(45,31,20,.25);font:600 15px/1.15 var(--hud-f)}#mapCard .done{color:#3f6a24}
-#mapUI .hp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:auto 0 0;padding-top:16px;font:600 14px/1 var(--hud-f);color:rgba(243,236,224,.8)}
+#mapList button{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:3px 10px;border:0;background:none;color:var(--chalk);font:700 20px/1.1 var(--hud-f);letter-spacing:.02em;text-align:left;cursor:pointer}
+#mapList canvas{width:30px;height:30px;border-radius:50%;background:#f0e2c0;flex:none}
+#mapList button.sel::before,#mapList button:hover::before{content:'';position:absolute;inset:1px 0;z-index:-1;background:url(brand/crack.svg) 0 0/240px 60px,#3a4a47;filter:url(#rough)}#mapList button.sel{color:#1a0d06}#mapList button.sel::before{background:url(brand/crack.svg) 0 0/240px 60px,var(--paint-or)}
+#mapCard{position:relative;isolation:isolate;margin:0 0 12px;padding:14px 16px 15px;color:var(--chalk)}#mapCard[hidden]{display:none}#mapCard::before{content:'';position:absolute;inset:0;z-index:-1;background:url(brand/crack.svg) 0 0/240px 60px,#34433f;filter:url(#rough)}
+#mapCard b{display:block;font:700 27px/1.05 var(--hud-f);letter-spacing:.02em;text-transform:uppercase;filter:url(#chalk)}#mapCard i{display:block;margin-top:2px;font:600 16px/1.5 "Hind Siliguri",sans-serif}#mapCard p{margin:5px 0 0;font:600 16.5px/1.3 var(--hud-f);letter-spacing:.01em}
+#mapCard .ds{display:inline-block;margin-top:10px;font:700 21px/1 var(--hud-f);color:var(--amber);filter:url(#chalk)}
+#mapCard .ms2{display:flex;flex-direction:column;gap:4px;margin-top:11px;font:600 16.5px/1.35 var(--hud-f)}#mapCard .done{color:#b9ecc4}
+#mapUI .hp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:auto 0 0;padding-top:14px;font:600 15px/1 var(--hud-f);color:var(--chalk)}
 #mapUI .hp span{display:inline-block;flex:none}#mapUI .hp .me{width:0;height:0;border:6px solid transparent;border-left:12px solid #f08a2c;border-right:0}#mapUI .hp .bt{width:18px;height:8px;border-radius:50%;background:#8a5a34;border:1px solid #e9d9b4;margin-left:6px}#mapUI .hp .wy{width:22px;height:0;border-top:3px dashed #e0574a}
-#mapX,#mapUI .zm button{display:grid;place-items:center;width:46px;height:46px;padding:0;border:2px solid rgba(243,236,224,.55);border-radius:50%;background:rgba(20,13,8,.9);color:#f3ece0;font:600 22px/1 var(--hud-f);cursor:pointer}
-#mapX{position:absolute;right:20px;top:20px}#mapUI .zm{position:absolute;right:20px;bottom:70px;display:flex;flex-direction:column;gap:10px}
-#mapUI .zm svg{width:22px;fill:none;stroke:currentColor;stroke-width:2}
-#mapX:hover,#mapX:focus-visible,#mapUI .zm button:hover,#mapUI .zm button:focus-visible{border-color:var(--amber);color:var(--amber);outline:none}
-body.bigmap #tc{display:none}
+#mapX,#mapUI .zm button{position:relative;isolation:isolate;display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;background:none;color:var(--chalk);cursor:pointer}
+#mapX::before,#mapUI .zm button::before{content:'';position:absolute;inset:0;z-index:-1;background:url(brand/crack.svg) 0 0/160px 40px,#1d2a29;filter:url(#rough)}#mapX{color:#1a0d06}#mapX::before{background:url(brand/crack.svg) 0 0/160px 40px,var(--paint-or)}
+#mapX{position:absolute;right:18px;top:18px}#mapUI .zm{position:absolute;right:18px;bottom:70px;display:flex;flex-direction:column;gap:9px}
+#mapX svg,#mapUI .zm svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;filter:url(#chalk)}
+#mapUI .zm button:hover::before{background-color:#4a605a}#mapX:hover::before{filter:url(#rough) brightness(1.15)}#mapX:focus-visible,#mapUI .zm button:focus-visible,#mapList button:focus-visible{outline:2.5px solid var(--chalk);outline-offset:2px}
 @media(max-width:900px){#mapUI .ms1{right:auto;bottom:auto;left:12px;top:12px;width:min(300px,60vw);padding:0;background:none;border:0;overflow:visible}#mapUI h2,#mapUI .kk,#mapList,#mapUI .hp{display:none}#mapCard{margin:0;padding:10px 13px}#mapX{right:14px;top:14px}#mapUI .zm{right:14px}}
 @media(max-height:560px){#mapUI .zm{bottom:58px}#mapUI .zm button{width:44px;height:44px}#mapUI h2{font-size:24px}#mapUI .kk{margin:2px 0 10px}#mapUI .ms1{padding-top:12px}}
 /* Dec 22 (Shawon): the pause menu as two columns: actions and controls on the left, the missions as tiles on the right */
@@ -401,7 +400,7 @@ body.touch #menu [data-tab=keys],body.touch #mNotes{display:none}
 <div id="hud"></div>
 <div id="mapUI" role="dialog" aria-modal="true" aria-label="Map" hidden><canvas id="bigMap" aria-label="Map of the Sundarbans around you. The places are also in the list."></canvas>
 <aside class="ms1"><h2 lang="bn">সুন্দরবন</h2><p class="kk"><i></i>Sundarbans<i></i></p><div id="mapCard" hidden></div><div id="mapList"></div><p class="hp"><span class="me"></span>You <span class="bt"></span>Your boat <span class="wy"></span>The way by water</p></aside>
-<button id="mapX" aria-label="Close the map">✕</button><div class="zm"><button id="mapIn" aria-label="Zoom in">+</button><button id="mapOut" aria-label="Zoom out">−</button><button id="mapMe" aria-label="Show where I am"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button></div></div><canvas id="mini" role="button" tabindex="0" aria-label="Map around your boat, north up. Click for the whole area."></canvas><div id="miniRing" aria-hidden="true"></div>
+<button id="mapX" aria-label="Close the map"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></button><div class="zm"><button id="mapIn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 4V20M4 12H20"/></svg></button><button id="mapOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12H20"/></svg></button><button id="mapMe" aria-label="Show where I am"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button></div></div><canvas id="mini" role="button" tabindex="0" aria-label="Map around your boat, north up. Click for the whole area."></canvas><div id="miniRing" aria-hidden="true"></div>
 <div id="rot"><svg viewBox="0 0 60 60"><rect x="20" y="8" width="20" height="44" rx="4"/><path d="M27 46 H33"/></svg><span>Turn your phone sideways</span></div>
 <div id="fade" hidden>Rowing on…</div>
 <div id="alarm" hidden role="alert"><b>জলদস্যু!</b><span class="al-l"><kbd>L</kbd> put out the lantern</span><span class="al-e"><kbd>Shift</kbd> start the engine and run</span></div>
@@ -464,6 +463,6 @@ body.touch #menu [data-tab=keys],body.touch #mNotes{display:none}
   </div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="src/main.js?v=138"></script>
+<script type="module" src="src/main.js?v=139"></script>
 </body>
 </html>
