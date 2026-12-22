@@ -31,6 +31,10 @@ Downloaded from Meshy's free community library (CC0), then remeshed, rigged and 
 - Clay pot with cloth cover (honey pot), by joespadaford
 - Old fishing boat, by Spectra
 - Village Person (lungi and gamcha), by grokstargames
+- Village Sentinel (woodcutter), by shrikantkumar8498
+- indian man (woodcutter) and indian solider (forest guard, recoloured), by numaan.k99
+- Traditional Woman in Crimson Attire (dancer), by DriftingOtter
+- Crimson Silk and Gold (bride), by kasivelv
 - Floral saree woman, by pkpraveer6397
 - Open Arms Saree Pose (woman with ghomta), by Itopian
 - Goat, by D-Ash

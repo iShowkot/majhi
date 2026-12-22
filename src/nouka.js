@@ -1,4 +1,4 @@
-import { makeHurricane } from './lantern.js?v=147';
+import { makeHurricane } from './lantern.js?v=148';
 // The nouka: a Sundarbans plank boat as seen in the khals. Tarred black outside with a painted band and
 // bow eyes, raw plank inside, flat-ish bottom and flared sides with lapped strakes, a tall bow post (golui),
 // a woven bamboo chhoi with a blue tarp, a shaped haal (stern oar) lashed to a post, a hurricane lantern
@@ -108,7 +108,7 @@ export function buildNouka(THREE, { canvasTex, rng, vnoise }) {
   { const an = new THREE.Group(); an.add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.45, 6), iron)); for (let k = 0; k < 4; k++) { const arm = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.015, 5, 10, Math.PI * 0.6), iron); arm.rotation.set(0, k * Math.PI / 2, Math.PI * 0.7); arm.position.y = -0.17; an.add(arm); }
     an.rotation.set(0, 0.4, Math.PI / 2 - 0.15); an.position.set(0.18, sheerAt(-0.8) - 0.05, -0.8 * L); boat.add(an); }
   const coil = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 6, 18).rotateX(Math.PI / 2), ropeM); coil.position.set(-0.15, sheerAt(-0.78) - 0.16, -0.78 * L); coil.scale.y = 0.7; boat.add(coil);
-  const netCoil = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.11, 8, 18).rotateX(Math.PI / 2), lam({ color: '#5d6448' })); netCoil.position.set(-0.25, -0.18, 1.6 - 0.95); netCoil.scale.y = 0.6; boat.add(netCoil);
+  const netCoil = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.11, 8, 18).rotateX(Math.PI / 2), lam({ color: '#5d6448' })); netCoil.position.set(-0.25, -0.18, 1.6 - 0.95); netCoil.scale.y = 0.6; netCoil.name = 'netCoil'; kolshi.name = 'kolshi'; boat.add(netCoil);
   const lagi = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 5.2, 7).rotateX(Math.PI / 2), bambooM); lagi.position.set(0.62, 0.36, 0.2); boat.add(lagi);
   for (const dz of [-1.9, 2.1]) boat.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.012, 4, 8), ropeM), 0.62, 0.36, 0.2 + dz));
   // haal post at the stern with its rope lashing

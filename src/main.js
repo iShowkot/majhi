@@ -9,8 +9,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=147';
-import { createTouch, touchText } from './touch.js?v=147';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=148';
+import { createTouch, touchText } from './touch.js?v=148';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -18,22 +18,22 @@ const tt = s => TOUCH ? touchText(s) : s;
 const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return localStorage.getItem('majhi-hi') === '1'; } catch (e) { return false; } })()); window.majhiHI = HI;
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=147';
+import { loadMap } from './worldmap.js?v=148';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=147';
-import { buildNouka } from './nouka.js?v=147';
-import { createScore } from './score.js?v=147';
-import { createMission } from './mission.js?v=147';
-import { createBirds } from './birds.js?v=147';
-import { makeMeadows, makeUnder } from './meadow.js?v=147';
-import { makeHurricane } from './lantern.js?v=147';
-import { createPlaytest } from './playtest.js?v=147';
-import { makeFloats } from './flora.js?v=147';
-import { makeHifi, loadHifiModels } from './hifi.js?v=147';
-import { makeBank } from './bank.js?v=147';
-import { makeBigMap } from './bigmap.js?v=147';
+import { createHud } from './hud.js?v=148';
+import { buildNouka } from './nouka.js?v=148';
+import { createScore } from './score.js?v=148';
+import { createMission } from './mission.js?v=148';
+import { createBirds } from './birds.js?v=148';
+import { makeMeadows, makeUnder } from './meadow.js?v=148';
+import { makeHurricane } from './lantern.js?v=148';
+import { createPlaytest } from './playtest.js?v=148';
+import { makeFloats } from './flora.js?v=148';
+import { makeHifi, loadHifiModels } from './hifi.js?v=148';
+import { makeBank } from './bank.js?v=148';
+import { makeBigMap } from './bigmap.js?v=148';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -202,11 +202,13 @@ const fineH = TOUCH ? groundY : (x, z) => { const y = height(x, z), d = bankD(x,
 
 // water: planar reflection
 const waterShader = {
-  uniforms:{color:{value:null}, tDiffuse:{value:null}, textureMatrix:{value:null}, time:{value:0}, specK:{value:1}, silt:{value:new THREE.Color('#7c7a5c')}, deep:{value:new THREE.Color('#4f4934')}, chop:{value:1}, mirror:{value:0.7}, rain:{value:0}, sunDir:{value:new THREE.Vector3()}, sunC:{value:new THREE.Color()}, fogC:{value:new THREE.Color()}, hemiS:{value:new THREE.Color()}, fogN:{value:20}, fogF:{value:300}, boat:{value:new THREE.Vector3()}, speed:{value:0}},
+  uniforms:{hull:{value:new THREE.Vector3(0, 1, 0)}, color:{value:null}, tDiffuse:{value:null}, textureMatrix:{value:null}, time:{value:0}, specK:{value:1}, silt:{value:new THREE.Color('#7c7a5c')}, deep:{value:new THREE.Color('#4f4934')}, chop:{value:1}, mirror:{value:0.7}, rain:{value:0}, sunDir:{value:new THREE.Vector3()}, sunC:{value:new THREE.Color()}, fogC:{value:new THREE.Color()}, hemiS:{value:new THREE.Color()}, fogN:{value:20}, fogF:{value:300}, boat:{value:new THREE.Vector3()}, speed:{value:0}},
   vertexShader:`uniform mat4 textureMatrix;varying vec4 vR;varying vec3 vW;void main(){vR=textureMatrix*vec4(position,1.);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:GLSL_NOISE + `uniform sampler2D tDiffuse;uniform float time,fogN,fogF,speed,chop,mirror,rain,specK;uniform vec3 silt,deep,sunDir,sunC,fogC,hemiS,boat;varying vec4 vR;varying vec3 vW;
+  fragmentShader:GLSL_NOISE + `uniform sampler2D tDiffuse;uniform float time,fogN,fogF,speed,chop,mirror,rain,specK;uniform vec3 silt,deep,sunDir,sunC,fogC,hemiS,boat,hull;varying vec4 vR;varying vec3 vW;
   float h(vec2 p){return noise(p*.45+vec2(0.,time*.35))*.5+noise(p*1.4+vec2(time*.5,-time*.3))*.3+noise(p*3.7-vec2(time*.2,time*.6))*.12;}
-  void main(){vec2 p=vW.xz;float e=.1;float hx=h(p+vec2(e,0.))-h(p-vec2(e,0.)),hz=h(p+vec2(0.,e))-h(p-vec2(0.,e));
+  void main(){vec2 p=vW.xz;
+  if(hull.z>.5){vec2 q=p-boat.xz;float al=abs(dot(q,hull.xy))/3.6;if(al<.74&&abs(q.x*hull.y-q.y*hull.x)<.69*(1.-pow(al/.74,4.)))discard;} // no river inside the boat
+  float e=.1;float hx=h(p+vec2(e,0.))-h(p-vec2(e,0.)),hz=h(p+vec2(0.,e))-h(p-vec2(0.,e));
   vec3 n=normalize(vec3(-hx*.5*chop,1.,-hz*.5*chop));
   if(rain>0.){vec2 g=p*1.4;vec2 id=floor(g);vec2 f=fract(g)-.5;float tt=fract(time*1.4+hash(id));vec2 o=(vec2(hash(id+3.1),hash(id+7.7))-.5)*.6;vec2 q=f-o;float dd=length(q);float ring=exp(-pow((dd-tt*.45)*28.,2.))*(1.-tt);n.xz+=normalize(q+.0001)*ring*rain*.8;}
   vec2 bd=p-boat.xz;float d=length(bd);float wake=sin(d*2.2-time*4.5)*exp(-d*.18)*speed;n.xz+=normalize(bd+.0001)*wake*.3;n=normalize(n);
@@ -592,6 +594,10 @@ const FR = 10;
 const frondGeo = new THREE.PlaneGeometry(1.25, 1, 1, 10);
 { const fp = frondGeo.attributes.position; for (let i = 0; i < fp.count; i++) { const v = fp.getY(i) + 0.5, a = v * 0.6; fp.setY(i, Math.sin(a) / 0.6); fp.setZ(i, (1 - Math.cos(a)) / 0.6); } frondGeo.computeVertexNormals(); }
 const fronds = new THREE.InstancedMesh(frondGeo, foliageMat(texGolpata, 0.04, 0.4), palms.length * FR);
+// one golpata clump as its own object (the bawalis' cutting ground in Mission 2)
+window.golpataClump = (n, L, seed) => { const m = new THREE.InstancedMesh(frondGeo, fronds.material, n), h = k => { const v = Math.sin((seed + k) * 91.7) * 43758.5453; return v - Math.floor(v); }, c = new THREE.Color(), d = new THREE.Object3D();
+  for (let k = 0; k < n; k++) { d.position.set((h(k) - 0.5) * 0.4, 0, (h(k + 50) - 0.5) * 0.4); d.rotation.set(-0.25 + h(k + 100) * 0.5, h(3) * 6.28 + k * 6.283 / n + h(k + 150) * 0.3, 0, 'YXZ'); const s = L * (0.75 + h(k + 200) * 0.35); d.scale.set(0.7, s, s); d.updateMatrix(); m.setMatrixAt(k, d.matrix); m.setColorAt(k, c.set('#d2d6a8').offsetHSL((h(k + 250) - 0.5) * 0.05, 0, (h(k + 300) - 0.5) * 0.14)); }
+  m.castShadow = m.receiveShadow = true; m.frustumCulled = false; const g = new THREE.Group(); g.add(m); return g; };
 const DF = 4;
 const deadFronds = new THREE.InstancedMesh(frondGeo, foliageMat(texGolpata, 0.02, 0.25), palms.length * DF);
 palms.forEach((p, i) => {
@@ -735,7 +741,7 @@ scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = fal
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=147' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=148' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -831,7 +837,8 @@ const boat = new THREE.Group();
   // Dec 20 (Shawon: "no lip movement"): the Meshy faces have no mouth rig, so each head gets a jaw morph target made here.
   // The face profile (front-most points near the middle line) gives the nose tip; the mouth is the dip just below it.
   // Lower-face points in front rotate down and back about a pivot behind the mouth, so the lips part when the morph is driven.
-  window.addJaw = root => { root.traverse(o => { if (!o.isSkinnedMesh || o.geometry.morphAttributes.position) return; const g = o.geometry, P = g.attributes.position; g.computeBoundingBox(); const bb = g.boundingBox, sc = (bb.max.y - bb.min.y) / 1.9;
+  window.addJaw = root => { const all = new THREE.Box3(); root.traverse(o => { if (o.isSkinnedMesh) { o.geometry.computeBoundingBox(); all.union(o.geometry.boundingBox); } }); // head and body can be two meshes: the scale comes from the whole person
+    root.traverse(o => { if (!o.isSkinnedMesh || o.geometry.morphAttributes.position) return; const g = o.geometry, P = g.attributes.position; g.computeBoundingBox(); const bb = g.boundingBox, sc = (all.max.y - all.min.y) / 1.9; if (bb.max.y < all.max.y - 0.1 * sc) return;
       let hb = o.skeleton.bones.findIndex(b => /Head$/.test(b.name)); if (hb < 0) return; const hp = new THREE.Vector3().setFromMatrixPosition(o.skeleton.boneInverses[hb].clone().invert()).applyMatrix4(o.bindMatrixInverse);
       const bin = 0.005 * sc, prof = new Map(), cx = hp.x; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (Math.abs(x - cx) > 0.025 * sc || y < hp.y - 0.06 * sc || y > hp.y + 0.25 * sc) continue; const k = Math.round(y / bin); if (!(prof.get(k) > z)) prof.set(k, z); }
       const ks = [...prof.keys()].sort((a, b) => a - b); if (ks.length < 10) return; let nose = ks[0]; for (const k of ks) if (k * bin < hp.y + 0.16 * sc && prof.get(k) > prof.get(nose)) nose = k;
@@ -906,9 +913,17 @@ const boat = new THREE.Group();
   // window.castClone(name) gives a fresh copy: { g, mix, A: { idle, talk, walking, running }, head, play(name) }
   const castSrc = {};
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
-  const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55 }; // props and animals are scaled to a real height; people keep Meshy's own scale
+  const CAST_H = { bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55, bawali: 1.7, wood1: 1.67, wood2: 1.64, guard: 1.76, dancer: 1.6, bride: 1.57, chairman: 1.74, kashem: 1.68, doctor: 1.7, jamal: 1.7, captive1: 1.7, captive2: 1.71, crab: 1.66, crew3: 1.72 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
-  const castLoad = n => fetch('cast/' + n + '.txt?v=147').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', g => { if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }, e => console.warn('cast ' + n, e)); }).catch(e => console.warn('cast ' + n, e));
+  // models that are only fetched when one of their people is about to be seen (mission.js castTick asks), and whose missing clips come from a shared skeleton
+  const castShare = { bawali: ['crew1'], wood1: ['crew1', 'bawali'], wood2: ['crew1', 'bawali'], guard: ['crew1', 'bawali'], dancer: ['crew1', 'pcrew'], bride: ['crew1'], chairman: ['crew1'], kashem: ['crew1'], doctor: ['crew1'], jamal: ['crew1'], captive1: ['crew1'], captive2: ['crew1'], crab: ['crew1', 'bawali'], crew3: ['crew1', 'pcrew'] };
+  const FACES = new Set(['chairman', 'kashem', 'doctor', 'jamal', 'captive1', 'captive2', 'crab', 'crew3']); // made from Shawon's face photos (Dec 23): their lips move too
+  window.castLazy = castShare; const castWait = {};
+  // clips move between Meshy humanoids by bone name: rotations as they are, the hips' travel scaled to the new leg length
+  const shareClips = (G, from) => { const hip = o => { let h = null; o.traverse(b => { if (b.isBone && /Hips$/.test(b.name)) h = b; }); return h; }, a = hip(G.scene), b = hip(from.scene); if (!a || !b) return; const k = a.position.y / (b.position.y || 1), names = {}; G.scene.traverse(o => { if (o.isBone) names[o.name] = 1; });
+    for (const c of from.animations) { if (G.animations.some(x => x.name === c.name)) continue; const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), bn = t.name.slice(0, i), pr = t.name.slice(i + 1); if (!names[bn]) continue; if (pr === 'quaternion') tr.push(t); else if (pr === 'position' && /Hips$/.test(bn)) { const t2 = t.clone(); for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; tr.push(t2); } } G.animations.push(new THREE.AnimationClip(c.name, c.duration, tr)); } };
+  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=148').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
+    .then(async g => { for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot');
@@ -918,7 +933,7 @@ const boat = new THREE.Group();
   // a Meshy community wooden boat (CC0) for the tied-up and passing boats: 5.2 m long along z, keel about 0.35 m under the water
   window.boatModel = () => { const src = castSrc.rowboat; if (!src) return null; const m = src.scene.clone(), w = new THREE.Group(); m.scale.setScalar(2.72); m.rotation.y = Math.PI / 2; m.position.y = 0.32;
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.9; } }); w.add(m); return w; };
-  window.castClone = n => { const src = castSrc[n]; if (!src) return null;
+  window.castClone = n => { const src = castSrc[n]; if (!src) { if (castShare[n]) castLoad(n); return null; }
     const g = skClone(src.scene), bn = {};
     g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); const hd = o.material.name === 'head'; o.material.metalness = hd ? 1 : 0; o.material.roughness = hd ? 1 : 0.85; /* 'head': its own map marks the hair */ o.material.envMapIntensity = 0.6; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
     const mix = new THREE.AnimationMixer(g), A = {};
@@ -926,9 +941,29 @@ const boat = new THREE.Group();
     const R = { g, mix, A, head: bn.Head || g, cur: null, far: false, meshes: [] }; g.traverse(o => { if (o.isMesh) R.meshes.push(o); }); (window._castAll || (window._castAll = [])).push(R);
     R.play = (k, fade = 0.4) => { const a = A[k]; if (!a || R.cur === a) return; a.reset().setEffectiveWeight(1).play(); if (R.cur) R.cur.crossFadeTo(a, fade, false); R.cur = a; };
     R.play(A.idle ? 'idle' : 'dog', 0); if (R.cur) R.cur.time = Math.random() * 5;
+    // sitting on the boat's floor with the knees up: legs and arms are aimed bone by bone (absolute, so the running idle clip never piles up on it)
+    R.sit = () => { if (R.sitQ) return; g.updateMatrixWorld(true); const inv = g.getWorldQuaternion(new THREE.Quaternion()).invert(), P = (b) => g.worldToLocal(b.getWorldPosition(new THREE.Vector3())), hip = P(bn.Hips).y, Q = [];
+      const aim = (a, b, dir) => { if (!bn[a] || !bn[b]) return; const f = P(bn[b]).sub(P(bn[a])).normalize(), r = new THREE.Quaternion().setFromUnitVectors(f, new THREE.Vector3(...dir).normalize()), gq = inv.clone().multiply(bn[a].getWorldQuaternion(new THREE.Quaternion())), pq = inv.clone().multiply(bn[a].parent.getWorldQuaternion(new THREE.Quaternion())); bn[a].quaternion.copy(pq.invert().multiply(r.multiply(gq))); g.updateMatrixWorld(true); Q.push([bn[a], bn[a].quaternion.clone()]); };
+      for (const [s, x] of [['Left', 1], ['Right', -1]]) { aim(s + 'UpLeg', s + 'Leg', [x * 0.3, 0.42, 0.86]); aim(s + 'Leg', s + 'Foot', [-x * 0.12, -0.97, 0.22]); aim(s + 'Foot', s + 'ToeBase', [x * 0.15, -0.25, 1]); aim(s + 'Arm', s + 'ForeArm', [x * 0.28, -0.72, 0.62]); aim(s + 'ForeArm', s + 'Hand', [-x * 0.45, 0.12, 0.88]); }
+      R.sitQ = Q; g.position.y -= (hip - 0.13) * 1; };
+    { const up = mix.update.bind(mix); mix.update = dt => { up(dt); if (R.sitQ) for (const [b, q] of R.sitQ) b.quaternion.copy(q); return mix; }; }
     if (n === 'boatman') addGlasses(g, R.head); // his photo has clear glasses; the 3D model lost them
+    if (SPECS[n]) addSpecs(g, R.head, SPECS[n]);
     return R; };
   // thin clear-rimmed glasses, built in the model's own space (it faces +z) and then parented to the head bone so they move with it
+  // glasses copied from the people's own photos. Eye places are measured on each model (metres from the head bone): ex, y, z of the lens; w, h half size; p corner shape (2 = round, 5 = square); r frame thickness
+  const SPECS = { doctor: { ex: 0.0395, y: 0.142, z: 0.137, w: 0.0315, h: 0.0295, p: 2.1, r: 0.0014, col: '#2b2523', met: 0.7, ear: [0.099, 0.146, 0.005] },
+    jamal: { ex: 0.0375, y: 0.133, z: 0.157, w: 0.0325, h: 0.0215, p: 4.2, r: 0.0026, col: '#101112', met: 0, ear: [0.094, 0.142, 0.01] },
+    chairman: { ex: 0.0375, y: 0.123, z: 0.139, w: 0.0345, h: 0.0265, p: 4.6, r: 0.0021, col: '#8a6a55', met: 0.1, top: '#1b1a1a', ear: [0.096, 0.13, 0.005] } };
+  function addSpecs(g, head, E) { if (!head || head === g) return; g.updateMatrixWorld(true);
+    const hp = g.worldToLocal(head.getWorldPosition(new THREE.Vector3())), G = new THREE.Group(), rim = new THREE.MeshStandardMaterial({ color: E.col, metalness: E.met, roughness: 0.32 }), arm = E.top ? new THREE.MeshStandardMaterial({ color: E.top, metalness: 0.5, roughness: 0.35 }) : rim,
+      lens = new THREE.MeshStandardMaterial({ color: '#cfd8e6', metalness: 0, roughness: 0.04, transparent: true, opacity: 0.1, depthWrite: false });
+    const bar = (a, b, r, m) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), q = new THREE.Mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(B), 6), m); q.position.copy(A).lerp(B, 0.5); q.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.sub(A).normalize()); G.add(q); };
+    for (const sx of [-1, 1]) { const pt = []; for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), e = 2 / E.p; pt.push(new THREE.Vector3(Math.sign(c) * Math.pow(Math.abs(c), e) * E.w, Math.sign(s) * Math.pow(Math.abs(s), e) * E.h, 0)); }
+      const L = new THREE.Group(), cv = new THREE.CatmullRomCurve3(pt, true); L.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 80, E.r, 6, true), rim), new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pt.map(p => new THREE.Vector2(p.x, p.y)))), lens)); L.position.set(sx * E.ex, E.y, E.z); L.rotation.set(0.06, sx * 0.2, 0); G.add(L);
+      const ox = sx * (E.ex + E.w * 0.98), oz = E.z - E.w * 0.2, oy = E.y + E.h * 0.45; bar([ox, oy, oz], [sx * (E.ear[0] + 0.001), oy + 0.002, oz - 0.012], E.r * 1.15, arm); bar([sx * (E.ear[0] + 0.001), oy + 0.002, oz - 0.012], E.ear.map((v, i) => i ? v : v * sx), E.r * 1.15, arm); }
+    const bx = E.ex - E.w * 0.97; bar([-bx, E.y + E.h * 0.38, E.z + 0.004], [bx, E.y + E.h * 0.38, E.z + 0.004], E.r, arm);
+    G.position.copy(hp); g.add(G); g.updateMatrixWorld(true); head.attach(G); }
   function addGlasses(g, head) { if (!head || head === g) return; g.updateMatrixWorld(true);
     const hp = g.worldToLocal(head.getWorldPosition(new THREE.Vector3())), G = new THREE.Group(), rim = new THREE.MeshStandardMaterial({ color: '#c9c2b4', metalness: 0.2, roughness: 0.35, transparent: true, opacity: 0.85 }),
       lens = new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 0, roughness: 0.05, transparent: true, opacity: 0.12, depthWrite: false });
@@ -1319,8 +1354,9 @@ const strokeS = createStroke(), hud = createHud(TUNE);
 // tidal current from the real map: flood runs inland (up the distance-to-sea field), ebb runs out to sea.
 // Strongest mid-channel and mid-tide, slack at high and low water. Shallows come from the real bed depth.
 const geoAt = (x, z) => MAP.geoAt(x + OX, z + OZ);
+let ebbNow = 0; // extra fall of the water asked for by a mission (Mission 2: the khal runs dry)
 function flow(x, z, tidePhase, t, peak) {
-  const ty = Math.cos(tidePhase), tide = 0.85 * Math.sin(tidePhase), e = 2;
+  const ty = Math.cos(tidePhase), tide = 0.85 * Math.sin(tidePhase) - ebbNow, e = 2;
   let gx = geoAt(x + e, z) - geoAt(x - e, z), gz = geoAt(x, z + e) - geoAt(x, z - e); const gl = Math.hypot(gx, gz);
   const bd = bankD(x, z), prof = sstep(0, 6, -bd);
   const eddy = 0.12 * Math.sin(z * 0.11 + t * 0.3) * Math.sin(x * 0.4 + t * 0.21);
@@ -1531,7 +1567,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   }
   steerS += ((left ? 1 : 0) - (right ? 1 : 0) - steerS) * Math.min(1, dt * 6);
   // ---- tide and current
-  tidePh = t * 0.035 - 1.2; const tide = 0.85 * Math.sin(tidePh);
+  tidePh = t * 0.035 - 1.2; { const w = mission && mission.ebb || 0; ebbNow += Math.max(-dt * 0.25, Math.min(dt * 0.25, w - ebbNow)); } const tide = 0.85 * Math.sin(tidePh) - ebbNow;
   const W = flow(B.x, B.z, tidePh, t, TUNE.current);
   // the stroke still pulses, but most of the push is spread over the whole cycle so the boat (and the screen) no longer surges and stalls on every stroke
   const strokeF = strokeS.phase !== 'idle' ? (0.15 * so.shape + 0.85 * 0.332 * strokeS.dir * strokeS.q) : 0;
@@ -1590,6 +1626,11 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   const kick = eng.kick || 0, lift = Math.sin(Math.min(1, 1 - kick) * Math.PI) * 0.055 * (kick > 0 ? 1 : 0); // the bow rises as the engine bites, then settles
   boat.rotation.set(B.pitch + Math.sin(t * 0.9) * 0.015 - lift - engVib * 0.012 - speedK * 0.07 + engVib * Math.sin(t * 43) * 0.0035, B.psi, B.roll + Math.sin(t * 1.1) * 0.015 + engVib * Math.sin(t * 57) * 0.004, 'YXZ');
   if (engVib > 0) boat.position.y += Math.sin(t * 39) * 0.006 * engVib;
+  WU.hull.value.set(-Math.sin(B.psi), -Math.cos(B.psi), 1);
+  { // rain and knocks leave real water in the bottom of the boat, as deep as the bar says
+    let bw = boat.userData.bw; if (!bw) { const sh = new THREE.Shape(), q = 18; for (let i = 0; i <= q * 2; i++) { const up = i <= q, u = -0.72 + 1.44 * (up ? i : 2 * q - i) / q, w = 0.7 * (1 - Math.pow(Math.abs(u) / 0.74, 4)) * (up ? 1 : -1); sh[i ? 'lineTo' : 'moveTo'](w, u * 3.6); }
+      bw = boat.userData.bw = new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#4a4433', roughness: 0.12, metalness: 0, transparent: true, opacity: 0.78 })); bw.receiveShadow = true; boat.add(bw); }
+    const k = mission ? mission.bilge : 0; bw.visible = k > 0.03; if (bw.visible) { bw.position.y = -0.36 + 0.26 * k + Math.sin(t * 1.7) * 0.006; bw.scale.x = 0.72 + 0.32 * k; bw.rotation.set(-boat.rotation.x * 0.8, 0, -boat.rotation.z * 0.8); } }
   // ---- majhi and haal follow the stroke
   const oar = boat.userData.oar;
   if (boat.userData.rig) poseMajhi(dt, t, oar);
@@ -1699,7 +1740,7 @@ function setupMini() {
     im.data[k] = r; im.data[k + 1] = gg; im.data[k + 2] = bb; im.data[k + 3] = 255;
   }
   g.putImageData(im, 0, 0);
-  const c = cv.getContext('2d'), trail = []; let wide = false, trailT = 0;
+  const c = cv.getContext('2d'), trail = []; let wide = false, trailT = 0, mWay = null;
   const BIG = [...MAP_PLACES.map(p => ({ ...p, ...PLACE_INFO[p.n] })), ...SHOPS.map((S, i) => ({ n: 'Oil shop ' + (i + 1), k: 'oil', x: S.tip.x + OX, z: S.tip.z + OZ, bn: 'তেলের দোকান', d: 'Tie up slowly and press B (tap Buy oil on a phone) to fill a can.' }))];
   const mTitle = q => { const b = document.querySelector(`#menu .ms [data-q="${q}"]`); return b && { n: b.querySelector('b').textContent, t: b.querySelector('.t').textContent, done: doneSet().has(q) }; };
   const big = makeBigMap({ MAP, places: BIG, touch: TOUCH, meadow: (x, z) => meadowK(x - OX, z - OZ), get: () => { const ft = window._foot && foot, psi = ft ? foot.yaw : B.psi, h = a => Math.atan2(-Math.cos(a), -Math.sin(a)), tg = mission && mission.target();
@@ -1729,7 +1770,11 @@ function setupMini() {
         c.restore();
         if (!(wide && pl.nl)) { c.font = `600 ${wide ? 24 : 22}px Barlow Condensed, sans-serif`; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = 'rgba(14,10,7,.85)'; c.fillStyle = '#f3ece0'; c.strokeText(pl.n, u, v + 22 * sz + 14); c.fillText(pl.n, u, v + 22 * sz + 14); } } }
     if (wide) { const [x0, z0] = P(OX - TW, OZ - TH); c.strokeStyle = 'rgba(246,239,226,.35)'; c.lineWidth = 3; c.setLineDash([]); c.strokeRect(x0, z0, TW * 2 * sc, TH * 2 * sc); }
-    if (trail.length > 1) { c.strokeStyle = 'rgba(255,236,200,.55)'; c.lineWidth = wide ? 3 : 4; c.setLineDash([2, 10]); c.lineCap = 'round'; c.beginPath(); trail.forEach(([x, z], i) => { const [u, v] = P(x, z); i ? c.lineTo(u, v) : c.moveTo(u, v); }); const [u, v] = P(bx, bz); c.lineTo(u, v); c.stroke(); c.setLineDash([]); }
+    { // Dec 23 (Shawon: "there are no to go trail"): the way ahead by water to the next stop, painted like on the big map; the way already rowed stays a faint dotted line
+      const tg = mission && mission.target(), wx = B.x + OX, wz = B.z + OZ; if (!tg) mWay = null;
+      else if (!mWay || Math.hypot(mWay.t[0] - tg[0], mWay.t[1] - tg[1]) > 12 || (performance.now() - mWay.at > 1500 && Math.hypot(mWay.x - wx, mWay.z - wz) > 8)) mWay = { t: [tg[0], tg[1]], x: wx, z: wz, at: performance.now(), w: big.wayTo(wx, wz, tg[0], tg[1]) };
+      if (mWay && mWay.w) { c.lineCap = 'butt'; c.lineJoin = 'round'; c.beginPath(); mWay.w.p.forEach(([x, z], i) => { const [u, v] = i ? P(x, z) : P(wx, wz); i ? c.lineTo(u, v) : c.moveTo(u, v); }); c.strokeStyle = 'rgba(18,15,12,.72)'; c.lineWidth = 17; c.stroke(); c.strokeStyle = '#e2643a'; c.lineWidth = 10; c.setLineDash([26, 9]); c.lineDashOffset = -performance.now() / 30; c.stroke(); c.setLineDash([]); } }
+    if (trail.length > 1) { c.strokeStyle = 'rgba(255,236,200,.4)'; c.lineWidth = wide ? 3 : 4; c.setLineDash([2, 10]); c.lineCap = 'round'; c.beginPath(); trail.forEach(([x, z], i) => { const [u, v] = P(x, z); i ? c.lineTo(u, v) : c.moveTo(u, v); }); const [u, v] = P(bx, bz); c.lineTo(u, v); c.stroke(); c.setLineDash([]); }
     const tg = mission && mission.target(); if (tg) { let [u, v] = P(tg[0], tg[1]); const dx = u - S / 2, dy = v - S / 2, dd = Math.hypot(dx, dy), R = S / 2 - 34; const off = !wide && dd > R; if (off) { u = S / 2 + dx / dd * R; v = S / 2 + dy / dd * R; }
       const bl = 0.5 + 0.5 * Math.sin(performance.now() / 160); // Dec 21 (Shawon): the next stop blinks
       c.fillStyle = `rgba(255,190,80,${0.15 + 0.35 * bl})`; c.beginPath(); c.arc(u, v, 22 + 14 * bl, 0, 6.2832); c.fill(); c.globalAlpha = 0.55 + 0.45 * bl; c.fillStyle = '#ffc35a'; c.strokeStyle = '#1b1611'; c.lineWidth = 4; c.beginPath(); c.arc(u, v, 13, 0, 6.2832); c.stroke(); c.fill();

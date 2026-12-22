@@ -4,10 +4,10 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createJourney } from './journey.js?v=147';
-import { makeHurricane } from './lantern.js?v=147';
-import { makeMashal, mashalsLit } from './fire.js?v=147';
-import { makeQuests, QUESTS } from './quests.js?v=147';
+import { createJourney } from './journey.js?v=148';
+import { makeHurricane } from './lantern.js?v=148';
+import { makeMashal, mashalsLit } from './fire.js?v=148';
+import { makeQuests, QUESTS } from './quests.js?v=148';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -187,9 +187,11 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   let pickupProps = null, bazarProps = null, light = null;
   // stand-in figures are swapped for the real cast models (main.js window.castClone) as soon as those are parsed
   const castWant = [], castLive = [];
+  // heavy models are fetched only when their person is really there: shown, and within 260 m of the boat
+  const castV = new THREE.Vector3(), castNear = f => { for (let o = f; o; o = o.parent) if (!o.visible) return false; f.getWorldPosition(castV); return Math.hypot(castV.x - boat.position.x, castV.z - boat.position.z) < 260; };
   function castTick(dt) {
-    for (let i = castWant.length - 1; i >= 0 && window.castClone; i--) { const [f, n] = castWant[i], R = window.castClone(n); if (!R) continue;
-      for (const c of f.children) c.visible = false; f.add(R.g); f.userData.real = R; castLive.push(R); castWant.splice(i, 1); }
+    for (let i = castWant.length - 1; i >= 0 && window.castClone; i--) { const [f, n, sit] = castWant[i]; if (window.castLazy && window.castLazy[n] && !castNear(f)) continue; const R = window.castClone(n); if (!R) continue;
+      for (const c of f.children) { if (c.userData.bound) { c.position.y = 0.62; c.scale.set(1.25, 1.1, 1.4); } else if (!c.userData.keep) c.visible = false; } f.add(R.g); f.userData.real = R; if (sit) { f.scale.setScalar(1); R.sit(); } castLive.push(R); castWant.splice(i, 1); }
     for (const R of castLive) if (!R.far) R.mix.update(dt); }
   window.missionCast = (f, n) => castWant.push([f, n]);
   if (local(...PICKUP)) { // the moual waiting at the khal mouth with their pots and lanterns
@@ -471,7 +473,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     // Mission 12: the doctor in white with his bag comes down to the ghat; the girl is laid on a mat, and the last shot is at dawn
     doctorScene: ([dl, ml, tl], fin) => { const P = bazarProps; if (!P) return fin(); let D = P.doc; const bp = P.buyer.position;
       if (!D) { D = P.doc = new THREE.Group(); const doc = figure('#ece8dc', '#f6f4ee', null), mo = woman('#3a5f8a', '#d9cdb4', true, 0.97), kd = figure('#b0463a', '#e0b25a', null, 0.6), l = c => new THREE.MeshLambertMaterial({ color: c });
-        const bag = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.14), l('#2a1a12')); bag.position.set(-0.3, 0.78, 0); doc.add(bag); for (const sx of [-0.05, 0.05]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.0028, 5, 20), l('#111111')); r.position.set(sx, 1.58, 0.125); doc.add(r); }
+        const bag = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.14), l('#2a1a12')); bag.position.set(-0.3, 0.72, 0.03); bag.userData.keep = true; doc.add(bag); castWant.push([doc, 'doctor']); for (const sx of [-0.05, 0.05]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.0028, 5, 20), l('#111111')); r.position.set(sx, 1.58, 0.125); doc.add(r); }
         const mat = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.03, 1.2), l('#b59a62')); mat.position.set(0.05, 0.02, -0.9); kd.rotation.x = -Math.PI / 2; kd.position.set(0.05, 0.12, -0.45); const kan = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.5), l('#a8485a')); kan.position.set(0.05, 0.14, -0.75);
         doc.position.set(-0.75, 0, -0.75); mo.position.set(0.75, 0, -0.95); D.add(doc, mo, kd, mat, kan); Object.assign(D.userData, { doc, mo }); P.buyer.parent.add(D); D.position.set(bp.x, bp.y, bp.z - 0.4); }
       D.visible = true; P.buyer.visible = false; const { doc, mo } = D.userData, s = moor ? moor.side : 1; faceBoat([doc, mo], D);
@@ -574,5 +576,5 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const hx = toPickup ? PICKUP[0] - x : nx - x, hz = toPickup ? PICKUP[1] - z : nz - z;
     return { mx: x, mz: z, psi: Math.atan2(-hx, -hz), state: st };
   }
-  return { start, explore, update, bump, reset, skip, lamp, testJump, bail, get bilge() { return S.stage === 'carry' ? S.bilge || 0 : 0; }, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && q.id === 'wood' && q.step === 2); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get look() { return S.stage === 'carry' && journey ? journey.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get kin() { return !!moor || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get mist() { return S.stage === 'quest' && S.q && S.q.id === 'ghost' ? 1 : 0; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
+  return { start, explore, update, bump, reset, skip, lamp, testJump, bail, get bilge() { return S.stage === 'carry' ? S.bilge || 0 : 0; }, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && q.id === 'wood' && q.step === 2); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get ebb() { return S.stage === 'quest' ? Q.ebb : 0; }, get look() { return S.stage === 'carry' && journey ? journey.look : S.stage === 'quest' && !scn && !moor ? Q.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get kin() { return !!moor || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' ? 0 : rainK; }, get mist() { return S.stage === 'quest' && S.q && S.q.id === 'ghost' ? 1 : 0; }, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
 }
