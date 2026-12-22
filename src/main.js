@@ -9,11 +9,12 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { makeDeerRig } from './deer.js?v=162';
-import { makeForest } from './forest.js?v=162';
+import { makeDeerRig } from './deer.js?v=163';
+import { turnedClips } from './share.js?v=163';
+import { makeForest } from './forest.js?v=163';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=162';
-import { createTouch, touchText } from './touch.js?v=162';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=163';
+import { createTouch, touchText } from './touch.js?v=163';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -22,22 +23,22 @@ const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return 
 const NEWF = !TOUCH && !/[?&]forest=0/.test(location.search), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=162';
+import { loadMap } from './worldmap.js?v=163';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=162';
-import { buildNouka } from './nouka.js?v=162';
-import { createScore } from './score.js?v=162';
-import { createMission } from './mission.js?v=162';
-import { createBirds } from './birds.js?v=162';
-import { makeMeadows, makeUnder } from './meadow.js?v=162';
-import { makeHurricane } from './lantern.js?v=162';
-import { createPlaytest } from './playtest.js?v=162';
-import { makeFloats } from './flora.js?v=162';
-import { makeHifi, loadHifiModels } from './hifi.js?v=162';
-import { makeBank } from './bank.js?v=162';
-import { makeBigMap } from './bigmap.js?v=162';
+import { createHud } from './hud.js?v=163';
+import { buildNouka } from './nouka.js?v=163';
+import { createScore } from './score.js?v=163';
+import { createMission } from './mission.js?v=163';
+import { createBirds } from './birds.js?v=163';
+import { makeMeadows, makeUnder } from './meadow.js?v=163';
+import { makeHurricane } from './lantern.js?v=163';
+import { createPlaytest } from './playtest.js?v=163';
+import { makeFloats } from './flora.js?v=163';
+import { makeHifi, loadHifiModels } from './hifi.js?v=163';
+import { makeBank } from './bank.js?v=163';
+import { makeBigMap } from './bigmap.js?v=163';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -686,13 +687,15 @@ const nearLeaves = (() => { if (TOUCH || NEWF) return null;
       m.count = n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; m.geometry.attributes.aN.needsUpdate = true; } } };
 })();
 if (nearLeaves) { U.nearR.value = 30; scene.add(...nearLeaves.meshes); window._nearLeaves = nearLeaves; }
-const bankPatch = TOUCH ? null : makeBank(THREE, { material: groundMat(true), fineH, groundY, colorAt: groundCol, bankD, inTile, ox: OX, oz: OZ, uBox: uBank.box, canvasTex, uTime: U.time, meadowK, floor: !HI, clear: (x, z) => CLEAR.some(c => (x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < c[2] * c[2]) });
+// clearings only the new forest knows (the old placing order must stay as it was): the tiger's tracks (Mission 11), the pirates' lair, the hiding place, the bazar's stalls and its tea corner
+const CLEAR2 = [[-823, 440, 8, 0], [-823, 440, 6, 9], [-823, 440, 6, 17], [737, 921, 9, 3], [-760, 860, 8, 2], [400.5, 94, 14, -90], [390, 98, 7, -90]].map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; });
+const CLEARN = NEWF ? CLEAR.concat(CLEAR2) : CLEAR;
+const bankPatch = TOUCH ? null : makeBank(THREE, { material: groundMat(true), fineH, groundY, colorAt: groundCol, bankD, inTile, ox: OX, oz: OZ, uBox: uBank.box, canvasTex, uTime: U.time, meadowK, floor: !HI, clear: (x, z) => CLEARN.some(c => (x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < c[2] * c[2]) });
 if (bankPatch) { scene.add(bankPatch.group); window._bankPatch = bankPatch; }
-// clearings only the new forest knows (the old placing order must stay as it was): the tiger's tracks (Mission 11), the pirates' lair, the hiding place
-const CLEAR2 = [[-823, 440, 8, 0], [-823, 440, 6, 9], [-823, 440, 6, 17], [737, 921, 9, 3], [-760, 860, 8, 2]].map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; });
 const FOREST = NEWF ? makeForest(THREE, { renderer, bark: barkPhoto, barkN: barkPhotoN, stain, uTime: U.time, uSunV: U.sunView, uSunC: U.sunC, near: 32, OX, OZ, bankD: (x, z) => inTile(x, z) ? bankD(x, z) : -99, bankN, groundY, vnoise, golWall, hw: (x, z) => MAP.hwAt(x + OX, z + OZ), extra: GARJ,
-  skip: (x, z) => CLEAR.concat(CLEAR2).some(c => (x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < c[2] * c[2]) || meadowK(x, z) > 0.3 }) : null;
+  skip: (x, z) => CLEARN.some(c => (x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < c[2] * c[2]) || meadowK(x, z) > 0.3 }) : null;
 if (FOREST) { scene.add(FOREST.group); window._forest = FOREST; }
+if (NEWF) { const Z = new THREE.Matrix4().makeScale(0, 0, 0); for (const m of [...rootMeshes, kneeM, fronds, deadFronds]) if (m && m.isInstancedMesh) { const a = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) { const x = a[i * 16 + 12], z = a[i * 16 + 14]; if (CLEAR2.some(c => Math.hypot(x - c[0], z - c[1]) < c[2])) m.setMatrixAt(i, Z); } m.instanceMatrix.needsUpdate = true; } } // roots and leaf stems without their tree
 scene.add(...(NEWF ? [...(SK_SNAG ? SK_SNAG.M : []), ...rootMeshes, kneeM, fronds, deadFronds] : [trunks, ...skelMeshes, ...rootMeshes, branchM, kneeM, ...cardMeshes]).map(chunkify));
 // Dec 21 (Shawon): "inside the jungle a few places where the majhi can buy oil for the engine". Three tel-dokan ghats spread over the map:
 // tie up close (slow, within 16 m) and press B to buy a can (৳150, up to 3 cans). Taka come from deliveries (localStorage 'majhi-taka').
@@ -758,7 +761,7 @@ scene.add(...makeUnder(THREE, { pts: under, rng }).map(m => { m.castShadow = fal
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=162' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=163' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -930,26 +933,32 @@ const boat = new THREE.Group();
   // window.castClone(name) gives a fresh copy: { g, mix, A: { idle, talk, walking, running }, head, play(name) }
   const castSrc = {};
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
-  const CAST_H = { chital: 1.22, bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, ghomta: 1.55, bawali: 1.7, wood1: 1.67, wood2: 1.64, guard: 1.76, dancer: 1.6, bride: 1.57, chairman: 1.74, kashem: 1.68, doctor: 1.7, jamal: 1.7, captive1: 1.7, captive2: 1.71, crab: 1.66, crew3: 1.72 }; // props and animals are scaled to a real height; people keep Meshy's own scale
+  const CAST_H = { chital: 1.22, bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, fruitman: 1.69, farmer: 1.7, batik: 1.64, nana: 1.63, nani: 1.5, mom: 1.56, kid: 1.9 /* her figure is already scaled to 0.62 */, bawali: 1.7, wood1: 1.67, wood2: 1.64, guard: 1.76, dancer: 1.6, bride: 1.57, chairman: 1.74, kashem: 1.68, doctor: 1.7, jamal: 1.7, captive1: 1.7, captive2: 1.71, crab: 1.66, crew3: 1.72 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
   // models that are only fetched when one of their people is about to be seen (mission.js castTick asks), and whose missing clips come from a shared skeleton
-  const castShare = { bawali: ['crew1'], wood1: ['crew1', 'bawali'], wood2: ['crew1', 'bawali'], guard: ['crew1', 'bawali'], dancer: ['crew1', 'pcrew'], bride: ['crew1'], chairman: ['crew1'], kashem: ['crew1'], doctor: ['crew1'], jamal: ['crew1'], captive1: ['crew1'], captive2: ['crew1'], crab: ['crew1', 'bawali'], crew3: ['crew1', 'pcrew'] };
+  const PEOPLE = ['villager', 'sareew', 'fruitman', 'farmer', 'batik', 'nana', 'nani', 'mom', 'kid']; // free community people (CC0): the bazar crowd, the pilgrims, the mother and her girl (Dec 23)
+  const castShare = { ...Object.fromEntries(PEOPLE.map(n => [n, ['crew1']])), bawali: ['crew1'], wood1: ['crew1', 'bawali'], wood2: ['crew1', 'bawali'], guard: ['crew1', 'bawali'], dancer: ['crew1', 'pcrew'], bride: ['crew1'], chairman: ['crew1'], kashem: ['crew1'], doctor: ['crew1'], jamal: ['crew1'], captive1: ['crew1'], captive2: ['crew1'], crab: ['crew1', 'bawali'], crew3: ['crew1', 'pcrew'] };
   const FACES = new Set(['chairman', 'kashem', 'doctor', 'jamal', 'captive1', 'captive2', 'crab', 'crew3']); // made from Shawon's face photos (Dec 23): their lips move too
   window.castLazy = castShare; const castWait = {};
   // clips move between Meshy humanoids by bone name: rotations as they are, the hips' travel scaled to the new leg length
   const shareClips = (G, from) => { const hip = o => { let h = null; o.traverse(b => { if (b.isBone && /Hips$/.test(b.name)) h = b; }); return h; }, a = hip(G.scene), b = hip(from.scene); if (!a || !b) return; const k = a.position.y / (b.position.y || 1), names = {}; G.scene.traverse(o => { if (o.isBone) names[o.name] = 1; });
-    for (const c of from.animations) { if (G.animations.some(x => x.name === c.name)) continue; const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), bn = t.name.slice(0, i), pr = t.name.slice(i + 1); if (!names[bn]) continue; if (pr === 'quaternion') tr.push(t); else if (pr === 'position' && /Hips$/.test(bn)) { const t2 = t.clone(); for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; tr.push(t2); } } G.animations.push(new THREE.AnimationClip(c.name, c.duration, tr)); } };
-  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=162').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
-    .then(async g => { for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)));
+    const tc = PEOPLE.includes(G.who) ? turnedClips(THREE, G, from) : null;
+    for (const c of from.animations) { if (G.animations.some(x => x.name === c.name)) continue; if (tc) { const h = c.tracks.filter(t => /Hips\.position$/.test(t.name)).map(t => { const t2 = t.clone(); t2.name = a.name + '.position'; for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; return t2; }); G.animations.push(new THREE.AnimationClip(c.name, c.duration, [...tc.conv(c), ...h])); continue; } const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), bn = t.name.slice(0, i), pr = t.name.slice(i + 1); if (!names[bn]) continue; if (pr === 'quaternion') tr.push(t); else if (pr === 'position' && /Hips$/.test(bn)) { const t2 = t.clone(); for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; tr.push(t2); } } G.animations.push(new THREE.AnimationClip(c.name, c.duration, tr)); } };
+  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=163').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
+    .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot'); let mkChital = null; window.chital = () => { if (!castSrc.chital) { castLoad('chital'); return null; } return (mkChital || (mkChital = makeDeerRig(THREE, skClone)))(castSrc.chital.scene); }; // the real spotted deer (deer.js), fetched when first wanted
   setTimeout(() => { for (const n of ['elder', 'bepari', 'fishseller', 'boatman', 'goat', 'rowboat', 'bonbibi']) castLoad(n); }, 6000);
-  // Shawon Dec 22: no stock (community) bodies for people without a real face. villager / sareew / ghomta are NOT loaded, so the bazar crowd, walkers,
-  // tea-stall men, pilgrims, bride and shopkeepers stay as our own built figures (figure()/woman() in mission.js) until each gets a face-made model.
   // a Meshy community wooden boat (CC0) for the tied-up and passing boats: 5.2 m long along z, keel about 0.35 m under the water
   window.boatModel = () => { const src = castSrc.rowboat; if (!src) return null; const m = src.scene.clone(), w = new THREE.Group(); m.scale.setScalar(2.72); m.rotation.y = Math.PI / 2; m.position.y = 0.32;
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.9; } }); w.add(m); return w; };
+  // the same body in other clothes: cloth colours are turned around the colour wheel, skin tones and greys stay
+  window.castTint = (R, a) => R.g.traverse(o => { if (!o.isMesh) return; const m = o.material, was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was && was.call(m, s, r); s.uniforms.uTurn = { value: a }; s.fragmentShader = 'uniform float uTurn;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    { vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = (mx - mn) / max(mx, 1e-3);
+      float skin = step(c.b, c.g) * step(c.g, c.r) * smoothstep(0.12, 0.3, c.g / max(c.r, 1e-3)) * (1.0 - smoothstep(0.80, 0.92, c.g / max(c.r, 1e-3)));
+      vec3 k = vec3(0.57735); float cs = cos(uTurn), sn = sin(uTurn); vec3 t = c * cs + cross(k, c) * sn + k * dot(k, c) * (1.0 - cs);
+      diffuseColor.rgb = mix(c, clamp(t, 0.0, 1.0), smoothstep(0.12, 0.35, sat) * (1.0 - skin)); }`); }; m.customProgramCacheKey = () => 'turn'; m.needsUpdate = true; });
   window.castClone = n => { const src = castSrc[n]; if (!src) { if (castShare[n]) castLoad(n); return null; }
     const g = skClone(src.scene), bn = {};
     g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); const hd = o.material.name === 'head'; o.material.metalness = hd ? 1 : 0; o.material.roughness = hd ? 1 : 0.85; /* 'head': its own map marks the hair */ o.material.envMapIntensity = 0.6; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
@@ -959,10 +968,10 @@ const boat = new THREE.Group();
     R.play = (k, fade = 0.4) => { const a = A[k]; if (!a || R.cur === a) return; a.reset().setEffectiveWeight(1).play(); if (R.cur) R.cur.crossFadeTo(a, fade, false); R.cur = a; };
     R.play(A.idle ? 'idle' : 'dog', 0); if (R.cur) R.cur.time = Math.random() * 5;
     // sitting on the boat's floor with the knees up: legs and arms are aimed bone by bone (absolute, so the running idle clip never piles up on it)
-    R.sit = () => { if (R.sitQ) return; g.updateMatrixWorld(true); const inv = g.getWorldQuaternion(new THREE.Quaternion()).invert(), P = (b) => g.worldToLocal(b.getWorldPosition(new THREE.Vector3())), hip = P(bn.Hips).y, Q = [];
+    R.sit = (bench) => { if (R.sitQ) return; g.updateMatrixWorld(true); const inv = g.getWorldQuaternion(new THREE.Quaternion()).invert(), P = (b) => g.worldToLocal(b.getWorldPosition(new THREE.Vector3())), hip = P(bn.Hips).y, Q = [];
       const aim = (a, b, dir) => { if (!bn[a] || !bn[b]) return; const f = P(bn[b]).sub(P(bn[a])).normalize(), r = new THREE.Quaternion().setFromUnitVectors(f, new THREE.Vector3(...dir).normalize()), gq = inv.clone().multiply(bn[a].getWorldQuaternion(new THREE.Quaternion())), pq = inv.clone().multiply(bn[a].parent.getWorldQuaternion(new THREE.Quaternion())); bn[a].quaternion.copy(pq.invert().multiply(r.multiply(gq))); g.updateMatrixWorld(true); Q.push([bn[a], bn[a].quaternion.clone()]); };
-      for (const [s, x] of [['Left', 1], ['Right', -1]]) { aim(s + 'UpLeg', s + 'Leg', [x * 0.3, 0.42, 0.86]); aim(s + 'Leg', s + 'Foot', [-x * 0.12, -0.97, 0.22]); aim(s + 'Foot', s + 'ToeBase', [x * 0.15, -0.25, 1]); aim(s + 'Arm', s + 'ForeArm', [x * 0.28, -0.72, 0.62]); aim(s + 'ForeArm', s + 'Hand', [-x * 0.45, 0.12, 0.88]); }
-      R.sitQ = Q; g.position.y -= (hip - 0.13) * 1; };
+      for (const [s, x] of [['Left', 1], ['Right', -1]]) { if (bench) { aim(s + 'UpLeg', s + 'Leg', [x * 0.16, -0.05, 1]); aim(s + 'Leg', s + 'Foot', [0, -1, 0.06]); } else { aim(s + 'UpLeg', s + 'Leg', [x * 0.3, 0.42, 0.86]); aim(s + 'Leg', s + 'Foot', [-x * 0.12, -0.97, 0.22]); } aim(s + 'Foot', s + 'ToeBase', [x * 0.15, -0.25, 1]); aim(s + 'Arm', s + 'ForeArm', [x * 0.28, -0.72, 0.62]); aim(s + 'ForeArm', s + 'Hand', [-x * 0.45, 0.12, 0.88]); }
+      R.sitQ = Q; g.position.y -= hip - (bench ? 0.55 : 0.13); };
     { const up = mix.update.bind(mix); mix.update = dt => { up(dt); if (R.sitQ) for (const [b, q] of R.sitQ) b.quaternion.copy(q); return mix; }; }
     if (n === 'boatman') addGlasses(g, R.head); // his photo has clear glasses; the 3D model lost them
     if (SPECS[n]) addSpecs(g, R.head, SPECS[n]);

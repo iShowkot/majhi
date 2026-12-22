@@ -1,6 +1,7 @@
-import { makeFire } from './fire.js?v=162';
-import { makeWoodWork } from './wood.js?v=162';
-import { makePatrol } from './patrol.js?v=162';
+import { makeKantha } from './share.js?v=163';
+import { makeFire } from './fire.js?v=163';
+import { makeWoodWork } from './wood.js?v=163';
+import { makePatrol } from './patrol.js?v=163';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -153,7 +154,7 @@ export function makeQuests(C) {
 
   // ---------- places ----------
   const P = { bawali: snap(330, 126), khal: snap(300, -318), mouth: snap(160, -190), camp: snap(-540, 420), cp1: snap(-330, 625), cp2: snap(-690, 318), herd: snap(-665, 366), trap: snap(-752, 350), pstart: snap(-780, 400), pend: snap(-760, 860), fish: snap(60, 850), bazar: [395, 119] };
-  const site = (pt, len, people, extra) => { const j = jettyAt(pt[0], pt[1], len); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, -len + 1.6); const fs = people.map(([cast, col, x, z, s = 1]) => { const f = (cast === 'sareew' || cast === 'ghomta') && woman ? woman(col[0], col[1], cast === 'ghomta', s) : figure(col[0], col[1], col[2], s); f.position.set(x, 0, z); g.add(f); if (cast) castWant.push([f, cast]); return f; }); extra && extra(j, g); j.g.updateMatrixWorld(true); return { j, g, len, fs }; };
+  const site = (pt, len, people, extra) => { const j = jettyAt(pt[0], pt[1], len); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, -len + 1.6); const fs = people.map(([cast, col, x, z, s = 1]) => { const f = (cast === 'sareew' || cast === 'mom') && woman ? woman(col[0], col[1], cast === 'mom', s) : figure(col[0], col[1], col[2], s); f.position.set(x, 0, z); g.add(f); if (cast) castWant.push([f, cast]); return f; }); extra && extra(j, g); j.g.updateMatrixWorld(true); return { j, g, len, fs }; };
   // Mission 2: a small bawali ghat west of the bazar (axes, golpata bundles), and a bamboo landing at the end of the wood khal
   const sBaw = site(P.bawali, 4, [['bawali', ['#6b4a2e', '#d9cdb4', '#c0392b'], 0, -0.6], ['crew1', ['#3f6b45', '#7a4e33', null], -0.6, 0.4], ['wood2', ['#5a4a6e', '#d9772f', null], 0.6, 0.5], ['wood1', ['#3f6b45', '#7a4e33', null], -0.6, 0.4], ['crab', ['#6b4a2e', '#d9cdb4', null], 0, -0.6]], (j, g) => {
     for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.8, 7), lam({ color: '#8a7a3a' })); b.rotation.z = Math.PI / 2; b.position.set(-1.1, 0.18 + k * 0.3, 1.4); g.add(b); }
@@ -209,7 +210,7 @@ export function makeQuests(C) {
     litLantern(g, 0.3, 0.3, -1.2, 1.2); g.visible = false; g.updateMatrixWorld(true); return { g, f, fs: [f] }; })();
   function hullM2() { return lam({ color: '#2a211a' }); }
   // Mission 12: the mother and her sick girl on the jele camp jetty
-  const mom = woman('#3a5f8a', '#d9cdb4', true, 0.97), kid = figure('#b0463a', '#e0b25a', null, 0.62); mom.position.set(-0.75, 0, -1.3); kid.position.set(-0.4, 0, -1.2); mom.visible = kid.visible = false; sFish.g.add(mom, kid);
+  const mom = woman('#3a5f8a', '#d9cdb4', true, 0.97), kid = figure('#b0463a', '#e0b25a', null, 0.62); mom.position.set(-0.4, 0, -1.55); kid.position.set(0.04, 0, -1.7); mom.visible = kid.visible = false; sFish.g.add(mom, kid); castWant.push([mom, 'mom'], [kid, 'kid']);
   // Mission 6: Bonbibi's shrine (thaan) at the end of a quiet khal: a thatched hut, clay figures, lamps and marigolds
   const sThaanFig = {};
   P.thaan = snap(767, -157); // narrowAt(field(bawali), 520..800), fixed for the forest clearing
@@ -223,8 +224,8 @@ export function makeQuests(C) {
     for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI - Math.PI; const m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), lam({ color: k % 2 ? '#f2a516' : '#e8681e' })); m.position.set(Math.cos(a) * 0.55, 0.38, -0.35 + Math.sin(a) * 0.1); hut.add(m); }
     for (const sx of [-0.45, 0.45]) flame(hut, sx, 0.36, -0.45, 1.4);
     sThaanFig.g = g; sThaanFig.hut = hut; });
-  // the pilgrims: grandfather (jele elder model) and two women (community sari models)
-  const pilg = [['elder', ['#3f6b45', '#e8e0cc', null]], ['sareew', ['#b0263a', '#e9c46a', null]], ['ghomta', ['#2f6e5a', '#e8d9b5', null]]];
+  // the pilgrims: grandfather (a free community model, Dec 23) and two women (community sari models)
+  const pilg = [['nana', ['#3f6b45', '#e8e0cc', null]], ['sareew', ['#b0263a', '#e9c46a', null]], ['mom', ['#2f6e5a', '#e8d9b5', null]]];
   P.pilg = snap(307, 131);
   const sPilg = site(P.pilg, 3, pilg.map(([c, col], k) => [c, col, (k - 1) * 0.7, k === 0 ? -0.7 : 0.3]), (j) => lampPole(j.g, 0.78, -2.6, 2.6));
   sPilg.fs.forEach(f => f.visible = false);
@@ -246,11 +247,11 @@ export function makeQuests(C) {
   const [kashemInBoat, jamalInBoat] = ['kashem', 'jamal'].map(n => { const f = figure('#2e4a6e', '#d9cdb4', '#e8e0cc', 1.0); f.scale.y = 0.62; f.position.set(-0.1, -0.42, 0.75); f.rotation.y = 0.3; f.visible = false; cargo.add(f); castWant.push([f, n, 1]); return f; }); // Shawon's faces (Dec 23); they sit facing the majhi
   const capsInBoat = [0, 1].map(k => { const f = figure(k ? '#2e4a6e' : '#6b4a2e', '#d9cdb4', k ? '#e8e0cc' : null, 1.0); f.scale.y = 0.62; f.position.set(k ? 0.2 : -0.12, -0.42, k ? -0.35 : 0.75); f.rotation.y = k ? Math.PI + 0.3 : 0.3; f.visible = false; cargo.add(f); castWant.push([f, 'captive' + (k + 1), 1]); return f; });
   // Mission 12: the mother sits by the mast with her feverish girl lying across the deck under a kantha
-  const feverInBoat = (() => { const g = new THREE.Group(); g.visible = false; cargo.add(g); const m = woman('#3a5f8a', '#d9cdb4', true, 0.95); m.scale.y *= 0.62; m.position.set(-0.14, -0.42, -1.0); m.rotation.y = Math.PI; g.add(m);
-    const c = figure('#b0463a', '#e0b25a', null, 0.6); c.rotation.set(-Math.PI / 2, 0, 0); c.position.set(0.12, -0.24, -1.25); g.add(c);
-    const k = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.56), lam({ color: '#a8485a' })); k.position.set(0.12, -0.2, -1.55); g.add(k);
-    const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.025, 0.07), lam({ color: '#f1ede2' })); cloth.position.set(0.12, -0.14, -2.2); g.add(cloth); return { g, cloth }; })();
-  const pilgInBoat = pilg.map(([, col], k) => { const f = figure(col[0], col[1], col[2], k ? 0.93 : 1.0); f.scale.y = 0.62; f.position.set(k === 1 ? 0.16 : -0.12, -0.42, -0.9 - k * 0.9); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); return f; });
+  const feverInBoat = (() => { const g = new THREE.Group(); g.visible = false; cargo.add(g); const m = woman('#3a5f8a', '#d9cdb4', true, 0.95); m.scale.y *= 0.62; m.position.set(-0.2, -0.42, -0.75); m.rotation.y = Math.PI - 0.55; g.add(m); castWant.push([m, 'mom', 1]);
+    const c = figure('#b0463a', '#e0b25a', null, 0.6); c.rotation.set(-Math.PI / 2, 0, 0); c.position.set(0.2, -0.2, -0.62); g.add(c); castWant.push([c, 'kid']);
+const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96); g.add(k);
+    const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.025, 0.07), lam({ color: '#f1ede2' })); cloth.position.set(0.2, -0.065, -1.6); g.add(cloth); return { g, cloth }; })();
+  const pilgInBoat = pilg.map(([cast, col], k) => { const f = figure(col[0], col[1], col[2], k ? 0.93 : 1.0); f.scale.y = 0.62; f.position.set(k === 1 ? 0.16 : -0.12, -0.42, -0.9 - k * 0.9); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); castWant.push([f, cast, 1]); return f; });
   // ---------- Mission 7 (Dec 22, Shawon): The pirates' feast ----------
   // Monir's gang robbed a wedding boat and feast tonight round a bonfire deep in the north-east forest. Rafiq (the Moual's assistant,
   // the one with glasses) comes along: row in dark, land, sneak past the lookout while Rafiq throws a stone, take the bride's gold from

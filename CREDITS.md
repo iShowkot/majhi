@@ -39,3 +39,9 @@ Downloaded from Meshy's free community library (CC0), then remeshed, rigged and 
 - Floral saree woman, by pkpraveer6397
 - Open Arms Saree Pose (woman with ghomta), by Itopian
 - Goat, by D-Ash
+- Traditional Indian Saree Portrait (the sick girl), by te.s.s.arom.be.ta
+- Elder in White Kurta (the grandfather), by CleverModel_
+- Indian Fruit seller, by javed.sh1.1904
+- Dirty Indian Farmer T-Pose, by Gale Studio 27
+- Graceful Elder in Floral Sarong, by fahruwdynazahri
+- Village Chief (Batik Elder), by azuredev.id
