@@ -17,7 +17,7 @@ const SC = {
 };
 const CALMISH = new Set(['calm', 'night', 'explore', 'wonder', 'relief']);
 
-export function createScore(ctx, dest, base = 'music/', ver = '3') {
+export function createScore(ctx, dest, base = 'music/', ver = '4') {
   const out = ctx.createGain(); out.gain.value = 0; out.connect(dest);
   const duckG = ctx.createGain(); duckG.gain.value = 1; duckG.disconnect(); out.disconnect(); const userG = ctx.createGain(); userG.gain.value = 1; userG.connect(dest); duckG.connect(userG); out.connect(duckG); /* Dec 22: the player's music slider */
   const tracks = {}; let on = true, mood = 'dusk', scene = '', cur = null, restUntil = 0, explore = false; const idx = {};
