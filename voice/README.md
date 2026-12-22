@@ -2,7 +2,7 @@
 
 Dec 22: all character voices are made with ElevenLabs (free plan, model Eleven v4, Bengali voices from the ElevenLabs voice library). The free plan is non-commercial, so the game credits ElevenLabs. Files are trimmed and loudness-matched (ffmpeg loudnorm I=-18); the far-away `call` is filtered with a river echo (I=-24). Raw downloads: `elevenlabs-raw/`. The older MMS placeholder voices are kept in `old-mms/`, the Gemini tries in `gemini/`.
 
-Cast: Majhi = Razzak (Casual) · Moual = Dipankar (Natural, Calm Conversations) · helper without glasses = Mahmudul Hasan (Narration) · Rafiq = Rayhan (Engaging & Excitement) · Bepari = Hasan (Warm Bangla Storyteller) · Monir Dakait = Deb (Dark Suspense Bengali Narrator, with fierce delivery tags) · dakat = Nawwab · jele elder = Kupjoler Manush · bawali = Morsalin · forest guard and crab catcher = Binod · grandfather = Antorjoyi · jele and Jamal = Subhajit · Kashem = Dhrubo · bride = Swati S.
+Cast: Majhi = Razzak (Casual) · Moual = Dipankar (Natural, Calm Conversations) · helper without glasses = Mahmudul Hasan (Narration) · Rafiq = Rayhan (Engaging & Excitement) · Bepari = Hasan (Warm Bangla Storyteller) · Monir Joldossu = Deb (Dark Suspense Bengali Narrator, with fierce delivery tags) · joldossu = Nawwab · jele elder = Kupjoler Manush · bawali = Morsalin · forest guard and crab catcher = Binod · grandfather = Antorjoyi · jele and Jamal = Subhajit · Kashem = Dhrubo · bride = Swati S. · mother (Mission 12) = Mahika M (Natural Bengali Conversation) · sick girl = Swati S (Young Sweet) · doctor = Morsalin
 
 To replace with real recordings, save a file with the same name (mp3) here. The game plays whatever is at voice/<id>.mp3 when that line comes up.
 
@@ -15,7 +15,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | j4 | Majhi | হ হ, পারবো না কেন! |
 | j5 | Helper | মাঝি, শুনছি তল্লাটে বাঘ আসছে, নৌকা কিনারা দিয়া নিয়ে যাইও না ভুলেও। |
 | j6 | Moual | পানিতে হাত দিও না। কুমির। |
-| j7 | Moual | ডাকাত দেখলে হারিকেন নিভায় দিবা, ইঞ্জিন চালায় পালাইবা। |
+| j7 | Moual | জলদস্যু দেখলে হারিকেন নিভায় দিবা, ইঞ্জিন চালায় পালাইবা। |
 | j8 | Majhi | জ্বি সর্দার, মনে থাকবো। |
 | b1 | Bepari | আইছো মাঝি? পথে কোনো ঝামেলা হয় নাই তো? |
 | b2 | Majhi | বাঘও দেখলাম, কুমিরও। তয় মধু ঠিক আছে। |
@@ -23,12 +23,12 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | b3 | Bepari | বাহ! খাঁটি সুন্দরবনের মধু। লও, তোমার পাওনা। |
 | b3x | Bepari | মাত্র এই কয়ডা? যাক, জান তো বাঁচছে। লও, তোমার পাওনা। |
 | b4 | Majhi | বনবিবির দয়া। |
-| d1 | Monir Dakait | থাম! নড়বি না! |
-| d2 | Monir Dakait | নৌকায় কী? মধু? সব দে। |
+| d1 | Monir Joldossu | থাম! নড়বি না! |
+| d2 | Monir Joldossu | নৌকায় কী? মধু? সব দে। |
 | d3 | Majhi | ভাই, এইটা মৌয়ালগো মধু, আমার না… |
 | d4 | Dakat | চুপ! বেশি কথা কইস না। |
-| d5 | Monir Dakait | মনির ডাকাইতের গাঙে মুখ খুলিস না। নিয়া ল সব। |
-| d6 | Monir Dakait | জান নিয়া ফির, এইটাই বেশি। |
+| d5 | Monir Joldossu | মনির জলদস্যুর গাঙে মুখ খুলিস না। নিয়া ল সব। |
+| d6 | Monir Joldossu | জান নিয়া ফির, এইটাই বেশি। |
 | q_w1 | Bawali | মাঝি, আইজ গোলপাতা কাটতে যামু। উত্তরের খালে নিয়া চলো। |
 | q_w2 | Majhi | ভাটা লাগার আগে ফিরতে হইবো কিন্তু। |
 | q_w3 | Bawali | হ, তাড়াতাড়ি কাটমু। বাঘের ভয়ও আছে। |
@@ -41,11 +41,11 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_g3 | Forest guard | আগে পুবের খাল, তারপর পশ্চিমের খাল। |
 | q_g8 | Forest guard | ভালো টহল দিছো, মাঝি। এই নাও। |
 | q_f1 | Jele elder | মাঝি, এই শুঁটকি মধু বাজারে দিতে হইবো, সকালের আগে। |
-| q_f2 | Jele | বড় গাঙে মনির ডাকাইতের নৌকা পাহারা দেয়। খালের ভিতর দিয়া যাইও। |
+| q_f2 | Jele | বড় গাঙে মনির জলদস্যুর নৌকা পাহারা দেয়। খালের ভিতর দিয়া যাইও। |
 | q_f3 | Majhi | হারিকেন নিভায় যামু, চুপচাপ। |
 | q_f4 | Jele elder | আল্লাহ ভরসা। |
-| q_c1 | Monir Dakait | আবার তুই! এইবার কী, শুঁটকি? |
-| q_c2 | Monir Dakait | সব নামা। জান নিয়া ভাগ। |
+| q_c1 | Monir Joldossu | আবার তুই! এইবার কী, শুঁটকি? |
+| q_c2 | Monir Joldossu | সব নামা। জান নিয়া ভাগ। |
 | q_l1 | Jele elder | মাঝি, কাশেম কাল জাল ফেলতে পশ্চিমের খালে গেছিল। আর ফিরে নাই। |
 | q_l2 | Majhi | চিন্তা কইরেন না চাচা, খুঁইজা আনমু। |
 | q_l3 | Jele elder | জালের ফাতনা দেইখো। ওইটা ধইরা গেলে পাইবা। |
@@ -57,13 +57,13 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_o3 | Grandfather | মা বনবিবি, জঙ্গলের সবারে রক্ষা কইরো। |
 | q_o4 | Majhi | মা বনবিবি… |
 | q_o5 | Grandfather | মা খুশি হইছেন। চলো, বাড়ি যাই। |
-| q_r1 | Jele elder | মাঝি, মনির ডাকাইত আমার পোলা জামালরে ধইরা নিছে। পাঁচ হাজার টাকা চায়। |
+| q_r1 | Jele elder | মাঝি, মনির জলদস্যু আমার পোলা জামালরে ধইরা নিছে। পাঁচ হাজার টাকা চায়। |
 | q_r2 | Majhi | টাকা দেন চাচা, আমি নিয়া যাই। |
 | q_r3 | Jele elder | হারিকেন জ্বালায় গেলে ওরা বুঝবো টাকা আনছো। নিভায় গেলে… আল্লাহ জানে। |
-| q_r4 | Monir Dakait | টাকা আনছস? দে। পোলারে নিয়া যা। |
+| q_r4 | Monir Joldossu | টাকা আনছস? দে। পোলারে নিয়া যা। |
 | q_r5 | Jamal | মাঝি ভাই! চুপ… ওরা ঘুমাইতেছে। চলো! |
 | q_r6 | Jele elder | জামাল! বাপ আমার! |
-| q_r7 | Monir Dakait | চুরি কইরা নিবি? টাকাও দে, নৌকাও দে! |
+| q_r7 | Monir Joldossu | চুরি কইরা নিবি? টাকাও দে, নৌকাও দে! |
 | q_k1 | Crab catcher | মাঝি, চরের খালে চাঁই পাতা আছে। ভাটা থাকতে থাকতে তুলতে হইবো। |
 | q_k2 | Majhi | জোয়ার আসার আগেই আইনা দিমু। |
 | q_k3 | Crab catcher | বাহ! কাঁকড়া ভালোই পড়ছে। এই নাও। |
@@ -73,8 +73,8 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_d3 | Rafiq | উত্তরের গহীন বনে আইজ রাইতে ওগো ফুর্তি। চলো, আমিও যামু। |
 | q_d4 | Rafiq | আমি পাহারাদাররে সরামু। তুমি মনিরের চেয়ারের পিছের বাক্সটা নিও। |
 | q_d5 | Majhi | আগুনের আলোয় যামু না। চলো। |
-| q_d7 | Monir Dakait | আমার ফুর্তির রাইতে চুরি করতে আইছস? বাঁধ ওরে! |
-| q_d7b | Monir Dakait | মনিরের সোনা চুরি? এই বনেই তোর কবর! |
+| q_d7 | Monir Joldossu | আমার ফুর্তির রাইতে চুরি করতে আইছস? বাঁধ ওরে! |
+| q_d7b | Monir Joldossu | মনিরের সোনা চুরি? এই বনেই তোর কবর! |
 | q_d8 | Bride | আমার মায়ের হার! মাঝি ভাই, আল্লাহ আপনের ভালো করুক। |
 | q_d9 | Rafiq | আইজকার কথা কেউ জানবো না। তয় মনির ভুলবো না। |
 | q_f5 | Bepari | শুঁটকি আইছে! মনিরের নাকের ডগা দিয়া? সাবাস! |
@@ -108,7 +108,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_flood | Majhi | জোয়ার আইতাছে! ফিরতে হইবো। |
 | s_gamcha | Majhi | শিকড়ে গামছা আটকাইয়া আছে… কাশেমের। |
 | s_gfar | Majhi | হারায় ফেলতেছি… কাছে যাই। |
-| s_glair | Majhi | ডাকাইতের নাও! জেলেগো বাইন্ধা রাখছে… |
+| s_glair | Majhi | জলদস্যুর নাও! জেলেগো বাইন্ধা রাখছে… |
 | s_gnear | Majhi | বেশি কাছে না… আলো নিভায় দিবো। |
 | s_gone | Bawali | বাঘ সইরা গেছে। কাম চলুক। |
 | s_gotit | Forest guard | নম্বর পাইছি! ক্যাম্পে ফিরো। |
@@ -123,11 +123,24 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_pmark | Majhi | ছাপ… বড় বাঘ। পিছের পা টাইনা হাঁটছে। |
 | s_pseen | Majhi | ওই যে… শুইয়া আছে। আস্তে… ফিরি। |
 | s_rseen | Dakait | কে রে ওইখানে! ধর! |
-| s_seen | Majhi | ডাকাত! দেখে ফেলছে! |
+| s_seen | Majhi | জলদস্যু! দেখে ফেলছে! |
 | s_shout | Majhi | হেই! হেই! যা! যা! |
 | s_shout2 | Majhi | কাশেম ভাই! কোথায় আপনে? |
 | s_snare | Forest guard | ওই দেখো, হরিণ ধরার ফাঁদ! খুইলা ফেলি। |
 | s_stone | Rafiq | আমি ঢিল মারি, তুমি পিছ দিয়া যাও! |
-| s_stop | Monir Dakait | গান থামা! কে রে ওইখানে? ধর ওরে! |
+| s_stop | Monir Joldossu | গান থামা! কে রে ওইখানে? ধর ওরে! |
 | s_tiger | Bawali | বাঘ! বাঘ! চিল্লাও মাঝি! |
 | s_trap | Majhi | একটা উঠছে। |
+| q_m1 | Mother | মাঝি ভাই, আমার মাইয়াডার জ্বর! গা পুইড়া যাইতেছে। ডাক্তারের কাছে নিয়া চলেন! |
+| q_m2 | Jele elder | ডাক্তার মধু বাজারে। এই তুফানে বড় গাঙ ভয়ংকর, মাঝি। |
+| q_m3 | Majhi | উঠেন আপা। দেরি করা যাইবো না। |
+| q_m4 | Mother | মাথায় পানিপট্টি দিতে হইবো, নাইলে জ্বর বাড়বো। |
+| q_m5 | Doctor | এইখানে শোয়াও। ঠিক সময়ে আনছো, মাঝি। সকালের আগেই জ্বর নামবো। |
+| q_m6 | Mother | আপনের এই ঋণ শোধ হওয়ার না, ভাই। |
+| q_m7 | Majhi | ঋণ কিসের, আপা? ও ভালো হউক, এইটাই ভাড়া। |
+| s_mgust | Majhi | দমকা আইতেছে! শক্ত কইরা ধরেন! |
+| s_mlamp | Mother | বাতি নিভা গেছে! মাইয়াডা ভয় পাইতেছে। |
+| s_mhot | Mother | গা আবার গরম হইতেছে! পানিপট্টি দেন! |
+| s_mcool | Mother | একটু ঠান্ডা হইছে… আল্লাহ রহম করো। |
+| s_mchild | Child | মা… ভয় করে… |
+| s_mcalm | Majhi | ভয় নাই মা। ওই যে, বাজারের বাতি দেখা যায়। |

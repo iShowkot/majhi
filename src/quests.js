@@ -1,8 +1,8 @@
-import { makeFire } from './fire.js?v=132';
+import { makeFire } from './fire.js?v=133';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
-//   block:  Mission 4 · Monir's blockade (carry shutki past the dakaits' boats on the big river)
+//   block:  Mission 4 · Monir's blockade (carry shutki past the pirates' boats on the big river)
 // Built inside createMission (mission.js), which passes its helpers in C. Map coordinates are in metres on the 1.9 km map.
 export const QUESTS = {
   wood: { n: 2, title: 'Mission 2 · The woodcutters\u2019 khal', time: 'fog' },
@@ -10,11 +10,12 @@ export const QUESTS = {
   block: { n: 4, title: 'Mission 4 · Monir\u2019s blockade', time: 'night' },
   lost: { n: 5, title: 'Mission 5 · The lost jele', time: 'night' },
   shrine: { n: 6, title: 'Mission 6 · Bonbibi\u2019s offering', time: 'dusk' },
-  feast: { n: 7, title: 'Mission 7 · The dakaits\u2019 feast', time: 'night' },
+  feast: { n: 7, title: 'Mission 7 · The pirates\u2019 feast', time: 'night' },
   ransom: { n: 8, title: 'Mission 8 · Monir\u2019s ransom', time: 'night' },
   crab: { n: 9, title: 'Mission 9 · Crab tide', time: 'fog' },
   ghost: { n: 10, title: 'Mission 10 · The ghost boat', time: 'night' },
-  pugs: { n: 11, title: 'Mission 11 · Pugmarks', time: 'night' }
+  pugs: { n: 11, title: 'Mission 11 · Pugmarks', time: 'night' },
+  fever: { n: 12, title: 'Mission 12 · The fever night', time: 'night' }
 };
 const LN = {
   w1: ['q_w1', 'Bawali', 'মাঝি, আইজ গোলপাতা কাটতে যামু। উত্তরের খালে নিয়া চলো।', 'Majhi, we cut golpata today. Take us up the north khal.'],
@@ -29,11 +30,11 @@ const LN = {
   g3: ['q_g3', 'Forest guard', 'আগে পুবের খাল, তারপর পশ্চিমের খাল।', 'First the east khal, then the west one.'],
   g8: ['q_g8', 'Forest guard', 'ভালো টহল দিছো, মাঝি। এই নাও।', 'A good patrol, majhi. Here.'],
   f1: ['q_f1', 'Jele elder', 'মাঝি, এই শুঁটকি মধু বাজারে দিতে হইবো, সকালের আগে।', 'Majhi, this shutki must reach Modhu Bazar before morning.'],
-  f2: ['q_f2', 'Jele', 'বড় গাঙে মনির ডাকাইতের নৌকা পাহারা দেয়। খালের ভিতর দিয়া যাইও।', 'Monir Dakait\u2019s boats watch the big river. Go through the khals.'],
+  f2: ['q_f2', 'Jele', 'বড় গাঙে মনির জলদস্যুর নৌকা পাহারা দেয়। খালের ভিতর দিয়া যাইও।', 'Monir Joldossu\u2019s boats watch the big river. Go through the khals.'],
   f3: ['q_f3', 'Majhi', 'হারিকেন নিভায় যামু, চুপচাপ।', 'I\u2019ll go with the lantern out, quietly.'],
   f4: ['q_f4', 'Jele elder', 'আল্লাহ ভরসা।', 'God keep you.'],
-  c1: ['q_c1', 'Monir Dakait', 'আবার তুই! এইবার কী, শুঁটকি?', 'You again! What is it this time, shutki?'],
-  c2: ['q_c2', 'Monir Dakait', 'সব নামা। জান নিয়া ভাগ।', 'Unload it all. Run for your life.'],
+  c1: ['q_c1', 'Monir Joldossu', 'আবার তুই! এইবার কী, শুঁটকি?', 'You again! What is it this time, shutki?'],
+  c2: ['q_c2', 'Monir Joldossu', 'সব নামা। জান নিয়া ভাগ।', 'Unload it all. Run for your life.'],
   l1: ['q_l1', 'Jele elder', 'মাঝি, কাশেম কাল জাল ফেলতে পশ্চিমের খালে গেছিল। আর ফিরে নাই।', 'Majhi, Kashem went to set nets in the west khals yesterday. He never came back.'],
   l2: ['q_l2', 'Majhi', 'চিন্তা কইরেন না চাচা, খুঁইজা আনমু।', 'Don\u2019t worry, chacha. I\u2019ll find him.'],
   l3: ['q_l3', 'Jele elder', 'জালের ফাতনা দেইখো। ওইটা ধইরা গেলে পাইবা।', 'Look for his net floats. Follow them and you\u2019ll find him.'],
@@ -45,13 +46,13 @@ const LN = {
   o3: ['q_o3', 'Grandfather', 'মা বনবিবি, জঙ্গলের সবারে রক্ষা কইরো।', 'Mother Bonbibi, keep everyone in the forest safe.'],
   o4: ['q_o4', 'Majhi', 'মা বনবিবি…', 'Mother Bonbibi…'],
   o5: ['q_o5', 'Grandfather', 'মা খুশি হইছেন। চলো, বাড়ি যাই।', 'Mother is pleased. Come, let\u2019s go home.'],
-  r1: ['q_r1', 'Jele elder', 'মাঝি, মনির ডাকাইত আমার পোলা জামালরে ধইরা নিছে। পাঁচ হাজার টাকা চায়।', 'Majhi, Monir Dakait has taken my son Jamal. He wants five thousand taka.'],
+  r1: ['q_r1', 'Jele elder', 'মাঝি, মনির জলদস্যু আমার পোলা জামালরে ধইরা নিছে। পাঁচ হাজার টাকা চায়।', 'Majhi, Monir Joldossu has taken my son Jamal. He wants five thousand taka.'],
   r2: ['q_r2', 'Majhi', 'টাকা দেন চাচা, আমি নিয়া যাই।', 'Give me the money, chacha. I\u2019ll take it.'],
   r3: ['q_r3', 'Jele elder', 'হারিকেন জ্বালায় গেলে ওরা বুঝবো টাকা আনছো। নিভায় গেলে… আল্লাহ জানে।', 'Go with the lantern lit and they\u2019ll know you bring money. Go dark… God knows.'],
-  r4: ['q_r4', 'Monir Dakait', 'টাকা আনছস? দে। পোলারে নিয়া যা।', 'Brought the money? Hand it over. Take the boy.'],
+  r4: ['q_r4', 'Monir Joldossu', 'টাকা আনছস? দে। পোলারে নিয়া যা।', 'Brought the money? Hand it over. Take the boy.'],
   r5: ['q_r5', 'Jamal', 'মাঝি ভাই! চুপ… ওরা ঘুমাইতেছে। চলো!', 'Majhi bhai! Quiet… they\u2019re asleep. Go!'],
   r6: ['q_r6', 'Jele elder', 'জামাল! বাপ আমার!', 'Jamal! My boy!'],
-  r7: ['q_r7', 'Monir Dakait', 'চুরি কইরা নিবি? টাকাও দে, নৌকাও দে!', 'Stealing him back? Hand over the money, and the boat too!'],
+  r7: ['q_r7', 'Monir Joldossu', 'চুরি কইরা নিবি? টাকাও দে, নৌকাও দে!', 'Stealing him back? Hand over the money, and the boat too!'],
   k1: ['q_k1', 'Crab catcher', 'মাঝি, চরের খালে চাঁই পাতা আছে। ভাটা থাকতে থাকতে তুলতে হইবো।', 'Majhi, my crab traps sit in the mudflat khals. They must come up while the tide is out.'],
   k2: ['q_k2', 'Majhi', 'জোয়ার আসার আগেই আইনা দিমু।', 'I\u2019ll have them back before the flood.'],
   k3: ['q_k3', 'Crab catcher', 'বাহ! কাঁকড়া ভালোই পড়ছে। এই নাও।', 'Good! A fine catch of crab. Here.'],
@@ -61,8 +62,8 @@ const LN = {
   d3: ['q_d3', 'Rafiq', 'উত্তরের গহীন বনে আইজ রাইতে ওগো ফুর্তি। চলো, আমিও যামু।', 'Deep in the north forest, they feast tonight. Let\u2019s go, I\u2019m coming too.'],
   d4: ['q_d4', 'Rafiq', 'আমি পাহারাদাররে সরামু। তুমি মনিরের চেয়ারের পিছের বাক্সটা নিও।', 'I\u2019ll draw the lookout off. You take the box behind Monir\u2019s chair.'],
   d5: ['q_d5', 'Majhi', 'আগুনের আলোয় যামু না। চলো।', 'I\u2019ll keep out of the firelight. Come on.'],
-  d7: ['q_d7', 'Monir Dakait', 'আমার ফুর্তির রাইতে চুরি করতে আইছস? বাঁধ ওরে!', 'Came to rob me on my feast night? Tie him up!'],
-  d7b: ['q_d7b', 'Monir Dakait', 'মনিরের সোনা চুরি? এই বনেই তোর কবর!', 'Steal Monir\u2019s gold? This forest will be your grave!'],
+  d7: ['q_d7', 'Monir Joldossu', 'আমার ফুর্তির রাইতে চুরি করতে আইছস? বাঁধ ওরে!', 'Came to rob me on my feast night? Tie him up!'],
+  d7b: ['q_d7b', 'Monir Joldossu', 'মনিরের সোনা চুরি? এই বনেই তোর কবর!', 'Steal Monir\u2019s gold? This forest will be your grave!'],
   d8: ['q_d8', 'Bride', 'আমার মায়ের হার! মাঝি ভাই, আল্লাহ আপনের ভালো করুক।', 'My mother\u2019s necklace! Majhi bhai, God bless you.'],
   d9: ['q_d9', 'Rafiq', 'আইজকার কথা কেউ জানবো না। তয় মনির ভুলবো না।', 'Nobody will hear about tonight. But Monir won\u2019t forget.'],
   gh1: ['q_g4', 'Jele elder', 'মাঝি, তিন রাইত ধইরা একটা খালি নাও ভাইসা বেড়ায়। হারিকেন জ্বলে, মানুষ নাই। যে পিছে গেছে, ফিরে নাই।', 'Majhi, for three nights an empty boat has drifted out there. Its lantern burns, nobody aboard. Whoever followed it never came back.'],
@@ -74,6 +75,13 @@ const LN = {
   t2: ['q_t2', 'Majhi', 'আমি হারিকেন নিয়া পাড়ে নামমু। আপনে নৌকায় থাকেন।', 'I’ll go ashore with the lantern. You stay in the boat.'],
   t3: ['q_t3', 'Forest guard', 'বেশি ভিতরে যাইও না। বাঘ দেখলেই ফিরা আইসো, দৌড়াইও না।', 'Don’t go in too deep. The moment you see it, come back. Don’t run.'],
   t4: ['q_t4', 'Forest guard', 'বাইচা ফিরছ! কোন দিকে গেছে বুঝছি। কাইল টিম নিয়া যামু।', 'You made it back! Now I know where it went. We’ll go in tomorrow with the team.'],
+  m1: ['q_m1', 'Mother', 'মাঝি ভাই, আমার মাইয়াডার জ্বর! গা পুইড়া যাইতেছে। ডাক্তারের কাছে নিয়া চলেন!', 'Majhi bhai, my girl has a fever! She’s burning up. Please take us to the doctor!'],
+  m2: ['q_m2', 'Jele elder', 'ডাক্তার মধু বাজারে। এই তুফানে বড় গাঙ ভয়ংকর, মাঝি।', 'The doctor is at Modhu Bazar. The big river is terrible in this storm, majhi.'],
+  m3: ['q_m3', 'Majhi', 'উঠেন আপা। দেরি করা যাইবো না।', 'Get in, apa. There’s no time to lose.'],
+  m4: ['q_m4', 'Mother', 'মাথায় পানিপট্টি দিতে হইবো, নাইলে জ্বর বাড়বো।', 'She needs a wet cloth on her forehead, or the fever will climb.'],
+  m5: ['q_m5', 'Doctor', 'এইখানে শোয়াও। ঠিক সময়ে আনছো, মাঝি। সকালের আগেই জ্বর নামবো।', 'Lay her here. You brought her just in time, majhi. The fever will break before morning.'],
+  m6: ['q_m6', 'Mother', 'আপনের এই ঋণ শোধ হওয়ার না, ভাই।', 'I can never repay you for this, bhai.'],
+  m7: ['q_m7', 'Majhi', 'ঋণ কিসের, আপা? ও ভালো হউক, এইটাই ভাড়া।', 'What debt, apa? Let her get well, that’s fare enough.'],
   f5: ['q_f5', 'Bepari', 'শুঁটকি আইছে! মনিরের নাকের ডগা দিয়া? সাবাস!', 'The shutki made it! Right past Monir\u2019s nose? Well done!']
 };
 const SAY = { // in-play lines (subtitles only)
@@ -86,13 +94,13 @@ const SAY = { // in-play lines (subtitles only)
   pboat: ['ওই যে নৌকা! পিছে লাগো, নম্বর দেখতে হইবো!', 'There\u2019s their boat! Follow it, I need the number!', 'Forest guard'],
   close: ['আরেকটু কাছে যাও!', 'Get a little closer!', 'Forest guard'],
   gotit: ['নম্বর পাইছি! ক্যাম্পে ফিরো।', 'Got the number! Back to camp.', 'Forest guard'],
-  seen: ['ডাকাত! দেখে ফেলছে!', 'Dakaits! They\u2019ve seen us!', 'Majhi'],
+  seen: ['জলদস্যু! দেখে ফেলছে!', 'Pirates! They\u2019ve seen us!', 'Majhi'],
   lost: ['পিছু ছাড়ছে…', 'They\u2019ve given up…', 'Majhi'],
   float1: ['ওই যে কাশেমের ফাতনা! এই খাল দিয়া গেছে।', 'There, Kashem\u2019s net float! He came up this khal.', 'Majhi'],
   gamcha: ['শিকড়ে গামছা আটকাইয়া আছে… কাশেমের।', 'A gamcha caught on the roots… Kashem\u2019s.', 'Majhi'],
   call: ['বাঁচাও! কেউ আছো? এদিকে!', 'Help! Anyone there? Over here!', 'Kashem'],
   callFar: ['…বাঁচাও…', '…help…', 'Kashem'],
-  rseen: ['কে রে ওইখানে! ধর!', 'Who\u2019s there! Get him!', 'Dakait'],
+  rseen: ['কে রে ওইখানে! ধর!', 'Who\u2019s there! Get him!', 'Joldossu'],
   trap: ['একটা উঠছে।', 'One up.', 'Majhi'],
   flood: ['জোয়ার আইতাছে! ফিরতে হইবো।', 'The flood\u2019s coming! Time to go back.', 'Majhi'],
   dlamp: ['হারিকেন নিভাও! আলো দেখলে টের পাইবো।', 'Put the lantern out! They\u2019ll see the light.', 'Rafiq'],
@@ -100,16 +108,22 @@ const SAY = { // in-play lines (subtitles only)
   stone: ['আমি ঢিল মারি, তুমি পিছ দিয়া যাও!', 'I\u2019ll throw a stone, you go round behind him!', 'Rafiq'],
   look: ['কে রে? …শিয়াল নাকি?', 'Who\u2019s there? …a jackal?', 'Lookout'],
   grab: ['পাইছি! এখন চুপচাপ ফিরি…', 'Got it! Now back, quietly…', 'Majhi'],
-  stop: ['গান থামা! কে রে ওইখানে? ধর ওরে!', 'Stop the music! Who\u2019s there? Get him!', 'Monir Dakait'],
+  stop: ['গান থামা! কে রে ওইখানে? ধর ওরে!', 'Stop the music! Who\u2019s there? Get him!', 'Monir Joldossu'],
   shout2: ['কাশেম ভাই! কোথায় আপনে?', 'Kashem bhai! Where are you?', 'Majhi'],
   gsee: ['ওই যে… খালি নাও, হারিকেন জ্বলে!', 'There… an empty boat, its lantern burning!', 'Majhi'],
   gnear: ['বেশি কাছে না… আলো নিভায় দিবো।', 'Not too close… it’ll douse its light.', 'Majhi'],
   gfar: ['হারায় ফেলতেছি… কাছে যাই।', 'I’m losing it… get closer.', 'Majhi'],
-  glair: ['ডাকাইতের নাও! জেলেগো বাইন্ধা রাখছে…', 'A dakait boat! They’ve got the fishermen tied up…', 'Majhi'],
+  glair: ['জলদস্যুর নাও! জেলেগো বাইন্ধা রাখছে…', 'A pirate boat! They’ve got the fishermen tied up…', 'Majhi'],
   pmark: ['ছাপ… বড় বাঘ। পিছের পা টাইনা হাঁটছে।', 'Prints… a big tiger. It’s dragging a hind leg.', 'Majhi'],
   pblood: ['রক্ত… জখমটা গভীর।', 'Blood… the wound is deep.', 'Majhi'],
   pseen: ['ওই যে… শুইয়া আছে। আস্তে… ফিরি।', 'There… it’s lying down. Slowly… back.', 'Majhi'],
   pback: ['পিছে ছাপ পড়তেছে… আমার পিছে আসতেছে!', 'Fresh prints behind me… it’s following me!', 'Majhi'],
+  mgust: ['দমকা আইতেছে! শক্ত কইরা ধরেন!', 'A gust is coming! Hold on tight!', 'Majhi'],
+  mlamp: ['বাতি নিভা গেছে! মাইয়াডা ভয় পাইতেছে।', 'The lantern’s out! She’s frightened.', 'Mother'],
+  mhot: ['গা আবার গরম হইতেছে! পানিপট্টি দেন!', 'She’s getting hot again! The wet cloth!', 'Mother'],
+  mcool: ['একটু ঠান্ডা হইছে… আল্লাহ রহম করো।', 'She’s a little cooler… God have mercy.', 'Mother'],
+  mchild: ['মা… ভয় করে…', 'Ma… I’m scared…', 'Child'],
+  mcalm: ['ভয় নাই মা। ওই যে, বাজারের বাতি দেখা যায়।', 'Don’t be afraid, little one. Look, there are the bazar lights.', 'Majhi'],
   pgrowl: ['গরর্‌র্‌র্…', 'Grrrrr…', 'Tiger']
 };
 for (const k in SAY) if (k !== 'pgrowl') SAY[k][3] = 's_' + k; // Dec 22: in-play lines are voiced too (voice/s_<key>.mp3)
@@ -181,6 +195,8 @@ export function makeQuests(C) {
     const f = figure('#2e4a6e', '#d9cdb4', '#e8e0cc', 1); f.position.set(0, 0.2, 0.6); g.add(f); castWant.push([f, 'boatman']);
     litLantern(g, 0.3, 0.3, -1.2, 1.2); g.visible = false; g.updateMatrixWorld(true); return { g, f, fs: [f] }; })();
   function hullM2() { return lam({ color: '#2a211a' }); }
+  // Mission 12: the mother and her sick girl on the jele camp jetty
+  const mom = woman('#3a5f8a', '#d9cdb4', true, 0.97), kid = figure('#b0463a', '#e0b25a', null, 0.62); mom.position.set(-0.75, 0, -1.3); kid.position.set(-0.4, 0, -1.2); mom.visible = kid.visible = false; sFish.g.add(mom, kid);
   // Mission 6: Bonbibi's shrine (thaan) at the end of a quiet khal: a thatched hut, clay figures, lamps and marigolds
   const sThaanFig = {};
   P.thaan = snap(767, -157); // narrowAt(field(bawali), 520..800), fixed for the forest clearing
@@ -215,8 +231,13 @@ export function makeQuests(C) {
   const baskets = new THREE.Group(); for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.34, 10), lam({ color: '#a08452' })); b.position.set(k % 2 ? 0.2 : -0.2, -0.3, -0.9 - Math.floor(k / 2) * 0.55); baskets.add(b); } baskets.visible = false; cargo.add(baskets);
   const kashemInBoat = (() => { const f = figure('#2e4a6e', '#d9cdb4', '#e8e0cc', 1.0); f.scale.y = 0.62; f.position.set(0, -0.42, -1.3); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); return f; })();
   const capsInBoat = [0, 1].map(k => { const f = figure(k ? '#2e4a6e' : '#6b4a2e', '#d9cdb4', k ? '#e8e0cc' : null, 1.0); f.scale.y = 0.62; f.position.set(k ? 0.16 : -0.14, -0.42, -0.95 - k * 0.95); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); return f; });
+  // Mission 12: the mother sits by the mast with her feverish girl lying across the deck under a kantha
+  const feverInBoat = (() => { const g = new THREE.Group(); g.visible = false; cargo.add(g); const m = woman('#3a5f8a', '#d9cdb4', true, 0.95); m.scale.y *= 0.62; m.position.set(-0.14, -0.42, -1.0); m.rotation.y = Math.PI; g.add(m);
+    const c = figure('#b0463a', '#e0b25a', null, 0.6); c.rotation.set(-Math.PI / 2, 0, 0); c.position.set(0.12, -0.24, -1.25); g.add(c);
+    const k = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.56), lam({ color: '#a8485a' })); k.position.set(0.12, -0.2, -1.55); g.add(k);
+    const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.025, 0.07), lam({ color: '#f1ede2' })); cloth.position.set(0.12, -0.14, -2.2); g.add(cloth); return { g, cloth }; })();
   const pilgInBoat = pilg.map(([, col], k) => { const f = figure(col[0], col[1], col[2], k ? 0.93 : 1.0); f.scale.y = 0.62; f.position.set(k === 1 ? 0.16 : -0.12, -0.42, -0.9 - k * 0.9); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); return f; });
-  // ---------- Mission 7 (Dec 22, Shawon): The dakaits' feast ----------
+  // ---------- Mission 7 (Dec 22, Shawon): The pirates' feast ----------
   // Monir's gang robbed a wedding boat and feast tonight round a bonfire deep in the north-east forest. Rafiq (the Moual's assistant,
   // the one with glasses) comes along: row in dark, land, sneak past the lookout while Rafiq throws a stone, take the bride's gold from
   // the box behind Monir's chair, run when the music stops, and outrun Monir's boat home.
@@ -268,7 +289,7 @@ export function makeQuests(C) {
       for (let k = 0; k < 3; k++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.012, 6, 20), gold); t.rotation.x = Math.PI / 2 - 0.3; t.position.set(-0.18 + k * 0.17, 0.41, (k % 2) * 0.06); loot.add(t); }
       const neck = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.018, 6, 28, Math.PI * 1.4), gold); neck.rotation.x = Math.PI / 2; neck.position.set(0, 0.42, -0.05); loot.add(neck);
       const gl = glow(box, 0, 0.55, 0, 1.4, 0.7, false, '#ffd36a'); FE.box = { g: box, loot, gl, x: bx, z: bz }; }
-    // Shawon Dec 22: a chital roasting on a spit over its own small fire, and beside it the frame where the dakaits hang whoever they catch
+    // Shawon Dec 22: a chital roasting on a spit over its own small fire, and beside it the frame where the pirates hang whoever they catch
     { const [rx, rz] = at(2.2, -8.4); const sp = new THREE.Group(); put(sp, rx, rz); faceTo(sp, cx, cz); sp.rotation.y += Math.PI / 2; const stM = lam({ color: '#3a2a1c' });
       for (const sx2 of [-0.95, 0.95]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.25, 5), stM); p.position.set(sx2, 0.6, 0); sp.add(p);
         for (const t of [-1, 1]) { const y1 = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.32, 5), stM); y1.position.set(sx2 + t * 0.07, 1.3, 0); y1.rotation.z = -t * 0.5; sp.add(y1); } }
@@ -297,13 +318,13 @@ export function makeQuests(C) {
     o.f.position.set(o.x, gY(o.x, o.z), o.z); const want = Math.atan2(dx, dz); let da = want - o.f.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); o.f.rotation.y += da * Math.min(1, dt * 6); o.yaw = o.f.rotation.y; return d; };
   function feastShow(v) { if (!FE.built) return; FE.g.visible = v; if (!v) fireLight.intensity = 0; }
   const onFoot = () => document.body.classList.contains('onfoot') && window._foot;
-  const showCargo = () => { const q = S.q || {}; cargo.visible = S.stage === 'quest'; rafiqInBoat.visible = q.id === 'feast' && ((q.step === 1 && !(FE.rafiq && FE.rafiq.f.visible)) || q.step === 4 || (q.step === 5 && !sBaw.fs[1].visible) || (q.step === 3 && FE.rafiq && FE.rafiq.mode === 'boat')); bawaliInBoat.forEach(f => f.visible = q.id === 'wood' && (q.step === 1 || q.step === 3 || q.step === 4)); wood.visible = q.id === 'wood' && q.step >= 3; guardInBoat.visible = q.id === 'guard' && q.step >= 1 && q.step <= 5; baskets.visible = (q.id === 'block' && q.step >= 1) || (q.id === 'crab' && q.n > 0); kashemInBoat.visible = (q.id === 'lost' && q.step === 4) || (q.id === 'ransom' && (q.step === 2 || q.step === 3)); pilgInBoat.forEach(f => f.visible = q.id === 'shrine' && (q.step === 1 || q.step === 2)); capsInBoat.forEach(f => f.visible = q.id === 'ghost' && (q.step === 4 || q.step === 5)); if (q.id === 'pugs') guardInBoat.visible = q.step >= 1 && q.step <= 5; };
+  const showCargo = () => { const q = S.q || {}; feverInBoat.g.visible = q.id === 'fever' && q.step === 1; cargo.visible = S.stage === 'quest'; rafiqInBoat.visible = q.id === 'feast' && ((q.step === 1 && !(FE.rafiq && FE.rafiq.f.visible)) || q.step === 4 || (q.step === 5 && !sBaw.fs[1].visible) || (q.step === 3 && FE.rafiq && FE.rafiq.mode === 'boat')); bawaliInBoat.forEach(f => f.visible = q.id === 'wood' && (q.step === 1 || q.step === 3 || q.step === 4)); wood.visible = q.id === 'wood' && q.step >= 3; guardInBoat.visible = q.id === 'guard' && q.step >= 1 && q.step <= 5; baskets.visible = (q.id === 'block' && q.step >= 1) || (q.id === 'crab' && q.n > 0); kashemInBoat.visible = (q.id === 'lost' && q.step === 4) || (q.id === 'ransom' && (q.step === 2 || q.step === 3)); pilgInBoat.forEach(f => f.visible = q.id === 'shrine' && (q.step === 1 || q.step === 2)); capsInBoat.forEach(f => f.visible = q.id === 'ghost' && (q.step === 4 || q.step === 5)); if (q.id === 'pugs') guardInBoat.visible = q.step >= 1 && q.step <= 5; };
 
   // ---------- boats that move: the poachers' dinghy (Mission 3) and Monir's blockade (Mission 4) ----------
   const hullM = lam({ color: '#1c1713' });
-  const mkBoat = (crew, dakait) => { const g = new THREE.Group(); const h = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.5, 6), hullM); h.position.y = 0.05; g.add(h); const bow = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.4, 4), hullM); bow.rotation.x = -Math.PI / 2; bow.position.set(0, 0.1, -3.6); bow.scale.set(1, 1, 0.4); g.add(bow);
+  const mkBoat = (crew, pirate) => { const g = new THREE.Group(); const h = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.5, 6), hullM); h.position.y = 0.05; g.add(h); const bow = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.4, 4), hullM); bow.rotation.x = -Math.PI / 2; bow.position.set(0, 0.1, -3.6); bow.scale.set(1, 1, 0.4); g.add(bow);
     const fs = crew.map(([cast, col], k) => { const f = figure(col[0], col[1], col[2], 1); f.position.set(0, 0.25, -1.4 + k * 1.6); f.rotation.y = Math.PI; g.add(f); if (cast) castWant.push([f, cast]); return f; });
-    let beam = null; if (dakait) { const M = makeMashal(THREE, { h: 1.6 }); M.g.position.set(-0.45, 0.2, -3.3); g.add(M.g); glow(g, -0.45, 1.9, -3.3, 2.6, 0.9);
+    let beam = null; if (pirate) { const M = makeMashal(THREE, { h: 1.6 }); M.g.position.set(-0.45, 0.2, -3.3); g.add(M.g); glow(g, -0.45, 1.9, -3.3, 2.6, 0.9);
       beam = new THREE.Mesh(new THREE.ConeGeometry(5, 36, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#fff1c8', transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); beam.rotation.x = Math.PI / 2; beam.position.set(0, 1.2, -20); g.add(beam);
       glow(g, 0, 1.4, -2.9, 1.6, 1); }
     g.visible = false; scene.add(g); return { g, fs, beam, x: 0, z: 0, psi: 0, spd: 0 }; };
@@ -315,7 +336,7 @@ export function makeQuests(C) {
 
   // ---------- Mission 10 (Dec 22): The ghost boat ----------
   // A lit, empty boat drifts on foggy nights and whoever follows it vanishes. Follow it lantern-out, 25-90 m behind, to Monir's
-  // hidden boat in a narrow khal where the missing jeles sit tied up; cut them loose and outrun the dakaits home.
+  // hidden boat in a narrow khal where the missing jeles sit tied up; cut them loose and outrun the pirates home.
   const routeTo = (F, from, step = 5, max = 900) => { const pts = [from]; let [x, z] = from; for (let k = 0; k < max; k++) { const n = stepOn(F, x, z, step); if (!n) break; [x, z] = n; pts.push(n); if ((F(x, z) ?? 0) < 6) break; } return pts; };
   { const FF = field(P.fish), avoid = [P.thaan, P.pilg, P.khal, P.bazar, P.kashem, P.bawali, P.camp, P.dland, P.cp1, P.cp2, P.mouth, P.hide]; let best = null, bs = -1;
     for (let gz = 6; gz < N - 6; gz += 4) for (let gx = 6; gx < N - 6; gx += 4) { const x = gx * cell - half + 1, z = gz * cell - half + 1; if (!wetAt(x, z) || MAP.hwAt(x, z) > 12) continue; const d = FF(x, z); if (d == null || d < 600 || d > 950) continue;
@@ -323,7 +344,7 @@ export function makeQuests(C) {
     P.glair = best || snap(-200, 980); const FL = field(P.glair), tot = FL(...P.fish) ?? 700; let x = P.fish[0], z = P.fish[1];
     for (let k = 0; k < 900; k++) { const n = stepOn(FL, x, z, 5); if (!n) break; [x, z] = n; if ((FL(x, z) ?? 0) / tot < 0.72) break; } P.gstart = [x, z]; }
   const ghost = mkBoat([], false); { const lt = litLantern(ghost.g, 0.35, 0.3, -2.2, 1.4); ghost.lamp = lt; ghost.glow = glow(ghost.g, 0.35, 0.9, -2.2, 3.2, 0.85, false, '#ffcf7a'); }
-  // the dakaits' boat in the lair: tied to the roots, two jeles bound in it, a guard dozing in the stern, a mashal stuck in the mud
+  // the pirates' boat in the lair: tied to the roots, two jeles bound in it, a guard dozing in the stern, a mashal stuck in the mud
   const lair = (() => { const g = new THREE.Group(); const [x, z] = L(...P.glair); let px = x, pz = z; for (let i = 0; i < 60 && bankD(px, pz) < -1.2; i++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; }
     const [nx, nz] = bankN(px, pz); g.position.set(px, 0.15, pz); g.rotation.y = Math.atan2(nx, nz) + Math.PI / 2; scene.add(g);
     const h = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.5, 6.2), hullM); h.position.y = 0.05; g.add(h);
@@ -366,11 +387,11 @@ export function makeQuests(C) {
     for (const [ln, k] of lines) shots.push(ln[1] === 'Majhi' ? majhiShot(ln, 3.2, headOf(who(0))) : faceShot(who(k || 0), ln, 3.8));
     runScene(shots, st.j.g, () => { const m = getMoor(); if (m && !m.release) m.release = true; fin && fin(); }); };
   const go = (step) => { S.q.step = step; S.q.t = 0; save(); showCargo(); };
-  const PAY = { feast: 2000, wood: 1200, guard: 900, block: 1500, lost: 1300, shrine: 800, ransom: 1800, crab: 1250, ghost: 1600, pugs: 1500 };
-  function start(id) { ghost.g.visible = false; ghost.route = null; lair.g.visible = false; lair.fs.forEach(f => f.visible = true); pug.g.visible = false; pug.back.forEach(p => p.removeFromParent()); pug.back.length = 0; if (pTiger) pTiger.g.visible = false; dak.forEach(d => d.g.visible = false); clueG.forEach(g => g.visible = false); sKash.g.visible = false; traps.forEach(T => { T.g.visible = false; T.got = false; }); resetFeast(); bride.visible = false; sBaw.fs[1].visible = true; S.stage = 'quest'; S.q = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }; S.t = 0; save(); showCargo(); }
+  const PAY = { feast: 2000, wood: 1200, guard: 900, block: 1500, lost: 1300, shrine: 800, ransom: 1800, crab: 1250, ghost: 1600, pugs: 1500, fever: 1400 };
+  function start(id) { mom.visible = kid.visible = false; ghost.g.visible = false; ghost.route = null; lair.g.visible = false; lair.fs.forEach(f => f.visible = true); pug.g.visible = false; pug.back.forEach(p => p.removeFromParent()); pug.back.length = 0; if (pTiger) pTiger.g.visible = false; dak.forEach(d => d.g.visible = false); clueG.forEach(g => g.visible = false); sKash.g.visible = false; traps.forEach(T => { T.g.visible = false; T.got = false; }); resetFeast(); bride.visible = false; sBaw.fs[1].visible = true; S.stage = 'quest'; S.q = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }; S.t = 0; save(); showCargo(); }
   function jumpFor(id) { const st = id === 'wood' || id === 'crab' || id === 'feast' ? sBaw : id === 'guard' || id === 'pugs' ? sCamp : id === 'shrine' ? sPilg : sFish; st.j.g.updateMatrixWorld(true); const tip = st.j.g.localToWorld(new V3(0, 0, -st.len - 9)), at = st.j.g.localToWorld(new V3(0, 0, -st.len));
     return { mx: tip.x + OX, mz: tip.z + OZ, psi: Math.atan2(-(at.x - tip.x), -(at.z - tip.z)), state: { stage: 'quest', pots: 0, cracked: 0, t: 0, q: { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 } }, time: QUESTS[id].time }; }
-  let tgt = null, lastSay = 0;
+  let tgt = null, lastSay = 0, stormUp = false; // stormUp: Mission 12's storm sound, switched on again after a map reload
   function target() { return tgt; }
   function nearMoor(st, mx, mz, B) { const tip = st.j.g.localToWorld(new V3(0, 0, -st.len)); return Math.hypot(B.x - tip.x, B.z - tip.z) < 26; }
   function update(dt, B, spd, env, res) { const q = S.q; if (!q) return; q.t += dt; S.t += dt; kick(QUESTS[q.id].title); showCargo(); if (sCampFlag) sCampFlag.rotation.y = Math.sin(env.t * 2) * 0.2;
@@ -414,8 +435,8 @@ export function makeQuests(C) {
         else { for (const D of dak) { const d = Math.hypot(mx - D.x, mz - D.z); if (d < 220) moveTo(D, mx, mz, 6.4, dt); }
           if (near < 7) { go(5); setupCaught(B, res); return; } if (near > 170 && q.t > 4) { sayNow(SAY.lost, 3); for (const D of dak) place(D, D.hx, D.hz, D.psi); go(1); } }
         res.setAlarm(q.step === 2 ? { lamp: lampOn, eng: !eng } : near < 160 && lampOn ? { lamp: true } : null);
-        moorAt({ j: C.bazarJ(), len: 6, fs: [] }, q.step === 2 ? 'Dakaits! Lantern out, engine, lose them!' : 'Take the shutki to Modhu Bazar, past Monir\u2019s boats', P.bazar, () => { for (const D of dak) D.g.visible = false; res.setAlarm(null); C.bazarScene(LN.f5, () => res.pass(q.pay, 'Shutki delivered past the blockade', 'Monir\u2019s boats never saw a thing.')); });
-        if (q.step === 2 && !busy) ui.objective('Dakaits! Lantern out (L), engine (Shift), lose them!', Math.round(near) + ' m behind you', null); }
+        moorAt({ j: C.bazarJ(), len: 6, fs: [] }, q.step === 2 ? 'Pirates! Lantern out, engine, lose them!' : 'Take the shutki to Modhu Bazar, past Monir\u2019s boats', P.bazar, () => { for (const D of dak) D.g.visible = false; res.setAlarm(null); C.bazarScene(LN.f5, () => res.pass(q.pay, 'Shutki delivered past the blockade', 'Monir\u2019s boats never saw a thing.')); });
+        if (q.step === 2 && !busy) ui.objective('Pirates! Lantern out (L), engine (Shift), lose them!', Math.round(near) + ' m behind you', null); }
     } else if (q.id === 'lost') {
       clueG[0].visible = q.step >= 1; clueG[1].visible = q.step >= 2; sKash.g.visible = q.step === 3; if (q.step === 3) sKash.f.visible = true;
       if (q.step === 0) moorAt(sFish, 'Go to the jele camp: a fisherman is missing', P.fish, () => scene2(sFish, [[LN.l1, 0], [LN.l2], [LN.l3, 0]], () => go(1)));
@@ -443,7 +464,7 @@ export function makeQuests(C) {
       else if (q.step === 2) { let near = 1e9; for (const d of dak) near = Math.min(near, Math.hypot(mx - d.x, mz - d.z));
         if (q.t < 7) obj('Slip away with Jamal before they notice', P.fish);
         else { if (!q.ch) { q.ch = 1; sayNow(SAY.rseen, 3); sfx.duck && sfx.duck(0.4, 2); } for (const d of dak) moveTo(d, mx, mz, 6.4, dt); res.setAlarm({ lamp: !res.lampOff(), eng: !res.engine() }); tgt = P.fish;
-          if (!busy) ui.objective('Dakaits! Engine (Shift), lose them!', Math.round(near) + ' m behind you', null);
+          if (!busy) ui.objective('Pirates! Engine (Shift), lose them!', Math.round(near) + ' m behind you', null);
           if (near < 7) { go(5); ransomCaught(res); return; } if (near > 170 && q.t > 14) { sayNow(SAY.lost, 3); for (const d of dak) d.g.visible = false; res.setAlarm(null); go(3); } } }
       else if (q.step === 3) moorAt(sFish, 'Bring Jamal home to the jele camp', P.fish, () => { for (const d of dak) d.g.visible = false; poach.g.visible = false; res.setAlarm(null); scene2(sFish, [[LN.r6, 0]], () => res.pass(q.paid ? 500 : q.pay, q.paid ? 'Jamal ransomed and home' : 'Jamal freed, the ransom saved', q.paid ? 'Monir kept the five thousand. Next time try it with the lantern out.' : 'Not a taka paid. The camp keeps its season\u2019s money, and Monir is furious.')); });
     } else if (q.id === 'feast') { buildFeast(); const stB = { j: sBaw.j, g: sBaw.g, len: sBaw.len, fs: [sBaw.fs[1], bride] };
@@ -459,7 +480,7 @@ export function makeQuests(C) {
       if (q.step >= 1 && q.step <= 2 && dCamp < 360) { sfx.scene && sfx.scene('feast'); if ((q.mvT = (q.mvT || 0) - dt) <= 0) { q.mvT = 0.3; const fp = onFoot(), d2 = fp ? Math.hypot(fp.x - FE.cx, fp.z - FE.cz) : dCamp; sfx.musicVol && sfx.musicVol(Math.max(0.12, Math.min(1, 1.25 - d2 / 280))); } }
       if (q.step === 0) { bride.visible = true; moorAt(sBaw, 'Go to the bawali ghat: the bride\u2019s family is waiting', P.bawali, () => scene2(stB, [[LN.d0, 1], [LN.d1, 0], [LN.d2], [LN.d3, 0]], () => { sBaw.fs[1].visible = false; bride.visible = false; go(1); })); }
       else if (q.step === 1) { if (!FE.boats) { FE.boats = 1; feastBoats(); }
-        const lampOn = !res.lampOff(); obj('Row to the dakaits\u2019 landing deep in the north forest', P.dland, lampOn ? 'put the lantern out (L) before you get close' : 'lantern out · row quietly');
+        const lampOn = !res.lampOff(); obj('Row to the pirates\u2019 landing deep in the north forest', P.dland, lampOn ? 'put the lantern out (L) before you get close' : 'lantern out · row quietly');
         if (!busy && nearMoor(sDland, mx, mz, B)) startMoor({ j: sDland.j, len: sDland.len }, () => landScene());
         if (!busy && lampOn && dCamp < 240 && (q.lw = (q.lw || 0) - dt) <= 0) { q.lw = 7; sayNow(SAY.dlamp, 3.5); }
         if (!busy && lampOn && dCamp < 85) { if ((q.litT = (q.litT || 0) + dt) > 2.5) { go(9); return feastCaught(res, 'light'); } } else q.litT = 0; // a moment's grace to put it out
@@ -522,13 +543,13 @@ export function makeQuests(C) {
         if (gd > 110) { q.far = (q.far || 0) + dt; if (q.far > 8 && (q.fw = (q.fw || 0) - dt) <= 0) { q.fw = 8; sayNow(SAY.gfar, 2.5); } if (gd > 260) return vanish('You lost it in the fog. Keep within 90 m.'); } else q.far = 0;
         if (ghost.k >= R.length - 1) { ghost.lamp.visible = false; ghost.glow.s.visible = false; lair.g.visible = true; sayNow(SAY.glair, 4); go(3); } }
       else if (q.step === 3) { lair.g.updateMatrixWorld(true); const lp = lair.g.getWorldPosition(new V3()), dl = Math.hypot(B.x - lp.x, B.z - lp.z);
-        obj('Slip up to the dakaits\u2019 boat and cut the jeles loose', [lp.x + OX, lp.z + OZ], lampOn ? 'lantern out (L)' : 'quietly, no engine');
+        obj('Slip up to the pirates\u2019 boat and cut the jeles loose', [lp.x + OX, lp.z + OZ], lampOn ? 'lantern out (L)' : 'quietly, no engine');
         if (!busy && ((lampOn && dl < 60) || (eng && dl < 90))) { sayNow(SAY.rseen, 3); go(4); q.alarm = 1; }
         else if (!busy && dl < 11 && spd < 2.2) { faceBoat(lair.fs, lair.g); runScene([faceShot(lair.fs[0], LN.gh4, 4.4), majhiShot(null, 2.2, headOf(lair.fs[0]))], lair.g, () => { lair.fs.forEach(f => f.visible = false); go(4); }); } }
       else if (q.step === 4) { if (q.t < 0.3) { lair.g.updateMatrixWorld(true); const lp = lair.g.getWorldPosition(new V3()); const ax = lp.x + OX - mx, az = lp.z + OZ - mz, al = Math.hypot(ax, az) || 1, ux = ax / al, uz = az / al; /* they wake beside their own boat, on the far side from you */ dak.forEach((d, i) => { place(d, lp.x + OX + ux * (5 + i * 5), lp.z + OZ + uz * (5 + i * 5), Math.atan2(ux, uz)); d.g.visible = true; d.fs.forEach(f => f.visible = true); if (d.beam) d.beam.visible = true; }); if (q.alarm) lair.fs.forEach(f => f.visible = false); sfx.scene && sfx.scene('danger'); }
         let near = 1e9; for (const d of dak) near = Math.min(near, Math.hypot(mx - d.x, mz - d.z));
         if (q.t > 8) { for (const d of dak) { moveTo(d, mx, mz, 6.2, dt); if (d.beam) d.beam.rotation.z = Math.sin(env.t * 0.5 + d.ph) * 0.4; } res.setAlarm({ lamp: !res.lampOff(), eng: !res.engine() }); }
-        tgt = P.fish; if (!busy) ui.objective(q.t < 8 ? 'Go! Get the jeles away before the dakaits wake' : 'Dakaits! Engine (Shift), lose them!', Math.round(near) + ' m behind you', null);
+        tgt = P.fish; if (!busy) ui.objective(q.t < 8 ? 'Go! Get the jeles away before the pirates wake' : 'Pirates! Engine (Shift), lose them!', Math.round(near) + ' m behind you', null);
         if (!busy && q.t > 8 && near < 6) { go(9); for (const d of dak) d.g.visible = false; res.setAlarm(null); return res.fail('Monir\u2019s men caught you', 'Run on the engine the moment they come, and use the narrow khals to lose them.'); }
         if (near > 170 && q.t > 14) { sayNow(SAY.lost, 3); for (const d of dak) d.g.visible = false; res.setAlarm(null); sfx.scene && sfx.scene('calm'); go(5); } }
       else if (q.step === 5) moorAt(sFish, 'Bring the jeles home to the camp', P.fish, () => { ghost.g.visible = false; lair.g.visible = false; sfx.scene && sfx.scene('relief'); scene2(sFish, [[LN.gh5, 0]], () => res.pass(q.pay, 'The missing jeles brought home', 'The ghost boat was Monir\u2019s lure. The camp won\u2019t follow a lantern in the fog again.')); });
@@ -557,6 +578,30 @@ export function makeQuests(C) {
         if (d < 2.6) { sfx.roar && sfx.roar(); if (R) R.g.visible = true; go(9); return res.fail('The wounded tiger caught you', 'Walk back steadily. Running makes a wounded tiger charge, and standing still lets it close in.'); } }
       else if (q.step === 4) { if (q.t < 0.3) { sfx.roar && sfx.roar(); pug.back.forEach(p => p.removeFromParent()); pug.back.length = 0; }
         moorAt(sCamp, 'Back to the forest camp with the news', P.camp, () => { pug.g.visible = false; scene2(sCamp, [[LN.t4, 0]], () => res.pass(q.pay, 'The wounded tiger tracked', 'You walked out without running. The guards know where it lies now.')); }); }
+    } else if (q.id === 'fever') { // ---------- Mission 12 (Dec 22): The fever night. Row a sick girl to the doctor through a storm ----------
+      const touch = document.body.classList.contains('touch');
+      if (q.step === 0) { mom.visible = kid.visible = true; const st = { j: sFish.j, g: sFish.g, len: sFish.len, fs: [mom, sFish.fs[0], kid] };
+        moorAt(sFish, 'Someone is calling for help at the jele camp', P.fish, () => scene2(st, [[LN.m1, 0], [LN.m2, 1], [LN.m3], [LN.m4, 0]], () => { mom.visible = kid.visible = false; q.fv = 0.35; q.gu = 16; go(1); })); }
+      else if (q.step === 1) { if (q.fv == null) { q.fv = 0.35; q.gu = 16; } if (!q.d0) q.d0 = field(P.bazar)(mx, mz) || 2000; const left = field(P.bazar)(mx, mz) ?? 1e9;
+        if (!busy) {
+          if (!stormUp) { stormUp = true; sfx.storm && sfx.storm(true); sfx.scene && sfx.scene('storm'); }
+          const dark = res.lampOff(); q.fv += dt * (dark ? 0.012 : 0.0055);
+          // hold E (touch: Cloth): wet the cloth and lay it on her forehead. The oars rest while you do it, so the boat slows
+          window._handsWant = 'Cloth'; feverInBoat.cloth.visible = !!window._hands || q.fv < 0.5;
+          if (window._hands) { q.fv = Math.max(0.1, q.fv - dt * 0.075); const k = Math.max(0, 1 - dt * 0.7); B.vx *= k; B.vz *= k; if ((q.ws = (q.ws || 0) - dt) <= 0) { q.ws = 0.9; sfx.splash && sfx.splash(0.16); } if (q.fv < 0.3 && q.hot) { q.hot = 0; sayNow(SAY.mcool, 3); } }
+          else if (q.fv > 0.68 && !q.hot) { q.hot = 1; sayNow(SAY.mhot, 3.5); }
+          // gusts: a warning, then lightning, a shove from the side and the lantern blown out (L lights it again)
+          q.gu -= dt; if (q.gu < 3 && !q.gw) { q.gw = 1; sayNow(SAY.mgust, 2.6); }
+          if (q.gu <= 0) { q.gw = 0; q.gu = 26 + Math.random() * 16; q.gp = 2.4; q.gs = Math.random() < 0.5 ? -1 : 1; ui.bolt && ui.bolt(); sfx.thunder && sfx.thunder(1.4); q.fv += 0.04; if (!dark) { res.setLamp(true); q.lm = 2.6; } save(); }
+          if (q.gp > 0) { q.gp -= dt; const a = B.psi + Math.PI / 2 * q.gs; B.vx += Math.sin(a) * 1.1 * dt; B.vz += Math.cos(a) * 1.1 * dt; }
+          { const uf = -(B.vx * Math.sin(B.psi) + B.vz * Math.cos(B.psi)); if (uf > 1.5 && !window._hands) { B.vx -= Math.sin(B.psi) * 1.3 * dt; B.vz -= Math.cos(B.psi) * 1.3 * dt; } } // the gale is behind the boat: 2.7 km goes by faster than on a calm night
+          if (q.lm > 0 && (q.lm -= dt) <= 0 && res.lampOff()) sayNow(SAY.mlamp, 3.2);
+          if (!q.half && left < q.d0 * 0.45) { q.half = 1; save(); sayNow(SAY.mchild, 2.6); q.calm = 3.4; } if (q.calm > 0 && (q.calm -= dt) <= 0) sayNow(SAY.mcalm, 4);
+          if ((q.sv = (q.sv || 0) - dt) <= 0) { q.sv = 4; save(); } }
+        const hot = q.fv > 0.68, tip = res.lampOff() ? 'light the lantern (' + (touch ? 'Lantern' : 'L') + ')' : (touch ? 'hold Cloth' : 'hold E') + (hot ? ': the wet cloth, now!' : ' to cool her');
+        moorAt({ j: C.bazarJ(), len: 6, fs: [] }, 'Get the girl to the doctor at Modhu Bazar', P.bazar, () => { stormUp = false; sfx.storm && sfx.storm(false); go(2); C.doctorScene([LN.m5, LN.m6, LN.m7], () => res.pass(q.pay, 'The girl reached the doctor in time', 'Her fever broke before dawn. The jele camp will not forget this night.')); });
+        if (!busy) { ui.objective('Get the girl to the doctor at Modhu Bazar', 'Fever ' + (37 + q.fv * 5).toFixed(1) + ' °C · ' + tip + ' · ' + distTxt(field(P.bazar), mx, mz, P.bazar), null);
+          if (q.fv >= 1) { stormUp = false; sfx.storm && sfx.storm(false); go(9); return res.fail('The fever rose too high', 'You had to turn back to the camp. Rest the oars now and then to cool her with the wet cloth, and keep the lantern lit.'); } } }
     }
   }
   // Bonbibi for the offering: the Meshy figure (her face photo) with a warm glow, faded in at the thaan
