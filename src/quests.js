@@ -1,21 +1,21 @@
-import { makeFire } from './fire.js?v=137';
+import { makeFire } from './fire.js?v=138';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
 //   block:  Mission 4 · Monir's blockade (carry shutki past the pirates' boats on the big river)
 // Built inside createMission (mission.js), which passes its helpers in C. Map coordinates are in metres on the 1.9 km map.
 export const QUESTS = {
-  wood: { n: 2, title: 'Mission 2 · The woodcutters\u2019 khal', time: 'fog' },
-  guard: { n: 3, title: 'Mission 3 · Forest guard patrol', time: 'noon' },
-  block: { n: 4, title: 'Mission 4 · Monir\u2019s blockade', time: 'dusk' },
-  lost: { n: 5, title: 'Mission 5 · The lost jele', time: 'dawn' },
-  shrine: { n: 6, title: 'Mission 6 · Bonbibi\u2019s offering', time: 'dusk' },
-  feast: { n: 7, title: 'Mission 7 · The pirates\u2019 feast', time: 'night' },
-  ransom: { n: 8, title: 'Mission 8 · Monir\u2019s ransom', time: 'night' },
-  crab: { n: 9, title: 'Mission 9 · Crab tide', time: 'fog' },
-  ghost: { n: 10, title: 'Mission 10 · The ghost boat', time: 'night' },
-  pugs: { n: 11, title: 'Mission 11 · Pugmarks', time: 'noon' },
-  fever: { n: 12, title: 'Mission 12 · The fever night', time: 'night' }
+  wood: { n: 2, title: 'মিশন ২ · বাওয়ালির খাল', time: 'fog' },
+  guard: { n: 3, title: 'মিশন ৩ · বন পাহারা', time: 'noon' },
+  block: { n: 4, title: 'মিশন ৪ · জলদস্যুর অবরোধ', time: 'dusk' },
+  lost: { n: 5, title: 'মিশন ৫ · হারানো জেলে', time: 'dawn' },
+  shrine: { n: 6, title: 'মিশন ৬ · বনবিবির মানত', time: 'dusk' },
+  feast: { n: 7, title: 'মিশন ৭ · জলদস্যুর ভোজ', time: 'night' },
+  ransom: { n: 8, title: 'মিশন ৮ · জলদস্যুর মুক্তিপণ', time: 'night' },
+  crab: { n: 9, title: 'মিশন ৯ · কাঁকড়ার জোয়ার', time: 'fog' },
+  ghost: { n: 10, title: 'মিশন ১০ · ভুতুড়ে নৌকা', time: 'night' },
+  pugs: { n: 11, title: 'মিশন ১১ · বাঘের পায়ের ছাপ', time: 'noon' },
+  fever: { n: 12, title: 'মিশন ১২ · জ্বরের রাত', time: 'night' }
 };
 const LN = {
   w1: ['q_w1', 'Bawali', 'মাঝি, আইজ গোলপাতা কাটতে যামু। উত্তরের খালে নিয়া চলো।', 'Majhi, we cut golpata today. Take us up the north khal.'],
