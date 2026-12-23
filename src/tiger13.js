@@ -1,7 +1,7 @@
 // Mission 13 "গ্রামে বাঘ" (Dec 23). Shawon: "Tiger in the village sounds interesting, it can be interesting if we can make the story interactive with tasks and excitements."
 // A tiger swam the river in the night and lies in a cowshed. The Chairman sends the majhi for the forest guards; he turns the angry crowd back with a hand mic,
 // follows the prints between the houses, keeps the torch on the tiger while the guard aims the dart, and rows it home asleep. Nobody is hurt, and neither is the tiger.
-import { makeVillage } from './village.js?v=226';
+import { makeVillage } from './village.js?v=228';
 export const T13_LN = {
   v1: ['q_v1', 'Chairman', 'মাঝি! রাইতে গাঙ সাঁতরাইয়া একটা বাঘ গ্রামে উঠছে। ওই গোয়ালঘরে ঢুইকা আছে।', 'Majhi! A tiger swam the river in the night. It’s inside that cowshed.'],
   v2: ['q_v2', 'Majhi', 'মানুষজন ঠিক আছে তো, চেয়ারম্যান সাব?', 'Is everyone all right, Chairman shaheb?'],

@@ -1,7 +1,7 @@
 // Dec 23 (Shawon): the crossing in Mission 12 is a rough journey. The storm shoves the boat, spins it or holds it back, lightning drops trees
 // across the way so he has to steer round them, crocodiles come for the boat, and what people say changes all the way.
 // quests.js calls step() on every frame of the crossing. What has already happened is kept in q (saved), so a map reload goes on from there.
-import { logGeo } from './logs.js?v=226';
+import { logGeo } from './logs.js?v=228';
 
 export const FEVER_SAY = {
   // gusts: said just before the wind hits, and true about where it comes from
