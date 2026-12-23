@@ -1302,13 +1302,19 @@ window.majhiQuality = l => l === undefined ? qLev : setQuality(l);
 let shF = 0, qAcc = 0, qN = 0, qWait = 8; // seconds of play to ignore (shader warm-up), then 3 s windows
 // while people models are being fetched and unpacked every machine stutters: that says nothing about how well it can draw. Counting starts 3 s after the last one (or 15 s after the last one started, if it never arrives)
 const qLoading = () => performance.now() - (window._castT || 0) < (window._castBusy > 0 ? 15000 : 3000);
-function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) return; if (qLoading()) { qAcc = qN = qGood = 0; return; } if ((qWait -= raw) > 0) return; qAcc += raw; qN++;
-  if (qAcc >= 3) { const fps = qN / qAcc; qAcc = 0; qN = 0; qHold -= 3;
+// Dec 23 (a player's MacBook ran hot and lagged). Measured on a MacBook Air M2: the graphics chip works 28% at the lowest level, 43% and 70% at the next two and flat out at the top
+// (46 fps), and after half a minute flat out the laptop slows its own chip down (45 -> 25 fps). So a level is only tried when there is room for it: for a second and a half the
+// same picture is drawn twice a frame (nothing to see). Only where that still runs smoothly, so the level in use takes less than half the chip, does the game step up.
+let qProbe = 0, qpAcc = 0, qpN = 0, qK = 1; // qK: the pace the game is held at, against 60 (120 Hz screens, the cool setting)
+function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) { qProbe = 0; return; } if (qLoading()) { qAcc = qN = qGood = qProbe = 0; return; }
+  if (qProbe) { if (++qProbe < 12) return; qpAcc += raw; qpN++; if (qpAcc < 1.5) return; const f = qpN / qpAcc * qK; qProbe = 0; qAcc = qN = qGood = 0; qWait = 4; if (f > 57) setQuality(qLev - 1); else qFail = qLev - 1; return; }
+  if ((qWait -= raw) > 0) return; qAcc += raw; qN++;
+  if (qAcc >= 3) { const fps = qN / qAcc * qK; qAcc = 0; qN = 0; qHold -= 3;
     // a step down has to pay: where it brings less than an eighth more frames (the iMac: 50 fps at High, 40-59 at the lowest), the better picture comes back and stays. Under 40 fps it keeps stepping down: at dusk by the bank the iMac made 25 at High, 28 a step lower, 40 at the lowest
     if (qDrop) { const D = qDrop; qDrop = null; if (D.fps >= 40 && fps < 55 && fps < D.fps * 1.125) { setQuality(D.lev); qFail = Math.max(-1, D.lev - 1); qWait = 4; qGood = 0; qHold = 180; return; } }
     qBad = fps < 48 ? qBad + 1 : 0; // one short dip (a model arriving, a cut) is no reason for a softer picture: two slow windows in a row, or one under 40
     if (fps < 48 && (qBad > 1 || fps < 40) && qHold <= 0 && qLev < QLEV.length - 1) { qFail = Math.max(qFail, qLev); qDrop = { lev: qLev, fps }; setQuality(qLev + 1); qWait = 4; qGood = qBad = 0; } // aim for a steady 60: below 48 it judders more than one step less detail shows
-    else if (fps > 58.5 && qLev > qFail + 1) { if (++qGood >= 4) { qGood = 0; setQuality(qLev - 1); qWait = 4; } } // 12 smooth seconds: try one level up (once per level per session; a saved low level from an old slow build can recover)
+    else if (fps > 58.5 && qLev > qFail + 1) { if (++qGood >= 4) { qGood = 0; qProbe = 1; qpAcc = qpN = 0; } } // 12 smooth seconds: see whether there is room for one level up (once per level per session; a saved low level from an old slow build can recover)
     else qGood = 0; } }
 let qFail = -1, qGood = 0, qDrop = null, qHold = 0, qBad = 0;
 
@@ -1395,7 +1401,9 @@ setDev(location.hash.includes('dev') || (() => { try { return !!localStorage.get
 let paused = false; const menu = document.getElementById('menu');
 const menuLabels = () => { const sOn = /on/i.test(document.getElementById('snd').textContent), mOn = /on/i.test(document.getElementById('mus').textContent);
   for (const [b, r, n, on, k] of [['mSnd', 'vSnd', 'vSndN', sOn, 's'], ['mMus', 'vMus', 'vMusN', mOn, 'm']]) { const B = document.getElementById(b), R = document.getElementById(r), N = document.getElementById(n); if (!B || !R) continue;
-    B.textContent = on ? 'On' : 'Off'; B.classList.toggle('off', !on); B.setAttribute('aria-pressed', on); const v = Math.round((Sound.uvol[k] ?? 1) * 100); R.value = v; R.parentNode.style.setProperty('--p', v + '%'); R.disabled = !on; if (N) N.textContent = v; } };
+    B.textContent = on ? 'On' : 'Off'; B.classList.toggle('off', !on); B.setAttribute('aria-pressed', on); const v = Math.round((Sound.uvol[k] ?? 1) * 100); R.value = v; R.parentNode.style.setProperty('--p', v + '%'); R.disabled = !on; if (N) N.textContent = v; }
+  const C = document.getElementById('mCool'); if (C) { const on = window.majhiCool(); C.textContent = on ? 'On' : 'Off'; C.classList.toggle('off', !on); C.setAttribute('aria-pressed', on); } };
+{ const C = document.getElementById('mCool'); if (C) C.addEventListener('click', () => { window.majhiCool(!window.majhiCool()); menuLabels(); }); }
 document.querySelectorAll('#menu [data-tab]').forEach(t => t.addEventListener('click', () => { document.querySelectorAll('#menu [data-tab]').forEach(x => { x.classList.toggle('sel', x === t); x.setAttribute('aria-selected', x === t); }); document.querySelectorAll('#menu .pane').forEach(p => p.hidden = p.dataset.p !== t.dataset.tab); if (t.dataset.tab === 'mis') menuMarks(); }));
 for (const [r, k] of [['vSnd', 's'], ['vMus', 'm']]) { const R = document.getElementById(r); if (R) R.addEventListener('input', () => { const v = R.value / 100; Sound.setVol(k, v); R.parentNode.style.setProperty('--p', R.value + '%'); const N = document.getElementById(r + 'N'); if (N) N.textContent = R.value; }); }
 { const R = document.getElementById('vBri'), N = document.getElementById('vBriN'), B = document.getElementById('mBri'); if (R) { const show = () => { const v = window.majhiBright(); R.value = v; N.textContent = v; R.parentNode.style.setProperty('--p', (v - 60) / 1.2 + '%'); }; show(); R.addEventListener('input', () => { window.majhiBright(+R.value); show(); }); B.addEventListener('click', () => { window.majhiBright(100); show(); }); } }
@@ -1619,7 +1627,20 @@ function poseMajhi(dt, t, oar) {
   ik2(R.LeftArm, R.LeftForeArm, R.LeftHand, mL, mP);
 }
 const FRESH = /[?&]fresh=0/.test(location.search) ? null : makeFresh(THREE, scene, { keep: [boat, sky, water, floatG, terrain, ...(FOREST ? [FOREST.group, LOGS.group] : []), ...(bankPatch ? [bankPatch.group] : [])], far: () => camera.far }); window._fresh = FRESH;
-function loop() { const raw = clock.getDelta(); PT && PT.tick(raw); qWatch(raw); if (paused) return; const sub = raw > 0.05 ? Math.min(3, Math.ceil(raw / 0.05)) : 1; stepDt = Math.min(raw, 0.15) / sub; // below 20 fps the world still moves at real speed (it used to slow down)
+// ---------- pace (Dec 23, a player's MacBook ran hot) ----------
+// The browser calls the loop once for every refresh of the screen: 120 times a second on a MacBook Pro and on many phones, where the game then drew twice the frames anyone asked for,
+// at twice the heat. The game now draws 60 a second wherever the screen refreshes faster (every second refresh at 120 Hz, so the pace stays even), and 30 where nobody is playing:
+// the title screen left alone, or a window that is not in front. "Cool running" in the settings holds 30 all the time, for a laptop on battery or on a lap.
+let cool = (() => { try { return localStorage.getItem('majhi-cool') === '1'; } catch (e) { return false; } })(), paceHz = 60, paceN = 1, paceI = 0, paceLast = 0, paceK = 0, paceDrawn = 0, awayT = 0, handsT = performance.now(); const paceGap = new Float32Array(60), PACE = !/[?&]pace=0/.test(location.search); // ?pace=0: every refresh is drawn (for measuring)
+for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { handsT = performance.now(); }, { passive: true, capture: true });
+window.majhiCool = v => { if (v !== undefined) { cool = !!v; try { localStorage.setItem('majhi-cool', cool ? '1' : '0'); } catch (e) {} } return cool; };
+function pace(now) { // true: draw on this refresh of the screen
+  if (paceLast) { const d = now - paceLast; if (d > 2 && d < 60) { paceGap[paceK++ % 60] = d; if (paceK % 30 === 0 && paceK >= 60) { const g = Array.from(paceGap).sort((a, b) => a - b); paceHz = Math.max(paceHz, Math.min(360, 1000 / g[6])); } } } paceLast = now; // the shortest gaps between two calls are the screen's own beat. It only ever counts up from 60: a game that draws slowly must not pass for a slow screen
+  if (document.hasFocus()) awayT = now; const idle = posterMode ? now - handsT > 20000 : now - awayT > 5000 && !document.body.classList.contains('cine'), want = cool || idle ? 30 : 60;
+  paceN = PACE ? Math.max(1, Math.floor(paceHz / want + (want < 45 ? 0.5 : 0.3))) : 1; qK = 60 * paceN / paceHz; if (qK > 0.9 && qK < 1.12) qK = 1;
+  if (++paceI < paceN && now - paceDrawn < 1000 / want - 3) return false; paceI = 0; paceDrawn = now; return true; } // a machine that draws slower than the pace anyway never skips
+window._pace = () => ({ hz: +paceHz.toFixed(1), every: paceN, cool, probe: qProbe });
+function loop(time) { if (!pace(time || performance.now())) return; const raw = clock.getDelta(); PT && PT.tick(raw); qWatch(raw); if (paused) return; const sub = raw > 0.05 ? Math.min(3, Math.ceil(raw / 0.05)) : 1; stepDt = Math.min(raw, 0.15) / sub; // below 20 fps the world still moves at real speed (it used to slow down)
   const n = FAST * sub; for (let i = 0; i < n; i++) { noDraw = i < n - 1; step(); } }
 // ---------- on foot (Dec 20, Shawon: "the land can be explorable by the Majhi, the land, the Modhubajar as well") ----------
 // Dec 22 (Shawon: the majhi sank through the jetty): the height of a jetty deck at (x,z), or null when there is none; each deck is a box in its jetty's own space
@@ -1861,7 +1882,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   rays.uniforms.strength.value = TIMES[state.time].rays * Math.pow(facing, 2) * (tmp.z < 1 ? onScreen : 0) * (document.body.classList.contains('cine') ? 0.4 : 1); // softer in close-ups: a face against the sun must not wash out
   pfm('occlusion'); shF = (shF + 1) & 1023; renderer.shadowMap.needsUpdate = (shF & 1) === 0; // the shadows are redrawn every second frame
   grade.uniforms.time.value = t;
-  warmPre(); frameNo = ++frameCount; try { drawMirror(renderer, scene, camera); composer.render(dt); } finally { frameNo = 0; if (FRESH) FRESH.end(); } pfm('render'); warmPost(); PT && PT.afterDraw(); pfm('after');
+  warmPre(); frameNo = ++frameCount; try { drawMirror(renderer, scene, camera); composer.render(dt); if (qProbe) composer.render(0); } finally { frameNo = 0; if (FRESH) FRESH.end(); } pfm('render'); warmPost(); PT && PT.afterDraw(); pfm('after');
 }
 
 // named places on the map (map coordinates). Dec 22 (Shawon): show the bazar and the ghats.
