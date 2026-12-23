@@ -38,6 +38,10 @@ const HOLD = {
   Fold: ['to fold the map away. It is wrong tonight'],
   Fare: ['to ask him for the fare'],
   Rice: ['to throw the puffed rice on the river, and see where the tide takes it'],
+  Steady: ['to hold the boat steady while the old tiger rests', 1],
+  Loosen: ['to loosen the wire. Let go when the tiger pulls', 1],
+  Hang: ['to hang the scroll at the thaan', 1],
+  Light: ['to light the lamp at the thaan', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
@@ -80,6 +84,12 @@ const ASK = {
   treeA: { k: 'A', how: 'Steer left: hold A', t: 'Push the stick left', why: 'to go round the fallen tree', hi: 1 },
   treeD: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to go round the fallen tree', hi: 1 },
   beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
+  // Mission 26: Gazi's tigers
+  'Let them cross': { k: 'S', how: 'Hold S and wait', t: 'Pull the stick back and wait', why: 'to let the tigers swim past. Don’t touch them' },
+  'Engine off!': { k: 'Shift', how: 'Press Shift', t: 'Tap Engine', why: 'to stop the engine. The noise frightens the tigers', hi: 1 },
+  'It comes from behind': { k: 'A D', how: 'Turn round with A or D', t: 'Push the stick left or right', why: 'to look the tiger in the eyes. Then it stops', hi: 1 },
+  'Eye to eye': { k: '✋', how: 'Keep looking at it', t: 'Hands off the stick', why: 'until it gives ground. Then walk on' },
+  'Let go!': { k: 'E', how: 'Let go of E', t: 'Take your finger off', why: 'until the tiger lies still again', hi: 1 },
   stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
