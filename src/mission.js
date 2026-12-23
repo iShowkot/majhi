@@ -4,17 +4,17 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=216';
-import { makeBazar, STALLS } from './bazar.js?v=216';
-import { makeJetty } from './jetty.js?v=216';
-import { createJourney } from './journey.js?v=216';
-import { makeHurricane } from './lantern.js?v=216';
-import { mergeStatic } from './merge.js?v=216';
+import { makeKantha } from './share.js?v=218';
+import { makeBazar, STALLS } from './bazar.js?v=218';
+import { makeJetty } from './jetty.js?v=218';
+import { createJourney } from './journey.js?v=218';
+import { makeHurricane } from './lantern.js?v=218';
+import { mergeStatic } from './merge.js?v=218';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=216';
-import { tieWrists } from './hang.js?v=216';
-import { createLife } from './life.js?v=216';
-import { makeQuests, QUESTS } from './quests.js?v=216';
+import { makeMashal, mashalsLit } from './fire.js?v=218';
+import { tieWrists } from './hang.js?v=218';
+import { createLife } from './life.js?v=218';
+import { makeQuests, QUESTS } from './quests.js?v=218';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -562,7 +562,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     } else if (S.stage === 'carry') {
       const d = fieldAt(mx, mz), crow = Math.hypot(mx - BAZAR[0], mz - BAZAR[1]);
       if (S.jump && fieldFor === BAZAR) { S.jump = 0; save(); placeDownstream(B, 70); }
-      if (!journey && fieldFor === BAZAR) journey = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice: id => voice(id), caught: p => startDakaitScene(p, lastB) }); if (journey && window.warmAll) window.warmAll(2);
+      if (!journey && fieldFor === BAZAR) journey = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice: id => voice(id), caught: p => startDakaitScene(p, lastB) }), window.warmAll && window.warmAll(2); /* once: until Dec 24 this ran every frame and the whole map was drawn all through the trip */
       if (journey) journey.update(dt, B, spd, d, env);
       // Dec 22 (Shawon: missions should be more hands-on): the rain fills the boat; hold E (touch: Bail) to scoop it out. You can't row while you bail; a full boat is slow and floats a pot away.
       if (rainK > 0.15 && !moor && !scn) S.bilge = Math.min(1, (S.bilge || 0) + dt * rainK * 0.005);

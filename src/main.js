@@ -10,16 +10,21 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; // the models are meshopt-packed (gltfpack -cc): about half the download
-const gltfLoader = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-import { makeDeerRig } from './deer.js?v=216';
-import { turnedClips, turnedArms } from './share.js?v=216';
-import { makeForest } from './forest.js?v=216';
+const gltfLoader = () => { const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); if (!TOUCH) return L; const parse = L.parse.bind(L); L.parse = (b, p, ok, bad) => parse(b, p, g => { lessTex(g.scene, p === 'majhi'); ok(g); }, bad); return L; };
+// Dec 24 (Shawon's iPad: "the graphics stopped" within 5 seconds of play): a person's pictures take 16-33 MB of graphics memory, and the first ones all arrive as the play begins.
+// On phones and tablets a face and the majhi keep 1024 points, everything else 512: 2-7 MB each
+function lessTex(root, sharp) { const done = new Set(); root.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) for (const k of ['map', 'normalMap', 'metalnessMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = m[k], im = t && t.image; if (!im || done.has(t.source)) continue; done.add(t.source);
+  const cap = k === 'map' && (m.name === 'head' || sharp) ? 1024 : 512, w = im.width, h = im.height; if (!w || Math.max(w, h) <= cap) continue; const c = document.createElement('canvas'), s = cap / Math.max(w, h); c.width = Math.round(w * s); c.height = Math.round(h * s);
+  const g = c.getContext('2d'); if (!g) continue; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; if (im.close) im.close(); } }); }
+import { makeDeerRig } from './deer.js?v=218';
+import { turnedClips, turnedArms } from './share.js?v=218';
+import { makeForest } from './forest.js?v=218';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { K18_CLEAR } from './kana18.js?v=216';
-import { N17_CLEAR } from './nishi17.js?v=216';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=216';
-import { createTouch, touchText, RING } from './touch.js?v=216';
-import { createPrompt } from './prompt.js?v=216';
+import { K18_CLEAR } from './kana18.js?v=218';
+import { N17_CLEAR } from './nishi17.js?v=218';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=218';
+import { createTouch, touchText, RING } from './touch.js?v=218';
+import { createPrompt } from './prompt.js?v=218';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -29,34 +34,34 @@ const NEWF = !/[?&]forest=0/.test(location.search), GARJ = []; // Dec 23: the ne
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // Dec 23 (Shawon: "On my iPad mini I couldnt play the game at all"): an iPad or iPhone closes a page that takes too much memory and opens it again, without a word to the page.
 // guard.js notices that (the last visit ended without a goodbye) and the game then opens in a lighter form: SAFE.
-import { createGuard } from './guard.js?v=216';
+import { createGuard } from './guard.js?v=218';
 const GUARD = createGuard(TOUCH), SAFE = GUARD.safe, TABLET = TOUCH && Math.min(screen.width, screen.height) >= 700;
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=216'; import { makeSea, seaShader } from './sea.js?v=216';
+import { loadMap } from './worldmap.js?v=218'; import { makeSea, seaShader } from './sea.js?v=218';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
-import { createWake } from './wake.js?v=216';
-import { createHud } from './hud.js?v=216';
-import { buildNouka } from './nouka.js?v=216';
-import { mergeStatic } from './merge.js?v=216';
-import { createScore } from './score.js?v=216';
-import { R16_CLEAR } from './race16.js?v=216';
-import { createMission } from './mission.js?v=216';
-import { createBirds } from './birds.js?v=216';
-import { createShushuk } from './shushuk.js?v=216';
-import { makeMeadows, makeUnder } from './meadow.js?v=216';
-import { makeHurricane } from './lantern.js?v=216';
-import { createPlaytest } from './playtest.js?v=216';
-import { makeFloats } from './flora.js?v=216';
-import { makeHifi, loadHifiModels } from './hifi.js?v=216';
-import { makeBank, bedByte } from './bank.js?v=216'; import { makeLogs } from './logs.js?v=216'; import { makeFresh } from './fresh.js?v=216';
-import { makeEngine } from './engine.js?v=216';
-import { lateTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=216'; // the late afternoon look
+import { createWake } from './wake.js?v=218';
+import { createHud } from './hud.js?v=218';
+import { buildNouka } from './nouka.js?v=218';
+import { mergeStatic } from './merge.js?v=218';
+import { createScore } from './score.js?v=218';
+import { R16_CLEAR } from './race16.js?v=218';
+import { createMission } from './mission.js?v=218';
+import { createBirds } from './birds.js?v=218';
+import { makeMeadows, makeUnder } from './meadow.js?v=218';
+import { makeHurricane } from './lantern.js?v=218';
+import { createPlaytest } from './playtest.js?v=218';
+import { makeFloats } from './flora.js?v=218';
+import { makeHifi, loadHifiModels } from './hifi.js?v=218';
+import { makeBank, bedByte } from './bank.js?v=218'; import { makeLogs } from './logs.js?v=218'; import { makeFresh } from './fresh.js?v=218';
+import { makeEngine } from './engine.js?v=218';
+import { lateTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=218'; // the late afternoon look
+import { createShushuk } from './shushuk.js?v=218';
 goldenFog(THREE);
-import { makeJetty } from './jetty.js?v=216';
-import { makeStars, starSky, starWater } from './stars18.js?v=216';
-import { makeBigMap } from './bigmap.js?v=216';
-import { makeHold, held } from './hush.js?v=216';
+import { makeJetty } from './jetty.js?v=218';
+import { makeStars, starSky, starWater } from './stars18.js?v=218';
+import { makeBigMap } from './bigmap.js?v=218';
+import { makeHold, held } from './hush.js?v=218';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -753,7 +758,7 @@ let bankFirst = true;
 // eyes get used to the shade: under the leaves the sky light and the exposure rise, slowly, and fall again at the water
 let shadeK = 0; const shadeEye = dt => { const x = camera.position.x, z = camera.position.z, d = inTile(x, z) ? bankD(x, z) : 0, want = d > 3 && FOREST && FOREST.crowns(x, z) ? sstep(3, 9, d) * (state.time === 'night' ? 0.4 : 1) : 0; shadeK += (want - shadeK) * Math.min(1, dt * 1.6);
   if (!shadeEye.g) shadeEye.g = [...new Set([...terrainTiles, ...(bankPatch ? bankPatch.meshes : [])].map(m => (m._ck || m).material).filter(m => m && m.color))].map(m => [m, m.color.clone()]); for (const [m, c] of shadeEye.g) m.color.copy(c).multiplyScalar(1 + shadeK * 0.8); };
-const cullChunks = dt => { if (FOREST) { FOREST.tick(camera, scene.fog.far); LOGS.tick(camera); shadeEye(dt || 0.016); } if (nearLeaves) nearLeaves.tick(dt, camera); if (bankPatch) { bankPatch.step(camera.position.x, camera.position.z, bankFirst); bankFirst = false; } if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + Math.min(20, QUAL.cull), px = camera.position.x, pz = camera.position.z;
+const cullChunks = dt => { if (FOREST) { FOREST.tick(camera, scene.fog.far); LOGS.tick(camera); shadeEye(dt || 0.016); } if (nearLeaves) nearLeaves.tick(dt, camera); if (bankPatch) { bankPatch.step(camera.position.x, camera.position.z, bankFirst); bankFirst = false; } if (warm > 0) { warm--; chunkT = 0; for (const c of chunks) c.userData.warm = warm > 0; /* the far ones are sent to the chip by warmPre, one plant each */ } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + Math.min(20, QUAL.cull), px = camera.position.x, pz = camera.position.z;
   for (const c of chunks) { const dx = Math.max(0, Math.abs(c.userData.cx - px) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - pz) - CH / 2), r = Math.min(R, c.userData.range); c.visible = dx * dx + dz * dz < r * r; } }; // distance to the chunk's nearest edge, not its centre: with centre distance a 125 m chunk whose trees were 40 m away could vanish (Shawon: 'the whole forest disappeared for a while')
 trunks.count = ti;
 
@@ -860,7 +865,7 @@ south(true); if (underS.length) scene.add(...makeUnder(THREE, { pts: underS, rng
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=216' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=218' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -870,12 +875,20 @@ window.warmObj = o => { if (!o) return; o.traverse(m => { if (m.isMesh) m.frustu
   const add = () => { scene.add(o); warmL.push({ o, n: 3 }); }; // then one real draw picks up the shadow and occlusion variants
   try { const rt = renderer.getRenderTarget(); renderer.setRenderTarget(composer.readBuffer); const p = renderer.compileAsync(o, camera, scene); renderer.setRenderTarget(rt); p.then(add, add); } catch (e) { add(); } }; // compiles off the main thread where the browser allows it
 const warmFwd = new THREE.Vector3();
+// Dec 24: "once" used to mean the whole map in full, 70-110 million triangles in one frame, and an iPad's graphics chip gave up. What is out of sight now draws one triangle of
+// one copy: enough to compile its shader and send its data. What is in sight is left as it is
+const warmFr = new THREE.Frustum(), warmPM = new THREE.Matrix4();
 function warmPre() { camera.getWorldDirection(warmFwd); for (const w of warmL) w.o.position.copy(camera.position).addScaledVector(warmFwd, -3);
-  if (warmN <= 0) return; scene.traverse(o => { if (o.isLOD) { warmHeld.push([o, 'lod', o.autoUpdate]); o.autoUpdate = false; for (const l of o.levels) { warmHeld.push([l.object, 'vis', l.object.visible]); l.object.visible = true; } }
-    else if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.frustumCulled) { warmHeld.push([o, 'fc', true]); o.frustumCulled = false; }
-    if (o.userData.warm && !o.visible) { warmHeld.push([o, 'vis', false]); o.visible = true; } }); }
+  if (warmN <= 0) return; camera.updateMatrixWorld(); warmFr.setFromProjectionMatrix(warmPM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const seen = new Set(), rest = [];
+  const walk = (o, hid) => { if (o.isLOD) { warmHeld.push([o, 'lod', o.autoUpdate]); o.autoUpdate = false; for (const l of o.levels) if (!l.object.visible) { warmHeld.push([l.object, 'vis', false]); l.object.visible = true; l.object.userData.warmHid = true; } }
+    if (o.userData.warmHid) { hid = true; delete o.userData.warmHid; } if (o.userData.warm && !o.visible) { warmHeld.push([o, 'vis', false]); o.visible = true; hid = true; }
+    if (o.isMesh || o.isPoints || o.isLine) { if (!hid && (!o.frustumCulled || warmFr.intersectsObject(o))) seen.add(o.geometry); else rest.push(o); } else if (o.isSprite && o.frustumCulled) { warmHeld.push([o, 'fc', true]); o.frustumCulled = false; }
+    for (const c of o.children) walk(c, hid); };
+  walk(scene, false); const thin = new Set();
+  for (const o of rest) { const g = o.geometry, r = g.drawRange; if (o.isInstancedMesh) { warmHeld.push([o, 'n', o.count]); o.count = seen.has(g) ? 0 : Math.min(o.count, 1); /* 0: the shape and its shader are drawn in sight, only the places are sent */ } else if (seen.has(g)) continue; /* the same shape is in sight already */
+    if (!seen.has(g) && !thin.has(g)) { thin.add(g); warmHeld.push([g, 'dr', [r.start, r.count]]); r.count = Math.min(r.count, 3); } if (o.frustumCulled) { warmHeld.push([o, 'fc', true]); o.frustumCulled = false; } } }
 function warmPost() { for (let i = warmL.length - 1; i >= 0; i--) if (--warmL[i].n <= 0) { scene.remove(warmL[i].o); warmL.splice(i, 1); }
-  if (warmN <= 0) return; warmN--; for (const [o, k, v] of warmHeld) { if (k === 'lod') o.autoUpdate = v; else if (k === 'vis') o.visible = v; else o.frustumCulled = v; } warmHeld.length = 0; }
+  if (warmN <= 0) return; warmN--; for (const [o, k, v] of warmHeld) { if (k === 'lod') o.autoUpdate = v; else if (k === 'vis') o.visible = v; else if (k === 'n') o.count = v; else if (k === 'dr') o.setDrawRange(v[0], v[1]); else o.frustumCulled = v; } warmHeld.length = 0; }
 
 // fishing nets on bamboo stakes, as seen in the khals
 const netTex = canvasTex(128, g => { g.strokeStyle = 'rgba(230,225,205,.9)'; g.lineWidth = 1.2; for (let i = 0; i <= 128; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 128); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(128, i); g.stroke(); } });
@@ -997,7 +1010,7 @@ const boat = new THREE.Group();
     }
   };
   // model ships as base64 text (the host serves .txt, not .glb); parse it in-page
-  fetch('majhi.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', onMajhi, e => console.warn('majhi model', e)); }).catch(e => console.warn('majhi model', e));
+  fetch('majhi.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, 'majhi', onMajhi, e => console.warn('majhi model', e)); }).catch(e => console.warn('majhi model', e));
   // the Bengal tiger (Meshy model, rigged quadruped, clips cat_idle/cat_idle2/cat_walk/cat_run/horse_Jump_Canter); journey.js asks for copies
   let tigerSrc = null;
   fetch('tiger.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', g => { tigerSrc = g; { const W = window.tigerClone(); if (W) { W.mats.forEach(m => m.opacity = 0.01); window.warmObj(W.g); } } }, e => console.warn('tiger model', e)); }).catch(e => console.warn('tiger model', e));
@@ -1047,11 +1060,11 @@ const boat = new THREE.Group();
   // person at about 3,000 triangles (gltfpack -si 0.1), without pictures or clips: its geometry is put on the full model's own mesh and skeleton beyond ~35 m (castCull).
   const LOD_N = new Set(['batik', 'bawali', 'bepari', 'boatman', 'bonbibi', 'bride', 'captive1', 'captive2', 'chairman', 'crab', 'crew1', 'crew2', 'crew3', 'dancer', 'doctor', 'elder', 'farmer', 'fishseller', 'fruitman', 'gbeard', 'gbrown', 'ggrey', 'gjeans', 'gshawl', 'gvest', 'guard', 'jamal', 'kashem', 'kid', 'mom', 'monir', 'nana', 'nani', 'pcrew', 'sardar', 'sareew', 'villager', 'wood1', 'wood2']), castLod = window._castLod = new Map();
   const LIGHT = !/[?&]light=0/.test(location.search); // far-away people use lighter models (Shawon, Dec 23: "Good to go"); ?light=0 shows the full ones everywhere
-  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=216').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=218').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(L => { const F = [], Lm = []; G.scene.traverse(o => { if (o.isSkinnedMesh) F.push(o); }); L.scene.traverse(o => { if (o.isSkinnedMesh) Lm.push(o); });
       F.forEach((f, k) => { const l = Lm.find(x => x.material.name === f.material.name) || Lm[k]; if (!l) return; const g = l.geometry, si = g.attributes.skinIndex, map = l.skeleton.bones.map(b => f.skeleton.bones.findIndex(x => x.name === b.name)); if (map.some(i => i < 0)) return;
         const arr = new Uint16Array(si.count * 4); for (let i = 0; i < arr.length; i++) arr[i] = map[si.array[i]]; g.setAttribute('skinIndex', new THREE.BufferAttribute(arr, 4)); g.boundingSphere = f.geometry.boundingSphere; g.boundingBox = f.geometry.boundingBox; castLod.set(f.geometry, g); }); }).catch(e => console.warn('cast lod ' + n, e)); };
-  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = fetch('cast/' + n + '.txt?v=216').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castTurn = f => { if (!TOUCH) return f(); const p = (castTurn.q || Promise.resolve()).then(f), rest = t => new Promise(r => setTimeout(r, t)); castTurn.q = Promise.race([p.catch(() => {}), rest(12000)]).then(() => rest(150)); return p; } /* a phone unpacks one person at a time; one that fails or hangs does not hold up the others */, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = castTurn(() => fetch('cast/' + n + '.txt?v=218').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); })))
     .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; castLodLoad(n, g); setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)).then(castDone));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
@@ -1315,6 +1328,8 @@ const holdSound = makeHold(() => Sound.ctx, go => { const back = () => { for (co
 const holdAway = () => holdSound('away', document.hidden); document.addEventListener('visibilitychange', holdAway); holdAway();
 if (!shot) { try { Sound.start(); } catch (e) {} const wake = async () => { if (held()) return; try { Sound.start(); if (Sound.ctx) await Sound.ctx.resume(); Sound.music && Sound.music.kick && Sound.music.kick(); } catch (e) {} if (Sound.ctx && Sound.ctx.state === 'running') { removeEventListener('pointerdown', wake, true); removeEventListener('keydown', wake, true); } };
   addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
+  // Dec 24 (Shawon, iPad: "sound comes sometimes"): an iPhone or iPad allows sound only when a finger is lifted, not when it lands, and can take it away later (a call, another app). Every lifted finger brings back what should be playing
+  for (const ev of ['touchend', 'click']) addEventListener(ev, () => { const c = Sound.ctx; if (!c || !Sound.on || held()) return; if (c.state !== 'running') c.resume().catch(() => {}); Sound.music && Sound.music.kick && Sound.music.kick(); }, { capture: true, passive: true });
   for (const id of ['go']) { const el = document.getElementById(id); if (el) { el.addEventListener('pointerenter', () => Sound.ui('hover')); el.addEventListener('focus', () => Sound.ui('hover')); } } }
 
 // ---------- state & UI ----------
