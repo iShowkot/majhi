@@ -359,8 +359,8 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   const clipOf = (o, k, fade = 0.35) => { const R = o.f.userData.real; if (!R) return; if (o.clip !== k) { o.clip = k; R.play(k, fade); } };
   const walkTo = (o, tx, tz, spd, dt) => { const dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz); if (d < 0.05) return d; const s = Math.min(d, spd * dt); const nx = o.x + dx / d * s, nz = o.z + dz / d * s; if (bankD(nx, nz) > 0.1) { o.x = nx; o.z = nz; }
     o.f.position.set(o.x, gY(o.x, o.z), o.z); const want = Math.atan2(dx, dz); let da = want - o.f.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); o.f.rotation.y += da * Math.min(1, dt * 6); o.yaw = o.f.rotation.y; return d; };
-  // the same at a run, going round an inlet or a bend of the bank instead of stopping at it (Mission 7's chase)
-  const chaseTo = (o, tx, tz, spd, dt) => { const a0 = Math.atan2(tx - o.x, tz - o.z), b0 = bankD(o.x, o.z), s = spd * dt; if (s > 0) for (const off of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) { const a = a0 + off * (o.side || 1), nx = o.x + Math.sin(a) * s, nz = o.z + Math.cos(a) * s, b = bankD(nx, nz); if (b > 0.1 || b > b0) { o.x = nx; o.z = nz; if (off) o.side = Math.sign(off) * (o.side || 1); break; } }
+  // the same at a run, wading up to the waist and going round what is deeper (Mission 7's chase)
+  const chaseTo = (o, tx, tz, spd, dt, tide) => { const a0 = Math.atan2(tx - o.x, tz - o.z), b0 = bankD(o.x, o.z), s = spd * dt; if (s > 0) for (const off of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) { const a = a0 + off * (o.side || 1), nx = o.x + Math.sin(a) * s, nz = o.z + Math.cos(a) * s, b = bankD(nx, nz); if (b > 0.1 || b > b0 || tide - gY(nx, nz) < 0.85) { o.x = nx; o.z = nz; if (off) o.side = Math.sign(off) * (o.side || 1); break; } }
     o.f.position.set(o.x, gY(o.x, o.z), o.z); let da = Math.atan2(tx - o.x, tz - o.z) - o.f.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); o.f.rotation.y += da * Math.min(1, dt * 6); o.yaw = o.f.rotation.y; return Math.hypot(tx - o.x, tz - o.z); };
   // Mission 2: the bawalis at work on the bank
   const WW = makeWoodWork({ THREE, scene, figure, castWant, j: sKhal.j, len: sKhal.len, gY, clipOf, sfx, bankD });
@@ -645,7 +645,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
         if (FE.ch && fp && !busy) { const db = Math.hypot(fp.x - B.x, fp.z - B.z), wet = env.tide - fp.y > 0.08, grace = db < 7.5 ? 2.6 : 1.4;
           if (wet && !q.wade) { q.wade = 1; sayNow(ESC.wade, 2.6); }
           q.slow = fp.run ? (q.slow > 0 ? Math.max(0, q.slow - dt * 2) : q.slow || 0) : (q.slow || 0) + dt; const rush = q.slow > grace;
-          for (const [i, c] of FE.ch.entries()) { const d0 = Math.hypot(fp.x - c.x, fp.z - c.z), keep = (wet ? 2.2 : 3.4) + i * 0.7, v = rush ? 3.6 : Math.max(0, Math.min(q.t < 4 ? 2.6 : 3.4, (d0 - keep) * 2)), d = chaseTo(c, fp.x, fp.z, v, dt);
+          for (const [i, c] of FE.ch.entries()) { const d0 = Math.hypot(fp.x - c.x, fp.z - c.z), keep = (wet ? 2.2 : 3.4) + i * 0.7, v = rush ? 3.6 : Math.max(0, Math.min(q.t < 4 ? 2.6 : 3.4, (d0 - keep) * 2)), d = chaseTo(c, fp.x, fp.z, v, dt, env.tide);
             clipOf(c, v > 0.4 ? 'running' : 'idle', 0.3); if (rush && d < 1.3) { go(9); return feastCaught(res, 'chase'); } } }
         if (!fp && q.t > 0.5) { R.f.visible = false; R.mode = 'boat'; q.still = q.eng = q.river = q.engT = q.gone = q.rowed = 0; q.can = 0; FE.tr = null; go(4); } }
       else if (q.step === 4) { // Dec 23, Shawon's rule: in the khal it is enough to keep the boat moving; on the big river the engine (oil) is needed, and once it has run they only follow
@@ -665,7 +665,7 @@ for (let k = Math.min(T.length - 1, d.k + 40); k > d.k; k--) if (Math.hypot(T[k]
             if ((d.on && !cut) || d.jam >= 0.9) { const st = Math.min(da, d.spd * dt), w = Math.atan2(-(ax - ox), -(az - oz)), e = Math.atan2(Math.sin(w - d.psi), Math.cos(w - d.psi)); place(d, ox + (ax - ox) / da * st, oz + (az - oz) / da * st, d.psi + e * Math.min(1, dt * 3)); } }
           if (d.beam) d.beam.rotation.z = Math.sin(env.t * 0.5 + d.ph) * 0.4; });
         // the men from the camp run along to the edge of the water
-        let hand = 1e9; if (FE.ch && !busy) for (const c of FE.ch) { const ox = c.x, oz = c.z, d = d2(c, B), v = d < 60 && d > 1.2 ? 3 : 0; if (v) walkTo(c, B.x, B.z, v, dt); hand = Math.min(hand, d); clipOf(c, Math.hypot(c.x - ox, c.z - oz) > 0.4 * dt ? 'running' : 'idle', 0.3); }
+        let hand = 1e9; if (FE.ch && !busy) for (const c of FE.ch) { const ox = c.x, oz = c.z, d = d2(c, B), v = d < 60 && d > 1.2 ? 3 : 0; if (v) chaseTo(c, B.x, B.z, v, dt, env.tide); hand = Math.min(hand, d); clipOf(c, Math.hypot(c.x - ox, c.z - oz) > 0.4 * dt ? 'running' : 'idle', 0.3); }
         res.setAlarm(hunt ? { lamp: false, eng: !res.engine() } : null);
         tgt = P.bawali; if (!busy) { chase(near); if (hunt) window._watch.hi = true; else if (!q.eng && (!q.rowed || q.still > 1.5)) ask('rowaway');
           const back = Math.round(near) + ' m behind you'; if (hunt) ui.objective('The big river: start the engine (Shift) or they will catch you!', back, null);
