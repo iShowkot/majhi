@@ -57,3 +57,5 @@ The shushuk (Ganges river dolphin, `shushuk.txt`) was modelled for this game in 
 
 ## Pirate boat
 The pirates' boat (`pirateboat.txt`) was modelled for this game in Blender with code.
+## The temple in the forest (Mission 29)
+The temple (`src/temple.js`) and its terracotta (`tools/terracotta29.py`) were made for this game with code; the brick is from Poly Haven (CC0, see `tex/CREDITS.md`). It is inspired by the real brick temple at Shekher Tek in the Sundarbans, but is not a copy of it. The link to Raja Pratapaditya is an old, unconfirmed story, and the lamp, the cubs and the rhyme were made up for the game.
