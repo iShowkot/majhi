@@ -4,16 +4,16 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=188';
-import { makeBazar, STALLS } from './bazar.js?v=188';
-import { makeJetty } from './jetty.js?v=188';
-import { createJourney } from './journey.js?v=188';
-import { makeHurricane } from './lantern.js?v=188';
-import { mergeStatic } from './merge.js?v=188';
+import { makeKantha } from './share.js?v=189';
+import { makeBazar, STALLS } from './bazar.js?v=189';
+import { makeJetty } from './jetty.js?v=189';
+import { createJourney } from './journey.js?v=189';
+import { makeHurricane } from './lantern.js?v=189';
+import { mergeStatic } from './merge.js?v=189';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=188';
-import { tieWrists } from './hang.js?v=188';
-import { makeQuests, QUESTS } from './quests.js?v=188';
+import { makeMashal, mashalsLit } from './fire.js?v=189';
+import { tieWrists } from './hang.js?v=189';
+import { makeQuests, QUESTS } from './quests.js?v=189';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -430,7 +430,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     runScene(shots, P.j.g, () => { finishLoad(); rest(sard); if (moor && !moor.release) { moor.release = true; moor.fromPickup = true; } S.jump = 0; setStage('carry'); });
   }
   function startBazarScene(B) { const P = bazarProps; if (!P) return finishMission();
-    S.stage = 'arrive'; save(); loadedN = S.pots; showPots(); sfx.scene && sfx.scene('bazar'); preloadVoices(['b1', 'b2', 'b2x', 'b3', 'b3x', 'b4']);
+    S.stage = 'arrive'; save(); lineQ = []; lineT = 0; ui.subtitle(null); /* a call from the river must not hang over the bazar */ loadedN = S.pots; showPots(); sfx.scene && sfx.scene('bazar'); preloadVoices(['b1', 'b2', 'b2x', 'b3', 'b3x', 'b4']);
+    const close = (line, dur, fn) => { const m = majhiShot(line, dur, headOf(by)), st = m.start; m.start = () => { fn(); st(); }; return m; }; // his answers close up, as in every other talk
     const s = moor ? moor.side : 1, len = P.len, by = P.buyer, from = by.position.clone(), to = new V3(s * 0.55, 0, -len + 2.4 - 2.5), whole = S.pots === POTS, few = S.pots <= POTS / 2, cheer = (t, k) => P.crowd.forEach((f, i) => { const ud = f.userData; if (ud.real) ud.real.play(k > 0.3 ? 'talk' : 'idle', 0.4); ud.armR.rotation.z = 2.4 * k + Math.sin(t * 6 + i) * 0.4 * k + 0.14 * (1 - k); ud.armL.rotation.z = -2.4 * k - Math.sin(t * 6 + i * 1.7) * 0.4 * k - 0.14 * (1 - k); });
     const hand = []; const handOver = () => { for (let k = 0; k < POTS; k++) if (boatPots[k].visible) hand.push({ k, t: -hand.length * 0.7, pot: null }); };
     const stepHand = dt => { for (const F of hand) { F.t += dt; if (F.t < 0 || F.done) continue; if (!F.pot) { F.a = boatPots[F.k].getWorldPosition(new V3()); boatPots[F.k].visible = false; F.pot = makePot(); scene.add(F.pot); sfx.plop && sfx.plop(0.1); }
@@ -444,11 +445,11 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       { dur: 6.0, cam: [[-4.0, 4.2, 1.4], [4.0, 4.2, 1.6]], at: [[-2.6, 1.9, 6.2], [2.6, 1.9, 6.4]] }, // along the honey and fish stalls, kupi lamps on the tables
       { dur: 4.5, cam: [[-5.9, 2.75, 9.6], [-6.3, 2.7, 9.8]], at: [[-7.5, 2.3, 7.7], [-7.5, 2.3, 7.7]] }, // old men gossiping
       { dur: 4.5, cam: [[4.5, 3.2, 0.5], [2.0, 2.6, -1.5]], at: [[0, 1.6, 3.0], [0, 1.4, -len + 1.5]] }, // back down to the ghat where the boat lies
-      { dur: 4.2, line: BAZAR_LINES.b1, cam: [[s * 4.3, 2.45, -len + 3.8], [s * 4.0, 2.4, -len + 3.3]], at: [headOf(by)], act: (u, dt, t) => { const k = Math.min(1, u * 1.6); by.position.lerpVectors(from, to, k); if (k < 1) by.rotation.y = by.userData.real ? Math.atan2(to.x - from.x, to.z - from.z) : Math.atan2(-(to.x - from.x), -(to.z - from.z)); else talk(by, u, t, true); if (k < 1 && by.userData.real) by.userData.real.play('walking', 0.2); } },
-      { dur: 4.6, line: whole ? BAZAR_LINES.b2 : BAZAR_LINES.b2x, cam: [[s * 3.9, 2.1, -len + 1.0], [s * 3.7, 2.1, -len + 1.4]], at: [majhiAt], start: () => rest(by) },
+      { dur: 4.2, line: BAZAR_LINES.b1, cam: [[s * 4.3, 2.45, -len + 3.8], [s * 4.0, 2.4, -len + 3.3]], at: [headOf(by)], act: (u, dt, t) => { const k = Math.min(1, u * 1.6); by.position.lerpVectors(from, to, k); if (k < 1) by.rotation.y = by.userData.real ? Math.atan2(to.x - from.x, to.z - from.z) : Math.atan2(-(to.x - from.x), -(to.z - from.z)); else { if (!by._fb) { by._fb = 1; faceBoat([by], by.parent); } talk(by, u, t, true); } if (k < 1 && by.userData.real) by.userData.real.play('walking', 0.2); } },
+      close(whole ? BAZAR_LINES.b2 : BAZAR_LINES.b2x, 4.6, () => rest(by)),
       { dur: Math.max(5, 1.6 + S.pots * 0.7), cam: [[s * 6.5, 3.0, -len + 0.5], [s * 6.0, 3.2, -len + 2.0]], at: [[s * 0.9, 1.1, -len + 1.4], [s * 0.4, 1.3, -len + 2.6]], start: () => { rest(by); handOver(); }, act: (u, dt) => stepHand(dt) }, // the pots go up the ghat one by one to the bepari
-      { dur: few ? 6.0 : 4.4, line: few ? BAZAR_LINES.b3x : BAZAR_LINES.b3, cam: [[s * 4.8, 2.0, -len + 1.2], [s * 4.2, 2.0, -len + 1.6]], at: [headOf(by)], act: (u, dt, t) => { talk(by, u, t, !few); if (few) by.userData.head.rotation.y = Math.sin(t * 3.2) * 0.35 * Math.max(0, 1 - u * 2.2); /* a slow shake of the head at the few pots */ if (whole) cheer(t, Math.min(1, u * 3)); const n = Math.floor(u * 6); if (n !== scn.coinN) { scn.coinN = n; sfx.coin && sfx.coin(0.8); } loadedN = Math.max(0, Math.round(S.pots * (1 - u))); showPots(); } },
-      { dur: 3.0, line: BAZAR_LINES.b4, cam: [[s * 4.0, 1.9, -len + 4.3], [s * 3.8, 1.95, -len + 3.9]], at: [majhiAt], start: () => { rest(by); by.userData.head.rotation.y = 0; if (whole) { cheer(0, 0); sfx.bell && sfx.bell(1); } } },
+      { dur: few ? 6.0 : 4.4, line: few ? BAZAR_LINES.b3x : BAZAR_LINES.b3, cam: [faceCam(by, 1.5), faceCam(by, 1.2, 0.22)], at: [headOf(by)], start: () => { faceBoat([by], by.parent); by._ry = null; turnTo(by, 1.5, 0.3); glowWant = 0.3; setSpeaker(by); }, end: () => { glowWant = 1; setSpeaker(null); }, act: (u, dt, t) => { talk(by, u, t, !few); if (few) by.userData.head.rotation.y = Math.sin(t * 3.2) * 0.35 * Math.max(0, 1 - u * 2.2); /* a slow shake of the head at the few pots */ if (whole) cheer(t, Math.min(1, u * 3)); const n = Math.floor(u * 6); if (n !== scn.coinN) { scn.coinN = n; sfx.coin && sfx.coin(0.8); } loadedN = Math.max(0, Math.round(S.pots * (1 - u))); showPots(); } },
+      close(BAZAR_LINES.b4, 3.0, () => { rest(by); by.userData.head.rotation.y = 0; if (whole) { cheer(0, 0); sfx.bell && sfx.bell(1); } }),
       { dur: 6.5, cam: [[s * 7, 4.0, -len - 5], [s * 12, 8.5, -len - 16]], at: [[0, 2.2, 4.5], [0, 2.0, 5.0]], start: () => sfx.scene && sfx.scene('relief') }
     ];
     runScene(shots, P.j.g, finishMission);

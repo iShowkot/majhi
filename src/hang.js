@@ -56,8 +56,14 @@ export function hangMan(THREE, g, { turn = 0, ropeM, wristY = 2.34, barY = 2.8, 
 }
 
 // a sitting captive's two wrists, tied together: the rope mesh becomes four turns round both of them
-export function tieWrists(THREE, rope, R, f) { const V = THREE.Vector3, bn = R.bn; if (!bn.LeftHand || !bn.RightHand) return; f.updateMatrixWorld(true);
-  const P = b => f.worldToLocal(b.getWorldPosition(new V())), l = P(bn.LeftHand), r = P(bn.RightHand), up = l.clone().sub(P(bn.LeftForeArm)).normalize().add(r.clone().sub(P(bn.RightForeArm)).normalize()).normalize();
-  const x = l.clone().sub(r), h = x.length() / 2; x.addScaledVector(up, -x.dot(up)).normalize(); const z = new V().crossVectors(x, up), p = [], T = 4, st = 0.017;
-  for (let i = 0; i <= T * 14; i++) { const a = i / 14 * Math.PI * 2; p.push(new V(Math.cos(a) * (h + 0.034), (i / 14 - T / 2) * st - 0.02, Math.sin(a) * 0.042)); }
-  rope.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), T * 22, 0.0095, 5); rope.position.copy(l).add(r).multiplyScalar(0.5); rope.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, up, z)); rope.scale.setScalar(1); rope.userData.h = h; }
+export function tieWrists(THREE, rope, R, f) { const V = THREE.Vector3, bn = R.bn; if (!bn.LeftHand || !bn.RightHand) return; 
+  // his back and arms hold still from here on (only the head moves), so the hands stay inside the rope while he talks
+  if (R.sitQ) for (const n in bn) if (/^(Hips|Spine|Left(Shoulder|Hand)|Right(Shoulder|Hand))/.test(n) && !R.sitQ.some(q => q[0] === bn[n])) R.sitQ.push([bn[n], bn[n].quaternion.clone()]);
+  f.updateMatrixWorld(true);
+  // one rope: four turns round the left wrist, across, four turns round the right. Each cuff follows its own forearm, so it stays on the skin however the arms cross
+  const P = b => f.worldToLocal(b.getWorldPosition(new V())), p = [], T = 4, st = 0.013, l = P(bn.LeftHand), r = P(bn.RightHand);
+  const cuff = (hand, arm, to, back) => { const ax = hand.clone().sub(arm).normalize(), x = to.clone().sub(hand); x.addScaledVector(ax, -x.dot(ax)).normalize(); const z = new V().crossVectors(ax, x), q = [];
+    for (let i = 0; i <= T * 12; i++) { const a = i / 12 * Math.PI * 2; q.push(hand.clone().addScaledVector(ax, (i / 12 - T / 2) * st - 0.034).addScaledVector(x, Math.cos(a) * 0.04).addScaledVector(z, Math.sin(a) * 0.034)); }
+    p.push(...(back ? q.reverse() : q)); };
+  cuff(l, P(bn.LeftForeArm), r, false); cuff(r, P(bn.RightForeArm), l, true);
+  rope.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), p.length * 2, 0.007, 5); rope.position.set(0, 0, 0); rope.quaternion.identity(); rope.scale.setScalar(1); }
