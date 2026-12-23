@@ -11,13 +11,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; // the models are meshopt-packed (gltfpack -cc): about half the download
 const gltfLoader = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-import { makeDeerRig } from './deer.js?v=204';
-import { turnedClips, turnedArms } from './share.js?v=204';
-import { makeForest } from './forest.js?v=204';
+import { makeDeerRig } from './deer.js?v=205';
+import { turnedClips, turnedArms } from './share.js?v=205';
+import { makeForest } from './forest.js?v=205';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=204';
-import { createTouch, touchText, RING } from './touch.js?v=204';
-import { createPrompt } from './prompt.js?v=204';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=205';
+import { createTouch, touchText, RING } from './touch.js?v=205';
+import { createPrompt } from './prompt.js?v=205';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -26,27 +26,27 @@ const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return 
 const NEWF = !/[?&]forest=0/.test(location.search) && (!TOUCH || /[?&]forest=1/.test(location.search)), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=204';
+import { loadMap } from './worldmap.js?v=205';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=204';
-import { buildNouka } from './nouka.js?v=204';
-import { mergeStatic } from './merge.js?v=204';
-import { createScore } from './score.js?v=204';
-import { createMission } from './mission.js?v=204';
-import { createBirds } from './birds.js?v=204';
-import { makeMeadows, makeUnder } from './meadow.js?v=204';
-import { makeHurricane } from './lantern.js?v=204';
-import { createPlaytest } from './playtest.js?v=204';
-import { makeFloats } from './flora.js?v=204';
-import { makeHifi, loadHifiModels } from './hifi.js?v=204';
-import { makeBank, bedByte } from './bank.js?v=204'; import { makeLogs } from './logs.js?v=204'; import { makeFresh } from './fresh.js?v=204';
-import { makeEngine } from './engine.js?v=204';
-import { lateTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=204'; // the late afternoon look
+import { createHud } from './hud.js?v=205';
+import { buildNouka } from './nouka.js?v=205';
+import { mergeStatic } from './merge.js?v=205';
+import { createScore } from './score.js?v=205';
+import { createMission } from './mission.js?v=205';
+import { createBirds } from './birds.js?v=205';
+import { makeMeadows, makeUnder } from './meadow.js?v=205';
+import { makeHurricane } from './lantern.js?v=205';
+import { createPlaytest } from './playtest.js?v=205';
+import { makeFloats } from './flora.js?v=205';
+import { makeHifi, loadHifiModels } from './hifi.js?v=205';
+import { makeBank, bedByte } from './bank.js?v=205'; import { makeLogs } from './logs.js?v=205'; import { makeFresh } from './fresh.js?v=205';
+import { makeEngine } from './engine.js?v=205';
+import { lateTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=205'; // the late afternoon look
 goldenFog(THREE);
-import { makeJetty } from './jetty.js?v=204';
-import { makeBigMap } from './bigmap.js?v=204';
+import { makeJetty } from './jetty.js?v=205';
+import { makeBigMap } from './bigmap.js?v=205';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -815,7 +815,7 @@ scene.add(...makeUnder(THREE, { pts: under.map(p => CLEAR2.some(c => Math.hypot(
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=204' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=205' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -999,11 +999,11 @@ const boat = new THREE.Group();
   // person at about 3,000 triangles (gltfpack -si 0.1), without pictures or clips: its geometry is put on the full model's own mesh and skeleton beyond ~35 m (castCull).
   const LOD_N = new Set(['batik', 'bawali', 'bepari', 'boatman', 'bonbibi', 'bride', 'captive1', 'captive2', 'chairman', 'crab', 'crew1', 'crew2', 'crew3', 'dancer', 'doctor', 'elder', 'farmer', 'fishseller', 'fruitman', 'gbeard', 'gbrown', 'ggrey', 'gjeans', 'gshawl', 'gvest', 'guard', 'jamal', 'kashem', 'kid', 'mom', 'monir', 'nana', 'nani', 'pcrew', 'sardar', 'sareew', 'villager', 'wood1', 'wood2']), castLod = window._castLod = new Map();
   const LIGHT = !/[?&]light=0/.test(location.search); // far-away people use lighter models (Shawon, Dec 23: "Good to go"); ?light=0 shows the full ones everywhere
-  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=204').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=205').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(L => { const F = [], Lm = []; G.scene.traverse(o => { if (o.isSkinnedMesh) F.push(o); }); L.scene.traverse(o => { if (o.isSkinnedMesh) Lm.push(o); });
       F.forEach((f, k) => { const l = Lm.find(x => x.material.name === f.material.name) || Lm[k]; if (!l) return; const g = l.geometry, si = g.attributes.skinIndex, map = l.skeleton.bones.map(b => f.skeleton.bones.findIndex(x => x.name === b.name)); if (map.some(i => i < 0)) return;
         const arr = new Uint16Array(si.count * 4); for (let i = 0; i < arr.length; i++) arr[i] = map[si.array[i]]; g.setAttribute('skinIndex', new THREE.BufferAttribute(arr, 4)); g.boundingSphere = f.geometry.boundingSphere; g.boundingBox = f.geometry.boundingBox; castLod.set(f.geometry, g); }); }).catch(e => console.warn('cast lod ' + n, e)); };
-  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = fetch('cast/' + n + '.txt?v=204').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = fetch('cast/' + n + '.txt?v=205').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; castLodLoad(n, g); setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)).then(castDone));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
@@ -1375,7 +1375,7 @@ window.majhiUI = null;
 const UI = {
   subtitle(bn, en, who) { const el = document.getElementById('sub'); if (!bn) { el.classList.remove('on'); return; } el.querySelector('.who').textContent = who || ''; el.querySelector('.bn').textContent = bn; el.querySelector('.en').textContent = en || ''; el.classList.add('on'); },
   objective(title, detail, pots) { const el = document.getElementById('obj'); if (!title) { el.hidden = true; return; } el.hidden = false; el.querySelector('b').textContent = tt(title); el.querySelector('span').textContent = tt(detail || ''); const pe = el.querySelector('.pots'), key = pots == null ? '' : String(pots); if (pe.dataset.k !== key) { pe.dataset.k = key; pe.innerHTML = pots == null ? '' : potIcons(pots, 6); } },
-  result(r) { if (r.pay > 0) WALLET.t = WALLET.t + r.pay; try { const qid = r.quest ? r.quest.id : 'honey', ok = r.quest ? !r.quest.failed : !(r.robbed || r.pots === 0); if (ok) { const D = new Set(JSON.parse(localStorage.getItem('majhi-done') || '[]')); D.add(qid); localStorage.setItem('majhi-done', JSON.stringify([...D])); } } catch (e) {} { const cur = r.quest ? Math.max(0, MISSIONS.indexOf(r.quest.id)) : 0, nb = document.getElementById('nextM'), nk = (r.quest && r.quest.failed) ? Math.max(0, cur) : (cur + 1) % MISSIONS.length; nb.dataset.k = nk; nb.querySelector('span').textContent = (r.quest && r.quest.failed) || (!r.quest && (r.robbed || r.pots === 0)) ? 'Try again' : 'Next mission'; } const el = document.getElementById('result'); el.hidden = false; el.classList.toggle('robbed', !!r.robbed); el.querySelector('.potrow').innerHTML = potIcons(r.pots, r.total); setTimeout(() => document.getElementById('nextM').focus(), 400); el.classList.toggle('quest', !!r.quest); el.querySelector('.n').textContent = r.quest ? '—' : r.pots + ' of ' + r.total; { const pe = el.querySelector('.pay'); let shown = 0; pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; const Qr = r.quest; const failed = Qr ? Qr.failed : r.robbed || r.pots === 0; el.querySelector('.kick').innerHTML = '<i></i>' + (Qr ? Qr.kick : 'মিশন ১ · মধুর চালান') + '<i></i>'; el.classList.toggle('robbed', failed); el.querySelector('h2').textContent = failed ? 'Mission failed' : 'Mission passed'; el.querySelector('.what').textContent = Qr ? Qr.what : r.robbed ? 'The pirates took the honey' : r.pots === 0 ? 'Every pot cracked on the way' : 'Honey delivered to Modhu Bazar'; el.querySelector('.note').textContent = Qr ? tt(Qr.note) : r.robbed ? 'Monir Joldossu took every pot. Next time put the lantern out, start the engine and run.' : r.pots === r.total ? 'Every pot arrived whole. The sardar will ask for you again.' : (r.total - r.pots) + ' pot' + (r.total - r.pots > 1 ? 's' : '') + ' cracked on the banks. Keep to the middle of the river.'; },
+  result(r) { if (r.pay > 0) WALLET.t = WALLET.t + r.pay; try { const qid = r.quest ? r.quest.id : 'honey', ok = r.quest ? !r.quest.failed : !(r.robbed || r.pots === 0); if (ok) { const D = new Set(JSON.parse(localStorage.getItem('majhi-done') || '[]')); if (!localStorage.getItem('majhi-lit')) localStorage.setItem('majhi-lit', JSON.stringify([...D])); D.add(qid); localStorage.setItem('majhi-done', JSON.stringify([...D])); } } catch (e) {} { const cur = r.quest ? Math.max(0, MISSIONS.indexOf(r.quest.id)) : 0, nb = document.getElementById('nextM'), nk = (r.quest && r.quest.failed) ? Math.max(0, cur) : (cur + 1) % MISSIONS.length; nb.dataset.k = nk; nb.querySelector('span').textContent = (r.quest && r.quest.failed) || (!r.quest && (r.robbed || r.pots === 0)) ? 'Try again' : 'Next mission'; } const el = document.getElementById('result'); el.hidden = false; el.classList.toggle('robbed', !!r.robbed); el.querySelector('.potrow').innerHTML = potIcons(r.pots, r.total); setTimeout(() => document.getElementById('nextM').focus(), 400); el.classList.toggle('quest', !!r.quest); el.querySelector('.n').textContent = r.quest ? '—' : r.pots + ' of ' + r.total; { const pe = el.querySelector('.pay'); let shown = 0; pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; const Qr = r.quest; const failed = Qr ? Qr.failed : r.robbed || r.pots === 0; el.querySelector('.kick').innerHTML = '<i></i>' + (Qr ? Qr.kick : 'মিশন ১ · মধুর চালান') + '<i></i>'; el.classList.toggle('robbed', failed); el.querySelector('h2').textContent = failed ? 'Mission failed' : 'Mission passed'; el.querySelector('.what').textContent = Qr ? Qr.what : r.robbed ? 'The pirates took the honey' : r.pots === 0 ? 'Every pot cracked on the way' : 'Honey delivered to Modhu Bazar'; el.querySelector('.note').textContent = Qr ? tt(Qr.note) : r.robbed ? 'Monir Joldossu took every pot. Next time put the lantern out, start the engine and run.' : r.pots === r.total ? 'Every pot arrived whole. The sardar will ask for you again.' : (r.total - r.pots) + ' pot' + (r.total - r.pots > 1 ? 's' : '') + ' cracked on the banks. Keep to the middle of the river.'; },
   cine(on) { document.body.classList.toggle('cine', !!on); },
   black(k) { const el = document.getElementById('blk'); if (el) { el.style.opacity = Math.max(0, Math.min(1, k)); el.style.display = k > 0.002 ? '' : 'none'; } }, // a see-through full-screen layer still costs time, so it is taken away
   // play the Flow video if it exists (plain mp4, or base64 in a .txt when the host won't serve video); resolves false if there is none
@@ -1422,18 +1422,24 @@ for (const [r, k] of [['vSnd', 's'], ['vMus', 'm']]) { const R = document.getEle
 { const R = document.getElementById('vBri'), N = document.getElementById('vBriN'), B = document.getElementById('mBri'); if (R) { const show = () => { const v = window.majhiBright(); R.value = v; N.textContent = v; R.parentNode.style.setProperty('--p', (v - 60) / 1.2 + '%'); }; show(); R.addEventListener('input', () => { window.majhiBright(+R.value); show(); }); B.addEventListener('click', () => { window.majhiBright(100); show(); }); } }
 const doneSet = () => { try { return new Set(JSON.parse(localStorage.getItem('majhi-done') || '[]')); } catch (e) { return new Set(); } };
 const triedSet = () => { try { return new Set(JSON.parse(localStorage.getItem('majhi-tried') || '[]')); } catch (e) { return new Set(); } };
-// the mission path (Dec 22): twelve small paintings down a winding brush line; the line is painted up to the last mission done in a row
+// the mission path (Dec 22): small chalk drawings down a winding brush line. Dec 23 (Shawon: "Doesn't feel like completed mission"): a finished stop gets a painted DONE stamp
+// over its drawing (Shawon's pick) and a green ticked marker, and it paints the river half way to its neighbours, in whatever order the missions are played. 'majhi-lit' = stamps already seen; a new one lands once.
+const litSet = () => { try { const v = localStorage.getItem('majhi-lit'); return v ? new Set(JSON.parse(v)) : null; } catch (e) { return new Set(doneSet()); } };
 function misPath(cur) { const box = document.querySelector('#menu .ms'), W = box && box.clientWidth; if (!W) return; const B = [...box.querySelectorAll('[data-q]')], small = innerHeight <= 560 || innerWidth <= 900;
   const iw = Math.min(small ? 124 : 188, W * 0.23), ih = iw * 0.625, step = Math.max(ih * 1.24, small ? 106 : 142), sway = Math.min(W * 0.035, 34), r = small ? 15 : 19, P = [];
-  let next = B.findIndex(b => !b.classList.contains('done')); if (next < 0) next = B.length - 1; const now = cur ? B.findIndex(b => b.dataset.q === cur) : next, H = step * (B.length - 1) + ih + 84;
+  const next = B.findIndex(b => !b.classList.contains('done')), now = cur ? B.findIndex(b => b.dataset.q === cur) : next, lit = i => i !== now && B[i].classList.contains('done'), H = step * (B.length - 1) + ih + 84;
   B.forEach((b, i) => { const L = i % 2 === 0, x = W / 2 + (L ? 1 : -1) * sway, y = 38 + ih / 2 + i * step, tw = Math.min(W / 2 - sway - iw - r - 26, 250), gap = r + 10, w = iw + 10 + tw; P.push([x, y]); b.classList.toggle('r', L); b.classList.toggle('next', !cur && i === next && !b.classList.contains('done'));
     b.style.cssText = `width:${w + gap}px;height:${ih * 0.8}px;top:${y - ih * 0.4}px;left:${L ? x - gap - w : x}px`; const g = b.querySelector('img'), t = b.querySelector('.x'), n = b.querySelector('b');
-    g.style.cssText = `width:${iw}px;top:${-ih * 0.1}px;` + (L ? `right:${gap}px` : `left:${gap}px`); t.style.cssText = `width:${tw}px;` + (L ? `right:${gap + iw + 10}px` : `left:${gap + iw + 10}px`); n.style.left = (L ? w + gap : 0) + 'px'; n.style.top = '50%'; });
-  const seg = P.slice(1).map((p, i) => { const q = P[i], m = (p[1] - q[1]) / 2; return `C${q[0]} ${q[1] + m} ${p[0]} ${p[1] - m} ${p[0]} ${p[1]}`; }), D = k => `M${P[0][0]} ${P[0][1]}` + seg.slice(0, k).join(''), br = (k, c, o) => { const d = D(k), w = small ? 8 : 11; return `<g fill="none" stroke="${c}" stroke-linecap="round" opacity="${o}"><path d="${d}" stroke-width="${w}"/><path d="${d}" stroke-width="2" transform="translate(3 ${w * 0.7})" opacity=".7"/><path d="${d}" stroke-width="1.6" transform="translate(-4 ${-w * 0.7})" opacity=".6"/></g>`; };
-  const node = (b, i) => { const [x, y] = P[i], k = b.classList, hot = i === now, dn = k.contains('done'), tr = k.contains('tried'), R = hot ? r + 5 : r; return (hot ? `<circle cx="${x}" cy="${y}" r="${R + 9}" fill="#ffb45a" opacity=".28"/>` : '') + `<circle cx="${x}" cy="${y}" r="${R}" fill="${hot ? '#e2643a' : dn ? '#3f8a55' : tr ? '#6b5140' : '#26312f'}" stroke="#f3ece0" stroke-width="2.5" stroke-opacity="${hot || dn || tr ? 1 : 0.5}" ${tr && !hot ? 'stroke-dasharray="7 5"' : ''}/>` + (dn ? `<path d="M${x + R * 0.45} ${y - R * 0.95}l5 6 11-14" fill="none" stroke="#bdf0c8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` : ''); };
+    g.style.cssText = `width:${iw}px;top:${-ih * 0.1}px;` + (L ? `right:${gap}px` : `left:${gap}px`); t.style.cssText = `width:${tw}px;` + (L ? `right:${gap + iw + 10}px` : `left:${gap + iw + 10}px`); n.style.left = (L ? w + gap : 0) + 'px'; n.style.top = '50%'; b.classList.toggle('lit', lit(i));
+    let st = b.querySelector('.st'); if (lit(i) && !st) { st = document.createElement('span'); st.className = 'st'; st.innerHTML = '<span>Done</span>'; b.append(st); } if (st) { st.hidden = !lit(i); st.style.cssText = `top:${ih * (iw < 110 ? 0.68 : 0.6)}px;${L ? 'right' : 'left'}:${gap + iw / 2}px;font-size:${Math.max(12, iw * 0.107)}px`; } });
+  const half = (p, q) => { const m = (q[1] - p[1]) / 2, x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2; return `M${p[0]} ${p[1]}C${p[0]} ${p[1] + m / 2} ${(p[0] + x) / 2} ${y - m / 4} ${x} ${y}`; }, br = (ok, c, o) => { const d = P.map((p, i) => ok(i) ? (i ? half(p, P[i - 1]) : '') + (i < P.length - 1 ? half(p, P[i + 1]) : '') : '').join(''), w = small ? 8 : 11; return `<g fill="none" stroke="${c}" stroke-linecap="round" opacity="${o}"><path d="${d}" stroke-width="${w}"/><path d="${d}" stroke-width="2" transform="translate(3 ${w * 0.7})" opacity=".7"/><path d="${d}" stroke-width="1.6" transform="translate(-4 ${-w * 0.7})" opacity=".6"/></g>`; };
+  const node = (b, i) => { const [x, y] = P[i], k = b.classList, hot = i === now, dn = lit(i), tr = k.contains('tried'), R = hot ? r + 5 : r; return (hot ? `<circle cx="${x}" cy="${y}" r="${R + 9}" fill="#ffb45a" opacity=".28"/>` : '') + `<circle cx="${x}" cy="${y}" r="${R}" fill="${hot ? '#e2643a' : dn ? '#6fbf78' : tr ? '#6b5140' : '#26312f'}" stroke="#f3ece0" stroke-width="2.5" stroke-opacity="${hot || dn || tr ? 1 : 0.5}" ${tr && !hot ? 'stroke-dasharray="7 5"' : ''}/>` + (dn ? `<path d="M${x - R * 0.48} ${y + R * 0.02}L${x - R * 0.1} ${y + R * 0.42}L${x + R * 0.52} ${y - R * 0.42}" fill="none" stroke="#10210f" stroke-width="${R * 0.27}" stroke-linecap="round" stroke-linejoin="round"/>` : ''); };
   let v = box.querySelector(':scope>svg'); if (!v) { v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('aria-hidden', 'true'); box.prepend(v); } v.setAttribute('width', W); v.setAttribute('height', H);
-  v.innerHTML = `<defs><filter id="misR" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#misR)">${br(12, '#7f8a84', 0.55)}${next > 0 ? br(next, '#efcf9e', 0.95) : ''}${B.map(node).join('')}</g>`;
-  B.forEach((b, i) => b.classList.toggle('hot', i === now)); if (misPath.at !== now + '/' + W) { misPath.at = now + '/' + W; box.scrollTop = Math.max(0, P[now][1] - box.clientHeight * 0.45); } }
+  v.innerHTML = `<defs><filter id="misR" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#misR)">${br(() => true, '#7f8a84', 0.4)}${br(i => B[i].classList.contains('done'), '#efcf9e', 0.95)}${B.map(node).join('')}</g>`;
+  B.forEach((b, i) => b.classList.toggle('hot', i === now));
+  const seen = litSet(), fresh = seen ? B.findIndex((b, i) => lit(i) && !seen.has(b.dataset.q)) : -1; try { localStorage.setItem('majhi-lit', JSON.stringify([...doneSet()])); } catch (e) {}
+  if (seen) B.forEach((b, i) => { if (lit(i) && !seen.has(b.dataset.q)) { b.classList.add('fresh'); setTimeout(() => b.classList.remove('fresh'), 2400); } });
+  const at = fresh >= 0 ? fresh : now >= 0 ? now : B.length - 1; if (fresh >= 0 || misPath.at !== now + '/' + W) { misPath.at = now + '/' + W; box.scrollTop = Math.max(0, P[at][1] - box.clientHeight * 0.45); } }
 addEventListener('resize', () => { if (paused) menuMarks(); });
 const menuMarks = () => { const D = doneSet(), cur = mission && mission.quest ? mission.quest : (mission && mission.stage && mission.stage !== 'done' && mission.stage !== 'explore' ? 'honey' : null); let n = 0;
   document.querySelectorAll('#menu .ms [data-q]').forEach(b => { const d = D.has(b.dataset.q); if (d) n++; b.classList.toggle('done', d); b.classList.toggle('cur', b.dataset.q === cur); b.classList.toggle('tried', !d && b.dataset.q !== cur && triedSet().has(b.dataset.q)); });
