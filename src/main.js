@@ -1865,7 +1865,8 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
       // lantern out at night: the same light becomes a wide, cool patch of moonlight, so the ground under the trees stays readable
       const moonlit = mission && mission.lampOff && state.time === 'night' && !((mission.dawn || 0) > 0.5); lamp.color.set(moonlit ? '#8fabe6' : '#ffb35c');
       if (moonlit) { lamp.position.set(foot.x - Math.sin(foot.yaw) * 2.5, foot.y + 4.5, foot.z - Math.cos(foot.yaw) * 2.5); lamp.decay = 1; lamp.intensity = 9; }
-      else lamp.intensity = (mission && mission.lampOff) || base <= 0 ? 0 : Math.min(8, base * 3.6 + 2.6) * (window._lampK ?? 1) * (0.94 + 0.06 * Math.sin(t * 13) * Math.sin(t * 7.3)); }
+      else lamp.intensity = (mission && mission.lampOff) || base <= 0 ? 0 : Math.min(8, base * 3.6 + 2.6) * (window._lampK ?? 1) * (0.94 + 0.06 * Math.sin(t * 13) * Math.sin(t * 7.3));
+      if (window._lampAt && !moonlit) { lamp.position.set(window._lampAt[0], foot.y + 2.4, window._lampAt[1]); lamp.intensity = 19; } /* held up over the two men (Mission 17) */ }
     { const n = state.time === 'night'; const k = n ? 1.4 : foot ? 1.45 : 2.05; uBank.sky.value = k + ((n ? 1.15 : foot ? 1.2 : 2.3) - k) * shadeK; grade.uniforms.toe.value = n ? 0.35 : 0.9; }
     if (!boltK) hemi.intensity = hemi.userData.base * (foot && base > 0 ? 1.5 : 1) * (1 + shadeK * 1.2); if (FOREST) renderer.toneMappingExposure = timeExp * brightK * (1 + shadeK * 0.3);
     if (foot) {} else if (lamp.parent !== home.par) { home.par.add(lamp); lamp.color.set('#ffb35c'); lamp.position.copy(home.p); lamp.distance = home.d; lamp.decay = home.dc; lamp.intensity = (mission && mission.lampOff) ? 0 : base * (window._lampK ?? 1); } }

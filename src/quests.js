@@ -477,7 +477,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   let tgt = null, lastSay = 0, crossing = false, stormUp = false; // stormUp: Mission 12's storm sound, switched on again after a map reload
   function target() { return tgt; }
   function nearMoor(st, mx, mz, B) { const tip = st.j.g.localToWorld(new V3(0, 0, -st.len)); return Math.hypot(B.x - tip.x, B.z - tip.z) < 26; }
-  function update(dt, B, spd, env, res) { const q = S.q; crossing = false; if (!q) return; q.t += dt; S.t += dt; kick(QUESTS[q.id].title); showCargo(); lookQ = null; ebb = 0; if (!(q.id === 'fever' && q.step === 1)) FN.idle(); if (!(q.id === 'wood' && q.step === 3)) gauge(-1); if (sCampFlag) sCampFlag.rotation.y = Math.sin(env.t * 2) * 0.2;
+  function update(dt, B, spd, env, res) { const q = S.q; crossing = false; if (!q) return; q.t += dt; kick(QUESTS[q.id].title); showCargo(); lookQ = null; ebb = 0; if (!(q.id === 'fever' && q.step === 1)) FN.idle(); if (!(q.id === 'wood' && q.step === 3)) gauge(-1); if (sCampFlag) sCampFlag.rotation.y = Math.sin(env.t * 2) * 0.2;
     if (lineT > 0 && (lineT -= dt) <= 0) ui.subtitle(null);
     const mx = B.x + OX, mz = B.z + OZ, busy = isScene() || getMoor();
     { const m = getMoor(); window._qdbg = { scn: isScene(), moor: m ? { rel: m.release, rt: m.rt, ph: m.phase, tied: m.tied } : null, step: q.step, t: q.t }; }
