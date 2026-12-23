@@ -1,6 +1,6 @@
 // Phones and tablets close a page that takes too much memory and load it again. Nothing is told to the page, so it keeps a small sign of life in localStorage while it is on
 // screen and takes it away when it is left in the ordinary way (closed, reloaded, sent to the background). A fresh sign found at the start means: the last visit was cut off.
-const RUN = 'majhi-run', LIGHT = 'majhi-safe', DAYS = 14 * 864e5;
+const RUN = 'majhi-run', LIGHT = 'majhi-safe2' /* new name Dec 24: marks from before the graphics fix no longer count */, DAYS = 14 * 864e5;
 export function createGuard(on) {
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   const say = t => { const d = document.createElement('div'); d.setAttribute('role', 'status'); d.textContent = t; d.style.cssText = 'position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;max-width:min(560px,86vw);box-sizing:border-box;padding:12px 22px;background:#14110e;color:#f3ece0;border:2px solid rgba(243,236,224,.45);font:600 17px/1.35 "Barlow Condensed",sans-serif;text-align:center'; d.addEventListener('click', () => d.remove()); document.body.appendChild(d); setTimeout(() => d.remove(), 12000); };
