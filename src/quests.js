@@ -14,7 +14,7 @@ import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=201';
 //   block:  Mission 4 · Monir's blockade (carry shutki past the pirates' boats on the big river)
 // Built inside createMission (mission.js), which passes its helpers in C. Map coordinates are in metres on the 1.9 km map.
 export const QUESTS = {
-  wood: { n: 2, title: 'মিশন ২ · বাওয়ালির খাল', time: 'late' },
+  wood: { n: 2, title: 'মিশন ২ · বাওয়ালির খাল', time: 'noon' },
   guard: { n: 3, title: 'মিশন ৩ · বন পাহারা', time: 'fog' },
   block: { n: 4, title: 'মিশন ৪ · জলদস্যুর অবরোধ', time: 'dusk' },
   lost: { n: 5, title: 'মিশন ৫ · হারানো জেলে', time: 'dawn' },
