@@ -1,7 +1,7 @@
 // Mission 29 "জঙ্গলের মন্দির" (Dec 24): an old boatman tells what his grandfather did. A road of old bricks under the mud, a temple whose open door a tigress never leaves,
 // and another door that somebody bricked up. The place is real (Shekher Tek; people there call it the tiger's house); that Raja Pratapaditya built it is only what people say.
 // The lamp, the rhyme, the bricked-up west door and the cubs are ours. The tigress is never the enemy: he is in her house, and he leaves it to her.
-import { makeTemple, TM } from './temple.js?v=221';
+import { makeTemple, TM } from './temple.js?v=229';
 export const J_LN = {
   a1: ['q_jm1', 'Old boatman', 'শেখের টেকের নাম শুনছ, মাঝি? জঙ্গলের ভিতরে একখান মন্দির আছে। কে বানাইছে, কেউ ঠিক জানে না।', 'Have you heard of Shekher Tek, majhi? There’s a temple in the forest there. Nobody knows for certain who built it.'],
   a2: ['q_jm2', 'Majhi', 'লোকে তো কয় রাজা প্রতাপাদিত্যের।', 'People say it was Raja Pratapaditya’s.'],
@@ -143,7 +143,7 @@ export function makeTemple29(C) {
     if (!E.on && E.t <= 0 && q.op > 0.03) { E.on = 1; E.t = 3.1; E.g = 0; sfx.growl && sfx.growl(); if (!q.hs) { q.hs = 1; sayNow(SAY.jhush, 2.4); } } else if (E.on && E.t <= 0) { E.on = 0; E.t = 2.2 + Math.random() * 3.4; }
     let going = false; if (near) { const p0 = q.op; q.pl = q.op; const k = hold('pl', 'Pull bricks', PULL); going = k > p0 + 1e-6; q.op = Math.max(p0, k); window._holdP = q.op; if (!going) q.pl = q.op; }
     if (going) { const n0 = Math.floor(q.op * 26); if (n0 !== T.n0) { T.n0 = n0; scrape(); setTimeout(() => live && tok(700 + Math.random() * 300, 0.35), 180); } if (q.op > 0.1 && !q.rt) { q.rt = 1; sfx.creak && sfx.creak(1); sfx.rustle && sfx.rustle(0, 1); } } T.jig = going ? 1 : 0;
-    if (E.on) { E.g += dt; if (going && E.g > 0.75) Z.anger += dt * 0.85; U.watch(going || Z.anger > 0.5 ? 'Let go!' : 'She is listening', going ? Math.max(0.12, Z.anger) : clamp(E.t / 3.1, 0, 1), '', going); } else { Z.anger = Math.max(0, Z.anger - dt * 0.07); if (Z.anger > 0.05) U.watch('She hears you', Z.anger, '', Z.anger > 0.6); }
+    if (E.on) { E.g += dt; if (going && E.g > 0.75) Z.anger += dt * 0.85; U.watch(going || Z.anger > 0.5 ? 'Let go now!' : 'She is listening', going ? Math.max(0.12, Z.anger) : clamp(E.t / 3.1, 0, 1), '', going); } else { Z.anger = Math.max(0, Z.anger - dt * 0.07); if (Z.anger > 0.05) U.watch('She hears you', Z.anger, '', Z.anger > 0.6); }
     if (Z.anger >= 1) return caught('noise', q, res); ui.objective(E.on ? 'She is listening. Let go!' : near ? 'Take the bricks out of the old door' : 'Go back to the hollow wall in the west', E.on ? 'wait until she settles' : near ? (q.op > 0.01 ? Math.round(q.op * 100) + '% open' : U.press('Pull bricks', 'pull the bricks out')) : '', null);
     if (q.op >= 1) opened(q, B); }
   function opened(q, B) { Z.busy = true; q.op = 1; T.M.S.open = true; sfx.hush && sfx.hush(true); runScene([{ dur: 5.2, cam: [tp(1.28, 1.5, -1.05), tp(1.0, 1.45, -0.8)], at: [tp(-1.6, 0.75, 0.05)], act: (u, dt, t) => { door(dt, 0.1); family(dt, false); Z.beam = ease(clamp(t / 2.4, 0, 1)); black(1 - t / 0.8); } }, { dur: 3.4, cam: [tp(-1.35, 1.35, -0.55), tp(-1.2, 1.3, -0.35)], at: [tp(0.05, 0.45, 1.3)], act: (u, dt) => door(dt, 0.1), start: () => sfx.growl && sfx.growl() }], scene, () => { Z.busy = false; Z.beam = 1; adv(6, q, B); backTo(q, ...FOOT[6]()); }); }

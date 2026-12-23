@@ -32,6 +32,7 @@ export function createWake(THREE, scene, N = 900) {
       if (p.kind === 1) { // spray
         p.vy -= 9.8 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
         if (p.y < waterY) { p.kind = 0; p.y = waterY + 0.03; p.vy = 0; p.vx *= 0.2; p.vz *= 0.2; p.a = Math.max(p.a, 0.5); }
+      } else if (p.kind === 3) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vx *= 1 - dt * 0.6; p.vz *= 1 - dt * 0.6; // dust hangs in the air (Mission 21)
       } else { // foam drifts with the water
         const w = flow ? flow(p.x, p.z) : null, k = Math.min(1, dt * 1.5);
         p.vx += ((w ? w.vx : 0) - p.vx) * k; p.vz += ((w ? w.vz : 0) - p.vz) * k;
