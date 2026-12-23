@@ -6,6 +6,7 @@ import { makeWoodWork } from './wood.js?v=205';
 import { makePatrol } from './patrol.js?v=205';
 import { makeBundle } from './jetty.js?v=205';
 import { makeForestCamp, makeJeleCamp } from './camps.js?v=165';
+import { makeWounded } from './wounded.js?v=205';
 import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=205';
 import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=205';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
@@ -431,19 +432,24 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       const [nx, nz] = bankN(px, pz); let ok = true; for (let r = 3; r <= 50; r += 3) if (bankD(px + nx * r, pz + nz * r) < 2.0) { ok = false; break; } if (!ok) continue;
       const sc = Math.abs(d - 380) + Math.min(...[P.thaan, P.khal, P.cp1, P.cp2, P.fish, P.kashem].map(o => Math.max(0, 300 - Math.hypot(o[0] - x, o[1] - z)))); if (sc < bd) { bd = sc; best = [x, z, px, pz, nx, nz]; } }
     const b = best || [P.camp[0] + 300, P.camp[1], ...L(P.camp[0] + 300, P.camp[1] + 20), 0, 1]; P.pbank = best ? [b[2] - b[4] * 3 + OX, b[3] - b[5] * 3 + OZ] : [b[0], b[1]]; /* 3 m off the bank, close enough to step ashore */ P.pshore = [b[2], b[3]]; P.pnorm = [b[4], b[5]]; }
+  const WT = makeWounded(THREE, { ground: (x, z) => { const D = window.majhiDebug; return D && D.fineH ? Math.max(D.fineH(x, z), D.groundY(x, z)) : C.groundAt ? C.groundAt(x, z) : 0; } }); // the wounded tiger's pose and its blood
   const pug = (() => { const g = new THREE.Group(); scene.add(g); g.visible = false; const mk = new THREE.MeshBasicMaterial({ color: '#1c140c', transparent: true, opacity: 0.75, depthWrite: false });
-    const padG = new THREE.CircleGeometry(0.075, 12), toeG = new THREE.CircleGeometry(0.03, 8), bloodM = new THREE.MeshBasicMaterial({ color: '#5a0d08', transparent: true, opacity: 0.85, depthWrite: false });
+    const padG = new THREE.CircleGeometry(0.075, 12), toeG = new THREE.CircleGeometry(0.03, 8);
     const print = (x, z, yaw, blood) => { const p = new THREE.Group(); const pad = new THREE.Mesh(padG, mk); pad.scale.set(1.1, 0.9, 1); pad.rotation.x = -Math.PI / 2; p.add(pad);
       for (let t = 0; t < 4; t++) { const a = -0.75 + t * 0.5, e = new THREE.Mesh(toeG, mk); e.rotation.x = -Math.PI / 2; e.position.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12 - 0.02); p.add(e); }
-      if (blood) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.05, 8), bloodM); d.rotation.x = -Math.PI / 2; d.position.set(0.12, 0.001, 0.1); p.add(d); }
-      const gy = window.majhiDebug && window.majhiDebug.groundY ? window.majhiDebug.groundY(x, z) : C.groundAt ? C.groundAt(x, z) : 0; p.position.set(x, gy + 0.03, z); p.rotation.y = yaw; g.add(p); return p; };
+      WT.lay(p, x, z, yaw, 0.02); if (!blood) { g.add(p); return p; }
+      const o = new THREE.Group(); o.add(p, WT.blood('drip', x + Math.cos(yaw) * 0.12, z - Math.sin(yaw) * 0.12, 0.3 + Math.random() * 0.2, Math.random() * 6, Math.random() * 3 | 0)); g.add(o); return o; };
     return { g, print, marks: [], trail: [], back: [] }; })();
   function pugTrail() { if (pug.trail.length) return; const [sx, sz] = P.pshore, [nx, nz] = P.pnorm, px = -nz, pz = nx; // inland along the bank normal, wandering
     for (let k = 0; k < 9; k++) { const r = 5 + k * 5, w = Math.sin(k * 1.3) * 3.2, x = sx + nx * r + px * w, z = sz + nz * r + pz * w; pug.trail.push([x, z]); }
     pug.trail.forEach(([x, z], k) => { const [x2, z2] = pug.trail[Math.min(pug.trail.length - 1, k + 1)], yaw = Math.atan2(-(x2 - x), -(z2 - z)) + Math.PI;
-      const grp = [-0.5, 0.5].map((o, i) => pug.print(x + Math.cos(yaw) * 0.18 * (i ? 1 : -1) + Math.sin(yaw) * o, z - Math.sin(yaw) * 0.18 * (i ? 1 : -1) + Math.cos(yaw) * o, yaw, k > 3 && i === 1)); pug.marks.push(grp); }); }
-  let pTiger = null; const pTig = () => { if (pTiger) return pTiger; const R = window.tigerClone && window.tigerClone(); if (!R) return null; R.mats.forEach(m => { m.opacity = 1; m.transparent = false; }); R.eyeM.opacity = 0.06; scene.add(R.g); R.g.visible = false; for (const k in R.A) R.A[k].setEffectiveWeight(0); pTiger = R; return R; };
-  const pPose = (name, dt, ts = 1) => { const R = pTiger; if (!R) return; for (const k in R.A) R.A[k].setEffectiveWeight(k === name ? 1 : 0); if (R.A[name]) R.A[name].timeScale = ts; R.mix.update(dt); };
+      const grp = [-0.5, 0.5].map((o, i) => pug.print(x + Math.cos(yaw) * 0.18 * (i ? 1 : -1) + Math.sin(yaw) * o, z - Math.sin(yaw) * 0.18 * (i ? 1 : -1) + Math.cos(yaw) * o, yaw)); pug.marks.push(grp); });
+    // the blood trail starts as single drops, grows heavier and ends in the pool where the tiger lies
+    const [lx, lz] = pug.trail[8], P2 = [...pug.trail, pug.lair = [lx + nx * 8, lz + nz * 8]], drop = (k, kind, x, z, size, yaw, i) => { const m = WT.blood(kind, x, z, size, yaw, i); pug.g.add(m); pug.marks[k].push(m); };
+    for (let k = 3; k < 9; k++) { const [ax, az] = P2[k], [bx, bz] = P2[k + 1], L = Math.hypot(bx - ax, bz - az), yw = Math.atan2(-(bz - az), bx - ax), n = Math.round(L / (1.7 - k * 0.12)); for (let i = 0; i < n; i++) { const f = (i + 0.3) / n, j = Math.sin(k * 7.1 + i * 3.7) * 0.14; if (k === 8 && f > 0.9) break; const sm = k > 4 && (i + k) % 3 === 0; drop(k, sm ? 'smear' : 'drip', ax + (bx - ax) * f - (bz - az) / L * (0.16 + j), az + (bz - az) * f + (bx - ax) / L * (0.16 + j), (sm ? 0.42 : 0.26) + k * 0.025, sm ? yw : i * 2.1 + k, i + k); } }
+    { const a = Math.atan2(lx - pug.lair[0], lz - pug.lair[1]) + 0.75; drop(8, 'pool', pug.lair[0] - Math.sin(a) * 0.42 - Math.cos(a) * 0.12, pug.lair[1] - Math.cos(a) * 0.42 + Math.sin(a) * 0.12, 1.35, a, 0); } /* under the shot haunch */ }
+  let pTiger = null; const pTig = () => { if (pTiger) return pTiger; const R = window.tigerClone && window.tigerClone(); if (!R) return null; R.mats.forEach(m => { m.opacity = 1; m.transparent = false; }); R.eyeM.opacity = 0.06; WT.dress(R); scene.add(R.g); R.g.visible = false; for (const k in R.A) R.A[k].setEffectiveWeight(0); pTiger = R; return R; };
+  const pPose = (name, dt, ts = 1) => { const R = pTiger; if (!R) return; R.unlie(); R.uWound.value = S.q && S.q.id === 'pugs' ? 1 : 0; for (const k in R.A) R.A[k].setEffectiveWeight(k === name ? 1 : 0); if (R.A[name]) R.A[name].timeScale = ts; R.mix.update(dt); R.lie(0, 0, 1, name === 'cat_run'); };
   const guardBoat = () => guardInBoat;
   // Mission 13: the tiger in the village (tiger13.js)
   P.vil = snap(...T13_AT.vil); P.post = snap(...T13_AT.post); P.rel = snap(...T13_AT.rel);
@@ -726,19 +732,21 @@ for (let k = Math.min(T.length - 1, d.k + 40); k > d.k; k--) if (Math.hypot(T[k]
         if (!fp) { ask('ashore'); obj('Step ashore (F) and follow the prints', [sx + OX, sz + OZ]); }
         else { tgt = [tx + OX, tz + OZ]; if (!busy) watch('Pugmarks', q.m / T.length, q.m + '/' + T.length); if (!busy) ui.objective('Follow the pugmarks inland', 'print ' + (q.m) + ' of ' + T.length, null);
           if (Math.hypot(fp.x - tx, fp.z - tz) < 2.8) { q.m++; if (q.m === 1) sayNow(SAY.pmark, 4); if (q.m === 5) sayNow(SAY.pblood, 3.5); sfx.coin && sfx.coin(0.4); }
-          if (q.m >= T.length) { const R = pTig(), [nx, nz] = P.pnorm, [lx, lz] = T[T.length - 1], ex = lx + nx * 8, ez = lz + nz * 8; q.tx = ex; q.tz = ez; q.tm = 0; q.back = 0;
-            if (R) { const gy = gY(ex, ez); R.g.position.set(ex, gy, ez); R.g.rotation.y = Math.atan2(fp.x - ex, fp.z - ez) + Math.PI; R.g.visible = true; R.g.scale.set(1, 0.7, 1); pPose('cat_idle', 0); }
+          if (q.m >= T.length) { const R = pTig(), [nx, nz] = P.pnorm, [ex, ez] = pug.lair; q.tx = ex; q.tz = ez; q.tm = 0; q.back = 0;
+            if (R) { const gy = gY(ex, ez); R.g.position.set(ex, gy, ez); R.g.visible = true; }
+            q.up = 0; q.lk = 1; q.lu = 0; // lying with its head sunk; the shots below raise the head, then the tiger
             sayNow(SAY.pseen, 4); sfx.growl && sfx.growl(); go(3);
             runScene([{ dur: 4.6, cam: [() => new V3(fp.x - nx * 1.2 + nz * 0.6, gY(fp.x, fp.z) + 1.6, fp.z - nz * 1.2 - nx * 0.6), () => new V3(fp.x + nx * 0.6 + nz * 0.5, gY(fp.x, fp.z) + 1.45, fp.z + nz * 0.6 - nx * 0.5)], at: [() => new V3(ex, gY(ex, ez) + 0.5, ez)] },
-              { dur: 3.6, cam: [() => new V3(ex - nx * 3.2 + nz * 1.4, gY(ex, ez) + 0.8, ez - nz * 3.2 - nx * 1.4), () => new V3(ex - nx * 2.4 + nz * 1.0, gY(ex, ez) + 0.7, ez - nz * 2.4 - nx * 1.0)], at: [() => new V3(ex, gY(ex, ez) + 0.55, ez)], start: () => { sfx.growl && sfx.growl(); } },
-              { dur: 3.0, cam: [() => new V3(ex - nx * 2.4 + nz * 1.0, gY(ex, ez) + 0.7, ez - nz * 2.4 - nx * 1.0)], at: [() => new V3(ex, gY(ex, ez) + 0.8, ez)], start: () => { if (pTiger) { pTiger.g.scale.set(1, 1, 1); } sfx.roar && sfx.roar(); } }], FE.g || scene, () => { if (pTiger) pTiger.g.visible = false; sayNow(SAY.pback, 4); }); } } }
+              { dur: 3.6, cam: [() => new V3(ex - nx * 3.2 + nz * 1.4, gY(ex, ez) + 0.8, ez - nz * 3.2 - nx * 1.4), () => new V3(ex - nx * 2.4 + nz * 1.0, gY(ex, ez) + 0.7, ez - nz * 2.4 - nx * 1.0)], at: [() => new V3(ex, gY(ex, ez) + 0.36, ez)], start: () => { q.up = 1; sfx.growl && sfx.growl(); } },
+              { dur: 3.0, cam: [() => new V3(ex - nx * 2.4 + nz * 1.0, gY(ex, ez) + 0.7, ez - nz * 2.4 - nx * 1.0)], at: [() => new V3(ex, gY(ex, ez) + 0.4, ez), () => new V3(ex, gY(ex, ez) + 0.8, ez)], start: () => { q.up = 2; sfx.roar && sfx.roar(); } }], FE.g || scene, () => { if (pTiger) pTiger.g.visible = false; sayNow(SAY.pback, 4); }); } } }
       else if (q.step === 3) { // back to the boat: the wounded tiger follows; walk, don't run, don't stop
         if (!fp) { if (pTiger) pTiger.g.visible = false; go(4); return; }
-        if (busy) return; const run = Math.abs(window._foot.spd || 0) > 2.4, want = run ? 4.6 : q.t < 3 ? 0.6 : 1.3, dx = fp.x - q.tx, dz = fp.z - q.tz, d = Math.hypot(dx, dz);
+        if (!busy) q.up = 2; q.lk ??= 0; q.lu ??= 1; q.lu += ((q.up ? 1 : 0) - q.lu) * Math.min(1, dt * 2.2); if (q.up === 2) q.lk = Math.max(0, q.lk - dt / 1.6); const lk = q.lk * q.lk * (3 - 2 * q.lk);
+        if (busy) { const R = pTig(); if (R) { pPose('cat_idle', dt); R.lie(lk, q.t, q.lu); WT.lay(R.g, q.tx, q.tz, Math.atan2(fp.x - q.tx, fp.z - q.tz) + Math.PI + 0.75 * lk, 0); } return; } const run = Math.abs(window._foot.spd || 0) > 2.4, want = run ? 4.6 : q.t < 3 ? 0.6 : 1.3, dx = fp.x - q.tx, dz = fp.z - q.tz, d = Math.hypot(dx, dz);
         if (d > 0.1) { const st = Math.min(d, want * dt); q.tx += dx / d * st; q.tz += dz / d * st; q.tm += st; }
         if (q.tm > 2.4) { q.tm = 0; const yaw = Math.atan2(-dx, -dz) + Math.PI; pug.back.push(pug.print(q.tx, q.tz, yaw, true)); if (pug.back.length > 24) pug.back.shift().removeFromParent(); }
         if ((q.gw = (q.gw || 0) - dt) <= 0) { q.gw = 5 + Math.random() * 3; sfx.growl && sfx.growl(); if (d < 16) sayNow(SAY.pgrowl, 1.6); }
-        const R = pTiger; if (R) { R.g.visible = d < 20; R.g.position.set(q.tx, gY(q.tx, q.tz), q.tz); R.g.rotation.y = Math.atan2(dx, dz) + Math.PI; pPose(run ? 'cat_run' : 'cat_walk', dt, run ? 1.2 : 0.8); }
+        const R = pTig(); /* also after a reload */ if (R) { R.g.visible = d < 20; WT.lay(R.g, q.tx, q.tz, Math.atan2(dx, dz) + Math.PI, 0); pPose(run ? 'cat_run' : 'cat_walk', dt, run ? 1.2 : 0.8); if (lk > 0) R.lie(lk, q.t, 1); }
         watch(run ? 'Don\u2019t run!' : d < 7 ? 'Keep walking!' : 'Tiger behind you', 1 - d / 25, Math.round(d) + ' m', run || d < 7); tgt = [sx + OX, sz + OZ]; ui.objective('Back to the boat. Walk, don\u2019t run!', Math.round(Math.hypot(fp.x - sx, fp.z - sz)) + ' m to the boat · it is ' + Math.round(d) + ' m behind you', null);
         if (d < 2.6) { sfx.roar && sfx.roar(); if (R) R.g.visible = true; go(9); return res.fail('The wounded tiger caught you', 'Walk back steadily. Running makes a wounded tiger charge, and standing still lets it close in.'); } }
       else if (q.step === 4) { if (q.t < 0.3) { sfx.roar && sfx.roar(); pug.back.forEach(p => p.removeFromParent()); pug.back.length = 0; }
