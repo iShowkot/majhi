@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=207';
+import { RING } from './touch.js?v=208';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -26,6 +26,9 @@ const HOLD = {
   Net: ['to pull the net in with them', 1],
   Point: ['to point at the red flags on the beach', 1],
   Throw: ['to throw them the tow rope', 1],
+  Aboard: ['to help them into the boat', 1],
+  'Give rope': ['to hand them the rope of their own boat', 1],
+  Goat: ['to lift the goat onto your shoulders', 1],
   Help: ['to help the grandfather up', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
