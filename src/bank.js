@@ -3,7 +3,8 @@
 // Placement is hashed from the map position, so nothing moves when the patch re-centres, and the shared random generator is never used.
 const h2 = (x, y, s) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
 
-export function makeBank(THREE, { material, fineH, groundY, colorAt, bankD, inTile, ox, oz, uBox, canvasTex, uTime, clear, meadowK, floor = true }) {
+export const bedByte = y => Math.max(0, Math.min(255, Math.round((y + 3) / 5 * 255))); // -3 m .. +2 m
+export function makeBank(THREE, { material, fineH, groundY, colorAt, bankD, inTile, ox, oz, uBox, canvasTex, uTime, clear, meadowK, floor = true, uBed }) {
   const N = 180, ST = 0.6, HALF = N * ST / 2, SNAP = ST * 10, V = N + 1, group = new THREE.Group();
   const mk = () => { const g = new THREE.BufferGeometry(); for (const [n, s] of [['position', 3], ['normal', 3], ['color', 3], ['uv', 2]]) { const a = new THREE.BufferAttribute(new Float32Array(V * V * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); }
     const I = new Uint32Array(N * N * 6); let k = 0; for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) { const a = z * V + x, b = a + V, c = b + 1, d = a + 1; I[k++] = a; I[k++] = b; I[k++] = d; I[k++] = b; I[k++] = c; I[k++] = d; }
@@ -46,13 +47,14 @@ export function makeBank(THREE, { material, fineH, groundY, colorAt, bankD, inTi
     for (const m of [F.grass, F.leaf]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } F.uvo.needsUpdate = true; fj = null; };
 
   const W2 = V + 2;
+  const bed = uBed && new THREE.DataTexture(new Uint8Array(V * V), V, V, THREE.RedFormat); if (bed) { bed.minFilter = bed.magFilter = THREE.LinearFilter; bed.unpackAlignment = 1; } // the river bed's height for the water: how deep is it here
   const step = (px, pz, all = false) => {
     if (!job && Math.max(Math.abs(px - cx), Math.abs(pz - cz)) > SNAP) job = { x: Math.round(px / SNAP) * SNAP, z: Math.round(pz / SNAP) * SNAP, r: 0, ph: 0 };
     if (job) { const j = job, x0 = j.x - HALF, z0 = j.z - HALF;
       for (let n = 0; (all || n < 12) && j.ph === 0; n++) { const iz = j.r, z = z0 + (iz - 1) * ST; for (let ix = 0; ix < W2; ix++) { const x = x0 + (ix - 1) * ST, e = HALF - Math.max(Math.abs(x - j.x), Math.abs(z - j.z)); let y = e > -ST ? fineH(x, z) : 0; if (e < 6) { const k = Math.max(0, Math.min(1, e / 6)), c = groundY(x, z); y = c + (y - c) * k; } H[iz * W2 + ix] = y; } if (++j.r >= W2) { j.ph = 1; j.r = 0; } }
       const m = M[1 - front], A = m.geometry.attributes, P = A.position.array, Nr = A.normal.array, C = A.color.array, T = A.uv.array;
       for (let n = 0; (all || n < 24) && j.ph === 1; n++) { const iz = j.r, z = z0 + iz * ST; for (let ix = 0; ix < V; ix++) { const x = x0 + ix * ST, i = iz * V + ix, h = (iz + 1) * W2 + ix + 1, y = H[h]; P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; const nx = H[h - 1] - H[h + 1], nz = H[h - W2] - H[h + W2], l = Math.hypot(nx, 2 * ST, nz); Nr[i * 3] = nx / l; Nr[i * 3 + 1] = 2 * ST / l; Nr[i * 3 + 2] = nz / l; colorAt(x, z, y, col); C[i * 3] = col.r; C[i * 3 + 1] = col.g; C[i * 3 + 2] = col.b; T[i * 2] = x / uBox.w + 0.5; T[i * 2 + 1] = 0.5 - z / uBox.h; } if (++j.r >= V) j.ph = 2; }
-      if (j.ph === 2) { for (const n in A) A[n].needsUpdate = true; M[front].visible = false; m.visible = true; front = 1 - front; cx = j.x; cz = j.z; uBox.value.set(cx, cz, HALF - 0.02); job = null; } }
+      if (j.ph === 2) { for (const n in A) A[n].needsUpdate = true; M[front].visible = false; m.visible = true; front = 1 - front; cx = j.x; cz = j.z; uBox.value.set(cx, cz, HALF - 0.02); if (uBed) { const d = bed.image.data; for (let iz = 0; iz < V; iz++) for (let ix = 0; ix < V; ix++) d[iz * V + ix] = bedByte(H[(iz + 1) * W2 + ix + 1]); bed.needsUpdate = true; uBed.value = bed; } job = null; } }
     floorStep(px, pz, all); };
   return { group, meshes: M, floor: F, step };
 }

@@ -9,38 +9,38 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { makeDeerRig } from './deer.js?v=169';
-import { turnedClips } from './share.js?v=169';
-import { makeForest } from './forest.js?v=169';
+import { makeDeerRig } from './deer.js?v=170';
+import { turnedClips } from './share.js?v=170';
+import { makeForest } from './forest.js?v=170';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=169';
-import { createTouch, touchText } from './touch.js?v=169';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=170';
+import { createTouch, touchText } from './touch.js?v=170';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
 /* High graphics level (Shawon, Dec 21: closer to console quality on strong devices). Off unless asked for: ?hi in the address or localStorage majhi-hi = 1. It never changes the shared rng, so the world is the same at every level. */
 const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return localStorage.getItem('majhi-hi') === '1'; } catch (e) { return false; } })()); window.majhiHI = HI;
-const NEWF = !TOUCH && !/[?&]forest=0/.test(location.search), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
+const NEWF = !/[?&]forest=0/.test(location.search) && (!TOUCH || /[?&]forest=1/.test(location.search)), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=169';
+import { loadMap } from './worldmap.js?v=170';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=169';
-import { buildNouka } from './nouka.js?v=169';
-import { createScore } from './score.js?v=169';
-import { createMission } from './mission.js?v=169';
-import { createBirds } from './birds.js?v=169';
-import { makeMeadows, makeUnder } from './meadow.js?v=169';
-import { makeHurricane } from './lantern.js?v=169';
-import { createPlaytest } from './playtest.js?v=169';
-import { makeFloats } from './flora.js?v=169';
-import { makeHifi, loadHifiModels } from './hifi.js?v=169';
-import { makeBank } from './bank.js?v=169';
-import { makeEngine } from './engine.js?v=169';
-import { makeJetty } from './jetty.js?v=169';
-import { makeBigMap } from './bigmap.js?v=169';
+import { createHud } from './hud.js?v=170';
+import { buildNouka } from './nouka.js?v=170';
+import { createScore } from './score.js?v=170';
+import { createMission } from './mission.js?v=170';
+import { createBirds } from './birds.js?v=170';
+import { makeMeadows, makeUnder } from './meadow.js?v=170';
+import { makeHurricane } from './lantern.js?v=170';
+import { createPlaytest } from './playtest.js?v=170';
+import { makeFloats } from './flora.js?v=170';
+import { makeHifi, loadHifiModels } from './hifi.js?v=170';
+import { makeBank, bedByte } from './bank.js?v=170'; import { makeLogs } from './logs.js?v=170';
+import { makeEngine } from './engine.js?v=170';
+import { makeJetty } from './jetty.js?v=170';
+import { makeBigMap } from './bigmap.js?v=170';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -183,7 +183,7 @@ tMat.onBeforeCompile = sh => { sh.uniforms.uBox = uBank.box; sh.uniforms.uTide =
       + ' float hm = smoothstep(1.15, 1.55, vWp.y + (dn-.5)*.3), far = 1. - smoothstep(70., 240., length(vViewPosition));'
       + ' diffuseColor.rgb *= mix(vec3(1.), clamp(mix(mdT, ltT, hm), 0., 2.2), .8*far);'
       // the wet edge: mud just above the water is dark and slick, and the last few centimetres take the colour of the silty water, so the bank melts into the river instead of ending in a hard line
-      + ' float up = vWp.y - uTide + (dn-.5)*.16, wetK = 1. - smoothstep(.02, .5, up), lapK = 1. - smoothstep(-.02, .1, up); diffuseColor.rgb *= mix(1., .62, wetK); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .185, .13), lapK*.75);')
+      + ' float up = vWp.y - uTide + (dn-.5)*.16, wetK = 1. - smoothstep(.02, .5, up), lapK = 1. - smoothstep(-.6, .02, up); diffuseColor.rgb *= mix(1., .62, wetK); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .185, .13), lapK*.75);')
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(.34, .95, smoothstep(.3, 1.3, vWp.y + (dn - .5)*.35)); roughnessFactor = mix(roughnessFactor, .36, wetK*.8); roughnessFactor = min(1., roughnessFactor + clamp(length(vViewPosition) / 70., 0., .35)); /* wet mud shines in sheets, not in single glittering pixels */');
 }; return tMat; };
 const tMat = groundMat(false);
@@ -211,9 +211,10 @@ const fineH = TOUCH ? groundY : (x, z) => { const y = height(x, z), d = bankD(x,
 
 // water: planar reflection
 const waterShader = {
-  uniforms:{hull:{value:new THREE.Vector3(0, 1, 0)}, color:{value:null}, tDiffuse:{value:null}, textureMatrix:{value:null}, time:{value:0}, specK:{value:1}, silt:{value:new THREE.Color('#7c7a5c')}, deep:{value:new THREE.Color('#4f4934')}, chop:{value:1}, mirror:{value:0.7}, rain:{value:0}, sunDir:{value:new THREE.Vector3()}, sunC:{value:new THREE.Color()}, fogC:{value:new THREE.Color()}, hemiS:{value:new THREE.Color()}, fogN:{value:20}, fogF:{value:300}, boat:{value:new THREE.Vector3()}, speed:{value:0}},
+  uniforms:{hull:{value:new THREE.Vector3(0, 1, 0)}, color:{value:null}, tDiffuse:{value:null}, textureMatrix:{value:null}, time:{value:0}, specK:{value:1}, silt:{value:new THREE.Color('#7c7a5c')}, deep:{value:new THREE.Color('#4f4934')}, chop:{value:1}, mirror:{value:0.7}, rain:{value:0}, sunDir:{value:new THREE.Vector3()}, sunC:{value:new THREE.Color()}, fogC:{value:new THREE.Color()}, hemiS:{value:new THREE.Color()}, fogN:{value:20}, fogF:{value:300}, boat:{value:new THREE.Vector3()}, speed:{value:0}, uBox:uBank.box, tBedN:{value:null}, tBedF:{value:null}, bedS:{value:new THREE.Vector2(2 * TW + 60, 2 * TH + 60)}, clearK:{value:1}},
   vertexShader:`uniform mat4 textureMatrix;varying vec4 vR;varying vec3 vW;void main(){vR=textureMatrix*vec4(position,1.);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:GLSL_NOISE + `uniform sampler2D tDiffuse;uniform float time,fogN,fogF,speed,chop,mirror,rain,specK;uniform vec3 silt,deep,sunDir,sunC,fogC,hemiS,boat,hull;varying vec4 vR;varying vec3 vW;
+  fragmentShader:GLSL_NOISE + `uniform sampler2D tDiffuse;uniform float time,fogN,fogF,speed,chop,mirror,rain,specK;uniform vec3 silt,deep,sunDir,sunC,fogC,hemiS,boat,hull,uBox;uniform sampler2D tBedN,tBedF;uniform vec2 bedS;uniform float clearK;varying vec4 vR;varying vec3 vW;
+  float bedY(vec2 p){vec2 q=abs(p-uBox.xy);float b=max(q.x,q.y)<uBox.z?texture2D(tBedN,((p-uBox.xy)/.6+90.5)/181.).r:texture2D(tBedF,(p/bedS+.5)*(1.-1./${(TSEG + 1).toFixed(1)})+.5/${(TSEG + 1).toFixed(1)}).r;return b*5.-3.;}
   float h(vec2 p){return noise(p*.45+vec2(0.,time*.35))*.5+noise(p*1.4+vec2(time*.5,-time*.3))*.3+noise(p*3.7-vec2(time*.2,time*.6))*.12;}
   void main(){vec2 p=vW.xz;
   if(hull.z>.5){vec2 q=p-boat.xz;float al=abs(dot(q,hull.xy))/3.6;if(al<.74&&abs(q.x*hull.y-q.y*hull.x)<.69*(1.-pow(al/.74,4.)))discard;} // no river inside the boat
@@ -231,11 +232,16 @@ const waterShader = {
   vec3 r=reflect(-v,n);float sp=(pow(max(dot(r,normalize(sunDir)),0.),260.)*14.+pow(max(dot(r,normalize(sunDir)),0.),30.)*.25)*specK;
   vec3 c=mix(base,refl,fr)+sunC*sp;
   float foam=smoothstep(.55,1.,abs(wake))*.25;c+=foam*hemiS;
-  float f=smoothstep(fogN,fogF,length(cameraPosition-vW));gl_FragColor=vec4(mix(c,fogC,f),1.);}`
+  // the shallows (Dec 23): over the last half metre of depth the silt thins out and the wet mud, roots and trunks show through; a thin bright line laps up and down the bank
+  float dep=vW.y-bedY(p)+(noise(p*1.3+vec2(time*.35,-time*.2))-.5)*.05,thick=mix(1.,1.-exp(-max(dep,0.)*3.2),clearK*(1.-smoothstep(35.,90.,wd)));
+  float lap=(1.-smoothstep(.0,.07,abs(dep-.035-.02*sin(time*.9+p.x*.7+p.y*.5))))*smoothstep(.35,.75,noise(p*5.+vec2(time*.3,0.)))*(1.-smoothstep(12.,40.,wd));c+=lap*.05*(hemiS*.6+sunC*.4);
+  float al=clamp(max(thick,fr*.85)+lap*.12+min(dot(sunC,vec3(.33))*sp,1.),0.,1.);
+  float f=smoothstep(fogN,fogF,length(cameraPosition-vW));gl_FragColor=vec4(mix(c,fogC,f),max(al,f));}`
 };
 const water = new Reflector(new THREE.PlaneGeometry(2 * TW + 60, 2 * TH + 60), {textureWidth:512, textureHeight:512, clipBias:0.02, multisample:0 /* ripples hide the edges */, shader:waterShader});
 water.rotation.x = -Math.PI / 2; scene.add(water);
-const WU = water.material.uniforms;
+const WU = water.material.uniforms; water.material.transparent = true; water.renderOrder = -1; // drawn after the ground and before every other see-through thing
+{ const N = TSEG + 1, d = new Uint8Array(N * N), P = tGeo.attributes.position; for (let i = 0; i < N * N; i++) d[i] = bedByte(P.getY(i)); const t = new THREE.DataTexture(d, N, N, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; WU.tBedF.value = WU.tBedN.value = t; }
 
 // ---------- vegetation: Sundarbans mangrove ----------
 const dummy = new THREE.Object3D(), tc = new THREE.Color();
@@ -623,7 +629,7 @@ palms.forEach((p, i) => {
   for (let k = 0; k < DF; k++) {
     dummy.position.set(p.x + (rng() - 0.5) * 0.5, yb + 0.2, p.z + (rng() - 0.5) * 0.5); dummy.rotation.set(1.15 + rng() * 0.5, base + rng() * 6.28, 0, 'YXZ');
     const s = 2 + rng() * 1.8; dummy.scale.set(0.8, s, s); dummy.updateMatrix(); deadFronds.setMatrixAt(i * DF + k, dummy.matrix);
-    tc.set('#9a7446').offsetHSL(0, (rng() - 0.5) * 0.1, (rng() - 0.5) * 0.12); deadFronds.setColorAt(i * DF + k, tc);
+    tc.set('#9a7446').offsetHSL(0, (rng() - 0.5) * 0.1, (rng() - 0.5) * 0.12); if (NEWF) { const v = 0.7 + tc.g * 2; tc.setRGB(2.1 * v, 1.0 * v, 1.5 * v); } /* dry straw brown over the green picture (they came out black) */ deadFronds.setColorAt(i * DF + k, tc);
   }
 });
 // pneumatophores: pencil-thin breathing roots in dense carpets around baen and sundari, pale dry tips
@@ -666,7 +672,7 @@ let bankFirst = true;
 // eyes get used to the shade: under the leaves the sky light and the exposure rise, slowly, and fall again at the water
 let shadeK = 0; const shadeEye = dt => { const x = camera.position.x, z = camera.position.z, d = inTile(x, z) ? bankD(x, z) : 0, want = d > 3 && FOREST && FOREST.crowns(x, z) ? sstep(3, 9, d) * (state.time === 'night' ? 0.4 : 1) : 0; shadeK += (want - shadeK) * Math.min(1, dt * 1.6);
   if (!shadeEye.g) shadeEye.g = [...new Set([...terrainTiles, ...(bankPatch ? bankPatch.meshes : [])].map(m => (m._ck || m).material).filter(m => m && m.color))].map(m => [m, m.color.clone()]); for (const [m, c] of shadeEye.g) m.color.copy(c).multiplyScalar(1 + shadeK * 0.8); };
-const cullChunks = dt => { if (FOREST) { FOREST.tick(camera, scene.fog.far); shadeEye(dt || 0.016); } if (nearLeaves) nearLeaves.tick(dt, camera); if (bankPatch) { bankPatch.step(camera.position.x, camera.position.z, bankFirst); bankFirst = false; } if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + Math.min(20, QUAL.cull), px = camera.position.x, pz = camera.position.z;
+const cullChunks = dt => { if (FOREST) { FOREST.tick(camera, scene.fog.far); LOGS.tick(camera); shadeEye(dt || 0.016); } if (nearLeaves) nearLeaves.tick(dt, camera); if (bankPatch) { bankPatch.step(camera.position.x, camera.position.z, bankFirst); bankFirst = false; } if (warm > 0) { warm--; for (const c of chunks) { c.visible = true; c.frustumCulled = warm === 0; } chunkT = 0; if (warm > 0) return; } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + Math.min(20, QUAL.cull), px = camera.position.x, pz = camera.position.z;
   for (const c of chunks) { const dx = Math.max(0, Math.abs(c.userData.cx - px) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - pz) - CH / 2), r = Math.min(R, c.userData.range); c.visible = dx * dx + dz * dz < r * r; } }; // distance to the chunk's nearest edge, not its centre: with centre distance a 125 m chunk whose trees were 40 m away could vanish (Shawon: 'the whole forest disappeared for a while')
 trunks.count = ti;
 
@@ -693,11 +699,12 @@ if (nearLeaves) { U.nearR.value = 30; scene.add(...nearLeaves.meshes); window._n
 // clearings only the new forest knows (the old placing order must stay as it was): the tiger's tracks (Mission 11), the pirates' lair, the hiding place, the bazar's stalls and its tea corner
 const CLEAR2 = [[-823, 440, 8, 0], [-823, 440, 6, 9], [-823, 440, 6, 17], [737, 921, 9, 3], [-760, 860, 8, 2], [400.5, 94, 14, -90], [390, 98, 7, -90], [-557.8, 354, 11, -90], [-565, 353, 7, -90], [-550, 351, 8, -90], [-559.6, 345, 9, -90] /* the forest guards' post */, ...VILC].map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; });
 const CLEARN = NEWF ? CLEAR.concat(CLEAR2) : CLEAR;
-const bankPatch = TOUCH ? null : makeBank(THREE, { material: groundMat(true), fineH, groundY, colorAt: groundCol, bankD, inTile, ox: OX, oz: OZ, uBox: uBank.box, canvasTex, uTime: U.time, meadowK, floor: !HI, clear: (x, z) => CLEARN.some(c => (x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < c[2] * c[2]) });
+const bankPatch = TOUCH ? null : makeBank(THREE, { material: groundMat(true), fineH, groundY, colorAt: groundCol, bankD, inTile, ox: OX, oz: OZ, uBox: uBank.box, uBed: WU.tBedN, canvasTex, uTime: U.time, meadowK, floor: !HI, clear: (x, z) => CLEARN.some(c => (x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < c[2] * c[2]) });
 if (bankPatch) { scene.add(bankPatch.group); window._bankPatch = bankPatch; }
-const FOREST = NEWF ? makeForest(THREE, { renderer, bark: barkPhoto, barkN: barkPhotoN, stain, uTime: U.time, uSunV: U.sunView, uSunC: U.sunC, near: 32, OX, OZ, bankD: (x, z) => inTile(x, z) ? bankD(x, z) : -99, bankN, groundY, vnoise, golWall, hw: (x, z) => MAP.hwAt(x + OX, z + OZ), extra: GARJ,
+const FOREST = NEWF ? makeForest(THREE, { renderer, bark: barkPhoto, barkN: barkPhotoN, stain, uTime: U.time, uSunV: U.sunView, uSunC: U.sunC, near: 32, lite: TOUCH /* phones: quarter-size tree pictures, 33 MB instead of 132 */, nmax: TOUCH ? 120 : 260, OX, OZ, bankD: (x, z) => inTile(x, z) ? bankD(x, z) : -99, bankN, groundY, vnoise, golWall, hw: (x, z) => MAP.hwAt(x + OX, z + OZ), extra: GARJ,
   skip: (x, z) => CLEARN.some(c => (x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < c[2] * c[2]) || meadowK(x, z) > 0.3 }) : null;
 if (FOREST) { scene.add(FOREST.group); window._forest = FOREST; }
+const LOGS = FOREST ? makeLogs(THREE, { material: stain(new THREE.MeshStandardMaterial({ map: barkPhoto, normalMap: barkPhotoN, normalScale: new THREE.Vector2(1.5, 1.5), color: new THREE.Color('#7d756a').multiplyScalar(12), roughness: 0.9 })), OX, OZ, bankD, bankN, groundY: fineH, inTile, skip: (x, z) => CLEARN.some(c => (x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < (c[2] + 3) * (c[2] + 3)) || meadowK(x, z) > 0.3 }) : null; if (LOGS) { scene.add(LOGS.group); window._logs = LOGS; }
 if (NEWF) { const Z = new THREE.Matrix4().makeScale(0, 0, 0); for (const m of [...rootMeshes, kneeM, fronds, deadFronds]) if (m && m.isInstancedMesh) { const a = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) { const x = a[i * 16 + 12], z = a[i * 16 + 14]; if (CLEAR2.some(c => Math.hypot(x - c[0], z - c[1]) < c[2])) m.setMatrixAt(i, Z); } m.instanceMatrix.needsUpdate = true; } } // roots and leaf stems without their tree
 scene.add(...(NEWF ? [...(SK_SNAG ? SK_SNAG.M : []), ...rootMeshes, kneeM, fronds, deadFronds] : [trunks, ...skelMeshes, ...rootMeshes, branchM, kneeM, ...cardMeshes]).map(chunkify));
 // Dec 21 (Shawon): "inside the jungle a few places where the majhi can buy oil for the engine". Three tel-dokan ghats spread over the map:
@@ -770,7 +777,7 @@ scene.add(...makeUnder(THREE, { pts: under.map(p => CLEAR2.some(c => Math.hypot(
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=169' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=170' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -948,7 +955,7 @@ const boat = new THREE.Group();
   const shareClips = (G, from) => { const hip = o => { let h = null; o.traverse(b => { if (b.isBone && /Hips$/.test(b.name)) h = b; }); return h; }, a = hip(G.scene), b = hip(from.scene); if (!a || !b) return; const k = a.position.y / (b.position.y || 1), names = {}; G.scene.traverse(o => { if (o.isBone) names[o.name] = 1; });
     const tc = PEOPLE.includes(G.who) ? turnedClips(THREE, G, from) : null;
     for (const c of from.animations) { if (G.animations.some(x => x.name === c.name)) continue; if (tc) { const h = c.tracks.filter(t => /Hips\.position$/.test(t.name)).map(t => { const t2 = t.clone(); t2.name = a.name + '.position'; for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; return t2; }); G.animations.push(new THREE.AnimationClip(c.name, c.duration, [...tc.conv(c), ...h])); continue; } const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), bn = t.name.slice(0, i), pr = t.name.slice(i + 1); if (!names[bn]) continue; if (pr === 'quaternion') tr.push(t); else if (pr === 'position' && /Hips$/.test(bn)) { const t2 = t.clone(); for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; tr.push(t2); } } G.animations.push(new THREE.AnimationClip(c.name, c.duration, tr)); } };
-  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=169').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
+  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=170').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
     .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
@@ -1029,7 +1036,7 @@ const black = new THREE.MeshBasicMaterial({color:0x000000, fog:false});
 // slower machines get a shorter ring of 3D leaves, and the lowest level drops them and the grass
 const nearByQ = () => { if (FOREST) FOREST.setNear([30, 24, 18, 12][qLev]); if (nearLeaves) { U.nearR.value = [30, 26, 18, 0][qLev]; for (const m of nearLeaves.meshes) m.visible = qLev < 3; } if (bankPatch && bankPatch.floor) bankPatch.floor.grass.visible = bankPatch.floor.leaf.visible = qLev < 3; };
 nearByQ();
-const occSwap = [...terrainTiles.map(m => [m, black]), ...(bankPatch ? bankPatch.meshes.map(m => [m, black]) : []), [trunks, black], ...skelMeshes.map(m => [m, black]), ...rootMeshes.map(m => [m, black]), [branchM, black], ...cardMeshes.map(m => [m, new THREE.MeshBasicMaterial({color:0x000000, map:m.material.map, alphaTest:0.5, side:THREE.DoubleSide, fog:false})]), ...(nearLeaves ? nearLeaves.meshes.map(m => [m, new THREE.MeshBasicMaterial({color:0x000000, map:m.material.map, alphaTest:0.5, side:THREE.DoubleSide, fog:false})]) : []), ...(FOREST ? FOREST.occ : [])];
+const occSwap = [...terrainTiles.map(m => [m, black]), ...(bankPatch ? bankPatch.meshes.map(m => [m, black]) : []), ...(LOGS ? LOGS.mesh.map(m => [m, black]) : []), [trunks, black], ...skelMeshes.map(m => [m, black]), ...rootMeshes.map(m => [m, black]), [branchM, black], ...cardMeshes.map(m => [m, new THREE.MeshBasicMaterial({color:0x000000, map:m.material.map, alphaTest:0.5, side:THREE.DoubleSide, fog:false})]), ...(nearLeaves ? nearLeaves.meshes.map(m => [m, new THREE.MeshBasicMaterial({color:0x000000, map:m.material.map, alphaTest:0.5, side:THREE.DoubleSide, fog:false})]) : []), ...(FOREST ? FOREST.occ : [])];
 const hideInOcc = [...(bankPatch && bankPatch.floor ? [bankPatch.floor.grass, bankPatch.floor.leaf] : []), sky, water, flies, floatG, kneeM, boat, nets, rainLines, ...mists, ...birds].map(o => o._ck || o); occSwap.forEach(e => { e[0] = e[0]._ck || e[0]; });
 
 const passVS = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
@@ -1555,7 +1562,7 @@ function footStep(dt) { const k = keys, run = !!k.shift, fw = k.w || k.arrowup, 
   // Dec 22 (Shawon: the view broke while the majhi was getting to the water): at high tide he waded in over his head. He now stops knee to thigh deep,
   // may always walk toward shallower water, and backs up the bank by himself when the tide rises round him.
   const wet = (x, z) => uBank.tide.value - walkY(x, z), deep = wet(foot.x, foot.z), dn = wet(nx, nz);
-  if ((bankD(nx, nz) > 0.2 || window.deckY(nx, nz) != null) && inTile(nx, nz) && (dn < 0.55 || dn < deep)) { foot.x = nx; foot.z = nz; if (FOREST) { const q = FOREST.push(foot.x, foot.z, 0.32); if (q && bankD(q[0], q[1]) > 0.2) { foot.x = q[0]; foot.z = q[1]; } } /* trunks are solid */ if (window._solids) { const q = window._solids(foot.x, foot.z, 0.3); if (q && bankD(q[0], q[1]) > 0.2) { foot.x = q[0]; foot.z = q[1]; } } /* houses, fences */ } else foot.spd *= 0.3;
+  if ((bankD(nx, nz) > 0.2 || window.deckY(nx, nz) != null) && inTile(nx, nz) && (dn < 0.55 || dn < deep)) { foot.x = nx; foot.z = nz; if (FOREST) { const q = FOREST.push(foot.x, foot.z, 0.32); if (q && bankD(q[0], q[1]) > 0.2) { foot.x = q[0]; foot.z = q[1]; } const lq = LOGS.push(foot.x, foot.z, 0.28); if (lq && bankD(lq[0], lq[1]) > 0.2) { foot.x = lq[0]; foot.z = lq[1]; } } /* trunks are solid */ if (window._solids) { const q = window._solids(foot.x, foot.z, 0.3); if (q && bankD(q[0], q[1]) > 0.2) { foot.x = q[0]; foot.z = q[1]; } const lq = LOGS.push(foot.x, foot.z, 0.28); if (lq && bankD(lq[0], lq[1]) > 0.2) { foot.x = lq[0]; foot.z = lq[1]; } } /* houses, fences */ } else foot.spd *= 0.3;
   if (deep > 0.65) { const [ux, uz] = bankN(foot.x, foot.z), st = Math.min(1.2, deep) * dt; if (inTile(foot.x + ux * st, foot.z + uz * st)) { foot.x += ux * st; foot.z += uz * st; } }
   foot.y += (walkY(foot.x, foot.z) - foot.y) * Math.min(1, dt * 10); foot.g.position.set(foot.x, foot.y, foot.z); foot.g.rotation.y = foot.yaw;
   const sp = Math.abs(foot.spd), wr = Math.min(1, Math.max(0, (sp - 1.6) / 1.4)), ww = Math.min(1, sp / 1.2) * (1 - wr), A = foot.A;
