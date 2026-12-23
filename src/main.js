@@ -1350,7 +1350,7 @@ function blendTimes(a, b, k) { const A = TIMES[a], Bt = TIMES[b], o = {};
 // brightness (pause menu): screens differ, so the player can lift or lower the whole picture
 let timeExp = 1, brightK = (() => { const v = +(localStorage.getItem('majhi-bright') || 100); return v >= 60 && v <= 180 ? v / 100 : 1; })();
 window.majhiBright = v => { if (v !== undefined) { brightK = Math.max(60, Math.min(180, v)) / 100; try { localStorage.setItem('majhi-bright', String(Math.round(brightK * 100))); } catch (e) {} renderer.toneMappingExposure = timeExp * brightK; } return Math.round(brightK * 100); };
-let dawnK = 0, skyK = 0;
+let dawnK = 0, skyK = 0, skyAB = '';
 function applyTime(name, tObj) {
   const t = tObj || TIMES[name];
   skyU.fogK.value = 0; skyU.top.value.set(t.top); skyU.moon.value = t.moon ? 1 : 0; skyU.hor.value.set(t.hor); skyU.fogC.value.set(t.fog); U.sunC.value.set(t.sunC);
@@ -1767,6 +1767,7 @@ let foot = null, footHintT = 0, footWas = false, footWait = false;
 const footEl = () => document.getElementById('foot');
 function footMsg(html, sec = 3.5) { const el = footEl(); if (!el) return; html = tt(html); if (!html) return; el.innerHTML = html; el.style.opacity = 1; footHintT = sec; document.body.classList.add('fmsg'); } // the row hint steps aside while this one shows
 function landNear() {
+  if (window._landAt) { const [x, z] = window._landAt, d = Math.hypot(B.x - x, B.z - z); if (d < 15) return { x, z, d }; } // a mission's landing place (Mission 29): never the wrong bank of a narrow khal
   { let best = null; for (const D of window._decks || []) { const p = D.g.position, dx = B.x - p.x, dz = B.z - p.z; if (dx * dx + dz * dz > 400) continue; const c = Math.cos(D.g.rotation.y), s = Math.sin(D.g.rotation.y), lz = Math.min(D.z1 - 0.5, Math.max(D.z0 + 0.5, dx * s + dz * c)), x = p.x + lz * s, z = p.z + lz * c, d = Math.hypot(B.x - x, B.z - z); if (d < 6 && (!best || d < best.d)) best = { x, z, d, yaw: D.g.rotation.y + Math.PI }; } if (best) return best; } // beside a jetty he steps up onto its planks, facing the land
   for (const r of window._wadeOut ? [1.6, 3.2, 5.4, 7, 9, 11, 13] : [1.6, 2.4, 3.2, 4.2, 5.4, 7]) { /* _wadeOut: Mission 15, the flooded sandbank is flat for a long way */ let best = null; for (let k = 0; k < 32; k++) { const a = k / 32 * 6.283, x = B.x + Math.sin(a) * r, z = B.z + Math.cos(a) * r, d = bankD(x, z); if (d > 0.7 && inTile(x, z) && uBank.tide.value - walkY(x, z) < (window._wadeOut ? 0.62 : 0.5) && (!best || d < best.d)) best = { x, z, d }; } if (best) return best; } return null; }
 function stepAshore() { if (window._race) return;
@@ -1904,7 +1905,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   if (rainLines.visible) { const cp = camera.position, gw = window._gale || [0, 0], gx = gw[0] * 0.55, gz = gw[1] * 0.55; /* a gust drives the rain slantwise */ for (let i = 0; i < RN; i++) { const sd = rainSeed[i], y = ((sd[1] - t * 24) % 30 + 30) % 30 - 2, x = cp.x + sd[0] - y * (0.12 + gx), z = cp.z + sd[2] - y * gz; rainPos.set([x, y, z, x - (gx ? gx * 0.8 : -0.1), y + 0.8, z - gz * 0.8], i * 6); } rainGeo.attributes.position.needsUpdate = true; }
   water.position.y = tide; uBank.tide.value = tide; floatG.position.y = tide; SEA.step(dt, t, camera);
   if (mission && (mission.dawn || 0) !== dawnK && state.time === 'night') { const k = mission.dawn || 0; if (Math.abs(k - dawnK) > 0.01 || k === 0 || k === 1) { dawnK = k; applyTime('night', k > 0 ? blendTimes('night', 'dawn', k) : null); Sound.dawn && Sound.dawn(k); } }
-  { const M = window._skyMix, k = M ? M.k : 0; if (Math.abs(k - skyK) > 0.006 || (k !== skyK && (k === 0 || k === 1))) { skyK = k; if (k > 0) { const o = blendTimes(M.a, M.b, k); if (M.rain != null) o.rain = M.rain; applyTime(state.time, o); } else applyTime(state.time); } } // the storm of Mission 14 rolls in over a clear sky
+  { const M = window._skyMix, k = M ? M.k : 0, ab = k > 0 ? M.a + '>' + M.b : ''; if (Math.abs(k - skyK) > 0.006 || (k !== skyK && (k === 0 || k === 1)) || ab !== skyAB) { skyK = k; skyAB = ab; if (k > 0) { const o = blendTimes(M.a, M.b, k); if (M.rain != null) o.rain = M.rain; applyTime(state.time, o); } else applyTime(state.time); } } // the storm of Mission 14 rolls in over a clear sky
   { const Q = window._stars, a = skyU.stA.value, w = WU.stA.value; if (Q) { a.set(Q.k, Q.turn, 0, Q.k); skyU.stT.value = Q.tilt || 0; w.set(Q.k * Q.water, 0, Q.lines, Q.k); WU.chop.value = TIMES.starry.chop * (1 - 0.93 * Q.still); } else if (a.x || w.x || a.w) { a.set(0, 0, 0, 0); w.set(0, 0, 0, 0); } } // the sky of Mission 18, true or turned round, and the river that always shows it as it is
   if (boltK > 0.002) { boltK *= Math.exp(-dt * 5); hemi.intensity = hemi.userData.base + boltK * 3.2 * (0.6 + 0.4 * Math.sin(t * 70)); } else if (boltK) { boltK = 0; hemi.intensity = hemi.userData.base; }
   if (mission && (dbgT -= dt) < 0) { dbgT = 0.5; const el = document.getElementById('dbg'); if (el && !document.getElementById('tune').hidden) el.textContent = mission.debug || ''; }
