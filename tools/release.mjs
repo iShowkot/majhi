@@ -11,6 +11,8 @@ const html = read('index.html').toString(), v = +(/src\/main\.js\?v=(\d+)/.exec(
 if (!v) die('no version number (src/main.js?v=...) in index.html');
 if (!read('play.html').equals(read('index.html'))) die('play.html is not a copy of index.html');
 if (!html.includes(T + 'build/three.module.js')) die('the three.js address in index.html changed: update EXT here');
+// a file asked for under an older ?v= is loaded a second time beside the new one (Dec 24: oil20.js after the twelve merges)
+for (const f of ['index.html', ...walk('src')]) if (!/procedural/.test(f)) for (const m of read(f).toString().matchAll(/['"]([^'"\s]+\.js)\?v=(\d+)/g)) if (+m[2] !== v) die(`${f} asks for ${m[1]}?v=${m[2]}, but this release is v${v}`);
 const list = ['index.html', ...fs.readdirSync(root).filter(f => f.endsWith('.txt')), ...DIRS.flatMap(walk).filter(f => KEEP.test(f) && !SKIP.test(f))].sort(), files = {};
 for (const f of list) { const b = read(f); if (f.startsWith('src/')) for (const m of b.toString().matchAll(/from ['"]three\/addons\/([^'"]+)['"]/g)) if (!EXT.includes(T + 'examples/jsm/' + m[1])) die(`${f} uses three/addons/${m[1]}: add it, and what it imports, to EXT here`);
   files[f] = [createHash('sha256').update(b).digest('hex').slice(0, 16), /\.(js|json|txt|html|svg)$/.test(f) ? zlib.gzipSync(b).length : b.length]; }
