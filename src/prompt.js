@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=227';
+import { RING } from './touch.js?v=228';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -13,7 +13,7 @@ const HOLD = {
   Load: ['to load the golpata onto the boat', 1],
   Pull: ['to pull the rope and free the deer', 1],
   Torch: ['to shine the torch, so the guard can read their number'],
-  'Lie low': ['to lie low, so the pirates don’t see you'],
+  'Lie low': ['to lie low, so they don’t see you'],
   Call: ['to call Kashem’s name and hear where he is'],
   Rope: ['to throw Kashem the rope and pull him in', 1],
   Lamp: ['to light a clay lamp for Bonbibi'],
@@ -65,6 +65,9 @@ const HOLD = {
   Fill: ['to fill the kolshi with river water', 1],
   Pour: ['to pour the water on the fire', 1],
   Douse: ['to throw water on the burning boat', 1],
+  Tune: ['to turn the dial. Let go, and it turns back', 1],
+  Hide: ['to lay a mine in the boat and cover it with fish', 1],
+  'Pull him in': ['to pull him over the side', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
@@ -76,6 +79,7 @@ const ASK = {
   'Shout!': { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to scare the tiger off', hi: 1 },
   Speak: { k: 'H', how: 'Face the men, press H', t: 'Face the men, tap Shout', why: 'to send them back behind the line', hi: 1 },
   Warn: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to shout the storm warning to them', hi: 1 },
+  row27: { k: 'W', how: 'Row: press W', t: 'Row: push the stick', why: 'to get away from the gunboat', hi: 1 },
   // Mission 17: the calls in the night
   Answer: { k: 'H', how: 'Third call: press H', t: 'Third call: tap Shout', why: 'to answer. The living call three times', on: 1 },
   heat: { k: 'S', how: 'Too hot! Step back: S', t: 'Too hot! Step back', why: 'the fire is right in front of you', hi: 1 },
