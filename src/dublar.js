@@ -1,8 +1,8 @@
 // Dublar Char (Dec 23): the winter fishing camp on the sea, for Mission 14. Shawon chose it from three offered places.
 // Long racks of shutki on the open sand, golpata huts, a tall bamboo pole for the storm flags, and the concrete cyclone shelter on its legs.
 // Everything of one material is one mesh (village.js), so the camp costs about a dozen draws. u runs along the beach, d inland from the jetty.
-import { makeVillage } from './village.js?v=208';
-import { tools } from './camps.js?v=208';
+import { makeVillage } from './village.js?v=209';
+import { tools } from './camps.js?v=209';
 
 export const DUB = { racks: [[-8.4, 12.6], [7.6, 11.2], [11.6, 16.4]], store: [-4.6, 21.4], pole: [3.4, 15.5], shel: [5, 38], foot: [1.2, 32.6], old: [-10.6, 24.2] };
 

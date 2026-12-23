@@ -268,3 +268,38 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_rlead | Drummer (free voice, MMS) | আমরা আগে! আমরা আগে! |
 | s_rback | Drummer (free voice, MMS) | ওরা আগে যায়! জোরে মারেন! |
 | s_rlast | Drummer (free voice, MMS) | ওই যে বাজার! আর একটু! |
+| q_z1 | Sona Mia’s wife (free voice, MMS + pyworld, tools/say17.py) | মাঝি, তিন রাইত হইলো। সোনা মিয়া মধু ভাঙতে গিয়া আর ফিরে নাই। |
+| q_z2 | Sona Mia’s wife (free voice, MMS + pyworld, tools/say17.py) | এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান। |
+| q_z3 | Sona Mia’s wife (free voice, MMS + pyworld, tools/say17.py) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি… |
+| q_z4 | Old man (free voice, MMS + pyworld, tools/say17.py) | রাইতে কেউ ডাকলে তিন ডাকের আগে সাড়া দিও না। নিশি দুইবারের বেশি ডাকে না। |
+| q_z5 | Majhi (free voice, MMS + pyworld, tools/say17.py) | তিন ডাক। মনে থাকবো, চাচা। |
+| q_z6 | Majhi (free voice, MMS + pyworld, tools/say17.py) | ভাত এহনও গরম… মানুষটা গেল কই? |
+| q_z7 | Sona Mia (free voice, MMS + pyworld, tools/say17.py) | তিনবার ডাকছি, মাঝি… তিনবার! |
+| q_z8 | Majhi (free voice, MMS + pyworld, tools/say17.py) | হাত ধরো ভাই। বাড়ি চলো। |
+| q_z9 | Sona Mia’s wife (free voice, MMS + pyworld, tools/say17.py) | আইছো! তুমি আইছো! |
+| q_z10 | Old man (free voice, MMS + pyworld, tools/say17.py) | রাইতের ডাক আর শুইনো না, বাবা। ভোর হইছে। |
+| s_zwait | Majhi (free voice, MMS + pyworld, tools/say17.py) | একবার… দুইবার… আরেকবার ডাকুক। |
+| s_zno | Majhi (free voice, MMS + pyworld, tools/say17.py) | আর ডাকে না। মানুষ না ওইটা। |
+| s_zans | Majhi (free voice, MMS + pyworld, tools/say17.py) | কে? কই তুমি? |
+| s_zhere | Sona Mia (free voice, MMS + pyworld, tools/say17.py) | এইদিকে! খালের ভিতরে! |
+| s_zhere2 | Sona Mia (free voice, MMS + pyworld, tools/say17.py) | পাড়ে উঠো! আমি গাছের মধ্যে! |
+| s_ztree1 | Majhi (free voice, MMS + pyworld, tools/say17.py) | এই গাছ তো একবার পার হইছি। |
+| s_ztree2 | Majhi (free voice, MMS + pyworld, tools/say17.py) | এইটা তো আমার বান্ধা গামছা! |
+| s_zlight | Majhi (free voice, MMS + pyworld, tools/say17.py) | আলেয়া… ওর পিছে যাইতে নাই। |
+| s_zleaf | Majhi (free voice, MMS + pyworld, tools/say17.py) | পাতা ভাইসা যায়। পানি যেদিকে, পথ সেইদিকে। |
+| s_ztwin | Majhi (free voice, MMS + pyworld, tools/say17.py) | ওই নাওয়ে… ওইটা কে? |
+| s_ztwin2 | Majhi (free voice, MMS + pyworld, tools/say17.py) | পানিতে ওর ছায়া নাই… |
+| s_zgone | Majhi (free voice, MMS + pyworld, tools/say17.py) | গেছে গা। |
+| s_zlamp | Majhi (free voice, MMS + pyworld, tools/say17.py) | বাতি নিভা গেল… গানটা শুনি। |
+| s_ztwo | Majhi (free voice, MMS + pyworld, tools/say17.py) | দুইজন? সোনা মিয়া তো একজন! |
+| s_zask | Majhi (free voice, MMS + pyworld, tools/say17.py) | গানটা গাও দেখি। |
+| s_zsong1 | Sona Mia? (free voice, MMS + pyworld, tools/say17.py) | নাও আমার চেনে বাড়ি… |
+| s_zsong2 | Sona Mia? (free voice, MMS + pyworld, tools/say17.py) | নাও আমার ভোলে বাড়ি… |
+| s_zcs1 | Sona Mia, calling (free voice, MMS + pyworld, tools/say17.py) | মাঝি… |
+| s_zcs2 | Sona Mia, calling (free voice, MMS + pyworld, tools/say17.py) | ও মাঝি… |
+| s_zcw1 | his wife, calling (free voice, MMS + pyworld, tools/say17.py) | মাঝি… |
+| s_zcw2 | his wife, calling (free voice, MMS + pyworld, tools/say17.py) | ও মাঝি… |
+| s_zco1 | the old man, calling (free voice, MMS + pyworld, tools/say17.py) | মাঝি… |
+| s_zco2 | the old man, calling (free voice, MMS + pyworld, tools/say17.py) | ও মাঝি… |
+| s_zback | The Nishi (free voice, MMS + pyworld, tools/say17.py) | মাঝি। |
+| s_zsong0 | Sona Mia, singing (free voice, MMS + pyworld, tools/say17.py) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি (our own song) |
