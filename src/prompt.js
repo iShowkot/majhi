@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=220';
+import { RING } from './touch.js?v=221';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -39,6 +39,15 @@ const HOLD = {
   Fold: ['to fold the map away. It is wrong tonight'],
   Fare: ['to ask him for the fare'],
   Rice: ['to throw the puffed rice on the river, and see where the tide takes it'],
+  // Mission 30: the salt boat
+  Fan: ['to fan the fire. Let go when a lantern comes near'],
+  'Load salt': ['to carry the salt baskets aboard', 1],
+  Cover: ['to lay golpata over the salt', 1],
+  Scoop: ['to scoop the water out before it melts the salt'],
+  'Under leaves': ['to lie under the leaves, so they look past you'],
+  Rinse: ['to wash the salt taste out of the boat', 1],
+  Overboard: ['to throw a basket away and go faster'],
+  Share: ['to fill their bowls with salt', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
@@ -87,6 +96,7 @@ const ASK = {
   Ratna: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to call Ratna, then look where she answers', on: 1 },
   beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
   stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
+  fire30: { k: '✋', how: 'Let go of E', t: 'Lift your thumb', why: 'to let the fire sink before the guards see its glow', hi: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
