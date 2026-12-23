@@ -34,7 +34,7 @@ export function makePatrol(C) {
   const D = { g: null, st: 'caught', t: 0, x: 0, z: 0, spd: 0 };
   const deerAt = () => { const [x, z] = at(DU, 0.34); D.x = x; D.z = z; D.yaw = Math.atan2(tx * 0.9 + nx * 0.3, tz * 0.9 + nz * 0.3); };
   // ---- the guards
-  const men = [0, 1].map(k => { const f = figure('#4d5a32', '#8f8a5a', '#2f3d1e', k ? 0.98 : 1.02); f.visible = false; G.add(f); castWant.push([f, 'guard']); const b = makeRoll(); b.visible = false; b.position.set(0, 1.08, 0.36); f.add(b); b.userData.keep = true; return { f, b, k, st: 'boat', t: 0, x: 0, z: 0, path: [], y: 0 }; });
+  const men = [0, 1].map(k => { const f = figure('#4d5a32', '#8f8a5a', '#2f3d1e', k ? 0.98 : 1.02); f.visible = false; G.add(f); castWant.push([f, 'guard']); f.userData.life = { role: 'guard' }; const b = makeRoll(); b.visible = false; b.position.set(0, 1.08, 0.36); f.add(b); b.userData.keep = true; return { f, b, k, st: 'boat', t: 0, x: 0, z: 0, path: [], y: 0 }; });
   const setAt = (m, x, z) => { m.x = x; m.z = z; m.f.position.set(x, gY(x, z), z); };
   const turn = (m, yaw, dt, k = 6) => { let da = yaw - m.f.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); m.f.rotation.y += da * Math.min(1, dt * k); };
   const walk = (m, spd, dt) => { const p = m.path[0]; if (!p) return true; const dx = p[0] - m.x, dz = p[1] - m.z, d = Math.hypot(dx, dz); if (d < 0.12) { m.path.shift(); return !m.path.length; } const s = Math.min(d, spd * dt); setAt(m, m.x + dx / d * s, m.z + dz / d * s); turn(m, Math.atan2(dx, dz), dt); return false; };

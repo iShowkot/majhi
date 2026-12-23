@@ -1022,15 +1022,16 @@ const boat = new THREE.Group();
     const mix = new THREE.AnimationMixer(g), A = {};
     for (const c of src.animations) { const k = c.name.toLowerCase().replace(/^dog_/, ''), a = mix.clipAction(c); A[k.split('_')[0]] = a; A[k] = a; } // goat: dog_walk -> walk, dog_dog_over -> dog (its idle); full names too (funnydancing_01, sitting_clap, sneaky_walk)
     const R = { g, mix, A, bn, arms: null, head: bn.Head || g, cur: null, far: false, meshes: [] }; g.traverse(o => { if (o.isMesh) R.meshes.push(o); }); (window._castAll || (window._castAll = [])).push(R);
-    R.play = (k, fade = 0.4) => { const a = A[k]; if (!a || R.cur === a) return; a.reset().setEffectiveWeight(1).play(); if (R.cur) R.cur.crossFadeTo(a, fade, false); R.cur = a; };
-    R.play(A.idle ? 'idle' : 'dog', 0); if (R.cur) R.cur.time = Math.random() * 5;
+    const raw = (k, fade = 0.4) => { const a = A[k]; if (!a || R.cur === a) return; a.reset().setEffectiveWeight(1).play(); if (k === 'idle' || k === 'talk') { a.time = Math.random() * a.getClip().duration; a.timeScale = 0.88 + Math.random() * 0.24; } /* nobody moves in step with his neighbour */ if (R.cur) R.cur.crossFadeTo(a, fade, false); R.cur = a; };
+    R.play = (k, fade) => { R.asked = k; raw(R.chat && k === 'idle' ? 'talk' : k, fade); }; R.redo = () => { if (R.asked === 'idle' || !R.asked) raw(R.chat ? 'talk' : 'idle', 0.6); }; // R.chat: life.js gives him the word in a chat
+    R.play(A.idle ? 'idle' : 'dog', 0);
     // sitting on the boat's floor with the knees up: legs and arms are aimed bone by bone (absolute, so the running idle clip never piles up on it)
     R.sit = (bench) => { if (R.sitQ) return; g.updateMatrixWorld(true); const inv = g.getWorldQuaternion(new THREE.Quaternion()).invert(), P = (b) => g.worldToLocal(b.getWorldPosition(new THREE.Vector3())), hip = P(bn.Hips).y, Q = [];
       const aim = (a, b, dir) => { if (!bn[a] || !bn[b]) return; const f = P(bn[b]).sub(P(bn[a])).normalize(), r = new THREE.Quaternion().setFromUnitVectors(f, new THREE.Vector3(...dir).normalize()), gq = inv.clone().multiply(bn[a].getWorldQuaternion(new THREE.Quaternion())), pq = inv.clone().multiply(bn[a].parent.getWorldQuaternion(new THREE.Quaternion())); bn[a].quaternion.copy(pq.invert().multiply(r.multiply(gq))); g.updateMatrixWorld(true); Q.push([bn[a], bn[a].quaternion.clone()]); };
       for (const [s, x] of [['Left', 1], ['Right', -1]]) { if (bench) { aim(s + 'UpLeg', s + 'Leg', [x * 0.16, -0.05, 1]); aim(s + 'Leg', s + 'Foot', [0, -1, 0.06]); } else { aim(s + 'UpLeg', s + 'Leg', [x * 0.3, 0.42, 0.86]); aim(s + 'Leg', s + 'Foot', [-x * 0.12, -0.97, 0.22]); } aim(s + 'Foot', s + 'ToeBase', [x * 0.15, -0.25, 1]); aim(s + 'Arm', s + 'ForeArm', [x * 0.28, -0.72, 0.62]); aim(s + 'ForeArm', s + 'Hand', [-x * 0.45, 0.12, 0.88]); }
       R.sitQ = Q; R.sitY = hip - (bench ? 0.55 : 0.13); g.position.y -= R.sitY; }; R.stand = () => { if (!R.sitQ) return; R.sitQ = null; g.position.y += R.sitY; };
     { const up = mix.update.bind(mix); const _f = new THREE.Vector3(), _d = new THREE.Vector3(), _r = new THREE.Quaternion(), _w = new THREE.Quaternion(), _p2 = new THREE.Quaternion(), _i = new THREE.Quaternion();
-      mix.update = dt => { up(dt); if (R.sitQ) for (const [b, q] of R.sitQ) b.quaternion.copy(q);
+      mix.update = dt => { const LF = R.life && window._life; if (LF) LF.undo(R); up(dt); if (R.sitQ) for (const [b, q] of R.sitQ) b.quaternion.copy(q); if (LF) LF.pose(R, dt);
         if (R.arms) { g.updateWorldMatrix(true, false); g.getWorldQuaternion(_i); for (const [a, b, dir] of R.arms) { const A1 = bn[a], B1 = bn[b]; if (!A1 || !B1) continue; A1.updateWorldMatrix(true, true); _f.setFromMatrixPosition(B1.matrixWorld).sub(_d.setFromMatrixPosition(A1.matrixWorld)).normalize(); _d.set(...dir).normalize().applyQuaternion(_i); _r.setFromUnitVectors(_f, _d); A1.getWorldQuaternion(_w); A1.parent.getWorldQuaternion(_p2); A1.quaternion.copy(_p2.invert().multiply(_r.multiply(_w))); A1.updateWorldMatrix(false, true); } } // arms held up: a stick, a gun, a pole on the shoulder
         return mix; }; }
     if (n === 'boatman') addGlasses(g, R.head); // his photo has clear glasses; the 3D model lost them
@@ -1575,7 +1576,7 @@ function ik2(A, B, C, target, pole) {
 function turnBone(bone, axisW, ang) { _q.setFromAxisAngle(axisW, ang); bone.getWorldQuaternion(_q2); _q2.premultiply(_q); bone.parent.getWorldQuaternion(_q3); bone.quaternion.copy(_q3.invert().multiply(_q2)); bone.updateMatrixWorld(true); }
 const L2W = (x, y, z, out) => boat.localToWorld(out.set(x, y, z));
 function poseMajhi(dt, t, oar) {
-  const ud = boat.userData, R = ud.rig, rowing = strokeS.phase !== 'idle' && !(eng && eng.t > 0);
+  const ud = boat.userData, R = ud.rig, rowing = window._rowing = strokeS.phase !== 'idle' && !(eng && eng.t > 0);
   ud.rowW = (ud.rowW || 0) + ((rowing ? 1 : 0) - (ud.rowW || 0)) * Math.min(1, dt * 2.2); const rw = ud.rowW;
   for (const [b, q] of ud.bind) b.quaternion.copy(q);
   let ww = 0; if (ud.waveA && ud.waveT > 0) { ud.waveT -= dt; ww = Math.max(0, Math.min(1, (ud.waveDur - ud.waveT) / 0.5, ud.waveT / 0.7)); ud.waveA.setEffectiveWeight(ww); if (ud.waveT <= 0) { ud.waveA.stop(); ww = 0; } }
@@ -1590,11 +1591,15 @@ function poseMajhi(dt, t, oar) {
   boat.worldToLocal(_e.copy(mH)); _b.copy(mF); boat.worldToLocal(_b); _d.subVectors(_b, _e).normalize(); oar.position.copy(_e).addScaledVector(_d, -0.1); oar.quaternion.setFromUnitVectors(downV, _d);
   feather += ((rowing && strokeS.phase === 'recover' ? 1.0 : 0) - feather) * Math.min(1, dt * 5); oar.rotateY(feather); oar.scale.y = 0.85;
   // body: sits upright with a small forward lean that follows the reach; breathing; head looks ahead and drifts
+  { const LF = window._life, T = LF && LF.majhiLook; let y = 0, p = 0; if (T) { R.Head.getWorldPosition(_c); boat.worldToLocal(_c); boat.worldToLocal(_b.copy(T)); const dx = _b.x - _c.x, dy = _b.y - _c.y, dz = _b.z - _c.z; y = Math.atan2(-dx, -dz); p = Math.atan2(dy, Math.hypot(dx, dz)); if (Math.abs(y) > 2.2) y = p = 0; } y = Math.max(-1.05, Math.min(1.05, y)); p = Math.max(-0.35, Math.min(0.3, p));
+    const k = Math.min(1, dt * 3.6); ud.lookY = (ud.lookY || 0) + (y - (ud.lookY || 0)) * k; ud.lookP = (ud.lookP || 0) + (p - (ud.lookP || 0)) * k; ud.lookW = (ud.lookW || 0) + ((T ? 1 : 0) - (ud.lookW || 0)) * k; ud.talkW = (ud.talkW || 0) + ((LF && LF.majhiTalks && rw < 0.3 ? 1 : 0) - (ud.talkW || 0)) * Math.min(1, dt * 2.6); }
   L2W(1, 0, 0, mAx).sub(boat.getWorldPosition(_c)).normalize();
   const breathe = Math.sin(t * 1.6) * 0.012, lean = -0.1 - 0.07 * Math.cos(u) * rw + breathe;
   turnBone(R.Spine, mAx, lean * 0.6); turnBone(R.Spine1, mAx, lean * 0.4);
   if (R.Neck) turnBone(R.Neck, mAx, -lean * 0.7);
-  if (R.Head) { L2W(0, 1, 0, _e).sub(boat.getWorldPosition(_c)).normalize(); turnBone(R.Head, _e.clone(), Math.sin(t * 0.21) * 0.18 * (1 - rw * 0.6) + Math.sin(t * 0.53) * 0.04); }
+  if (R.Head) { L2W(0, 1, 0, _e).sub(boat.getWorldPosition(_c)).normalize(); turnBone(R.Head, _e.clone(), (Math.sin(t * 0.21) * 0.18 * (1 - rw * 0.6) + Math.sin(t * 0.53) * 0.04) * (1 - ud.lookW));
+    // he looks at whoever talks to him (life.js); _e is still the boat's up
+    if (Math.abs(ud.lookY) > 1e-3) { const up2 = _e.clone(); if (R.Spine2) turnBone(R.Spine2, up2, ud.lookY * 0.2); if (R.Neck) turnBone(R.Neck, up2, ud.lookY * 0.3); turnBone(R.Head, up2, ud.lookY * 0.5); turnBone(R.Head, mAx, ud.lookP); } }
   // legs: knees up, feet flat on the floorboards ahead of the plank
   for (const [sd, U, Lg, F] of [[1, R.RightUpLeg, R.RightLeg, R.RightFoot], [-1, R.LeftUpLeg, R.LeftLeg, R.LeftFoot]]) {
     U.getWorldPosition(_c); L2W(sd * 0.17, ud.floorY + 0.09, 2.5 - 0.5, mT); mP.copy(_c); L2W(sd * 0.25, 1.2, 1.2, _e); mP.add(_e.sub(boat.getWorldPosition(_b)));
@@ -1606,6 +1611,7 @@ function poseMajhi(dt, t, oar) {
   // Dec 20 (Shawon: the hand looked broken): the haal's loom runs back to the stern post behind him, so the left hand on the loom twisted behind his back.
   // Now the left hand rests on his left thigh just behind the knee, like a boatman steering one-handed.
   R.LeftLeg.updateWorldMatrix(true, false); R.LeftLeg.getWorldPosition(mL); R.LeftUpLeg.getWorldPosition(_c); mL.lerp(_c, 0.32); mL.y += 0.07;
+  if (ud.talkW > 0.01) { L2W(-0.3 + Math.sin(t * 2.3) * 0.05, sY + 0.36 + Math.sin(t * 3.7) * 0.06, 2.12 + Math.sin(t * 2.9) * 0.05, _e); mL.lerp(_e, ud.talkW * (0.75 + 0.25 * Math.sin(t * 0.9))); } // he talks with his free hand
   R.LeftArm.getWorldPosition(_c); L2W(-0.45, -0.6, 0.1, _e); mP.copy(_c).add(_e.sub(boat.getWorldPosition(_b)));
   ik2(R.LeftArm, R.LeftForeArm, R.LeftHand, mL, mP);
 }
@@ -1664,7 +1670,7 @@ function footStep(dt) { const k = keys, aim = window._aim && TOUCH, st = aim ? n
   const sp = Math.abs(foot.spd), wr = Math.min(1, Math.max(0, (sp - 1.6) / 1.4)), ww = Math.min(1, sp / 1.2) * (1 - wr), A = foot.A;
   A.walking && (A.walking.setEffectiveWeight(ww), A.walking.timeScale = (foot.spd < 0 ? -0.8 : Math.max(0.7, sp / 1.35)));
   A.running && (A.running.setEffectiveWeight(wr), A.running.timeScale = Math.max(0.8, sp / 3.2)); A.idle && A.idle.setEffectiveWeight(Math.max(0, 1 - ww - wr));
-  foot.mix.update(dt);
+  { const LF = window._life; LF && LF.undo(foot); foot.mix.update(dt); LF && LF.walker(foot, dt); }
   if (footHintT <= 0 && Math.hypot(foot.x - B.x, foot.z - B.z) < 6) footMsg('<kbd>F</kbd> get in the boat', 0.6);
   B.x = foot.bx; B.z = foot.bz; B.vx = B.vz = 0; B.r = 0; // the boat waits, tied up at the bank
 }
