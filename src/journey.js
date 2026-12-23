@@ -1,5 +1,5 @@
-import { makeHurricane } from './lantern.js?v=191';
-import { makeFire } from './fire.js?v=191';
+import { makeHurricane } from './lantern.js?v=192';
+import { makeFire } from './fire.js?v=192';
 // Mission 1 journey beats between the moual jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -279,7 +279,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     const men = [];
     for (const [px, pz] of [[0, -2.4], [-0.3, 0.2], [0.3, 2.8]]) { const f = new THREE.Group(); f.position.set(px, 0.42, pz); f.rotation.y = Math.PI; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 1.1, 8), cloth); b.position.y = 0.55; const hd = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), cloth); hd.position.y = 1.2; f.add(b, hd); g.add(f); men.push(f); }
     // Shawon's cast: Monir Joldossu at the bow, the young pirate at the stern (mission.js swaps the stand-ins when the models are parsed)
-    window.missionCast && (window.missionCast(men[0], 'monir'), window.missionCast(men[2], 'pcrew'));
+    window.missionCast && (window.missionCast(men[0], 'monir'), window.missionCast(men[1], 'crew3'), window.missionCast(men[2], 'pcrew')); // Dec 23: no stand-in among them
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.7, 5), rib); pole.position.set(-0.55, 1.35, -3.3); pole.rotation.z = 0.12; g.add(pole); // burning mashal at the bow
     const flame = new THREE.Group(); flame.position.set(-0.65, 2.42, -3.3); { const F = makeFire(THREE, 1.25); F.position.set(-0.65, 2.18, -3.3); g.add(F); const rag = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshStandardMaterial({ color: '#22170f', roughness: 1 })); rag.scale.y = 1.4; rag.position.set(-0.64, 2.2, -3.3); g.add(rag); } // a real burning rag head (fire.js); flame stays as a handle for anim()
     const fglow = glowSprite(3.4, 0.95, '#ff6a2a'); fglow.position.copy(flame.position); g.add(fglow);
@@ -312,9 +312,12 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     const kt = Math.min(1, dt * 0.8); f.tx += (px - f.tx) * kt; f.tz += (pz - f.tz) * kt; const k = Math.min(1, dt * 1.2), ox = gp.x, oz = gp.z; gp.x += (f.tx - gp.x) * k; gp.z += (f.tz - gp.z) * k;
     gp.y = env.tide + Math.sin(env.t * 1.1) * 0.03; const mvx = gp.x - ox, mvz = gp.z - oz; if (Math.hypot(mvx, mvz) > 0.3 * dt) { let dh = Math.atan2(-mvx, -mvz) - f.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); f.hd += dh * Math.min(1, dt * 1.4); }
     f.g.rotation.y = f.hd; f.g.rotation.z = Math.sin(env.t * 0.9 + 1) * 0.02;
-    const dd = Math.hypot(B.x - gp.x, B.z - gp.z);
+    const dd = Math.hypot(B.x - gp.x, B.z - gp.z); window._hail = f; // for the test kit
     if (dd < 26 && !f.h) { f.h = 1; f.ht = 0; B_[f.key] = 1; save(); say('কি ও মাঝি, কি খবর?', 'Hey majhi, what news?', 2.8, 'Jele'); voice && voice('h1'); focus(gp.x, env.tide + 1.2, gp.z, 3.5); }
     if (!f.real && window.boatModel) { const m = window.boatModel(); if (m) { f.real = m; for (const o of f.hullParts) o.visible = false; f.g.add(m); } } // the Meshy community boat replaces the box hull
+    // Dec 23 (Shawon: "standing reverse"): the bow is -z and the people models look along +z. He looks over the bow, and turns to the majhi as he comes near, all the way past
+    if (f.man && !f.h && f.man.userData.real) f.man.userData.real.play('idle', 0.4);
+    if (f.man) { const w = f.man.getWorldPosition(new THREE.Vector3()), want = dd < 45 ? Math.atan2(B.x - w.x, B.z - w.z) - f.hd : Math.PI; f.my = f.my ?? Math.PI; const dy = Math.atan2(Math.sin(want - f.my), Math.cos(want - f.my)); f.my += dy * Math.min(1, dt * 2.5); f.man.rotation.y = f.my; }
     if (f.h) { f.ht += dt; const RR = f.man && f.man.userData.real; if (RR) RR.play(f.ht < 5 ? 'talk' : 'idle', 0.4); f.arm.rotation.z = f.ht < 4.5 ? 2.5 + Math.sin(f.ht * 7) * 0.35 : Math.max(0, 2.5 - (f.ht - 4.5) * 3); if (f.h === 1 && f.ht > 1.2 && !f.mw) { f.mw = 1; window.majhiWave && window.majhiWave(); } if (f.h === 1 && f.ht > 2.9) { f.h = 2; say('এই তো ভাই, ভালোই!', 'All good, brother!', 2.4, 'Majhi'); voice && voice('h2'); } }
     if (f.d > d + 75 || f.t > 90 || !inTile(gp.x, gp.z)) { if (!f.h && f.d > d + 30) { B_[f.key] = 1; save(); } scene.remove(f.g); friend = null; } }
 

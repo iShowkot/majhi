@@ -1,12 +1,12 @@
-import { hangMan } from './hang.js?v=191';
-import { makeThaan } from './shrine.js?v=191';
-import { makeKantha } from './share.js?v=191';
-import { makeFire } from './fire.js?v=191';
-import { makeWoodWork } from './wood.js?v=191';
-import { makePatrol } from './patrol.js?v=191';
-import { makeBundle } from './jetty.js?v=191';
+import { hangMan } from './hang.js?v=192';
+import { makeThaan } from './shrine.js?v=192';
+import { makeKantha } from './share.js?v=192';
+import { makeFire } from './fire.js?v=192';
+import { makeWoodWork } from './wood.js?v=192';
+import { makePatrol } from './patrol.js?v=192';
+import { makeBundle } from './jetty.js?v=192';
 import { makeForestCamp, makeJeleCamp } from './camps.js?v=165';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=191';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=192';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -533,7 +533,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       if (q.step === 0) moorAt(sFish, 'Go to the jele camp: a fisherman is missing', P.fish, () => scene2(sFish, [[LN.l1, 0], [LN.l2], [LN.l3, 0]], () => go(1)));
       else if (q.step === 1) { obj('Search the khals for Kashem\u2019s net floats', P.clue1, 'look for orange floats'); if (Math.hypot(mx - P.clue1[0], mz - P.clue1[1]) < 32) { sayNow(SAY.float1, 4); go(2); } }
       else if (q.step === 2) { obj('Follow the khal further in', P.clue2); if (Math.hypot(mx - P.clue2[0], mz - P.clue2[1]) < 34) { sayNow(SAY.gamcha, 4); go(3); q.callT = 3; } }
-      else if (q.step === 3) { const kp = sKash.g.getWorldPosition(new V3()), d = Math.hypot(B.x - kp.x, B.z - kp.z); obj('Follow Kashem\u2019s calls', P.kashem, d < 120 ? 'he\u2019s close' : 'listen');
+      else if (q.step === 3) { const kp = sKash.g.getWorldPosition(new V3()), d = Math.hypot(B.x - kp.x, B.z - kp.z); obj('Follow Kashem\u2019s calls', P.kashem, d < 120 ? 'he\u2019s close' : 'listen'); if (!busy && d < 80) faceBoat([sKash.f], sKash.g); /* he looks at whoever comes for him */
         // Dec 22 (more hands-on): hold E (touch: Call) to shout his name and he answers with where he is; at his side, hold E (touch: Rope) to throw him a rope
         if (!busy && d >= 24) { if ((q.cw = (q.cw || 0) - dt) <= 0 && hold('cl', 'Call', 0.5) >= 1) { q.cl = 0; q.cw = 7; q.callT = 3.2; q.callK = 0; sayNow(SAY.shout2, 2.8); }
           if (q.ans > 0) { q.ans -= dt; let a = Math.atan2(-(kp.x - B.x), -(kp.z - B.z)) - B.psi; a = Math.atan2(Math.sin(a), Math.cos(a)); ui.objective('Follow Kashem\u2019s calls', 'his voice came from ' + (Math.abs(a) < 0.5 ? 'straight ahead' : Math.abs(a) > 2.4 ? 'behind you' : a > 0 ? 'the left' : 'the right') + ' \u00b7 ' + Math.round(d) + ' m', null); } else if (q.cw <= 0) ui.objective('Find Kashem', press('Call', 'call his name'), null); }
