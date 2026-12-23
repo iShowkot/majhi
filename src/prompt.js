@@ -9,6 +9,7 @@ import { RING } from './touch.js?v=222';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
+  Sound: ['to lower the pole and feel what lies on the bottom', 1], 'Hold him': ['to hold back his staff. The snake must not be struck', 1], Lotus: ['to lift the lotus from the water', 1], // Mission 25
   Load: ['to load the golpata onto the boat', 1],
   Pull: ['to pull the rope and free the deer', 1],
   Torch: ['to shine the torch, so the guard can read their number'],
@@ -28,6 +29,7 @@ const HOLD = {
   Throw: ['to throw them the tow rope', 1],
   Aboard: ['to help them into the boat', 1],
   'Give rope': ['to hand them the rope of their own boat', 1],
+  Pull: ['to pull Ratna into the boat', 1],
   Goat: ['to lift the goat onto your shoulders', 1],
   Help: ['to help the grandfather up', 1],
   'Pull in': ['to pull the empty boat alongside', 1],
@@ -38,13 +40,27 @@ const HOLD = {
   Fold: ['to fold the map away. It is wrong tonight'],
   Fare: ['to ask him for the fare'],
   Rice: ['to throw the puffed rice on the river, and see where the tide takes it'],
-  Sound: ['to lower the pole and feel what lies on the bottom', 1],
-  'Hold him': ['to hold back his staff. The snake must not be struck', 1],
-  Lotus: ['to lift the lotus from the water', 1],
+  Steady: ['to hold the boat steady while the old tiger rests', 1],
+  Loosen: ['to loosen the wire. Let go when the tiger pulls', 1],
+  Hang: ['to hang the scroll at the thaan', 1],
+  Light: ['to light the lamp at the thaan', 1],
+  // Mission 30: the salt boat
+  Fan: ['to fan the fire. Let go when a lantern comes near'],
+  'Load salt': ['to carry the salt baskets aboard', 1],
+  Cover: ['to lay golpata over the salt', 1],
+  Scoop: ['to scoop the water out before it melts the salt'],
+  'Under leaves': ['to lie under the leaves, so they look past you'],
+  Rinse: ['to wash the salt taste out of the boat', 1],
+  Overboard: ['to throw a basket away and go faster'],
+  Share: ['to fill their bowls with salt', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
 const ASK = {
+  // Mission 25: the merchant's ships
+  bell25: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and listen. The ship’s bell still rings under the water', on: 1 },
+  'Snake crossing': { k: '✋', how: 'Stand still', t: 'Hands off the stick', why: 'and let the snake cross. It strikes only at moving feet', hi: 1 },
+  tide25: { k: 'Shift', how: 'Hold W and Shift', t: 'Push the stick all the way', why: 'to run to the boat before the tide covers the sand', hi: 1 },
   'Shout!': { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to scare the tiger off', hi: 1 },
   Speak: { k: 'H', how: 'Face the men, press H', t: 'Face the men, tap Shout', why: 'to send them back behind the line', hi: 1 },
   Warn: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to shout the storm warning to them', hi: 1 },
@@ -82,13 +98,20 @@ const ASK = {
   windW: { k: 'W', how: 'Keep rowing: hold W', t: 'Keep the stick pushed', why: 'to hold the boat against the wind', hi: 1 },
   treeA: { k: 'A', how: 'Steer left: hold A', t: 'Push the stick left', why: 'to go round the fallen tree', hi: 1 },
   treeD: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to go round the fallen tree', hi: 1 },
+  // Mission 19: meet the great wave with the bow; call the boy
+  bowA: { k: 'A', how: 'Turn left: hold A', t: 'Push the stick left', why: 'to meet the big wave with the bow', hi: 1 },
+  bowD: { k: 'D', how: 'Turn right: hold D', t: 'Push the stick right', why: 'to meet the big wave with the bow', hi: 1 },
+  bowW: { k: 'W', how: 'Straight at it: hold W', t: 'Keep the stick pushed up', why: 'to ride over the wave', hi: 1 },
+  Ratna: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to call Ratna, then look where she answers', on: 1 },
   beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
+  // Mission 26: Gazi's tigers
+  'Let them cross': { k: 'S', how: 'Hold S and wait', t: 'Pull the stick back and wait', why: 'to let the tigers swim past. Don’t touch them' },
+  'Engine off!': { k: 'Shift', how: 'Press Shift', t: 'Tap Engine', why: 'to stop the engine. The noise frightens the tigers', hi: 1 },
+  'It comes from behind': { k: 'A D', how: 'Turn round with A or D', t: 'Push the stick left or right', why: 'to look the tiger in the eyes. Then it stops', hi: 1 },
+  'Eye to eye': { k: '✋', how: 'Keep looking at it', t: 'Hands off the stick', why: 'until it gives ground. Then walk on' },
+  'Let go!': { k: 'E', how: 'Let go of E', t: 'Take your finger off', why: 'until the tiger lies still again', hi: 1 },
   stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
-  // Mission 25: the merchant's ships
-  bell25: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and listen. The ship’s bell still rings under the water', on: 1 },
-  'Snake crossing': { k: '✋', how: 'Stand still', t: 'Hands off the stick', why: 'and let the snake cross. It strikes only at moving feet', hi: 1 },
-  tide25: { k: 'Shift', how: 'Hold W and Shift', t: 'Push the stick all the way', why: 'to run to the boat before the tide covers the sand', hi: 1 },
-  'A ship is rising': { k: 'W', how: 'Row clear of the bubbles', t: 'Row clear of the bubbles', why: 'a ship comes up where the water boils', hi: 1 },
+  fire30: { k: '✋', how: 'Let go of E', t: 'Lift your thumb', why: 'to let the fire sink before the guards see its glow', hi: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
