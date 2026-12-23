@@ -15,6 +15,7 @@ import { makeDeerRig } from './deer.js?v=207';
 import { turnedClips, turnedArms } from './share.js?v=207';
 import { makeForest } from './forest.js?v=207';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
+import { N17_CLEAR } from './nishi17.js?v=207';
 import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=207';
 import { createTouch, touchText, RING } from './touch.js?v=207';
 import { createPrompt } from './prompt.js?v=207';
@@ -149,11 +150,11 @@ sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06;
 scene.add(hemi, sun, sun.target);
 
 // sky
-const skyU = {top:{value:new THREE.Color()}, hor:{value:new THREE.Color()}, fogC:{value:new THREE.Color()}, sunDir:{value:sunDir}, sunC:U.sunC, time:U.time, moon:{value:0}};
+const skyU = {top:{value:new THREE.Color()}, hor:{value:new THREE.Color()}, fogC:{value:new THREE.Color()}, sunDir:{value:sunDir}, sunC:U.sunC, time:U.time, moon:{value:0}, fogK:{value:0}};
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 48, 24), new THREE.ShaderMaterial({
   uniforms:skyU, side:THREE.BackSide, depthWrite:false, depthTest:false, fog:false,
   vertexShader:`varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}`, // as far away as can be: before, the mirror cut off the dome's far side and left a dark line along the bottom of the screen
-  fragmentShader:GLSL_NOISE + `uniform vec3 top,hor,fogC,sunDir,sunC;uniform float time,moon;varying vec3 vDir;
+  fragmentShader:GLSL_NOISE + `uniform vec3 top,hor,fogC,sunDir,sunC;uniform float time,moon,fogK;varying vec3 vDir;
   void main(){vec3 d=normalize(vDir);float y=d.y;float s=max(dot(d,normalize(sunDir)),0.);
   vec3 c=mix(hor,top,pow(smoothstep(0.,.6,y),.7));
   c=mix(c,hor*1.15+sunC*(moon>.5?.05:.25),pow(s,4.)*smoothstep(.4,0.,y)*.8);
@@ -169,6 +170,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 48, 24), new THREE.Sha
     c=mix(c,mc*2.2,disc*(1.-cm*.75));c+=vec3(.55,.62,.75)*(pow(s,700.)*.9+pow(s,90.)*.26+pow(s,14.)*.05)*(1.-cm*.4);
   } else
   c+=sunC*(pow(s,2200.)*30.+pow(s,60.)*.6+pow(s,6.)*.25)*(1.-cm*.6);
+  c=mix(c,fogC,fogK*(1.-.4*smoothstep(.12,.8,y))); // deep in the fog the sky goes too (Mission 17)
   gl_FragColor=vec4(c,0.);}` // the sky leaves its pixels marked 0: that is how the light shafts know where the sun is not covered
 }));
 goldenSky(sky.material); sky.renderOrder = -1; scene.add(sky); // drawn first: tried last, behind everything solid, and the iMac lost 3-4 frames a second (Dec 23)
@@ -764,7 +766,7 @@ const nearLeaves = (() => { if (TOUCH || NEWF) return null;
 })();
 if (nearLeaves) { U.nearR.value = 30; scene.add(...nearLeaves.meshes); window._nearLeaves = nearLeaves; }
 // clearings only the new forest knows (the old placing order must stay as it was): the tiger's tracks (Mission 11), the pirates' lair, the hiding place, the bazar's stalls and its tea corner
-const CLEAR2 = [[-877, 442.6, 6, -90], [-871, 442.6, 5, -90], [-866, 442.6, 3.5, -90] /* the wounded tiger's glade (Mission 11) */, [-823, 440, 8, 0], [-823, 440, 6, 9], [-823, 440, 6, 17], [737, 921, 9, 3], [-760, 860, 8, 2], [400.5, 94, 14, -90], [390, 98, 7, -90], [-557.8, 354, 11, -90], [-565, 353, 7, -90], [-550, 351, 8, -90], [-559.6, 345, 9, -90] /* the forest guards' post */, ...VILC].map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; });
+const CLEAR2 = [...N17_CLEAR /* the way in among the trees and the clearing (Mission 17) */, [-877, 442.6, 6, -90], [-871, 442.6, 5, -90], [-866, 442.6, 3.5, -90] /* the wounded tiger's glade (Mission 11) */, [-823, 440, 8, 0], [-823, 440, 6, 9], [-823, 440, 6, 17], [737, 921, 9, 3], [-760, 860, 8, 2], [400.5, 94, 14, -90], [390, 98, 7, -90], [-557.8, 354, 11, -90], [-565, 353, 7, -90], [-550, 351, 8, -90], [-559.6, 345, 9, -90] /* the forest guards' post */, ...VILC].map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; });
 const CLEARN = NEWF ? CLEAR.concat(CLEAR2) : CLEAR, bare = (x, z) => CLEARN.some(c => (x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < c[2] * c[2]) || beachK(x, z) > 0.12;
 const bankPatch = TOUCH ? null : makeBank(THREE, { material: groundMat(true), fineH, groundY, colorAt: groundCol, bankD, inTile, ox: OX, oz: OZ, uBox: uBank.box, uBed: WU.tBedN, canvasTex, uTime: U.time, meadowK, floor: !HI, clear: bare, sand: (x, z) => beachK(x, z) > 0.4 });
 if (bankPatch) { scene.add(bankPatch.group); window._bankPatch = bankPatch; }
@@ -1111,6 +1113,10 @@ const boat = new THREE.Group();
       const k = c.name.split('_')[0].toLowerCase(); A[k] = mix.clipAction(new THREE.AnimationClip(k, c.duration, tr)); A[k].play(); A[k].setEffectiveWeight(k === 'idle' ? 1 : 0); }
     return { g, mix, A }; };
   boat.userData.oar = NK.haal;
+  // the majhi's own boat and the majhi once more (Mission 17). pairs: every moving part and its copy. No lights in it, so nothing has to recompile
+  window._cloneBoat = () => { if (!window._majhiG) return null; const keep = [], off = []; boat.traverse(o => { keep.push([o, o.userData]); o.userData = {}; if (o.isLight) off.push([o, o.parent]); }); off.forEach(([o]) => o.removeFromParent());
+    const inner = skClone(boat), pairs = []; keep.forEach(([o, u]) => { o.userData = u; }); (function walk(a, b) { if (a !== boat) pairs.push([a, b]); a.children.forEach((c, i) => b.children[i] && walk(c, b.children[i])); })(boat, inner); off.forEach(([o, p]) => p.add(o));
+    inner.position.set(0, 0, 0); inner.rotation.set(0, 0, 0); inner.traverse(o => { o.castShadow = false; if (o.isSkinnedMesh) o.frustumCulled = false; }); const g = new THREE.Group(); g.add(inner); return { g, inner, pairs: pairs.filter(([a]) => a.isBone || (a.children && a.children.length)) }; };
   boat.traverse(o => { if (o.isMesh) o.castShadow = true; });
 }
 
@@ -1300,7 +1306,7 @@ window.majhiBright = v => { if (v !== undefined) { brightK = Math.max(60, Math.m
 let dawnK = 0, skyK = 0;
 function applyTime(name, tObj) {
   const t = tObj || TIMES[name];
-  skyU.top.value.set(t.top); skyU.moon.value = t.moon ? 1 : 0; skyU.hor.value.set(t.hor); skyU.fogC.value.set(t.fog); U.sunC.value.set(t.sunC);
+  skyU.fogK.value = 0; skyU.top.value.set(t.top); skyU.moon.value = t.moon ? 1 : 0; skyU.hor.value.set(t.hor); skyU.fogC.value.set(t.fog); U.sunC.value.set(t.sunC);
   sunDir.set(...t.sun).normalize();
   scene.fog.color.set(t.fog); scene.fog.near = t.fn; scene.fog.far = Math.min(t.ff, QUAL.view || 1e9); // lower quality levels see a little less far through the haze
   WU.specK.value = 1 - 0.75 * (t.moon || 0); WU.fogN.value = t.fn; WU.fogF.value = Math.min(t.ff, QUAL.view || 1e9); WU.fogC.value.set(t.fog); WU.sunC.value.set(t.sunC); WU.sunDir.value.copy(sunDir); WU.hemiS.value.set(t.hemiS);
@@ -1525,7 +1531,7 @@ function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document
 document.getElementById('again').addEventListener('click', () => { try { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); } catch (e) {} location.reload(); });
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
 // Dec 21: mission select (pause menu) and "Next mission" on the result card. Missions 2-4 start at their own ghat (the world reloads centred there).
-const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal'];
+const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'nishi'];
 function startQuest(id) { if (!mission) return; try { localStorage.setItem('majhi-tried', JSON.stringify([...triedSet().add(id)])); } catch (e) {} try { sessionStorage.removeItem('majhi-mission'); } catch (e) {}
   if (id === 'honey') { try { sessionStorage.setItem('majhi-autoplay', '1'); } catch (e) {} location.reload(); return; }
   const j = mission.questJump(id); if (!j) return;
@@ -1561,9 +1567,9 @@ let frameNo = 0, frameCount = 0; { const P = THREE.Skeleton.prototype, up = P.up
   // set up anew twice a frame, hundreds of them: on the iMac about 10 ms of the processor's time.
   water.onBeforeRender = nothing; drawMirror = (r, sc, cam) => { if (!water.visible) return; cam.updateMatrixWorld(); cam.getWorldDirection(mv); const jump = mP.distanceToSquared(cam.position) > 1 || mv.dot(mD) < 0.97; // a cut to another camera: the last picture in the mirror belongs to another place
     if (SEA.on) water.updateMatrixWorld(); if (qLev >= 1 && (rf++ & 1) && !jump) return; mP.copy(cam.position); mD.copy(mv); // below the top quality: refresh the mirror every second frame
-    const vis = reflHide.map(o => o.visible); reflHide.forEach(o => o.visible = false); const R2 = Math.pow(qLev >= 2 ? 110 : 170, 2), cx = cam.position.x, cz = cam.position.z, cv = [];
+    const ghosts = (window._noMirror || []).filter(o => o.visible); ghosts.forEach(o => o.visible = false); /* the boat without a reflection (Mission 17) */ const vis = reflHide.map(o => o.visible); reflHide.forEach(o => o.visible = false); const R2 = Math.pow(qLev >= 2 ? 110 : 170, 2), cx = cam.position.x, cz = cam.position.z, cv = [];
     for (const c of chunks) if (c.visible) { const dx = Math.max(0, Math.abs(c.userData.cx - cx) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - cz) - CH / 2); if (dx * dx + dz * dz > (c.userData.range === 180 ? 900 : R2)) { c.visible = false; cv.push(c); } }
-    if (FOREST) FOREST.mirror(true); const sh = r.shadowMap.needsUpdate; r.shadowMap.needsUpdate = false; try { ob(r, sc, cam); } finally { r.shadowMap.needsUpdate = sh; if (FOREST) FOREST.mirror(false); reflHide.forEach((o, i) => o.visible = vis[i]); for (const c of cv) c.visible = true; } }; }
+    if (FOREST) FOREST.mirror(true); const sh = r.shadowMap.needsUpdate; r.shadowMap.needsUpdate = false; try { ob(r, sc, cam); } finally { r.shadowMap.needsUpdate = sh; if (FOREST) FOREST.mirror(false); reflHide.forEach((o, i) => o.visible = vis[i]); ghosts.forEach(o => o.visible = true); for (const c of cv) c.visible = true; } }; }
 // glowing water at night: a second, additive blue copy of every ripple and splash (like the plankton that lights up in the Sundarbans)
 const glowW = createWake(THREE, scene, 1600); glowW.material.blending = THREE.AdditiveBlending; glowW.material.uniforms.uCol.value.set('#47d4ff'); glowW.material.uniforms.uOp.value = 0;
 { const e0 = wake.emit; wake.emit = (x, y, z, vx, vy, vz, life, s, kind) => { e0(x, y, z, vx, vy, vz, life, s, kind); if (glowW.material.uniforms.uOp.value > 0.05) glowW.emit(x, y, z, vx, vy, vz, life * 1.3, s * 0.8, kind); }; }
@@ -1838,8 +1844,8 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
         const f = document.getElementById('fade'); f.hidden = false; requestAnimationFrame(() => f.style.opacity = 1); setTimeout(() => location.reload(), 900); } } }
   if (Math.abs(B.x) > TW - 8 || B.z < 8 - TH || B.z > TS - 60) { B.x = Math.max(8 - TW, Math.min(TW - 8, B.x)); B.z = Math.max(8 - TH, Math.min(TS - 60, B.z)); B.vx *= 0.5; B.vz *= 0.5; }
   if ((tideTimer -= dt) < 0) { tideTimer = 0.5; const rising = Math.cos(tidePh) > 0, lvl = tide > 0.45 ? 'high' : tide < -0.45 ? 'low' : 'mid'; document.getElementById('tide').textContent = `Tide ${lvl} · ${rising ? 'rising' : 'falling'}`; gsUpdate(tide); }
-  if (mission && state.time === 'night' && (mission.mist || misted)) { const mk = mission.mist || 0, want = mk ? Math.min(85, QUAL.view || 1e9) : Math.min(TIMES.night.ff, QUAL.view || 1e9); // a misty night (Mission 10): the fog closes in so a lantern glows through it
-    misted = Math.abs(scene.fog.far - want) > 0.5 || !!mk; scene.fog.far += (want - scene.fog.far) * Math.min(1, dt * 0.6); scene.fog.near = mk ? 3 : TIMES.night.fn; scene.fog.color.set(mk ? '#2b3a50' : TIMES.night.fog); WU.fogF.value = scene.fog.far; WU.fogN.value = scene.fog.near; WU.fogC.value.copy(scene.fog.color); }
+  if (mission && state.time === 'night' && (mission.mist || misted)) { const mk = mission.mist || 0, want = mk ? Math.min(mk > 1 ? mk : 85, QUAL.view || 1e9) : Math.min(TIMES.night.ff, QUAL.view || 1e9); // a misty night (Mission 10): the fog closes in so a lantern glows through it
+    misted = Math.abs(scene.fog.far - want) > 0.5 || !!mk; scene.fog.far += (want - scene.fog.far) * Math.min(1, dt * (mk > 1 ? 1.1 : 0.6)); scene.fog.near = mk > 1 ? 1.5 : mk ? 3 : TIMES.night.fn; scene.fog.color.set(mk > 1 ? '#26344a' : mk ? '#2b3a50' : TIMES.night.fog); if (mk > 1 || skyU.fogK.value) { const fk = mk > 1 ? Math.max(0, Math.min(1, (115 - scene.fog.far) / 70)) : 0; skyU.fogK.value = fk > 0 || skyU.fogK.value > 0.01 ? skyU.fogK.value + (fk - skyU.fogK.value) * Math.min(1, dt) : 0; skyU.fogC.value.set(mk > 1 ? '#26344a' : TIMES.night.fog); } WU.fogF.value = scene.fog.far; WU.fogN.value = scene.fog.near; WU.fogC.value.copy(scene.fog.color); }
   if (mission && state.time === 'night') { const rk = mission.rain ?? 1; WU.rain.value = rk; rainLines.visible = rk > 0.03; rainLines.material.opacity = 0.14 * rk; rainGeo.setDrawRange(0, Math.floor(RN * 2 * Math.max(0.05, rk))); Sound.rain && Sound.rain(rk); }
   Sound.mixStep && Sound.mixStep(dt);
   if (rainLines.visible) { const cp = camera.position, gw = window._gale || [0, 0], gx = gw[0] * 0.55, gz = gw[1] * 0.55; /* a gust drives the rain slantwise */ for (let i = 0; i < RN; i++) { const sd = rainSeed[i], y = ((sd[1] - t * 24) % 30 + 30) % 30 - 2, x = cp.x + sd[0] - y * (0.12 + gx), z = cp.z + sd[2] - y * gz; rainPos.set([x, y, z, x - (gx ? gx * 0.8 : -0.1), y + 0.8, z - gz * 0.8], i * 6); } rainGeo.attributes.position.needsUpdate = true; }
@@ -1849,7 +1855,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   if (boltK > 0.002) { boltK *= Math.exp(-dt * 5); hemi.intensity = hemi.userData.base + boltK * 3.2 * (0.6 + 0.4 * Math.sin(t * 70)); } else if (boltK) { boltK = 0; hemi.intensity = hemi.userData.base; }
   if (mission && (dbgT -= dt) < 0) { dbgT = 0.5; const el = document.getElementById('dbg'); if (el && !document.getElementById('tune').hidden) el.textContent = mission.debug || ''; }
   pfm('physics'); const spd = boatSpeed(B); if (mission) { mission.update(dt, B, spd, { tide, t }); const f = mission.force; if (f) { B.vx += f[0] * dt; B.vz += f[1] * dt; }
-    const lb = boat.userData.lampBase, off = mission.lampOff; if (lb) { boat.userData.lamp.intensity = off ? 0 : lb[0]; boat.userData.lampGlass.emissiveIntensity = off ? 0 : lb[1]; } if (off !== lampWas) { lampWas = off; lampBtn(); } }
+    const lb = boat.userData.lampBase, off = mission.lampOff; if (lb) { const lk = window._lampK ?? 1; /* Mission 17 dims it */ boat.userData.lamp.intensity = off ? 0 : lb[0] * lk; boat.userData.lampGlass.emissiveIntensity = off ? 0 : lb[1] * lk; } if (off !== lampWas) { lampWas = off; lampBtn(); } }
   const ride = SEA.ride(B.x, B.z, B.psi); if (ride && !foot && !(mission && mission.kin)) { B.vx += Math.sin(B.psi) * ride.pitch * 1.6 * dt; B.vz += Math.cos(B.psi) * ride.pitch * 1.6 * dt; } // uphill is hard work, downhill the wave carries you
   boat.position.set(B.x, tide + 0.2 + Math.sin(t * 1.3) * 0.035 + (ride ? ride.y : 0), B.z);
   { // Dec 21 (Shawon: 'where the majhi walks you can barely see anything'): on foot he carries the lantern's light.
@@ -1859,10 +1865,10 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
       // lantern out at night: the same light becomes a wide, cool patch of moonlight, so the ground under the trees stays readable
       const moonlit = mission && mission.lampOff && state.time === 'night' && !((mission.dawn || 0) > 0.5); lamp.color.set(moonlit ? '#8fabe6' : '#ffb35c');
       if (moonlit) { lamp.position.set(foot.x - Math.sin(foot.yaw) * 2.5, foot.y + 4.5, foot.z - Math.cos(foot.yaw) * 2.5); lamp.decay = 1; lamp.intensity = 9; }
-      else lamp.intensity = (mission && mission.lampOff) || base <= 0 ? 0 : Math.min(8, base * 3.6 + 2.6) * (0.94 + 0.06 * Math.sin(t * 13) * Math.sin(t * 7.3)); }
+      else lamp.intensity = (mission && mission.lampOff) || base <= 0 ? 0 : Math.min(8, base * 3.6 + 2.6) * (window._lampK ?? 1) * (0.94 + 0.06 * Math.sin(t * 13) * Math.sin(t * 7.3)); }
     { const n = state.time === 'night'; const k = n ? 1.4 : foot ? 1.45 : 2.05; uBank.sky.value = k + ((n ? 1.15 : foot ? 1.2 : 2.3) - k) * shadeK; grade.uniforms.toe.value = n ? 0.35 : 0.9; }
     if (!boltK) hemi.intensity = hemi.userData.base * (foot && base > 0 ? 1.5 : 1) * (1 + shadeK * 1.2); if (FOREST) renderer.toneMappingExposure = timeExp * brightK * (1 + shadeK * 0.3);
-    if (foot) {} else if (lamp.parent !== home.par) { home.par.add(lamp); lamp.color.set('#ffb35c'); lamp.position.copy(home.p); lamp.distance = home.d; lamp.decay = home.dc; lamp.intensity = (mission && mission.lampOff) ? 0 : base; } }
+    if (foot) {} else if (lamp.parent !== home.par) { home.par.add(lamp); lamp.color.set('#ffb35c'); lamp.position.copy(home.p); lamp.distance = home.d; lamp.decay = home.dc; lamp.intensity = (mission && mission.lampOff) ? 0 : base * (window._lampK ?? 1); } }
   pfm('mission'); stepPuffs(dt);
   const kick = eng.kick || 0, lift = Math.sin(Math.min(1, 1 - kick) * Math.PI) * 0.055 * (kick > 0 ? 1 : 0); // the bow rises as the engine bites, then settles
   boat.rotation.set(B.pitch + Math.sin(t * 0.9) * 0.015 - lift - engVib * 0.012 - speedK * 0.07 + engVib * Math.sin(t * 43) * 0.0035, B.psi, B.roll + Math.sin(t * 1.1) * 0.015 + engVib * Math.sin(t * 57) * 0.004, 'YXZ'); if (ride) { boat.rotation.x += ride.pitch; boat.rotation.z += ride.roll; }
@@ -1959,7 +1965,7 @@ const PLACE_INFO = {
   'Bonbibi\u2019s thaan': { bn: 'বনবিবির থান', d: 'The shrine of the forest\u2019s guardian.' },
   'Forest camp': { bn: 'বন বিভাগের ক্যাম্প', d: 'The forest guards\u2019 post.', q: ['guard', 'pugs'] },
   'Gangpar village': { bn: 'গাঙপাড়', d: 'A few mud houses on the edge of the forest. The Chairman lives here.', q: ['tigervil'] },
-  'Jele camp': { bn: 'জেলে ক্যাম্প', d: 'The fishermen\u2019s camp by the big river.', q: ['block', 'lost', 'ransom', 'ghost', 'fever'] },
+  'Jele camp': { bn: 'জেলে ক্যাম্প', d: 'The fishermen\u2019s camp by the big river.', q: ['block', 'lost', 'ransom', 'ghost', 'fever', 'nishi'] },
   'Dublar Char': { bn: 'দুবলার চর', d: 'The dried-fish camp on the open sea. Fishermen live here only in winter.', q: ['signal'] } };
 // minimap: a round, painterly chart centred on the boat (north up). Click or Enter shows the whole area.
 function setupMini() {
