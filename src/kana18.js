@@ -3,8 +3,8 @@
 // From then on the map, the sky and the goal may be false. Only the river is true: still water shows the real stars, and puffed rice
 // thrown on it goes where the tide goes. A wrong turn costs nothing but one more empty glass at the tea stall, and he sits a little nearer.
 // The controls never lie. Nobody ever sees his face.
-import { makeVillage } from './village.js?v=213';
-import { POLE } from './stars18.js?v=213';
+import { makeVillage } from './village.js?v=214';
+import { POLE } from './stars18.js?v=214';
 
 export const K18_LN = {
   k1: ['q_k1', 'Tea seller', 'ঘাট তো খালি, মাঝি। একলাই যাইবা?', 'The ghat is empty, majhi. Rowing home alone?'],
@@ -87,7 +87,7 @@ export function makeKana18(C) {
       const { frame, box, pole, roof, pot, put, loc, M } = K, F = frame(w, 7.4, 0), g = (x, z) => K.frame(x, z, 0); M.clayW = M.clay; box('mud', F, 5.0, 1.4, 3.9, 0, -0.32, 0); box('clay', F, 4.0, 1.9, 2.6, 0, 1.32, 0.35); box('dark', F, 0.86, 1.5, 0.03, -0.5, 1.13, -0.965); for (const s of [-1, 1]) box('wood', F, 0.07, 1.56, 0.12, -0.5 + s * 0.45, 1.14, -0.98); box('wood', F, 1.05, 0.08, 0.14, -0.5, 1.93, -0.98); box('dark', F, 0.5, 0.42, 0.03, 1.05, 1.5, -0.965); for (let k = 0; k < 4; k++) pole('bam', F, 0.013, 0.46, 0.86 + k * 0.126, 1.5, -0.985);
       for (const x of [-2.2, -0.75, 0.75, 2.2]) pole('bam', F, 0.05, 2.1, x, 1.2, -1.75); roof(F, 2.75, 2.35, 2.05, 1.45, 0.9, 'thatch', 0, 0.34); pot(F, 1.7, 0.38, -1.3, 0.95); pot(F, 1.3, 0.38, -1.45, 0.8);
       for (let k = 0; k < 7; k++) box('wood', g(w * 0.35 + (k % 2) * 0.06, 1.6 + k * 0.62), 0.9, 0.06, 0.34, 0, 0.05, 0, 0, 0.06 * (k % 3 - 1), 0); } }).g; st.j.g.add(H); return H; }
-  function tea() { const st = site(P.k18tea, 4, [['gbeard', ['#3c3c50', '#e0d6c0', null], 1.75, 1.75]]), g = st.j.g, X = 1.75, y = 1.03, v = new V3(); // everything stands on a deck of planks beside the ghat, over the wet bank
+  function tea() { const st = site(P.k18tea, 4, [['nana', ['#e8e2d2', '#cfc6b2', null], 1.75, 1.75]]), g = st.j.g, X = 1.75, y = 1.03, v = new V3(); // everything stands on a deck of planks beside the ghat, over the wet bank
     const V = makeVillage(THREE, { gAt: () => y, only: K => { const { frame, box, pole, roof, pot, put, loc } = K, F = frame(X, -0.55, 0); for (let k = 0; k < 17; k++) box(k % 5 === 2 ? 'ridge' : 'wood', F, 2.5, 0.045, 0.165, 0, -0.025, -1.45 + k * 0.18); for (const x of [-1.15, 1.15]) for (const z of [-1.35, 0, 1.35]) pole('bam', F, 0.06, 3.4, x, -1.65, z); for (const x of [-1.15, 1.15]) for (const z of [-1.35, 1.35]) pole('bam', F, 0.05, 2.2, x, 1.05, z); for (const z of [-1.35, 1.35]) pole('bam', F, 0.04, 2.7, 0, 2.06, z, 0, 0, Math.PI / 2);
       roof(F, 1.65, 1.8, 2.05, 0.95, 0.5, 'thatch', 0, 0.3); box('mat', F, 2.4, 1.5, 0.03, 0, 0.8, 1.36); box('mat', F, 0.03, 0.85, 1.6, 1.2, 0.45, 0.5); for (let k = 0; k < 4; k++) box('wood', F, 2.0, 0.04, 0.115, 0, 0.42, -1.2 + k * 0.125); for (const x of [-0.9, 0.9]) box('wood', F, 0.07, 0.42, 0.42, x, 0.21, -1.02); box('wood', F, 1.9, 0.035, 0.24, 0, 1.15, 1.22); for (let k = 0; k < 5; k++) { put('tin', new THREE.CylinderGeometry(0.065, 0.065, 0.025, 10), loc(F, -0.75 + k * 0.34, 1.37, 1.22)); put('clayP', new THREE.CylinderGeometry(0.06, 0.06, 0.18, 10), loc(F, -0.75 + k * 0.34, 1.26, 1.22)); }
       put('clayP', new THREE.CylinderGeometry(0.17, 0.2, 0.22, 12), loc(F, 0.72, 0.11, -0.45)); put('tin', new THREE.SphereGeometry(0.14, 12, 9).scale(1, 0.8, 1), loc(F, 0.72, 0.34, -0.45)); put('tin', new THREE.CylinderGeometry(0.012, 0.022, 0.16, 6), loc(F, 0.56, 0.38, -0.5, 0, 0, 0.9)); put('tin', new THREE.TorusGeometry(0.1, 0.009, 5, 12, Math.PI), loc(F, 0.72, 0.42, -0.45)); pot(F, -1.0, 0, 0.9, 0.9); } }).g; g.add(V);
