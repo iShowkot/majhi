@@ -16,7 +16,7 @@ import { turnedClips } from './share.js?v=194';
 import { makeForest } from './forest.js?v=194';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=194';
-import { createTouch, touchText } from './touch.js?v=194';
+import { createTouch, touchText, RING } from './touch.js?v=194';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -1322,7 +1322,16 @@ canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag[
 function touchOn() { TOUCH = true; if (touchUI) return;
   touchUI = createTouch({ keys, actions: { lamp: () => toggleLamp(), engine: () => { if (!foot) startEngine(); }, foot: () => stepAshore(), buy: () => buyFuel(), shout: () => mission && mission.shout && mission.shout(), pause: () => { if (document.body.classList.contains('cine') && mission) mission.skip(); else setPaused(!paused); } } });
   const h = document.getElementById('hint'); if (h) h.innerHTML = 'Left thumb: push the stick where you want to go · drag anywhere to look'; }
-function touchTick() { const hw = window._handsWant; window._handsWant = ''; if (!touchUI) return; window._handsWant0 = hw; const al = mission && mission.alarm, busy = posterMode || (mission && (mission.hold || mission.cam || mission.pilot));
+// Dec 23 (Shawon: the rope's percentage at the top was barely noticeable): every hold that has an end fills a ring with its percentage, round the
+// button on a phone, above the speed on a computer. Missions set window._handsWant and window._holdP (0..1) each frame while a hold is offered.
+const holdUI = { label: '', p: 0, done: 0, el: null };
+function holdTick(want, p) { const h = holdUI; if (mission && (mission.hold || mission.cam)) p = null;
+  if (p != null && want) { if (want === h.label && p < h.p - 0.5 && h.p > 0.9) h.done = simT + 0.55; h.label = want; h.p = p; } // the hold started over: it was finished
+  else if (h.label) { if (h.p > 0.9) h.done = simT + 0.55; h.label = ''; h.p = 0; }
+  const full = simT < h.done, on = full || (!!h.label && !foot), v = full ? 1 : h.p; if (TOUCH) return { on, v, full };
+  if (!h.el) { if (!on) return; h.el = document.createElement('div'); h.el.id = 'holdRing'; h.el.innerHTML = RING + '<b></b><span></span>'; document.body.appendChild(h.el); }
+  h.el.classList.toggle('on', on); h.el.classList.toggle('full', full); if (on) { h.el.style.setProperty('--p', v.toFixed(3)); h.el.querySelector('b').textContent = v > 0.02 ? Math.round(v * 100) + '%' : 'E'; if (h.label) h.el.querySelector('span').textContent = v > 0.02 ? h.label : 'Hold · ' + h.label; } }
+function touchTick() { const hw = window._handsWant, ho = holdTick(hw, window._holdP); window._handsWant = ''; window._holdP = null; if (!touchUI) return; touchUI.hold(ho); window._handsWant0 = hw || (ho && ho.full ? holdUI.last : ''); if (hw) holdUI.last = hw; const al = mission && mission.alarm, busy = posterMode || (mission && (mission.hold || mission.cam || mission.pilot));
   touchUI.update({ foot: !!foot, fKind: foot ? (Math.hypot(foot.x - B.x, foot.z - B.z) < 7.5 ? 'boat' : null) : (!busy && boatSpeed(B) < 1.3 && bankD(B.x, B.z) > -4.5 ? 'foot' : null),
     shop: !!shopNear && eng.left < CAN_MAX, shout: !!(mission && mission.canShout), bail: mission && !foot ? (mission.bilge > 0.1 ? 'Bail' : window._handsWant0 || '') : '', lamp: !(mission && mission.lampOff), lampAlert: !!(al && al.lamp), cans: eng.left, engOn: eng.t > 0, engAlert: !!(al && al.eng && eng.left > 0 && eng.t <= 0) }); }
 if (TOUCH) touchOn();

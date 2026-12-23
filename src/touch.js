@@ -15,6 +15,9 @@ const ICON = {
   lamp: '<svg viewBox="0 0 30 34"><path d="M10 7.5 Q15 1.5 20 7.5"/><path d="M11 7.6 H19 V10 H11Z"/><path d="M10.6 10.4 Q8.2 16.5 10.6 23.5 H19.4 Q21.8 16.5 19.4 10.4Z"/><path class="fl" d="M15 13 Q18 17.5 15 21 Q12 17.5 15 13Z"/><path d="M8.6 23.6 H21.4 L20.6 28.4 H9.4Z"/></svg>'
 };
 
+// the ring that fills while something is held; --p (0..1) on the parent sets how far
+export const RING = '<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><circle class="f" cx="50" cy="50" r="45" pathLength="100"/></svg>';
+
 // Text written for a keyboard, reworded for touch. Used by every place that shows a hint.
 export function touchText(s) {
   if (!s) return s;
@@ -31,7 +34,7 @@ export function createTouch({ keys, actions }) {
   root.innerHTML = '<div id="tZone"><div id="tStick"><i></i></div></div>' +
     '<button id="tPause" aria-label="Pause">' + ICON.pause + '</button>' +
     '<div id="tBtns">' +
-    '<button data-a="bail" hidden>' + ICON.bail + '<span>Bail</span></button>' +
+    '<button data-a="bail" hidden>' + ICON.bail + '<span>Bail</span>' + RING + '<b class="pc"></b></button>' +
     '<button data-a="shout" hidden>' + ICON.shout + '<span>Shout</span></button>' +
     '<button data-a="buy" hidden>' + ICON.buy + '<span>Buy oil</span></button>' +
     '<button data-a="foot" hidden>' + ICON.foot + '<span>Ashore</span></button>' +
@@ -80,7 +83,7 @@ export function createTouch({ keys, actions }) {
   root.querySelector('#tPause').addEventListener('click', () => actions.pause && actions.pause());
   root.addEventListener('contextmenu', e => e.preventDefault());
 
-  let last = '';
+  let last = '', lastH = '';
   return {
     // st: { foot, fKind: null | 'foot' | 'boat', shop, shout, lamp, lampAlert, cans, engOn, engAlert }
     update(st) { const k = JSON.stringify(st); if (k === last) return; last = k;
@@ -89,6 +92,9 @@ export function createTouch({ keys, actions }) {
       B.lamp.classList.toggle('on', !!st.lamp); B.lamp.classList.toggle('alert', !!st.lampAlert);
       B.engine.classList.toggle('on', !!st.engOn); B.engine.classList.toggle('alert', !!st.engAlert); B.engine.classList.toggle('empty', !st.cans && !st.engOn);
       B.engine.querySelector('em').textContent = st.cans; },
+    // h: { on, v: 0..1, full } the ring round the hold button and the percentage above the thumb
+    hold(h) { const s = h && h.on ? h.v.toFixed(2) + h.full : ''; if (s === lastH) return; lastH = s; const b = B.bail, going = !!s && h.v > 0.02;
+      b.classList.toggle('hold', !!s); b.classList.toggle('full', !!s && h.full); b.parentNode.classList.toggle('holding', going); if (s) { b.style.setProperty('--p', h.v.toFixed(3)); b.lastChild.textContent = going ? Math.round(h.v * 100) + '%' : ''; } },
     release: all
   };
 }

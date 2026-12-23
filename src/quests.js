@@ -459,7 +459,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     { const m = getMoor(); window._qdbg = { scn: isScene(), moor: m ? { rel: m.release, rt: m.rt, ph: m.phase, tied: m.tied } : null, step: q.step, t: q.t }; }
     const obj = (txt, pt, extra) => { tgt = pt; if (busy) return; const F = pt ? field(pt) : null; ui.objective(txt, (extra ? extra + (pt ? ' · ' : '') : '') + (pt ? distTxt(F, mx, mz, pt) : ''), null); };
     // hands-on moments: hold E (touch: the named button) for a few seconds; the boat slows while his hands are off the oars
-    const hold = (key, label, secs) => { window._handsWant = label; const h = !!window._hands && !busy, p0 = q[key] || 0; if (h) { q[key] = Math.min(1, p0 + dt / secs); const k = Math.max(0, 1 - dt * 1.2); B.vx *= k; B.vz *= k; if (Math.floor(p0 * 4) !== Math.floor(q[key] * 4)) sfx.splash && sfx.splash(0.16); } else q[key] = Math.max(0, p0 - dt * 0.35); return q[key]; };
+    const hold = (key, label, secs) => { window._handsWant = label; const h = !!window._hands && !busy, p0 = q[key] || 0; if (h) { q[key] = Math.min(1, p0 + dt / secs); const k = Math.max(0, 1 - dt * 1.2); B.vx *= k; B.vz *= k; if (Math.floor(p0 * 4) !== Math.floor(q[key] * 4)) sfx.splash && sfx.splash(0.16); } else q[key] = Math.max(0, p0 - dt * 0.35); window._holdP = q[key]; return q[key]; };
     const press = (label, verb) => (document.body.classList.contains('touch') ? 'hold ' + label : 'hold E to ' + verb);
     const moorAt = (st, txt, pt, then) => { obj(txt, pt); if (!busy && nearMoor(st, mx, mz, B)) startMoor({ j: st.j, len: st.len }, then); };
     if (q.id === 'tigervil') { T13.update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
@@ -480,7 +480,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
         if (q.tg === 3 && pTiger) { pTiger.g.visible = false; }
         const full = q.ld + n >= NB;
         WW.step(dt, { tiger: tg ? tp : null, full, room: false });
-        if (n && !tg) { window._handsWant = 'Load'; if (window._hands) { const p0 = q.lp || 0; q.lp = p0 + dt / 1.3; if (Math.floor(p0 * 2) !== Math.floor(q.lp * 2)) sfx.creak && sfx.creak(0.4); if (q.lp >= 1) { q.lp = 0; WW.take(); q.ld++; save(); showCargo(); sfx.coin && sfx.coin(0.6); } } else q.lp = Math.max(0, (q.lp || 0) - dt); }
+        if (n && !tg) { window._handsWant = 'Load'; if (window._hands) { const p0 = q.lp || 0; q.lp = p0 + dt / 1.3; if (Math.floor(p0 * 2) !== Math.floor(q.lp * 2)) sfx.creak && sfx.creak(0.4); if (q.lp >= 1) { q.lp = 0; WW.take(); q.ld++; save(); showCargo(); sfx.coin && sfx.coin(0.6); } } else q.lp = Math.max(0, (q.lp || 0) - dt); window._holdP = q.lp; }
         if (!q.fin && (q.ld >= NB || left <= 0)) { q.fin = 1; q.ft = 0; WW.home(false); }
         if (q.fin) { q.ft = (q.ft || 0) + dt; if ((WW.allHome && q.ft > 1.5) || q.ft > 16) { WW.hide(); if (pTiger) pTiger.g.visible = false; q.pin = null; q.exit = EXIT; go(3); sayNow([LN.w6[2], LN.w6[3], LN.w6[1], LN.w6[0]], 4); return; } }
         lookQ = tg && tp ? new V3(tp.x, gY(tp.x, tp.z) + 0.8, tp.z) : WW.centre();
@@ -502,7 +502,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
         const dS = Math.hypot(mx - trapM[0], mz - trapM[1]), W3 = PW.state, near = dS < 13 && spd < 2.2;
         if (!q.pin && !q.cut && near && !busy) { q.pin = [mx, mz, B.psi]; PW.land(B.x, B.z, boat.position.y + 0.25); sfx.creak && sfx.creak(0.6); }
         if (q.pin && !onFoot()) { B.x += (q.pin[0] - OX - B.x) * Math.min(1, dt * 2); B.z += (q.pin[1] - OZ - B.z) * Math.min(1, dt * 2); B.vx = B.vz = 0; B.r = 0; }
-        let pulling = 0; if (q.pin && W3.st === 'work' && W3.p < 1 && PW.men[0].st !== 'hop') { window._handsWant = 'Pull'; pulling = window._hands ? 1 : 0; const c = Math.floor(W3.p * 7); if (pulling && c !== q.pc) { q.pc = c; sfx.creak && sfx.creak(0.6); } }
+        let pulling = 0; if (q.pin && W3.st === 'work' && W3.p < 1 && PW.men[0].st !== 'hop') { window._handsWant = 'Pull'; window._holdP = W3.p; pulling = window._hands ? 1 : 0; const c = Math.floor(W3.p * 7); if (pulling && c !== q.pc) { q.pc = c; sfx.creak && sfx.creak(0.6); } }
         PW.step(dt, { pull: pulling, boat: k => { const p = boat.localToWorld(new V3(k ? 0.16 : 0, 0.1, k ? 0.55 : -0.85)); return [p.x, p.y, p.z]; } });
         if (W3.st === 'wait') { q.cry = (q.cry ?? 0) - dt; if (q.cry <= 0) { q.cry = 2.6; sfx.deer && sfx.deer(0.9, 0); } } if (W3.freed && !q.fr) { q.fr = 1; sfx.alarm && sfx.alarm(0, 0.5); sayNow(SAY.free, 4.5); }
         lookQ = PW.D.st === 'run' && PW.D.t < 2.6 ? PW.D.g.position.clone().setY(PW.D.g.position.y + 0.9) : PW.centre();
@@ -633,7 +633,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       else if (q.step === 1) { if (q.left == null) { q.left = 360; q.n = q.n || 0; } q.left -= dt; if (q.gl) traps.forEach((T, i) => { if (q.gl.includes(i)) T.got = true; }); /* lifted traps survive a map reload */ let best = null, bd = 1e9; for (const T of traps) { if (T.got) continue; const d = Math.hypot(mx - T.pt[0], mz - T.pt[1]); if (d < bd) { bd = d; best = T; } }
         if (best) obj('Lift the crab traps before the flood: ' + q.n + ' of ' + traps.length, best.pt, 'flood in ' + fmtT(Math.max(0, q.left)));
         // Dec 22 (more hands-on): beside a stake, hold E (touch: Haul) about 2 s to pull the trap up hand over hand; drift off and the rope slips back
-        const near = best && bd < 9 && spd < 2.2; if (near) { window._handsWant = 'Haul'; if (window._hands) { const p0 = q.pull || 0; q.pull = p0 + dt / 2.2; if (Math.floor(p0 * 3) !== Math.floor(q.pull * 3)) sfx.splash && sfx.splash(0.3); } else q.pull = Math.max(0, (q.pull || 0) - dt * 0.6);
+        const near = best && bd < 9 && spd < 2.2; if (near) { window._handsWant = 'Haul'; if (window._hands) { const p0 = q.pull || 0; q.pull = p0 + dt / 2.2; if (Math.floor(p0 * 3) !== Math.floor(q.pull * 3)) sfx.splash && sfx.splash(0.3); } else q.pull = Math.max(0, (q.pull || 0) - dt * 0.6); window._holdP = q.pull;
           obj('Lift the crab traps before the flood: ' + q.n + ' of ' + traps.length, best.pt, (q.pull > 0.02 ? 'Hauling the rope ' + Math.round(Math.min(1, q.pull) * 100) + '%' : (document.body.classList.contains('touch') ? 'Hold Haul to pull the trap up' : 'Hold E to pull the trap up')) + ' · flood in ' + fmtT(Math.max(0, q.left))); } else q.pull = 0;
         if (near && q.pull >= 1) { q.pull = 0; best.got = true; q.n++; (q.gl = q.gl || []).push(traps.indexOf(best)); save(); sayNow(SAY.trap, 2.2); showCargo(); sfx.coin && sfx.coin(1); }
         if (!best || q.left <= 0) { if (q.left <= 0) sayNow(SAY.flood, 3.5); go(2); } }
