@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=231';
+import { RING } from './touch.js?v=232';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -34,7 +34,7 @@ const HOLD = {
   Throw: ['to throw them the tow rope', 1],
   Aboard: ['to help them into the boat', 1],
   'Give rope': ['to hand them the rope of their own boat', 1],
-  Pull: ['to pull Ratna into the boat', 1],
+  Pull: ['to pull with both hands', 1],
   Things: ['to lift their things into the boat too, if the crack leaves you time'],
   'Pull up': ['to pull them out of the river', 1],
   Goat: ['to lift the goat onto your shoulders', 1],
@@ -65,7 +65,7 @@ const HOLD = {
   Overboard: ['to throw a basket away and go faster'],
   Share: ['to fill their bowls with salt', 1],
   'Cut rope': ['to cut Goda’s rope', 1],
-  Light: ['to feed Behula’s lamp from your lantern'],
+  Light: ['to light the lamp'],
   Drum: ['to beat the drum, so that they hear it', 1],
   Leaves: ['to pull the leaves shut. Let go when the light has gone: your arms tire'],
   'Cut cane': ['to cut the cane from the captives’ hands', 1],
@@ -77,6 +77,11 @@ const HOLD = {
   Tune: ['to turn the dial. Let go, and it turns back', 1],
   Hide: ['to lay a mine in the boat and cover it with fish', 1],
   'Pull him in': ['to pull him over the side', 1],
+  // Mission 29: the temple in the forest
+  Knock: ['to knock on the ground with your oar. Brick rings, mud is dull', 1],
+  Rap: ['to knock on the wall and hear if it is hollow', 1],
+  'Pull bricks': ['to pull the bricks out. Let go the moment she growls', 1],
+  Wick: ['to light the wick of the clay lamp', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
@@ -166,6 +171,16 @@ const ASK = {
   wait28: { k: '✋', how: 'Keep still', t: 'Keep still', why: 'and rest your arms. The light will come back' },
   dodge28: { k: 'A D', how: 'Turn: press A or D', t: 'Push the stick left or right', why: 'to get out of the red ring before the ball falls', hi: 1 },
   slow28: { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to let them come closer, or they turn back', hi: 1 },
+  // Mission 29: the tigress of the temple
+  'Turn round!': { k: 'A D', how: 'Turn round: hold A or D', t: 'Push the stick towards her', why: 'to look at her. She only comes when your back is turned', hi: 1 },
+  'Eyes on her': { k: '✋', how: 'Keep looking at her', t: 'Keep looking at her', why: 'until she goes. Don’t run', on: 1 },
+  'Let go now!': { k: 'E', how: 'Let go of E', t: 'Let go of Pull bricks', why: 'and make no sound until she settles', hi: 1 },
+  'She is listening': { k: '✋', how: 'Wait', t: 'Wait', why: 'until she settles. Then pull on', on: 1 },
+  'Walk softly': { k: 'Shift', how: 'Let go of Shift', t: 'Push the stick only halfway', why: 'to walk softly. She hears you run', hi: 1 },
+  'Too near her': { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to step back from her', hi: 1 },
+  'Step back slowly': { k: 'S', how: 'Hold S', t: 'Pull the stick down', why: 'to back out of the west door, facing her', on: 1 },
+  'Stand still!': { k: '✋', how: 'Let go of every key', t: 'Hands off the stick', why: 'she is growling. Don’t move until she stops', hi: 1 },
+  'Face her!': { k: 'A D', how: 'Turn to her with A or D', t: 'Turn to face her', why: 'never show her your back', hi: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
