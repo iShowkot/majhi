@@ -1,4 +1,4 @@
-import { makeHurricane } from './lantern.js?v=228';
+import { makeHurricane } from './lantern.js?v=230';
 // The nouka: a Sundarbans plank boat as seen in the khals. Tarred black outside with a painted band and
 // bow eyes, raw plank inside, flat-ish bottom and flared sides with lapped strakes, a tall bow post (golui),
 // a woven bamboo chhoi with a blue tarp, a shaped haal (stern oar) lashed to a post, a hurricane lantern
@@ -106,7 +106,7 @@ export function buildNouka(THREE, { canvasTex, rng, vnoise }) {
   const kolshi = lathe([[0.01, 0], [0.12, 0.02], [0.17, 0.12], [0.15, 0.24], [0.06, 0.31], [0.05, 0.36], [0.08, 0.38]], clay); kolshi.position.set(-0.3, -0.24, 1.15); boat.add(kolshi);
   const chula = lathe([[0.14, 0], [0.16, 0.02], [0.15, 0.14], [0.11, 0.16], [0.1, 0.14]], lam({ color: '#8c6a50', side: THREE.DoubleSide })); chula.position.set(0.05, -0.24, 1.7); boat.add(chula);
   for (let k = 0; k < 7; k++) { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.7, 5).rotateX(Math.PI / 2), lam({ color: k % 2 ? '#6d5236' : '#85694a' })); f.position.set(-0.32 + (k % 4) * 0.045, -0.2 + Math.floor(k / 4) * 0.045, 1.85); f.rotation.y = (rng() - 0.5) * 0.2; boat.add(f); }
-  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.55, 18), new THREE.MeshStandardMaterial({ color: '#2a62c9', roughness: 0.5 })); drum.position.set(-0.05, 0.07, -1.95); drum.name = 'drum'; boat.add(drum);
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.55, 18), new THREE.MeshStandardMaterial({ color: '#2a62c9', roughness: 0.5 })); drum.name = 'drum'; drum.position.set(-0.05, 0.07, -1.95); drum.name = 'drum'; boat.add(drum);
   const iron = new THREE.MeshStandardMaterial({ color: '#3b2b22', metalness: 0.5, roughness: 0.7 });
   { const an = new THREE.Group(); an.add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.45, 6), iron)); for (let k = 0; k < 4; k++) { const arm = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.015, 5, 10, Math.PI * 0.6), iron); arm.rotation.set(0, k * Math.PI / 2, Math.PI * 0.7); arm.position.y = -0.17; an.add(arm); }
     an.rotation.set(0, 0.4, Math.PI / 2 - 0.15); an.position.set(0.18, sheerAt(-0.8) - 0.05, -0.8 * L); boat.add(an); }
