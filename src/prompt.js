@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=210';
+import { RING } from './touch.js?v=211';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -75,6 +75,7 @@ const ASK = {
   windW: { k: 'W', how: 'Keep rowing: hold W', t: 'Keep the stick pushed', why: 'to hold the boat against the wind', hi: 1 },
   treeA: { k: 'A', how: 'Steer left: hold A', t: 'Push the stick left', why: 'to go round the fallen tree', hi: 1 },
   treeD: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to go round the fallen tree', hi: 1 },
+  beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
@@ -87,7 +88,7 @@ export function createPrompt({ touch }) {
   try { done = new Set(JSON.parse(sessionStorage.getItem('majhi-knows') || '[]')); } catch (e) {} // the map reloads in the middle of a mission
   const learnt = id => { if (done.has(id)) return; done.add(id); try { sessionStorage.setItem('majhi-knows', JSON.stringify([...done])); } catch (e) {} };
   // s: { quest, want, held, ring: { v, txt, hi, full } | null, ask, first: the ask beats any hold, count, off }
-  return function tick(dt, s) { const T = touch(), A0 = ASK[s.ask], ask1 = A0 && (!s.want || s.first || (!s.held && !(s.ring && (s.ring.hi || s.ring.full)) && (A0.hi || A0.on))), id = s.off ? '' : ask1 ? s.ask : s.want ? 'h:' + s.want : '' /* an ask the mission needs beats a hold that can wait */, kn = (s.quest || '') + '/' + id;
+  return function tick(dt, s) { if (s.want === 'Row!') s.want = ''; /* tapped on the beat, never held */ const T = touch(), A0 = ASK[s.ask], ask1 = A0 && (!s.want || s.first || (!s.held && !(s.ring && (s.ring.hi || s.ring.full)) && (A0.hi || A0.on))), id = s.off ? '' : ask1 ? s.ask : s.want ? 'h:' + s.want : '' /* an ask the mission needs beats a hold that can wait */, kn = (s.quest || '') + '/' + id;
     if (!id) { gone += dt; if (gone > 0.3) { el.classList.remove('on'); if (gone > 1.5) cur = ''; } return; }
     gone = 0; if (id !== cur) { cur = id; t = 0; used = 0; } t += dt;
     const H = !ask1 ? HOLD[s.want] || ['', 1] : null, A = H ? null : ASK[id]; if (!H && !A) { el.classList.remove('on'); return; }
