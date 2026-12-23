@@ -359,6 +359,9 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   const clipOf = (o, k, fade = 0.35) => { const R = o.f.userData.real; if (!R) return; if (o.clip !== k) { o.clip = k; R.play(k, fade); } };
   const walkTo = (o, tx, tz, spd, dt) => { const dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz); if (d < 0.05) return d; const s = Math.min(d, spd * dt); const nx = o.x + dx / d * s, nz = o.z + dz / d * s; if (bankD(nx, nz) > 0.1) { o.x = nx; o.z = nz; }
     o.f.position.set(o.x, gY(o.x, o.z), o.z); const want = Math.atan2(dx, dz); let da = want - o.f.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); o.f.rotation.y += da * Math.min(1, dt * 6); o.yaw = o.f.rotation.y; return d; };
+  // the same at a run, going round an inlet or a bend of the bank instead of stopping at it (Mission 7's chase)
+  const chaseTo = (o, tx, tz, spd, dt) => { const a0 = Math.atan2(tx - o.x, tz - o.z), b0 = bankD(o.x, o.z), s = spd * dt; if (s > 0) for (const off of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) { const a = a0 + off * (o.side || 1), nx = o.x + Math.sin(a) * s, nz = o.z + Math.cos(a) * s, b = bankD(nx, nz); if (b > 0.1 || b > b0) { o.x = nx; o.z = nz; if (off) o.side = Math.sign(off) * (o.side || 1); break; } }
+    o.f.position.set(o.x, gY(o.x, o.z), o.z); let da = Math.atan2(tx - o.x, tz - o.z) - o.f.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); o.f.rotation.y += da * Math.min(1, dt * 6); o.yaw = o.f.rotation.y; return Math.hypot(tx - o.x, tz - o.z); };
   // Mission 2: the bawalis at work on the bank
   const WW = makeWoodWork({ THREE, scene, figure, castWant, j: sKhal.j, len: sKhal.len, gY, clipOf, sfx, bankD });
   // Mission 3: the net and the guards at work (built when the patrol begins)
@@ -641,7 +644,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
         if (FE.ch && fp && !busy) { const db = Math.hypot(fp.x - B.x, fp.z - B.z), wet = env.tide - fp.y > 0.08, grace = db < 7.5 ? 2.6 : 1.4;
           if (wet && !q.wade) { q.wade = 1; sayNow(ESC.wade, 2.6); }
           q.slow = fp.run ? (q.slow > 0 ? Math.max(0, q.slow - dt * 2) : q.slow || 0) : (q.slow || 0) + dt; const rush = q.slow > grace;
-          for (const [i, c] of FE.ch.entries()) { const d0 = Math.hypot(fp.x - c.x, fp.z - c.z), keep = (wet ? 2.2 : 3.4) + i * 0.7, v = rush ? 3.6 : Math.max(0, Math.min(q.t < 4 ? 2.6 : 3.4, (d0 - keep) * 2)), d = walkTo(c, fp.x, fp.z, v, dt);
+          for (const [i, c] of FE.ch.entries()) { const d0 = Math.hypot(fp.x - c.x, fp.z - c.z), keep = (wet ? 2.2 : 3.4) + i * 0.7, v = rush ? 3.6 : Math.max(0, Math.min(q.t < 4 ? 2.6 : 3.4, (d0 - keep) * 2)), d = chaseTo(c, fp.x, fp.z, v, dt);
             clipOf(c, v > 0.4 ? 'running' : 'idle', 0.3); if (rush && d < 1.3) { go(9); return feastCaught(res, 'chase'); } } }
         if (!fp && q.t > 0.5) { R.f.visible = false; R.mode = 'boat'; q.still = q.eng = q.river = q.engT = q.gone = q.rowed = 0; q.can = 0; FE.tr = null; go(4); } }
       else if (q.step === 4) { // Dec 23, Shawon's rule: in the khal it is enough to keep the boat moving; on the big river the engine (oil) is needed, and once it has run they only follow
