@@ -20,6 +20,7 @@ import { makeDeerRig } from './deer.js?v=219';
 import { turnedClips, turnedArms } from './share.js?v=219';
 import { makeForest } from './forest.js?v=219';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
+import { B21_CLEAR } from './bhangon21.js?v=219';
 import { K18_CLEAR } from './kana18.js?v=219';
 import { N17_CLEAR } from './nishi17.js?v=219';
 import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=219';
@@ -75,6 +76,7 @@ const TIMES = {
 };
 TIMES.late = lateTime;
 TIMES.clear = { ...TIMES.noon, top: '#3f7fc4', hor: '#cfe3ec', fog: '#bdd5df', fn: 90, ff: 560, mist: 0.015, sunI: 3.1, hemiI: 1.12, mirror: 0.62 }; // a washed, sunny forenoon on the wide river (Mission 15)
+TIMES.monsoon = { ...TIMES.noon, top: '#4a80b4', hor: '#e4ebe6', sun: [-0.34, 0.5, 0.6], sunC: '#fff1d2', sunI: 3.3, hemiS: '#d2e0e8', hemiG: '#7a6a52', hemiI: 1.3, fog: '#cad6d6', fn: 45, ff: 400, mist: 0.04, rays: 0.15, exp: 1.08, chop: 1.3, mirror: 0.5 }; // Mission 21: a washed monsoon forenoon, the sun on the falling bank (never chosen by itself)
 TIMES.starry = { ...TIMES.night, top: '#050913', hor: '#1d2e50', sun: [-0.42, 0.62, 0.66], sunI: 1.75, hemiI: 1.7, fog: '#16243c', fn: 16, ff: 235, mist: 0.03, chop: 0.5, mirror: 0.95, rain: 0, exp: 1.22 }; // Mission 18: a clear night, the moon high behind the boat, stars low in the north (never chosen by itself)
 TIMES.storm = { ...lateTime, gold: 0, top: '#252d36', hor: '#59656c', sun: [-0.2, 0.55, -0.6], sunC: '#a3b1ba', sunI: 0.55, hemiS: '#8d9ba6', hemiG: '#44423c', hemiI: 1.35, fog: '#59656c', fn: 5, ff: 175, mist: 0.3, rays: 0, exp: 1.0, chop: 2.0, mirror: 0.42, rain: 1 }; // Mission 14: the sky the late sun turns into (never chosen by itself)
 let misted = false, state = {time:'dusk'}, cricketTimer = 2, posterMode = false, posterA = null;
@@ -784,7 +786,7 @@ const nearLeaves = (() => { if (TOUCH || NEWF) return null;
 })();
 if (nearLeaves) { U.nearR.value = 30; scene.add(...nearLeaves.meshes); window._nearLeaves = nearLeaves; }
 // clearings only the new forest knows (the old placing order must stay as it was): the tiger's tracks (Mission 11), the pirates' lair, the hiding place, the bazar's stalls and its tea corner
-const CLEAR2 = [...K18_CLEAR /* the tea stall and two homes (Mission 18) */, ...N17_CLEAR /* the way in among the trees and the clearing (Mission 17) */, [-877, 442.6, 6, -90], [-871, 442.6, 5, -90], [-866, 442.6, 3.5, -90] /* the wounded tiger's glade (Mission 11) */, [-823, 440, 8, 0], [-823, 440, 6, 9], [-823, 440, 6, 17], [737, 921, 9, 3], [-760, 860, 8, 2], [400.5, 94, 14, -90], [390, 98, 7, -90], [-557.8, 354, 11, -90], [-565, 353, 7, -90], [-550, 351, 8, -90], [-559.6, 345, 9, -90] /* the forest guards' post */, ...VILC].map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; });
+const CLEAR2 = [...B21_CLEAR /* the village on the falling bank (Mission 21) */, ...K18_CLEAR /* the tea stall and two homes (Mission 18) */, ...N17_CLEAR /* the way in among the trees and the clearing (Mission 17) */, [-877, 442.6, 6, -90], [-871, 442.6, 5, -90], [-866, 442.6, 3.5, -90] /* the wounded tiger's glade (Mission 11) */, [-823, 440, 8, 0], [-823, 440, 6, 9], [-823, 440, 6, 17], [737, 921, 9, 3], [-760, 860, 8, 2], [400.5, 94, 14, -90], [390, 98, 7, -90], [-557.8, 354, 11, -90], [-565, 353, 7, -90], [-550, 351, 8, -90], [-559.6, 345, 9, -90] /* the forest guards' post */, ...VILC].map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; });
 const CLEARN = NEWF ? CLEAR.concat(CLEAR2) : CLEAR, bare = (x, z) => CLEARN.some(c => (x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < c[2] * c[2]) || beachK(x, z) > 0.12;
 const bankPatch = TOUCH ? null : makeBank(THREE, { material: groundMat(true), fineH, groundY, colorAt: groundCol, bankD, inTile, ox: OX, oz: OZ, uBox: uBank.box, uBed: WU.tBedN, canvasTex, uTime: U.time, meadowK, floor: !HI, clear: bare, sand: (x, z) => beachK(x, z) > 0.4 });
 if (bankPatch) { scene.add(bankPatch.group); window._bankPatch = bankPatch; }
@@ -1573,7 +1575,7 @@ function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document
 document.getElementById('again').addEventListener('click', () => leaveFor(() => { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); }));
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
 // Dec 21: mission select (pause menu) and "Next mission" on the result card. Missions 2-4 start at their own ghat (the world reloads centred there).
-const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'char', 'race', 'nishi', 'kana'];
+const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'char', 'race', 'nishi', 'kana', 'bhangon'];
 // Every mission starts on a freshly loaded page. The old page runs on until the browser lets go of it, so first the old mission is shut:
 // otherwise its next save wrote the old mission over the new one (Dec 23: Mission 1's goal and call in a daytime place). Then the picture goes dark, and only then the page reloads.
 function leaveFor(write) { if (leaving) return; leaving = true; if (mission) mission.leave(); try { write(); } catch (e) {}
@@ -1760,11 +1762,11 @@ const walkY = (x, z) => Math.max(fineH(x, z), window.standY(x, z));
 let foot = null, footHintT = 0, footWas = false, footWait = false;
 const footEl = () => document.getElementById('foot');
 function footMsg(html, sec = 3.5) { const el = footEl(); if (!el) return; html = tt(html); if (!html) return; el.innerHTML = html; el.style.opacity = 1; footHintT = sec; document.body.classList.add('fmsg'); } // the row hint steps aside while this one shows
-function landNear() {
+function landNear() { if (window._land) return window._land.step(B); // Mission 21: only by the ladder
   { let best = null; for (const D of window._decks || []) { const p = D.g.position, dx = B.x - p.x, dz = B.z - p.z; if (dx * dx + dz * dz > 400) continue; const c = Math.cos(D.g.rotation.y), s = Math.sin(D.g.rotation.y), lz = Math.min(D.z1 - 0.5, Math.max(D.z0 + 0.5, dx * s + dz * c)), x = p.x + lz * s, z = p.z + lz * c, d = Math.hypot(B.x - x, B.z - z); if (d < 6 && (!best || d < best.d)) best = { x, z, d, yaw: D.g.rotation.y + Math.PI }; } if (best) return best; } // beside a jetty he steps up onto its planks, facing the land
   for (const r of window._wadeOut ? [1.6, 3.2, 5.4, 7, 9, 11, 13] : [1.6, 2.4, 3.2, 4.2, 5.4, 7]) { /* _wadeOut: Mission 15, the flooded sandbank is flat for a long way */ let best = null; for (let k = 0; k < 32; k++) { const a = k / 32 * 6.283, x = B.x + Math.sin(a) * r, z = B.z + Math.cos(a) * r, d = bankD(x, z); if (d > 0.7 && inTile(x, z) && uBank.tide.value - walkY(x, z) < (window._wadeOut ? 0.62 : 0.5) && (!best || d < best.d)) best = { x, z, d }; } if (best) return best; } return null; }
 function stepAshore() { if (window._race) return;
-  if (foot) { const dd = Math.hypot(foot.x - B.x, foot.z - B.z); if (dd > (window._wadeOut ? 13.5 : 7.5)) { footMsg('Walk back to the boat to get in · <kbd>F</kbd>'); return; }
+  if (foot) { const dd = window._land ? window._land.back(foot, B) : Math.hypot(foot.x - B.x, foot.z - B.z); if (dd > (window._wadeOut ? 13.5 : 7.5)) { footMsg('Walk back to the boat to get in · <kbd>F</kbd>'); return; }
     const first = foot.intro; scene.remove(foot.g); foot = null; boat.userData.majhi.visible = true; footMsg(first ? '<kbd>W</kbd> row · <kbd>A</kbd> <kbd>D</kbd> steer with the haal' : 'Back in the boat', first ? 5 : 2); return; }
   if (posterMode || (mission && (mission.hold || mission.cam || mission.pilot))) return;
   if (boatSpeed(B) > 1.3) { footMsg('Slow down to step ashore'); return; }
@@ -1800,7 +1802,7 @@ function footStep(dt) { const k = keys, aim = window._aim && TOUCH, st = aim ? n
   // Dec 22 (Shawon: the view broke while the majhi was getting to the water): at high tide he waded in over his head. He now stops knee to thigh deep,
   // may always walk toward shallower water, and backs up the bank by himself when the tide rises round him.
   const wet = (x, z) => uBank.tide.value - walkY(x, z), deep = wet(foot.x, foot.z), dn = wet(nx, nz);
-  if ((bankD(nx, nz) > 0.2 || window.deckY(nx, nz) != null) && inTile(nx, nz) && (dn < 0.55 || dn < deep)) { foot.x = nx; foot.z = nz; if (FOREST) { const q = FOREST.push(foot.x, foot.z, 0.32); if (q && bankD(q[0], q[1]) > 0.2) { foot.x = q[0]; foot.z = q[1]; } const lq = LOGS.push(foot.x, foot.z, 0.28); if (lq && bankD(lq[0], lq[1]) > 0.2) { foot.x = lq[0]; foot.z = lq[1]; } } /* trunks are solid */ if (window._solids) { const q = window._solids(foot.x, foot.z, 0.3); if (q && bankD(q[0], q[1]) > 0.2) { foot.x = q[0]; foot.z = q[1]; } const lq = LOGS && LOGS.push(foot.x, foot.z, 0.28); if (lq && bankD(lq[0], lq[1]) > 0.2) { foot.x = lq[0]; foot.z = lq[1]; } } /* houses, fences; phones have no LOGS (Dec 23: Mission 13 stopped there) */ } else foot.spd *= 0.3;
+  const firm = (x, z) => bankD(x, z) > 0.2 || !!(window._land && window._land.on(x, z)); if ((firm(nx, nz) || window.deckY(nx, nz) != null) && inTile(nx, nz) && (dn < 0.55 || dn < deep)) { foot.x = nx; foot.z = nz; if (FOREST) { const q = FOREST.push(foot.x, foot.z, 0.32); if (q && bankD(q[0], q[1]) > 0.2) { foot.x = q[0]; foot.z = q[1]; } const lq = LOGS.push(foot.x, foot.z, 0.28); if (lq && bankD(lq[0], lq[1]) > 0.2) { foot.x = lq[0]; foot.z = lq[1]; } } /* trunks are solid */ if (window._solids) { const q = window._solids(foot.x, foot.z, 0.3); if (q && firm(q[0], q[1])) { foot.x = q[0]; foot.z = q[1]; } const lq = LOGS && LOGS.push(foot.x, foot.z, 0.28); if (lq && bankD(lq[0], lq[1]) > 0.2) { foot.x = lq[0]; foot.z = lq[1]; } } /* houses, fences; phones have no LOGS (Dec 23: Mission 13 stopped there) */ } else { foot.spd *= 0.3; if (window._land && fw) { const q = window._land.slide(foot.x, foot.z, dt); if (q) { foot.x = q[0]; foot.z = q[1]; } } } // Mission 21: at a broken edge he is turned inland, along it
   if (deep > 0.65) { const [ux, uz] = bankN(foot.x, foot.z), st = Math.min(1.2, deep) * dt; if (inTile(foot.x + ux * st, foot.z + uz * st)) { foot.x += ux * st; foot.z += uz * st; } }
   foot.y += (walkY(foot.x, foot.z) - foot.y) * Math.min(1, dt * 10); foot.g.position.set(foot.x, foot.y, foot.z); foot.g.rotation.y = foot.yaw;
   const sp = Math.abs(foot.spd), wr = Math.min(1, Math.max(0, (sp - 1.6) / 1.4)), ww = Math.min(1, sp / 1.2) * (1 - wr), A = foot.A;
@@ -1876,8 +1878,8 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   // bank collision (Dec 21, Shawon: "the boat and the area get inside each other"): the old test used only the boat's centre, so the 7 m hull's bow and stern ran into the mud.
   // Now seven points along the hull (bow, stern, quarters, both sides of the beam) must stay in the water; the deepest one pushes the boat out and turns it about that point.
   { const sn = Math.sin(B.psi), cs = Math.cos(B.psi), fx = -sn, fz = -cs, rx = cs, rz = -sn; let worst = null;
-    for (const [a, b, lim] of HULLPTS) { const px = B.x + fx * a + rx * b, pz = B.z + fz * a + rz * b, d = bankD(px, pz), pen = d - lim; if (pen > 0 && (!worst || pen > worst.pen)) worst = { px, pz, pen }; }
-    if (worst && !foot && !(mission && mission.kin)) { /* Dec 22 (Shawon: the Bonbibi mission starts and ends with a stormy jerk): while a mooring or scene places the boat by hand, the bank must not knock it (it fought the dock every frame: thuds, spray, shake) */ const [nx, nz] = bankN(worst.px, worst.pz), pen = Math.min(worst.pen, 0.25); B.x -= nx * pen; B.z -= nz * pen;
+    for (const [a, b, lim] of HULLPTS) { const px = B.x + fx * a + rx * b, pz = B.z + fz * a + rz * b, X = window._land && window._land.solid(px, pz), d0 = bankD(px, pz), d = X && X.d > d0 ? X.d : d0, pen = d - lim; if (pen > 0 && (!worst || pen > worst.pen)) worst = { px, pz, pen, n: d > d0 ? X.n : null }; } // _land: Mission 21, land that stands out in the river
+    if (worst && !foot && !(mission && mission.kin)) { /* Dec 22 (Shawon: the Bonbibi mission starts and ends with a stormy jerk): while a mooring or scene places the boat by hand, the bank must not knock it (it fought the dock every frame: thuds, spray, shake) */ const [nx, nz] = worst.n || bankN(worst.px, worst.pz), pen = Math.min(worst.pen, 0.25); B.x -= nx * pen; B.z -= nz * pen;
       const lx = worst.px - B.x, lz = worst.pz - B.z, vpx = B.vx + B.r * lz, vpz = B.vz - B.r * lx, vn = vpx * nx + vpz * nz; // velocity of the touching point toward the bank
       if (vn > 0) { B.vx -= 1.2 * vn * nx; B.vz -= 1.2 * vn * nz; if (vn > 0.6) { const tv = 1 - 0.2 * Math.min(1, vn - 0.6); B.vx *= tv; B.vz *= tv; } // only a real knock scrubs speed; brushing the mud lets the boat slide along
         B.r += 0.35 * vn * (lz * -nx - lx * -nz) / 3.6; B.r *= 0.85; // the push at the bow or stern swings the hull away from the bank
@@ -1968,12 +1970,13 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   fovKick *= 1 - Math.min(1, dt * 2.5); { const fast = Math.max(0, Math.min(1, (spd - 6.5) / 7)), fv = 50 + Math.min(3, spd * 0.6) + fast * 13 + fovKick; speedK = fast; if (Math.abs(camera.fov - fv) > 0.05) { camera.fov = fv; camera.updateProjectionMatrix(); } }
   // cinematic help from the story: turn to frame the boat and what matters (look), or crane up and back (crane)
   const lk = mission && mission.look, cr = mission ? mission.crane : 0; if (lk) lookP.copy(lk); lookW += ((lk ? 1 : 0) - lookW) * Math.min(1, dt * (lk ? 1.2 : 0.6));
-  let a = B.psi + yawOff; const dist = ((7.5 + 3 * openK) + Math.min(spd, 4.5) * 0.7 - speedK * 2.2) * (1 + 0.45 * cr) + (window._race ? window._race.back : 0); shake *= 1 - Math.min(1, dt * 5);
+  let a = B.psi + yawOff; const dist = ((7.5 + 3 * openK) + Math.min(spd, 4.5) * 0.7 - speedK * 2.2) * (1 + 0.45 * cr) + (window._race ? window._race.back : 0); shake *= 1 - Math.min(1, dt * 5); if (window._shake) { shake = Math.max(shake, window._shake); window._shake = 0; }
   if (lookW > 0.01) { let la = Math.atan2(B.x - lookP.x, B.z - lookP.z), da = la - a; da = Math.atan2(Math.sin(da), Math.cos(da)); da -= Math.sign(da) * Math.min(Math.abs(da), 0.55); if (bs) da = Math.max(-0.9, Math.min(0.9, da)); /* while he steers by stick the view never turns so far that left becomes right */ a += da * lookW * 0.9; } // keep the subject a little off-centre
   camPos.set(B.x + Math.sin(a) * dist, tide + 3.7 - speedK * 1.3 + (speedK > 0 ? Math.sin(t * 23) * 0.025 * speedK : 0) + pitchOff * 8 + Math.sin(t * 0.5) * 0.08 + cr * 2.6 + (window._race ? window._race.up : 0), B.z + Math.cos(a) * dist);
   const cf = mission && mission.cine; if (cf) { const ca = Math.atan2(B.x - cf.x, B.z - cf.z) + 0.9 + Math.sin(t * 0.05) * 0.3, mx = (B.x + cf.x) / 2, mz = (B.z + cf.z) / 2; camPos.set(mx + Math.sin(ca) * 11, tide + 2.4, mz + Math.cos(ca) * 11); }
   if (posterMode) { if (posterA === null) { const base = Math.atan2(-sunDir.x, -sunDir.z); let best = -1e9; for (let k = -7; k <= 7; k++) { const a = base + k * 0.14; let m = 1e9; for (const r of [3, 6, 9, 12, 15, 18, 22]) m = Math.min(m, -bankD(B.x + Math.sin(a) * r, B.z + Math.cos(a) * r)); const sc2 = Math.min(m, 9) - Math.abs(k) * 0.3; if (sc2 > best) { best = sc2; posterA = a; } } } const pa = posterA + Math.sin(t * 0.05) * 0.1; camPos.set(B.x + Math.sin(pa) * 13.5, tide + 2.3 + Math.sin(t * 0.2) * 0.15, B.z + Math.cos(pa) * 13.5); }
   { const cd = bankD(camPos.x, camPos.z); if (cd > -2.5) { const [nx, nz] = bankN(camPos.x, camPos.z); camPos.x -= nx * (cd + 2.5); camPos.z -= nz * (cd + 2.5); camPos.y += sstep(-2.5, 6, cd) * 3; } }
+  if (window._land) { const X = window._land.solid(camPos.x, camPos.z); if (X && X.d > -1.5) camPos.y = Math.max(camPos.y, 4.4); } // over the high bank, not inside it
   if (foot) { let R0 = 3.6; if (window._camIn) for (; R0 > 1.2 && window._camIn(foot.x + Math.sin(foot.yaw + yawOff) * R0, foot.z + Math.cos(foot.yaw + yawOff) * R0); R0 -= 0.3); camPos.set(foot.x + Math.sin(foot.yaw + yawOff) * R0, foot.y + 2.0 - (3.6 - R0) * 0.12 + pitchOff * 6, foot.z + Math.cos(foot.yaw + yawOff) * R0); camPos.y = Math.max(camPos.y, footCamMin(camPos.x, camPos.z)); }
   const sc = mission && mission.cam; if (sc) { camPos.copy(sc.p); if (sc.cut) camera.position.copy(sc.p); }
   camera.position.lerp(camPos, 1 - Math.exp(-(sc ? 6 : 3) * dt)); if (foot && !sc) camera.position.y = Math.max(camera.position.y, footCamMin(camera.position.x, camera.position.z) - 0.2); if (shake > 0.002) camera.position.add(tmp.set(Math.sin(t * 47) * shake, Math.sin(t * 61) * shake * 0.6, Math.cos(t * 53) * shake));
@@ -2006,7 +2009,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
 
 // named places on the map (map coordinates). Dec 22 (Shawon): show the bazar and the ghats.
 const MAP_PLACES = [{ n: 'Modhu Bazar', k: 'bazar', x: 395, z: 119, big: 1 }, { n: 'Home jetty', k: 'ghat', x: -227, z: 305, big: 1 }, { n: 'Bawali ghat', k: 'ghat', x: 330, z: 126, nl: 1 },
-  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }, { n: 'Dublar Char', k: 'camp', x: -78, z: 1520 }, { n: 'Sinking char', k: 'ghat', x: -297, z: 1163 }, { n: 'Boat race start', k: 'ghat', x: 667, z: -196 }];
+  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }, { n: 'Dublar Char', k: 'camp', x: -78, z: 1520 }, { n: 'Sinking char', k: 'ghat', x: -297, z: 1163 }, { n: 'Boat race start', k: 'ghat', x: 667, z: -196 }, { n: 'Falling bank', k: 'ghat', x: -165, z: 822 }];
 const PLACE_INFO = {
   'Modhu Bazar': { bn: 'মধু বাজার', d: 'The honey market. Bepari buys your pots here.', q: ['kana'] },
   'Home jetty': { bn: 'বাড়ির জেটি', d: 'Where the Moual waits with his honey.', q: ['honey'] },
@@ -2018,7 +2021,8 @@ const PLACE_INFO = {
   'Jele camp': { bn: 'জেলে ক্যাম্প', d: 'The fishermen\u2019s camp by the big river.', q: ['block', 'lost', 'ransom', 'ghost', 'fever', 'nishi'] },
   'Dublar Char': { bn: 'দুবলার চর', d: 'The dried-fish camp on the open sea. Fishermen live here only in winter.', q: ['signal'] },
   'Sinking char': { bn: 'ডুবন্ত চর', d: 'A sandbank in the wide river. High water covers it twice a day.', q: ['char'] },
-  'Boat race start': { bn: 'নৌকা বাইচ', d: 'Where the long boats line up. The race ends at Modhu Bazar.', q: ['race'] } };
+  'Boat race start': { bn: 'নৌকা বাইচ', d: 'Where the long boats line up. The race ends at Modhu Bazar.', q: ['race'] },
+  'Falling bank': { bn: 'ভাঙন', d: 'The outer bend of the big river. It eats a little more of the village every year.', q: ['bhangon'] } };
 // minimap: a round, painterly chart centred on the boat (north up). Click or Enter shows the whole area.
 function setupMini() {
   const cv = document.getElementById('mini'); if (!cv) return; let S = 600; cv.width = cv.height = S;

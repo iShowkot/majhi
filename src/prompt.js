@@ -28,6 +28,8 @@ const HOLD = {
   Throw: ['to throw them the tow rope', 1],
   Aboard: ['to help them into the boat', 1],
   'Give rope': ['to hand them the rope of their own boat', 1],
+  Things: ['to lift their things into the boat too, if the crack leaves you time'],
+  'Pull up': ['to pull them out of the river', 1],
   Goat: ['to lift the goat onto your shoulders', 1],
   Help: ['to help the grandfather up', 1],
   'Pull in': ['to pull the empty boat alongside', 1],
@@ -81,6 +83,10 @@ const ASK = {
   treeD: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to go round the fallen tree', hi: 1 },
   beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
   stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
+  // Mission 21: the falling bank
+  'Row clear!': { k: 'W', how: 'Row away: hold W', t: 'Row away: push the stick', why: 'before the bank falls on the boat', hi: 1 },
+  'Back off!': { k: 'S', how: 'Back off: hold S', t: 'Back off: pull the stick down', why: 'before the bank falls on the boat', hi: 1 },
+  'Run!': { k: 'Shift', how: 'Hold W and Shift', t: 'Push the stick all the way', why: 'to run. The bank is falling behind you', hi: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
