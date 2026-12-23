@@ -55,8 +55,13 @@ export function makeMeadows(THREE, { meadows, meadowK, groundY, rng }) {
   const inst = (geo, n) => { const im = new THREE.InstancedMesh(geo, one, Math.max(1, n)); im.count = 0; im.castShadow = true; im.frustumCulled = false; herd.add(im); return im; };
   const IM = { torso: inst(bake(tpl.g, kids(tpl.g).filter(c => c !== tpl.tail)), nD), tail: inst(bake(tpl.tail, [tpl.tail]), nD), neck: inst(bake(tpl.neck, kids(tpl.neck)), nD), head: inst(bake(tpl.head, kids(tpl.head)), nD), headS: inst(bake(tplS.head, kids(tplS.head)), nD), leg: inst(bake(tpl.legs[0], kids(tpl.legs[0])), nD * 4) };
   for (const D of deer) D.stag = D.head.children.length > 4;
+  // Dec 23: near the player the real spotted deer (deer.js, fetched when the first herd is close) takes the place of the simple shapes, which are only for far away
+  const pool = []; let made = 0; const real = (D, dt, d2) => {
+    if (d2 > (D.R ? 125 * 125 : 110 * 110)) { if (D.R) { D.R.g.visible = false; pool.push(D.R); D.R = null; } return; }
+    if (!D.R) { D.R = pool.pop() || (made < 8 && window.chital && window.chital()) || null; if (!D.R) return; if (!D.R.g.parent) { made++; herd.add(D.R.g); } D.R.g.visible = true; }
+    const run = D.spd > 3; D.R.pose(run ? 'run' : D.spd > 0.2 ? 'walk' : D.mode === 'graze' ? 'graze' : 'look', dt, run ? 1 : Math.max(0.5, D.spd)); D.R.g.position.copy(D.g.position); D.R.g.rotation.y = D.yaw; };
   const drawHerd = (px, pz) => { const n = { torso: 0, tail: 0, neck: 0, head: 0, headS: 0, leg: 0 }, put = (k, o) => IM[k].setMatrixAt(n[k]++, o.matrixWorld);
-    for (const D of deer) { const dx = D.x - px, dz = D.z - pz; if (dx * dx + dz * dz > 400 * 400) continue; D.g.updateMatrixWorld(true); put('torso', D.g); put('tail', D.tail); put('neck', D.neck); put(D.stag ? 'headS' : 'head', D.head); for (const L of D.legs) put('leg', L); }
+    for (const D of deer) { const dx = D.x - px, dz = D.z - pz; if (D.R || dx * dx + dz * dz > 400 * 400) continue; D.g.updateMatrixWorld(true); put('torso', D.g); put('tail', D.tail); put('neck', D.neck); put(D.stag ? 'headS' : 'head', D.head); for (const L of D.legs) put('leg', L); }
     for (const k in IM) { IM[k].count = n[k]; IM[k].instanceMatrix.needsUpdate = true; } };
   function update(dt, t, px, pz) { U.t.value = t;
     for (const D of deer) { const dx = D.x - px, dz = D.z - pz, near = dx * dx + dz * dz < 18 * 18;
@@ -69,7 +74,7 @@ export function makeMeadows(THREE, { meadows, meadowK, groundY, rng }) {
       // the model faces -z: yaw + PI
       D.g.position.set(D.x, groundY(D.x, D.z) + (D.mode === 'flee' ? Math.abs(Math.sin(t * 9 + D.ph)) * 0.18 : 0), D.z); D.g.rotation.y = D.yaw + Math.PI;
       const graze = D.mode === 'graze', look = D.mode === 'look' || D.mode === 'flee';
-      D.neck.rotation.x += ((graze ? 1.25 + Math.sin(t * 2 + D.ph) * 0.08 : look ? -0.15 : 0.3) - D.neck.rotation.x) * Math.min(1, dt * 3);
+      D.neck.rotation.x += ((graze ? 1.25 + Math.sin(t * 2 + D.ph) * 0.08 : look ? -0.15 : 0.3) - D.neck.rotation.x) * Math.min(1, dt * 3); real(D, dt, dx * dx + dz * dz);
       D.head.rotation.y = look ? Math.sin(t * 0.7 + D.ph) * 0.5 : 0; D.tail.rotation.z = Math.sin(t * 6 + D.ph) * (D.mode === 'flee' ? 0.6 : 0.15);
       const gait = D.spd > 3 ? 9 : 5.5, sw = D.spd > 0.1 ? Math.min(1, D.spd / 1.5) * (D.spd > 3 ? 0.9 : 0.4) : 0;
       D.legs.forEach((L, i) => { L.rotation.x = Math.sin(t * gait + D.ph + (i === 0 || i === 3 ? 0 : Math.PI)) * sw; }); }  drawHerd(px, pz); }

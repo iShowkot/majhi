@@ -26,8 +26,8 @@ export function makeBigMap({ MAP, meadow, places, touch, get }) {
   const H = MAP.half, K = touch ? 1 : 2, BN = Math.round(2 * H * K); // K = painted pixels per game metre
   const $ = id => document.getElementById(id), root = $('mapUI'), cv = $('bigMap'), c = cv.getContext('2d'), card = $('mapCard'), list = $('mapList');
   // ---------- the painted sheet
-  const base = document.createElement('canvas'); let row = 0, stage = 0, ready = false, g = null, im = null, t1 = null; const B = MAP.bankD, STRIP = 32;
-  const paintRow = j0 => { const d8 = im.data; for (let j = 0; j < STRIP; j++) for (let i = 0; i < BN; i++) { const x = (i + 0.5) / K - H, z = (j + j0 + 0.5) / K - H, d = B(x, z) + (vn(x * 0.35, z * 0.35) - 0.5) * 0.5, k = (j * BN + i) * 4;
+  const base = document.createElement('canvas'); let row = 0, stage = 0, ready = false, g = null, im = null, t1 = null; const B = MAP.bankD, STRIP = 32, PART = 2; let part = 0; // a strip is 32 rows, computed two rows at a time: a whole one held a frame up for 25-90 ms, about 120 times in the first seconds of every game (Dec 23)
+  const paintRow = j0 => { const d8 = im.data; for (let j = part, je = part + PART; j < je; j++) for (let i = 0; i < BN; i++) { const x = (i + 0.5) / K - H, z = (j + j0 + 0.5) / K - H, d = B(x, z) + (vn(x * 0.35, z * 0.35) - 0.5) * 0.5, k = (j * BN + i) * 4;
       const wash = vn(x * 0.02, z * 0.02) * 0.6 + vn(x * 0.07 + 9, z * 0.07) * 0.4 - 0.5, gr = (NTAB[(i * 7919 + (j + j0) * 104729 + ((i * (j + j0 + 3)) >> 3)) & 65535] - 0.5) * 11; let r, q, b;
       if (d < 0) { const dp = ss(0, 26, -d), A = LOOK.w0, C = LOOK.w1, L = LOOK.ring; r = mix(A[0], C[0], dp); q = mix(A[1], C[1], dp); b = mix(A[2], C[2], dp);
         for (const [at, w, a] of [[3, 0.6, 1], [6.6, 0.5, 0.6], [11, 0.45, 0.35]]) { const e = Math.abs(-d - at + wash * 1.4); if (e < w && gr > -3.5) { const n = a * LOOK.ringA * (1 - e / w); r = mix(r, L[0], n); q = mix(q, L[1], n); b = mix(b, L[2], n); } }
@@ -35,7 +35,7 @@ export function makeBigMap({ MAP, meadow, places, touch, get }) {
       else { const f = ss(2, 18, d), mk = ss(0.25, 0.6, meadow(x, z) + wash * 0.4), A = LOOK.l0, C = LOOK.l1, M = LOOK.mead; r = mix(mix(A[0], C[0], f), M[0], mk); q = mix(mix(A[1], C[1], f), M[1], mk); b = mix(mix(A[2], C[2], f), M[2], mk); r += wash * 20; q += wash * 24; b += wash * 20; }
       const e = Math.abs(d + (NTAB[((i * 3) & 255) + ((j + j0) * 3 & 255) * NT] - 0.5) * 0.9); if (e < 1.25 && gr > -3.4) { const n = 0.95 * (1 - ss(0.7, 1.25, e)); r = mix(r, 243, n); q = mix(q, 236, n); b = mix(b, 224, n); } // a chalk shoreline, broken where the chalk skips
       const ed = Math.min(H - Math.abs(x), H - Math.abs(z)) + (vn(x * 0.06, z * 0.06) - 0.5) * 22 + (vn(x * 0.5, z * 0.5) - 0.5) * 5, pk = 1 - ss(12, 14, ed); r = mix(r, PAPER[0], pk); q = mix(q, PAPER[1], pk); b = mix(b, PAPER[2], pk); // the paint ends in a rough brushed edge
-            d8[k] = r + gr; d8[k + 1] = q + gr; d8[k + 2] = b + gr; d8[k + 3] = 255; } g.putImageData(im, 0, j0); };
+            d8[k] = r + gr; d8[k + 1] = q + gr; d8[k + 2] = b + gr; d8[k + 3] = 255; } part += PART; if (part < STRIP) return false; part = 0; g.putImageData(im, 0, j0); return true; };
   // little mangroves: dabs of paint on stilt roots
   const trees = () => { const out = [], T = ['#17301f', ['#24563a', '#2c623f', '#1f4b33'], 'rgba(170,224,180,.6)']; for (let v = 0; v < 9; v++) { const t = document.createElement('canvas'), S = 40; t.width = t.height = S; const q = t.getContext('2d'), r = s => h2(v, s, 5), w = v < 6 ? 10 : 7; q.lineCap = q.lineJoin = 'round'; q.translate(S / 2, S - 6);
       q.strokeStyle = T[0]; q.lineWidth = 1.7; q.beginPath(); q.moveTo(0, 0); q.lineTo(0, -8); for (const a of [-5, 5]) { q.moveTo(0, -5); q.quadraticCurveTo(a * 0.9, -4, a, 1); } q.stroke();
@@ -45,8 +45,8 @@ export function makeBigMap({ MAP, meadow, places, touch, get }) {
       if (mk > 0.3) { g.strokeStyle = 'rgba(243,236,224,.4)'; g.lineWidth = 0.6 * K; g.beginPath(); for (const a of [-1.6, 0, 1.6]) { g.moveTo(X + a * 0.4 * K, Z); g.lineTo(X + a * K, Z - 2.6 * K); } g.stroke(); continue; }
       const s = (0.3 + h2(i, j, 4) * 0.13) * K; g.drawImage(t1[Math.floor(h2(i, j, 5) * 9)], X - 20 * s, Z - 34 * s, 40 * s, 40 * s); } return j + 1 < n; };
   const work = ms => { if (ready) return; const e = performance.now() + ms; if (!g) { base.width = base.height = BN; g = base.getContext('2d'); im = g.createImageData(BN, STRIP); t1 = trees(); }
-    while (performance.now() < e) { if (stage === 0) { paintRow(row); row += STRIP; if (row >= BN) { stage = 1; row = 0; im = null; } } else if (paintTrees(row)) row++; else { if (crack.complete && crack.naturalWidth) { g.save(); g.globalAlpha = 1; const pt = g.createPattern(crack, 'repeat'); pt.setTransform(new DOMMatrix().scale(0.62 * K)); g.fillStyle = pt; g.fillRect(0, 0, BN, BN); g.restore(); } ready = true; return; } } };
-  const idle = setInterval(() => { if (!open) work(3); if (ready) clearInterval(idle); }, 60);
+    while (performance.now() < e) { if (stage === 0) { if (!paintRow(row)) continue; row += STRIP; if (row >= BN) { stage = 1; row = 0; im = null; } } else if (paintTrees(row)) row++; else { if (crack.complete && crack.naturalWidth) { g.save(); g.globalAlpha = 1; const pt = g.createPattern(crack, 'repeat'); pt.setTransform(new DOMMatrix().scale(0.62 * K)); g.fillStyle = pt; g.fillRect(0, 0, BN, BN); g.restore(); } ready = true; return; } } };
+  const idle = setInterval(() => { if (!open) work(3); if (ready) clearInterval(idle); }, 40);
 
   // ---------- the way by water: a flood from the goal over a 4 m grid that likes the middle of the river
   const RC = 4, RN = Math.floor(2 * H / RC), inW = (i, j) => B((i + 0.5) * RC - H, (j + 0.5) * RC - H); let W = null; const routes = new Map();
