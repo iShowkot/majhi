@@ -208,3 +208,25 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_vsteady | Forest guard | আলো নড়াইও না… আরেকটু… |
 | s_vback | Forest guard | পিছে আসো! আস্তে! |
 | s_vstir | Forest guard | নড়তেছে! ভিজা গামছাটা চোখে দাও! |
+| q_a1 | Headman (free voice, MMS) | আসো মাঝি, ঠিক সময়ে আইছো। পুব আকাশটা ভালা ঠেকতেছে না। |
+| q_a2 | Majhi (free voice, MMS) | মাছ তো সব বাইরে, চাচা! |
+| q_a3 | Headman (free voice, MMS) | হ, হাত লাগাও। তিনটা ঝুড়ি গুদামে তুইলা দেও। |
+| q_a4 | Volunteer (free voice, MMS) | বিপদ সংকেত! বিপদ সংকেত! ঘূর্ণিঝড় আসতেছে! সবাই আশ্রয়কেন্দ্রে চলেন! |
+| q_a5 | Headman (free voice, MMS) | আমার পাঁচটা নাও অহনও সাগরে! ওগো কাছে রেডিও নাই! |
+| q_a6 | Majhi (free voice, MMS) | আমি যাইতেছি, চাচা। একটারেও ফালাইয়া আসমু না। |
+| q_a7 | Headman (free voice, MMS) | পাঁচটাই ফিরছে! আল্লাহ তোমার ভালা করুক! অহন সবাইরে নিয়া আশ্রয়কেন্দ্রে চলো। |
+| q_a8 | Headman (free voice, MMS) | নাও গেলে নাও পামু, মাঝি। মানুষ গেলে আর পামু না। |
+| q_a9 | Majhi (free voice, MMS) | সবাই আছে, চাচা। একজনও বাদ নাই। |
+| s_dwarn1 | Majhi (free voice, MMS) | ঝড় আসতেছে! নাও নিয়া পাড়ে যান! জলদি! |
+| s_dwarn2 | Majhi (free voice, MMS) | লাল পতাকা উঠছে! সবাই ফিরা যান! |
+| s_dgo | Fisherman (free voice, MMS) | ঠিক আছে মাঝি, আমরা ফিরতেছি! |
+| s_dnet | Fisherman (free voice, MMS) | জাল ফালাইয়া যামু না! সারা বছরের কামাই! |
+| s_dnet2 | Fisherman (free voice, MMS) | জাল উঠছে! চলো, চলো! |
+| s_ddoubt | Old fisherman (free voice, MMS) | কিসের ঝড়? আকাশ তো এহনও ফর্সা! |
+| s_ddoubt2 | Old fisherman (free voice, MMS) | হায় হায়, দুই পতাকা! ঘুরাও নাও! |
+| s_dfar | Fisherman (free voice, MMS) | কী কও? শুনি না! কাছে আসো! |
+| s_dlast | Majhi (free voice, MMS) | চাইরটা গেল। আরেকটা কই? ওই যে, কাপড় নাড়তেছে! |
+| s_deng | Fisherman (free voice, MMS) | ইঞ্জিন বন্ধ হইয়া গেছে! রশি দেও, মাঝি! |
+| s_dsnap | Fisherman (free voice, MMS) | রশি ছিঁড়ছে! আবার দেও! |
+| s_dold | Grandfather (free voice, MMS) | আমার পা চলে না বাবা… তোমরা যাও। |
+| s_dold2 | Majhi (free voice, MMS) | আমারে ধরেন, নানা। একলগে যামু। |

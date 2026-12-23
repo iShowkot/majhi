@@ -22,11 +22,12 @@ export function createWake(THREE, scene, N = 900) {
     const p = P[head]; head = (head + 1) % N;
     Object.assign(p, { x, y, z, vx, vy, vz, a: 0, life, s, kind });
   }
-  function update(dt, waterY, flow) {
+  function update(dt, tide, flow) { // on the open sea the water's height changes from place to place
+    const sea = window._sea && window._sea.on ? window._sea.y : null;
     for (let i = 0; i < N; i++) {
       const p = P[i];
       if (p.a >= 1) { size[i] = 0; continue; }
-      p.a += dt / p.life;
+      p.a += dt / p.life; const waterY = sea ? tide + sea(p.x, p.z) : tide;
       if (p.a >= 1) { size[i] = 0; continue; }
       if (p.kind === 1) { // spray
         p.vy -= 9.8 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
