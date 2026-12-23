@@ -38,7 +38,16 @@ const HOLD = {
   Fold: ['to fold the map away. It is wrong tonight'],
   Fare: ['to ask him for the fare'],
   Rice: ['to throw the puffed rice on the river, and see where the tide takes it'],
-  Bail: ['to scoop the rainwater out of the boat']
+  Bail: ['to scoop the rainwater out of the boat'],
+  // Mission 30: the salt boat
+  Fan: ['to fan the fire. Let go when a lantern comes near'],
+  'Load salt': ['to carry the salt baskets aboard', 1],
+  Cover: ['to lay golpata over the salt', 1],
+  Scoop: ['to scoop the water out before it melts the salt'],
+  'Under leaves': ['to lie under the leaves, so they look past you'],
+  Rinse: ['to wash the salt taste out of the boat', 1],
+  Overboard: ['to throw a basket away and go faster'],
+  Share: ['to fill their bowls with salt', 1]
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
 const ASK = {
@@ -81,6 +90,7 @@ const ASK = {
   treeD: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to go round the fallen tree', hi: 1 },
   beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
   stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
+  fire30: { k: '✋', how: 'Let go of E', t: 'Lift your thumb', why: 'to let the fire sink before the guards see its glow', hi: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
