@@ -1,8 +1,8 @@
 // Mission 15 "ডুবন্ত চর" (Dec 23). A family landed on a sandbank at dawn, their boat drifted off, and now the tide is coming over the sand.
 // Nothing is faked: main.js lets the real tide rise (ebb), so the bank shrinks from all sides while the majhi ferries seven people, three at a time.
 // Whoever notices their empty boat drifting south can tow it back, and then everyone leaves at once. The goat will not wade: somebody has to fetch it.
-import { makeTow } from './tow.js?v=206';
-import { seaBoat } from './dublar.js?v=206';
+import { makeTow } from './tow.js?v=208';
+import { seaBoat } from './dublar.js?v=208';
 export const C15_LN = {
   b1: ['q_b1', 'Grandmother', 'মাঝি! আমার পোলা আর নাতিরা ভোরে ওই চরে নামছে। জোয়ার আইতেছে, অহনও ফিরে নাই!', 'Majhi! My son and the little ones landed on that sandbank at dawn. The tide’s coming in, and they’re not back!'],
   b2: ['q_b2', 'Grandmother', 'ওই দেখো, কাপড় নাড়তেছে!', 'Look, there! They’re waving a cloth!'],
@@ -90,12 +90,13 @@ export function makeChar15(C) {
     U.watch('Safe on land', over(q) / 7, over(q) + '/7');
     // people already on their way through the water: hold the boat still for them
     if (folk.some(o => o.st === 'wade')) { const k = Math.max(0, 1 - dt * 2.4); B.vx *= k; B.vz *= k; return ui.objective('Hold the boat steady', 'they are wading to you', null); }
+    if (TB.st === 'wait') TB.st = 'follow';
     if (q.step === 2) return fetch(q, B, U, fp, hold, press, touch);
     if (fp) { window._ask = 'board'; return ui.objective('Get back into the boat', touch ? 'tap Get in' : 'press F beside the boat', null); }
     if (TB.st === 'follow') return moorAt(sLand, 'Lead them home to the landing', P.nlan, () => unload(q, B, res));
     // towing their boat back
     const dT = Math.hypot(TB.x - B.x, TB.z - B.z);
-    if (TB.st === 'tow') { U.tgt(TOP); if (dC > 25) return ui.objective('Tow their boat back to the char', Math.round(dC) + ' m', null); if (spd > 2.4) U.ask('slow'); hold('gv', 'Rope', 1.4); ui.objective('Give them the rope', press('Rope', 'hand it over'), null); if (q.gv >= 1) give(q); return; }
+    if (TB.st === 'tow') { U.tgt(TOP); if (dC > 25) return ui.objective('Tow their boat back to the char', Math.round(dC) + ' m', null); if (spd > 2.4) U.ask('slow'); hold('gv', 'Give rope', 1.4); ui.objective('Give them the rope', press('Give rope', 'hand it over'), null); if (q.gv >= 1) give(q); return; }
     const a = aboard(q); if (a >= 0) { if (TB.st === 'adrift' && dT < 12) return pick(q, hold, press, spd, U); return moorAt(sLand, 'Take them to the landing', P.nlan, () => unload(q, B, res)); }
     if (TB.st === 'adrift' && dT < 12) return pick(q, hold, press, spd, U);
     if (dC < 48 && !q.met) return meet(q, B);
@@ -109,7 +110,7 @@ export function makeChar15(C) {
   function meet(q, B) { q.met = 1; const f = folk[6].f, o = folk[3].f; runScene([{ dur: 4, cam: [at(TOP[0] + 25, TOP[1] - 17, 2.7), at(TOP[0] + 16, TOP[1] - 11, 2.3)], at: [at(...TOP, 1.5)] }, faceShot(f, LN.b4, 4.4), majhiShot(LN.b5, 4.2, headOf(f)), faceShot(o, LN.b6, 4.4), { dur: 5, line: LN.b7, cam: [() => new V3(TB.x - 9, 3.4, TB.z - 15), () => new V3(TB.x - 7, 2.8, TB.z - 11)], at: [() => new V3(TB.x, 0.6, TB.z)] }], scene, () => { mark(q, B); go(1); }); }
   function pick(q, hold, press, spd, U) { if (spd > 2.6) U.ask('slow'); U.tgt([TB.x + OX, TB.z + OZ]); hold('ro', 'Throw', 1.8); ui.objective('Tie a rope to their empty boat', press('Throw', 'throw the rope'), null); if (q.ro >= 1) { q.ro = 0; TB.st = 'tow'; q.tb = 1; sfx.creak && sfx.creak(1); } }
   // the boat is back: whoever is still on the sand climbs in, the goat too, and the father rows behind him
-  function give(q) { q.gv = 0; q.tb = 2; TB.st = 'wait'; TOW.hide(); sfx.scene && sfx.scene('relief'); sayNow(SAY.cboat, 3.2); q.goat = 4; folk.forEach(o => { if (q.g[o.g] === 0) { o.st = 'wade'; o.to = 'tb'; o.wt = 0; } }); q.g = q.g.map(v => v === 0 ? 3 : v); setTimeout(() => { if (S.q === q) { TB.st = 'follow'; } }, 400); }
+  function give(q) { q.gv = 0; q.tb = 2; TB.st = 'wait'; TOW.hide(); sfx.scene && sfx.scene('relief'); sayNow(SAY.cboat, 3.2); q.goat = 4; folk.forEach(o => { if (q.g[o.g] === 0) { o.st = 'wade'; o.to = 'tb'; o.wt = 0; } }); q.g = q.g.map(v => v === 0 ? 3 : v); }
   // ---- the goat will not go into the water
   function fetch(q, B, U, fp, hold, press, touch) { const [gx, gz] = [goat.position.x, goat.position.z]; U.tgt(TOP);
     if (q.goat === 0) { if (!fp) { const d = Math.hypot(gx - B.x, gz - B.z); window._ask = 'ashore'; return ui.objective('The goat is still on the sand: go and get it', d > 13 ? Math.round(d) + ' m · bring the boat closer' : touch ? 'tap Ashore' : 'press F to step onto the sand', null); } const d = Math.hypot(fp.x - gx, fp.z - gz); if (d > 1.9) return ui.objective('Wade to the goat', Math.round(d) + ' m', null); hold('gt', 'Goat', 1.3); ui.objective('Lift the goat onto your shoulders', press('Goat', 'lift it'), null); if (q.gt >= 1) { q.gt = 0; q.goat = 1; sayNow(SAY.cgoat2, 2.6); } return; }

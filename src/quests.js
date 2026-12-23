@@ -1,14 +1,16 @@
-import { hangMan } from './hang.js?v=206';
-import { makeThaan } from './shrine.js?v=206';
-import { makeKantha } from './share.js?v=206';
-import { makeFire } from './fire.js?v=206';
-import { makeWoodWork } from './wood.js?v=206';
-import { makePatrol } from './patrol.js?v=206';
-import { makeBundle } from './jetty.js?v=206';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=206';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=206';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=206';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=206';
+import { makeWounded } from './wounded.js?v=208';
+import { hangMan } from './hang.js?v=208';
+import { makeThaan } from './shrine.js?v=208';
+import { makeKantha } from './share.js?v=208';
+import { makeFire } from './fire.js?v=208';
+import { makeWoodWork } from './wood.js?v=208';
+import { makePatrol } from './patrol.js?v=208';
+import { makeBundle } from './jetty.js?v=208';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=208';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=208';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=208';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=208';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=208';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -27,9 +29,10 @@ export const QUESTS = {
   pugs: { n: 11, title: 'মিশন ১১ · বাঘের পায়ের ছাপ', time: 'noon' },
   fever: { n: 12, title: 'মিশন ১২ · জ্বরের রাত', time: 'night' },
   tigervil: { n: 13, title: 'মিশন ১৩ · গ্রামে বাঘ', time: 'fog' },
-  signal: { n: 14, title: 'মিশন ১৪ · বিপদ সংকেত', time: 'late' }
+  signal: { n: 14, title: 'মিশন ১৪ · বিপদ সংকেত', time: 'late' },
+  char: { n: 15, title: 'মিশন ১৫ · ডুবন্ত চর', time: 'noon' }
 };
-const LN = { ...T13_LN, ...D14_LN,
+const LN = { ...T13_LN, ...D14_LN, ...C15_LN,
   w1: ['q_w1', 'Bawali', 'মাঝি, আইজ গোলপাতা কাটতে যামু। উত্তরের খালে নিয়া চলো।', 'Majhi, we cut golpata today. Take us up the north khal.'],
   w2: ['q_w2', 'Majhi', 'ভাটা লাগার আগে ফিরতে হইবো কিন্তু।', 'We have to be out before the ebb, mind.'],
   w3: ['q_w3', 'Bawali', 'হ, তাড়াতাড়ি কাটমু। বাঘের ভয়ও আছে।', 'Yes, we\u2019ll be quick. There\u2019s the tiger too.'],
@@ -427,26 +430,32 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       const [nx, nz] = bankN(px, pz); let ok = true; for (let r = 3; r <= 50; r += 3) if (bankD(px + nx * r, pz + nz * r) < 2.0) { ok = false; break; } if (!ok) continue;
       const sc = Math.abs(d - 380) + Math.min(...[P.thaan, P.khal, P.cp1, P.cp2, P.fish, P.kashem].map(o => Math.max(0, 300 - Math.hypot(o[0] - x, o[1] - z)))); if (sc < bd) { bd = sc; best = [x, z, px, pz, nx, nz]; } }
     const b = best || [P.camp[0] + 300, P.camp[1], ...L(P.camp[0] + 300, P.camp[1] + 20), 0, 1]; P.pbank = best ? [b[2] - b[4] * 3 + OX, b[3] - b[5] * 3 + OZ] : [b[0], b[1]]; /* 3 m off the bank, close enough to step ashore */ P.pshore = [b[2], b[3]]; P.pnorm = [b[4], b[5]]; }
+  const WT = makeWounded(THREE, { ground: (x, z) => { const D = window.majhiDebug; return D && D.fineH ? Math.max(D.fineH(x, z), D.groundY(x, z)) : C.groundAt ? C.groundAt(x, z) : 0; } }); // the wounded tiger's pose and its blood
   const pug = (() => { const g = new THREE.Group(); scene.add(g); g.visible = false; const mk = new THREE.MeshBasicMaterial({ color: '#1c140c', transparent: true, opacity: 0.75, depthWrite: false });
-    const padG = new THREE.CircleGeometry(0.075, 12), toeG = new THREE.CircleGeometry(0.03, 8), bloodM = new THREE.MeshBasicMaterial({ color: '#5a0d08', transparent: true, opacity: 0.85, depthWrite: false });
+    const padG = new THREE.CircleGeometry(0.075, 12), toeG = new THREE.CircleGeometry(0.03, 8);
     const print = (x, z, yaw, blood) => { const p = new THREE.Group(); const pad = new THREE.Mesh(padG, mk); pad.scale.set(1.1, 0.9, 1); pad.rotation.x = -Math.PI / 2; p.add(pad);
       for (let t = 0; t < 4; t++) { const a = -0.75 + t * 0.5, e = new THREE.Mesh(toeG, mk); e.rotation.x = -Math.PI / 2; e.position.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12 - 0.02); p.add(e); }
-      if (blood) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.05, 8), bloodM); d.rotation.x = -Math.PI / 2; d.position.set(0.12, 0.001, 0.1); p.add(d); }
-      const gy = window.majhiDebug && window.majhiDebug.groundY ? window.majhiDebug.groundY(x, z) : C.groundAt ? C.groundAt(x, z) : 0; p.position.set(x, gy + 0.03, z); p.rotation.y = yaw; g.add(p); return p; };
+      WT.lay(p, x, z, yaw, 0.02); if (!blood) { g.add(p); return p; }
+      const o = new THREE.Group(); o.add(p, WT.blood('drip', x + Math.cos(yaw) * 0.12, z - Math.sin(yaw) * 0.12, 0.3 + Math.random() * 0.2, Math.random() * 6, Math.random() * 3 | 0)); g.add(o); return o; };
     return { g, print, marks: [], trail: [], back: [] }; })();
   function pugTrail() { if (pug.trail.length) return; const [sx, sz] = P.pshore, [nx, nz] = P.pnorm, px = -nz, pz = nx; // inland along the bank normal, wandering
     for (let k = 0; k < 9; k++) { const r = 5 + k * 5, w = Math.sin(k * 1.3) * 3.2, x = sx + nx * r + px * w, z = sz + nz * r + pz * w; pug.trail.push([x, z]); }
     pug.trail.forEach(([x, z], k) => { const [x2, z2] = pug.trail[Math.min(pug.trail.length - 1, k + 1)], yaw = Math.atan2(-(x2 - x), -(z2 - z)) + Math.PI;
-      const grp = [-0.5, 0.5].map((o, i) => pug.print(x + Math.cos(yaw) * 0.18 * (i ? 1 : -1) + Math.sin(yaw) * o, z - Math.sin(yaw) * 0.18 * (i ? 1 : -1) + Math.cos(yaw) * o, yaw, k > 3 && i === 1)); pug.marks.push(grp); }); }
-  let pTiger = null; const pTig = () => { if (pTiger) return pTiger; const R = window.tigerClone && window.tigerClone(); if (!R) return null; R.mats.forEach(m => { m.opacity = 1; m.transparent = false; }); R.eyeM.opacity = 0.06; scene.add(R.g); R.g.visible = false; for (const k in R.A) R.A[k].setEffectiveWeight(0); pTiger = R; return R; };
-  const pPose = (name, dt, ts = 1) => { const R = pTiger; if (!R) return; for (const k in R.A) R.A[k].setEffectiveWeight(k === name ? 1 : 0); if (R.A[name]) R.A[name].timeScale = ts; R.mix.update(dt); };
+      const grp = [-0.5, 0.5].map((o, i) => pug.print(x + Math.cos(yaw) * 0.18 * (i ? 1 : -1) + Math.sin(yaw) * o, z - Math.sin(yaw) * 0.18 * (i ? 1 : -1) + Math.cos(yaw) * o, yaw)); pug.marks.push(grp); });
+    // the blood trail starts as single drops, grows heavier and ends in the pool where the tiger lies
+    const [lx, lz] = pug.trail[8], P2 = [...pug.trail, pug.lair = [lx + nx * 8, lz + nz * 8]], drop = (k, kind, x, z, size, yaw, i) => { const m = WT.blood(kind, x, z, size, yaw, i); pug.g.add(m); pug.marks[k].push(m); };
+    for (let k = 3; k < 9; k++) { const [ax, az] = P2[k], [bx, bz] = P2[k + 1], L = Math.hypot(bx - ax, bz - az), yw = Math.atan2(-(bz - az), bx - ax), n = Math.round(L / (1.7 - k * 0.12)); for (let i = 0; i < n; i++) { const f = (i + 0.3) / n, j = Math.sin(k * 7.1 + i * 3.7) * 0.14; if (k === 8 && f > 0.9) break; const sm = k > 4 && (i + k) % 3 === 0; drop(k, sm ? 'smear' : 'drip', ax + (bx - ax) * f - (bz - az) / L * (0.16 + j), az + (bz - az) * f + (bx - ax) / L * (0.16 + j), (sm ? 0.42 : 0.26) + k * 0.025, sm ? yw : i * 2.1 + k, i + k); } }
+    { const a = Math.atan2(lx - pug.lair[0], lz - pug.lair[1]) + 0.75; drop(8, 'pool', pug.lair[0] - Math.sin(a) * 0.42 - Math.cos(a) * 0.12, pug.lair[1] - Math.cos(a) * 0.42 + Math.sin(a) * 0.12, 1.35, a, 0); } /* under the shot haunch */ }
+  let pTiger = null; const pTig = () => { if (pTiger) return pTiger; const R = window.tigerClone && window.tigerClone(); if (!R) return null; R.mats.forEach(m => { m.opacity = 1; m.transparent = false; }); R.eyeM.opacity = 0.06; WT.dress(R); scene.add(R.g); R.g.visible = false; for (const k in R.A) R.A[k].setEffectiveWeight(0); pTiger = R; return R; };
+  const pPose = (name, dt, ts = 1) => { const R = pTiger; if (!R) return; R.unlie(); R.uWound.value = S.q && S.q.id === 'pugs' ? 1 : 0; for (const k in R.A) R.A[k].setEffectiveWeight(k === name ? 1 : 0); if (R.A[name]) R.A[name].timeScale = ts; R.mix.update(dt); R.lie(0, 0, 1, name === 'cat_run'); };
   const guardBoat = () => guardInBoat;
   // Mission 13: the tiger in the village (tiger13.js)
-  P.vil = snap(...T13_AT.vil); P.post = snap(...T13_AT.post); P.rel = snap(...T13_AT.rel); P.dub = snap(...D14_AT.dub);
+  P.vil = snap(...T13_AT.vil); P.post = snap(...T13_AT.post); P.rel = snap(...T13_AT.rel); P.dub = snap(...D14_AT.dub); P.nlan = snap(...C15_AT.land);
   const gauge2 = (v, txt, hi, icon) => { gauge(v, txt); if (!gaugeEl) return; gaugeEl.classList.toggle('hi', !!hi); const s = gaugeEl.querySelector('svg'); if (s.dataset.k !== icon) { s.dataset.k = icon; s.dataset.o = s.dataset.o || s.innerHTML; s.innerHTML = icon; } };
   let T13 = null; const t13 = () => T13 || (T13 = makeTiger13({ THREE, scene, boat, cargo, figure, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, site, P, S, go: st => go(st), sayNow: (l, d) => sayNow(l, d), gauge: gauge2, onFoot, pug, fireLight, field, lampPole }));
   t13();
   const D14 = makeDanger14({ THREE, scene, boat, figure, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, site, P, S, go: st => go(st), sayNow: (l, d) => sayNow(l, d), gauge: gauge2, onFoot, lampPole, setWeather, vdur: C.vdur });
+  const C15 = makeChar15({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, site, P, S, go: st => go(st), sayNow: (l, d) => sayNow(l, d), gauge: gauge2, onFoot, lampPole }); // Mission 15: the drowning char
   // ---------- flow ----------
   let lineT = 0; const sayNow = ([bn, en, who, id], d = 4) => { ui.subtitle(bn, en, who); lineT = Math.max(d, id && C.vdur ? C.vdur(id) + 0.4 : 0); if (id && C.voice) C.voice(id); };
   const kick = t => { const k = document.querySelector('#obj .kick'); if (k) k.innerHTML = '<i></i>' + t; };
@@ -458,10 +467,10 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     for (const [ln, k] of lines) shots.push(ln[1] === 'Majhi' ? majhiShot(ln, 3.2, headOf(who(0))) : faceShot(who(k || 0), ln, 3.8));
     runScene(shots, st.j.g, () => { const m = getMoor(); if (m && !m.release) m.release = true; fin && fin(); }); };
   const go = (step) => { S.q.step = step; S.q.t = 0; save(); showCargo(); };
-  const PAY = { feast: 2000, wood: 1200, guard: 900, block: 1500, lost: 1300, shrine: 800, ransom: 1800, crab: 1250, ghost: 1600, pugs: 1500, fever: 1400, tigervil: 1700, signal: 2200 };
-  function start(id) { T13.reset(); D14.reset(); mom.visible = kid.visible = false; ghost.g.visible = false; ghost.route = null; lair.g.visible = false; lair.fs.forEach(f => f.visible = true); pug.g.visible = false; pug.back.forEach(p => p.removeFromParent()); pug.back.length = 0; if (pTiger) pTiger.g.visible = false; dak.forEach(d => d.g.visible = false); clueG.forEach(g => g.visible = false); sKash.g.visible = false; traps.forEach(T => { T.g.visible = false; T.got = false; }); resetFeast(); bride.visible = false; sBaw.fs[1].visible = true; S.stage = 'quest'; S.q = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }; S.t = 0; save(); showCargo(); }
-  function jumpFor(id) { const st = id === 'wood' || id === 'crab' || id === 'feast' ? sBaw : id === 'guard' || id === 'pugs' ? sCamp : id === 'shrine' ? sPilg : id === 'tigervil' ? T13.sVil : id === 'signal' ? D14.sDub : sFish; st.j.g.updateMatrixWorld(true); const tip = st.j.g.localToWorld(new V3(0, 0, -st.len - 9)), at = st.j.g.localToWorld(new V3(0, 0, -st.len));
-    const nq = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }, ck = id === 'signal' ? D14.resume(nq) : null;
+  const PAY = { feast: 2000, wood: 1200, guard: 900, block: 1500, lost: 1300, shrine: 800, ransom: 1800, crab: 1250, ghost: 1600, pugs: 1500, fever: 1400, tigervil: 1700, signal: 2200, char: 1900 };
+  function start(id) { T13.reset(); D14.reset(); C15.reset(); mom.visible = kid.visible = false; ghost.g.visible = false; ghost.route = null; lair.g.visible = false; lair.fs.forEach(f => f.visible = true); pug.g.visible = false; pug.back.forEach(p => p.removeFromParent()); pug.back.length = 0; if (pTiger) pTiger.g.visible = false; dak.forEach(d => d.g.visible = false); clueG.forEach(g => g.visible = false); sKash.g.visible = false; traps.forEach(T => { T.g.visible = false; T.got = false; }); resetFeast(); bride.visible = false; sBaw.fs[1].visible = true; S.stage = 'quest'; S.q = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }; S.t = 0; save(); showCargo(); }
+  function jumpFor(id) { const st = id === 'wood' || id === 'crab' || id === 'feast' ? sBaw : id === 'guard' || id === 'pugs' ? sCamp : id === 'shrine' ? sPilg : id === 'tigervil' ? T13.sVil : id === 'signal' ? D14.sDub : id === 'char' ? C15.sLand : sFish; st.j.g.updateMatrixWorld(true); const tip = st.j.g.localToWorld(new V3(0, 0, -st.len - 9)), at = st.j.g.localToWorld(new V3(0, 0, -st.len));
+    const nq = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }, ck = id === 'signal' ? D14.resume(nq) : id === 'char' ? C15.resume(nq) : null;
     return { mx: ck ? ck.x : tip.x + OX, mz: ck ? ck.z : tip.z + OZ, psi: ck ? ck.psi : Math.atan2(-(at.x - tip.x), -(at.z - tip.z)), state: { stage: 'quest', pots: 0, cracked: 0, t: 0, q: nq }, time: QUESTS[id].time }; }
   const FN = makeFeverNight({ THREE, scene, glowTex: C.glowTex, SAY, sayNow: (l, d) => sayNow(l, d), vdur: id => C.vdur ? C.vdur(id) : 0, ui, sfx, bankD, OX, OZ, gY, save, keep: [[-227, 305], ...Object.values(P).filter(p => Array.isArray(p) && typeof p[0] === 'number')], routeStep: (mx, mz) => stepOn(field(P.bazar), mx, mz) }); // Mission 12's rough journey
   let tgt = null, lastSay = 0, crossing = false, stormUp = false; // stormUp: Mission 12's storm sound, switched on again after a map reload
@@ -482,6 +491,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     const moorAt = (st, txt, pt, then) => { obj(txt, pt); if (!busy && nearMoor(st, mx, mz, B)) startMoor({ j: st.j, len: st.len }, then); };
     if (q.id === 'tigervil') { T13.update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, ask, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
     if (q.id === 'signal') { D14.update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, ask, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
+    if (q.id === 'char') { C15.update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, ask, ebb: v => { ebb = v; }, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
     if (gaugeEl) { const s = gaugeEl.querySelector('svg'); if (s.dataset.o) { s.innerHTML = s.dataset.o; s.dataset.o = s.dataset.k = ''; } }
     if (q.id === 'wood') {
       if (q.step === 0) { bawShow(0, 2, 3); moorAt(sBaw, 'Pick up the bawalis at their ghat', P.bawali, () => scene2(stWood, [[LN.w1, 0], [LN.w2], [LN.w3, 1]], () => go(1), () => bawShow(0, 2, 3))); }
@@ -725,19 +735,21 @@ for (let k = Math.min(T.length - 1, d.k + 40); k > d.k; k--) if (Math.hypot(T[k]
         if (!fp) { ask('ashore'); obj('Step ashore (F) and follow the prints', [sx + OX, sz + OZ]); }
         else { tgt = [tx + OX, tz + OZ]; if (!busy) watch('Pugmarks', q.m / T.length, q.m + '/' + T.length); if (!busy) ui.objective('Follow the pugmarks inland', 'print ' + (q.m) + ' of ' + T.length, null);
           if (Math.hypot(fp.x - tx, fp.z - tz) < 2.8) { q.m++; if (q.m === 1) sayNow(SAY.pmark, 4); if (q.m === 5) sayNow(SAY.pblood, 3.5); sfx.coin && sfx.coin(0.4); }
-          if (q.m >= T.length) { const R = pTig(), [nx, nz] = P.pnorm, [lx, lz] = T[T.length - 1], ex = lx + nx * 8, ez = lz + nz * 8; q.tx = ex; q.tz = ez; q.tm = 0; q.back = 0;
-            if (R) { const gy = gY(ex, ez); R.g.position.set(ex, gy, ez); R.g.rotation.y = Math.atan2(fp.x - ex, fp.z - ez) + Math.PI; R.g.visible = true; R.g.scale.set(1, 0.7, 1); pPose('cat_idle', 0); }
+          if (q.m >= T.length) { const R = pTig(), [nx, nz] = P.pnorm, [ex, ez] = pug.lair; q.tx = ex; q.tz = ez; q.tm = 0; q.back = 0;
+            if (R) { const gy = gY(ex, ez); R.g.position.set(ex, gy, ez); R.g.visible = true; }
+            q.up = 0; q.lk = 1; q.lu = 0; // lying with its head sunk; the shots below raise the head, then the tiger
             sayNow(SAY.pseen, 4); sfx.growl && sfx.growl(); go(3);
             runScene([{ dur: 4.6, cam: [() => new V3(fp.x - nx * 1.2 + nz * 0.6, gY(fp.x, fp.z) + 1.6, fp.z - nz * 1.2 - nx * 0.6), () => new V3(fp.x + nx * 0.6 + nz * 0.5, gY(fp.x, fp.z) + 1.45, fp.z + nz * 0.6 - nx * 0.5)], at: [() => new V3(ex, gY(ex, ez) + 0.5, ez)] },
-              { dur: 3.6, cam: [() => new V3(ex - nx * 3.2 + nz * 1.4, gY(ex, ez) + 0.8, ez - nz * 3.2 - nx * 1.4), () => new V3(ex - nx * 2.4 + nz * 1.0, gY(ex, ez) + 0.7, ez - nz * 2.4 - nx * 1.0)], at: [() => new V3(ex, gY(ex, ez) + 0.55, ez)], start: () => { sfx.growl && sfx.growl(); } },
-              { dur: 3.0, cam: [() => new V3(ex - nx * 2.4 + nz * 1.0, gY(ex, ez) + 0.7, ez - nz * 2.4 - nx * 1.0)], at: [() => new V3(ex, gY(ex, ez) + 0.8, ez)], start: () => { if (pTiger) { pTiger.g.scale.set(1, 1, 1); } sfx.roar && sfx.roar(); } }], FE.g || scene, () => { if (pTiger) pTiger.g.visible = false; sayNow(SAY.pback, 4); }); } } }
+              { dur: 3.6, cam: [() => new V3(ex - nx * 3.2 + nz * 1.4, gY(ex, ez) + 0.8, ez - nz * 3.2 - nx * 1.4), () => new V3(ex - nx * 2.4 + nz * 1.0, gY(ex, ez) + 0.7, ez - nz * 2.4 - nx * 1.0)], at: [() => new V3(ex, gY(ex, ez) + 0.36, ez)], start: () => { q.up = 1; sfx.growl && sfx.growl(); } },
+              { dur: 3.0, cam: [() => new V3(ex - nx * 2.4 + nz * 1.0, gY(ex, ez) + 0.7, ez - nz * 2.4 - nx * 1.0)], at: [() => new V3(ex, gY(ex, ez) + 0.4, ez), () => new V3(ex, gY(ex, ez) + 0.8, ez)], start: () => { q.up = 2; sfx.roar && sfx.roar(); } }], FE.g || scene, () => { if (pTiger) pTiger.g.visible = false; sayNow(SAY.pback, 4); }); } } }
       else if (q.step === 3) { // back to the boat: the wounded tiger follows; walk, don't run, don't stop
         if (!fp) { if (pTiger) pTiger.g.visible = false; go(4); return; }
-        if (busy) return; const run = Math.abs(window._foot.spd || 0) > 2.4, want = run ? 4.6 : q.t < 3 ? 0.6 : 1.3, dx = fp.x - q.tx, dz = fp.z - q.tz, d = Math.hypot(dx, dz);
+        if (!busy) q.up = 2; q.lk ??= 0; q.lu ??= 1; q.lu += ((q.up ? 1 : 0) - q.lu) * Math.min(1, dt * 2.2); if (q.up === 2) q.lk = Math.max(0, q.lk - dt / 1.6); const lk = q.lk * q.lk * (3 - 2 * q.lk);
+        if (busy) { const R = pTig(); if (R) { pPose('cat_idle', dt); R.lie(lk, q.t, q.lu); WT.lay(R.g, q.tx, q.tz, Math.atan2(fp.x - q.tx, fp.z - q.tz) + Math.PI + 0.75 * lk, 0); } return; } const run = Math.abs(window._foot.spd || 0) > 2.4, want = run ? 4.6 : q.t < 3 ? 0.6 : 1.3, dx = fp.x - q.tx, dz = fp.z - q.tz, d = Math.hypot(dx, dz);
         if (d > 0.1) { const st = Math.min(d, want * dt); q.tx += dx / d * st; q.tz += dz / d * st; q.tm += st; }
         if (q.tm > 2.4) { q.tm = 0; const yaw = Math.atan2(-dx, -dz) + Math.PI; pug.back.push(pug.print(q.tx, q.tz, yaw, true)); if (pug.back.length > 24) pug.back.shift().removeFromParent(); }
         if ((q.gw = (q.gw || 0) - dt) <= 0) { q.gw = 5 + Math.random() * 3; sfx.growl && sfx.growl(); if (d < 16) sayNow(SAY.pgrowl, 1.6); }
-        const R = pTiger; if (R) { R.g.visible = d < 20; R.g.position.set(q.tx, gY(q.tx, q.tz), q.tz); R.g.rotation.y = Math.atan2(dx, dz) + Math.PI; pPose(run ? 'cat_run' : 'cat_walk', dt, run ? 1.2 : 0.8); }
+        const R = pTig(); /* also after a reload */ if (R) { R.g.visible = d < 20; WT.lay(R.g, q.tx, q.tz, Math.atan2(dx, dz) + Math.PI, 0); pPose(run ? 'cat_run' : 'cat_walk', dt, run ? 1.2 : 0.8); if (lk > 0) R.lie(lk, q.t, 1); }
         watch(run ? 'Don\u2019t run!' : d < 7 ? 'Keep walking!' : 'Tiger behind you', 1 - d / 25, Math.round(d) + ' m', run || d < 7); tgt = [sx + OX, sz + OZ]; ui.objective('Back to the boat. Walk, don\u2019t run!', Math.round(Math.hypot(fp.x - sx, fp.z - sz)) + ' m to the boat · it is ' + Math.round(d) + ' m behind you', null);
         if (d < 2.6) { sfx.roar && sfx.roar(); if (R) R.g.visible = true; go(9); return res.fail('The wounded tiger caught you', 'Walk back steadily. Running makes a wounded tiger charge, and standing still lets it close in.'); } }
       else if (q.step === 4) { if (q.t < 0.3) { sfx.roar && sfx.roar(); pug.back.forEach(p => p.removeFromParent()); pug.back.length = 0; }
@@ -940,5 +952,5 @@ for (let k = Math.min(T.length - 1, d.k + 40); k > d.k; k--) if (Math.hypot(T[k]
   function world(B, env) { if (S.stage !== 'quest' || !crossing) FN.idle(); if (hulls.length) hullTick(); campsNear(B); const d = T13.near(B); if (d < 280) { T13.build(); if (!(S.stage === 'quest' && S.q && S.q.id === 'tigervil')) { T13.tick(env.t); window._solids = T13.solid; window._camIn = T13.camIn; } } if (T13.V) T13.V.g.visible = d < 300;
     const e = D14.near(B), on = S.stage === 'quest' && S.q && S.q.id === 'signal'; if (e < 420) { const n = performance.now(), k = Math.min(0.1, (n - (world.t || n)) / 1000); world.t = n; if (!on) D14.idle(B, env, k); } if (D14.V) D14.V.g.visible = e < 440; }
   function shout() { const q = S.q; if (q && q.id === 'tigervil') return T13.shout(); if (q && q.id === 'signal') return D14.shout(); if (!q || q.id !== 'wood' || q.step !== 2) return; sayNow(SAY.shout, 2.2); if (q.tg === 1) { q.tg = 2; setTimeout(() => sayNow(SAY.gone, 3.5), 2300); } }
-  return { _camps: camps.map(c => c.s.g), get look() { return lookQ; }, get ebb() { return S.q ? ebb : 0; }, start, jumpFor, update, world, bump: vn => { T13.bump(vn); D14.bump(vn); }, get canShout() { const q = S.q; return q && q.id === 'signal' ? D14.canShout : T13.canShout; }, get T13() { return T13; }, get D14() { return D14; }, target, field, showCargo, shout, stroke: () => FN.stroke(), get FN() { return FN; }, places: P, traps, _dbg: { hulls, place, dak, poach, party: p => partyScene(p), caught: () => feastCaught({ setAlarm() {}, fail() {} }, 'fire'), hangUp, snareAt: trapM, get PW() { return PW; }, get herd() { return herd; }, torchG, diyas, setupBlock, setupRansom, FE, feastShow, resetFeast, makeBb, setDiv, bbFaceBoat, bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z), ghost, lair, pug, pT: () => pTiger } };
+  return { _camps: camps.map(c => c.s.g), get look() { return lookQ; }, get ebb() { return S.q ? ebb : 0; }, start, jumpFor, update, world, bump: vn => { T13.bump(vn); D14.bump(vn); }, get canShout() { const q = S.q; return q && q.id === 'signal' ? D14.canShout : T13.canShout; }, get T13() { return T13; }, get D14() { return D14; }, get C15() { return C15; }, target, field, showCargo, shout, stroke: () => FN.stroke(), get FN() { return FN; }, places: P, traps, _dbg: { hulls, place, dak, poach, party: p => partyScene(p), caught: () => feastCaught({ setAlarm() {}, fail() {} }, 'fire'), hangUp, snareAt: trapM, get PW() { return PW; }, get herd() { return herd; }, torchG, diyas, setupBlock, setupRansom, FE, feastShow, resetFeast, makeBb, setDiv, bbFaceBoat, bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z), ghost, lair, pug, pT: () => pTiger } };
 }
