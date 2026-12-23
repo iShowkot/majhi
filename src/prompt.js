@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=225';
+import { RING } from './touch.js?v=226';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -56,6 +56,9 @@ const HOLD = {
   Share: ['to fill their bowls with salt', 1],
   'Cut rope': ['to cut Goda’s rope', 1],
   Light: ['to feed Behula’s lamp from your lantern'],
+  Drum: ['to beat the drum, so that they hear it', 1],
+  Leaves: ['to pull the leaves shut. Let go when the light has gone: your arms tire'],
+  'Cut cane': ['to cut the cane from the captives’ hands', 1],
   Clear: ['to cut the dry brush away', 1],
   'Close now': ['to close the gap now. The deer are still inside!'],
   Fill: ['to fill the kolshi with river water', 1],
@@ -128,6 +131,13 @@ const ASK = {
   'Row clear!': { k: 'W', how: 'Row away: hold W', t: 'Row away: push the stick', why: 'before the bank falls on the boat', hi: 1 },
   'Back off!': { k: 'S', how: 'Back off: hold S', t: 'Back off: pull the stick down', why: 'before the bank falls on the boat', hi: 1 },
   'Run!': { k: 'Shift', how: 'Hold W and Shift', t: 'Push the stick all the way', why: 'to run. The bank is falling behind you', hi: 1 },
+  // Mission 28: the raiders' ship
+  harmad: { k: 'W', how: 'Row: hold W', t: 'Push the stick', why: 'to get away. They are right behind you', hi: 1 },
+  leaves: { k: 'E', how: 'Hold E', t: 'Hold Leaves', why: 'to keep the leaves shut while the light is on you', hi: 1 },
+  rest28: { k: '✋', how: 'Let go of E', t: 'Let go', why: 'to rest your arms while it is dark', on: 1 },
+  wait28: { k: '✋', how: 'Keep still', t: 'Keep still', why: 'and rest your arms. The light will come back' },
+  dodge28: { k: 'A D', how: 'Turn: press A or D', t: 'Push the stick left or right', why: 'to get out of the red ring before the ball falls', hi: 1 },
+  slow28: { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to let them come closer, or they turn back', hi: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
