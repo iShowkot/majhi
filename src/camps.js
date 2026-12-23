@@ -1,7 +1,7 @@
 // Dec 23: the two camps the missions keep coming back to, built with the village tools (one merged mesh per material).
 // The Forest Department post: a timber office on concrete legs under a red tin roof, a boardwalk, a watchtower, a tank, a solar panel.
 // The jele camp: a golpata hut, long racks of shutki, a split-bamboo drying floor, nets, baskets and a hull pulled up for tar.
-import { makeVillage } from './village.js?v=220';
+import { makeVillage } from './village.js?v=221';
 export const tools = (THREE, K) => {
   const { loc, put, rr, rn, M, std } = K, PI = Math.PI, C = new THREE.Color();
   M.goods = std({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }); M.jute = std({ color: '#9a7f52', roughness: 1 });
@@ -10,7 +10,7 @@ export const tools = (THREE, K) => {
   // a flat piece with its picture in metres, so boards and tin ribs keep one size everywhere
   const quad = (m, F, P, uv) => { const g = new THREE.BufferGeometry(), v = [], u = [], T = P.length === 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]; for (const i of T) { v.push(...P[i]); u.push(...uv[i]); } g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.computeVertexNormals(); put(m, g, F.clone()); };
   const basket = (F, x, y, z, r = 0.28, h = 0.3) => { add(new THREE.CylinderGeometry(r, r * 0.74, h, 14, 1, true), '#96774a', F, x, y + h / 2, z); add(new THREE.TorusGeometry(r, 0.016, 5, 16).rotateX(PI / 2), '#b3925c', F, x, y + h, z); };
-  return { ...K, PI, tex, add, quad, basket };
+  return { ...K, THREE, PI, tex, add, quad, basket };
 };
 export const first = (gAt, h, from = -3) => { for (let z = from; z < 14; z += 0.25) if (gAt(0, z) > h) return z; return 2; }; // where the bank begins behind the jetty
 
