@@ -1,24 +1,25 @@
-import { makeWounded } from './wounded.js?v=224';
-import { hangMan } from './hang.js?v=224';
-import { makeThaan } from './shrine.js?v=224';
-import { makeKantha } from './share.js?v=224';
-import { makeFire } from './fire.js?v=224';
-import { makeWoodWork } from './wood.js?v=224';
-import { makePatrol } from './patrol.js?v=224';
-import { makeBundle } from './jetty.js?v=224';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=224';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=224';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=224';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=224';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=224';
-import { makeSalt30 } from './salt30.js?v=224';
-import { makeGazi26, G26_AT } from './gazi26.js?v=224';
-import { makeKana18, K18_AT } from './kana18.js?v=224';
-import { makeRaft24 } from './raft24.js?v=224';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=224';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=224';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=224';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=224';
+import { makeWounded } from './wounded.js?v=225';
+import { hangMan } from './hang.js?v=225';
+import { makeThaan } from './shrine.js?v=225';
+import { makeKantha } from './share.js?v=225';
+import { makeFire } from './fire.js?v=225';
+import { makeWoodWork } from './wood.js?v=225';
+import { makePatrol } from './patrol.js?v=225';
+import { makeBundle } from './jetty.js?v=225';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=225';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=225';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=225';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=225';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=225';
+import { makeSalt30 } from './salt30.js?v=225';
+import { makeGazi26, G26_AT } from './gazi26.js?v=225';
+import { makeKana18, K18_AT } from './kana18.js?v=225';
+import { makeRaft24 } from './raft24.js?v=225';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=225';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=225';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=225';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=225';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=225';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -46,7 +47,8 @@ export const QUESTS = {
   raft: { n: 24, title: 'মিশন ২৪ · বেহুলার ভেলা', time: 'night' },
   cyclone: { n: 19, title: 'মিশন ১৯ · ঘূর্ণিঝড়ের রাত', time: 'night' },
   salt: { n: 30, title: 'মিশন ৩০ · নুনের নৌকা', time: 'late' },
-  bhangon: { n: 21, title: 'মিশন ২১ · ভাঙন', time: 'noon' }
+  bhangon: { n: 21, title: 'মিশন ২১ · ভাঙন', time: 'noon' },
+  harmad: { n: 28, title: 'মিশন ২৮ · হার্মাদের হানা', time: 'late' }
 };
 const LN = { ...B21_LN, ...T13_LN, ...D14_LN, ...C15_LN, ...R16_LN, ...N17_LN, ...Y19_LN,
   w1: ['q_w1', 'Bawali', 'মাঝি, আইজ গোলপাতা কাটতে যামু। উত্তরের খালে নিয়া চলো।', 'Majhi, we cut golpata today. Take us up the north khal.'],
@@ -503,10 +505,12 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   let R24 = null; const r24 = () => R24 || (R24 = makeRaft24({ THREE, scene, boat, figure, woman, castWant, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), litLantern, glow, glowsOf: C.glowsOf, flame, fireLight, setWeather, vdur: C.vdur }));
   // Mission 21: the falling bank (bhangon21.js), built the first time it is played
   let B21 = null; const b21 = () => B21 || (B21 = makeBhangon21({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, site, snap, go: st => go(st), sayNow: (l, d) => sayNow(l, d), gauge: gauge2, onFoot, lampPole, vdur: C.vdur }));
-  const PAY = { gazi: 2700, salt: 3000, feast: 2000, wood: 1200, guard: 900, block: 1500, lost: 1300, shrine: 800, ransom: 1800, crab: 1250, ghost: 1600, pugs: 1500, fever: 1400, tigervil: 1700, signal: 2200, char: 1900, race: 2500, nishi: 2400, kana: 2600, raft: 2700, cyclone: 3000, bhangon: 2300 };
-  function start(id) { T13.reset(); D14.reset(); C15.reset(); R16.reset(); if (N17) N17.reset(); if (K18) K18.reset(); if (R24) R24.reset(); if (G26) G26.reset(); if (Y19) Y19.reset(); if (S30) S30.reset(); if (B21) B21.reset(); mom.visible = kid.visible = false; ghost.g.visible = false; ghost.route = null; lair.g.visible = false; lair.fs.forEach(f => f.visible = true); pug.g.visible = false; pug.back.forEach(p => p.removeFromParent()); pug.back.length = 0; if (pTiger) pTiger.g.visible = false; dak.forEach(d => d.g.visible = false); clueG.forEach(g => g.visible = false); sKash.g.visible = false; traps.forEach(T => { T.g.visible = false; T.got = false; }); resetFeast(); bride.visible = false; sBaw.fs[1].visible = true; S.stage = 'quest'; S.q = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }; S.t = 0; save(); showCargo(); }
+  // Mission 28: the Harmad raid, a tale of the old boatman (harmad28.js)
+  P.h28boatman = snap(...H28_AT.boatman); let H28 = null; const h28 = () => H28 || (H28 = makeHarmad28({ THREE, scene, boat, figure, woman, castWant, gY, clipOf, sfx, ui, runScene, faceShot, majhiShot, headOf, getMoor, bankN, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), snap, glow, glowTex: C.glowTex, makeMashal, setWeather, sFish, fireLight }));
+  const PAY = { gazi: 2700, salt: 3000, feast: 2000, wood: 1200, guard: 900, block: 1500, lost: 1300, shrine: 800, ransom: 1800, crab: 1250, ghost: 1600, pugs: 1500, fever: 1400, tigervil: 1700, signal: 2200, char: 1900, race: 2500, nishi: 2400, kana: 2600, raft: 2700, cyclone: 3000, bhangon: 2300, harmad: 2800 };
+  function start(id) { T13.reset(); D14.reset(); C15.reset(); R16.reset(); if (N17) N17.reset(); if (K18) K18.reset(); if (R24) R24.reset(); if (G26) G26.reset(); if (Y19) Y19.reset(); if (S30) S30.reset(); if (B21) B21.reset(); if (H28) H28.reset(); mom.visible = kid.visible = false; ghost.g.visible = false; ghost.route = null; lair.g.visible = false; lair.fs.forEach(f => f.visible = true); pug.g.visible = false; pug.back.forEach(p => p.removeFromParent()); pug.back.length = 0; if (pTiger) pTiger.g.visible = false; dak.forEach(d => d.g.visible = false); clueG.forEach(g => g.visible = false); sKash.g.visible = false; traps.forEach(T => { T.g.visible = false; T.got = false; }); resetFeast(); bride.visible = false; sBaw.fs[1].visible = true; S.stage = 'quest'; S.q = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }; S.t = 0; save(); showCargo(); }
   function jumpFor(id) { const st = id === 'wood' || id === 'crab' || id === 'feast' ? sBaw : id === 'guard' || id === 'pugs' ? sCamp : id === 'shrine' ? sPilg : id === 'tigervil' ? T13.sVil : id === 'signal' ? D14.sDub : id === 'char' ? C15.sLand : id === 'race' ? R16.sSt : id === 'cyclone' ? y19().sShel : sFish; st.j.g.updateMatrixWorld(true); const tip = st.j.g.localToWorld(new V3(0, 0, -st.len - 9)), at = st.j.g.localToWorld(new V3(0, 0, -st.len));
-    const nq = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }, ck = id === 'signal' ? D14.resume(nq) : id === 'char' ? C15.resume(nq) : id === 'nishi' ? n17().resume(nq) : id === 'raft' ? r24().resume(nq) : id === 'kana' ? k18().resume(nq) : id === 'gazi' ? g26().resume(nq) : id === 'cyclone' ? y19().resume(nq) : id === 'salt' ? s30().resume(nq) : id === 'bhangon' ? b21().resume(nq) : null;
+    const nq = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }, ck = id === 'signal' ? D14.resume(nq) : id === 'char' ? C15.resume(nq) : id === 'nishi' ? n17().resume(nq) : id === 'raft' ? r24().resume(nq) : id === 'kana' ? k18().resume(nq) : id === 'gazi' ? g26().resume(nq) : id === 'cyclone' ? y19().resume(nq) : id === 'salt' ? s30().resume(nq) : id === 'bhangon' ? b21().resume(nq) : id === 'harmad' ? h28().resume(nq) : null;
     return { mx: ck ? ck.x : tip.x + OX, mz: ck ? ck.z : tip.z + OZ, psi: ck ? ck.psi : Math.atan2(-(at.x - tip.x), -(at.z - tip.z)), state: { stage: 'quest', pots: 0, cracked: 0, t: 0, q: nq }, time: QUESTS[id].time }; }
   const FN = makeFeverNight({ THREE, scene, glowTex: C.glowTex, SAY, sayNow: (l, d) => sayNow(l, d), vdur: id => C.vdur ? C.vdur(id) : 0, ui, sfx, bankD, OX, OZ, gY, save, keep: [[-227, 305], ...Object.values(P).filter(p => Array.isArray(p) && typeof p[0] === 'number')], routeStep: (mx, mz) => stepOn(field(P.bazar), mx, mz) }); // Mission 12's rough journey
   let tgt = null, lastSay = 0, crossing = false, stormUp = false; // stormUp: Mission 12's storm sound, switched on again after a map reload
@@ -535,6 +539,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     if (q.id === 'kana') { k18().update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, ask, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
     if (q.id === 'raft') { r24().update(dt, B, spd, env, res, { hold, press, moorAt, busy, tgt: p => { tgt = p; } }); return; }
     if (q.id === 'bhangon') { b21().update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, ask, ebb: v => { ebb = v; }, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
+    if (q.id === 'harmad') { h28().update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, ask, ebb: v => { ebb = v; }, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
     if (q.id === 'nishi') { n17().update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, ask, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
     if (gaugeEl) { const s = gaugeEl.querySelector('svg'); if (s.dataset.o) { s.innerHTML = s.dataset.o; s.dataset.o = s.dataset.k = ''; } }
     if (q.id === 'wood') {
@@ -993,8 +998,8 @@ for (let k = Math.min(T.length - 1, d.k + 40); k > d.k; k--) if (Math.hypot(T[k]
   // the two camps are built the first time the boat comes near (camps.js), on the ground that is really drawn there
   const camps = [[sCamp, makeForestCamp], [sFish, makeJeleCamp]].map(([s, make]) => ({ s, make, g: null, at: s.g.getWorldPosition(new THREE.Vector3()) }));
   function campsNear(B) { const D = window.majhiDebug; if (!D || !D.fineH) return; for (const c of camps) { const d = Math.hypot(B.x - c.at.x, B.z - c.at.z); if (!c.g && d < 260) { const v = new THREE.Vector3(); c.g = c.make(THREE, { gAt: (x, z) => { v.set(x, 0, z); c.s.g.localToWorld(v); return Math.max(D.groundY(v.x, v.z), D.fineH(v.x, v.z)) - c.at.y; } }).g; c.s.g.add(c.g); } if (c.g) c.g.visible = d < 300; } }
-  function world(B, env) { if (N17 && !(S.stage === 'quest' && S.q && S.q.id === 'nishi')) N17.reset(); if (K18 && !(S.stage === 'quest' && S.q && S.q.id === 'kana')) K18.reset(); if (R24 && !(S.stage === 'quest' && S.q && S.q.id === 'raft')) R24.reset(); if (G26 && !(S.stage === 'quest' && S.q && S.q.id === 'gazi')) G26.reset(); if (S30 && !(S.stage === 'quest' && S.q && S.q.id === 'salt')) S30.reset(); if (Y19 && !(S.stage === 'quest' && S.q && S.q.id === 'cyclone')) Y19.reset(); if (B21 && !(S.stage === 'quest' && S.q && S.q.id === 'bhangon')) B21.reset(); if (S.stage !== 'quest' || !crossing) FN.idle(); if (hulls.length) hullTick(); for (const D of dak) if (D.g.visible && D.wave.f) { D.wave.f(env.t); D.beam.userData.lamp.rotation.y = -D.beam.rotation.z; } campsNear(B); const d = T13.near(B); if (d < 280) { T13.build(); if (!(S.stage === 'quest' && S.q && S.q.id === 'tigervil')) { T13.tick(env.t); window._solids = T13.solid; window._camIn = T13.camIn; } } if (T13.V) T13.V.g.visible = d < 300;
+  function world(B, env) { if (N17 && !(S.stage === 'quest' && S.q && S.q.id === 'nishi')) N17.reset(); if (K18 && !(S.stage === 'quest' && S.q && S.q.id === 'kana')) K18.reset(); if (R24 && !(S.stage === 'quest' && S.q && S.q.id === 'raft')) R24.reset(); if (G26 && !(S.stage === 'quest' && S.q && S.q.id === 'gazi')) G26.reset(); if (S30 && !(S.stage === 'quest' && S.q && S.q.id === 'salt')) S30.reset(); if (Y19 && !(S.stage === 'quest' && S.q && S.q.id === 'cyclone')) Y19.reset(); if (B21 && !(S.stage === 'quest' && S.q && S.q.id === 'bhangon')) B21.reset(); if (H28 && !(S.stage === 'quest' && S.q && S.q.id === 'harmad')) H28.reset(); if (S.stage !== 'quest' || !crossing) FN.idle(); if (hulls.length) hullTick(); for (const D of dak) if (D.g.visible && D.wave.f) { D.wave.f(env.t); D.beam.userData.lamp.rotation.y = -D.beam.rotation.z; } campsNear(B); const d = T13.near(B); if (d < 280) { T13.build(); if (!(S.stage === 'quest' && S.q && S.q.id === 'tigervil')) { T13.tick(env.t); window._solids = T13.solid; window._camIn = T13.camIn; } } if (T13.V) T13.V.g.visible = d < 300;
     const e = D14.near(B), on = S.stage === 'quest' && S.q && S.q.id === 'signal'; if (e < 420) { const n = performance.now(), k = Math.min(0.1, (n - (world.t || n)) / 1000); world.t = n; if (!on) D14.idle(B, env, k); } if (D14.V) D14.V.g.visible = e < 440; }
   function shout() { const q = S.q; if (q && q.id === 'tigervil') return T13.shout(); if (q && q.id === 'signal') return D14.shout(); if (q && q.id === 'nishi') return n17().shout(); if (q && q.id === 'gazi') return g26().shout(); if (q && q.id === 'cyclone') return y19().shout(); if (!q || q.id !== 'wood' || q.step !== 2) return; sayNow(SAY.shout, 2.2); if (q.tg === 1) { q.tg = 2; setTimeout(() => sayNow(SAY.gone, 3.5), 2300); } }
-  return { _camps: camps.map(c => c.s.g), get look() { return lookQ; }, get ebb() { return S.q ? ebb : 0; }, start, jumpFor, update, world, bump: vn => { T13.bump(vn); D14.bump(vn); if (S30) S30.bump(vn); if (Y19) Y19.bump(vn); }, bail: dt => !!Y19 && S.q && S.q.id === 'cyclone' && Y19.bail(dt), get bilge() { return Y19 && S.q && S.q.id === 'cyclone' ? Y19.bilge : 0; }, get rain() { return Y19 && S.q && S.q.id === 'cyclone' ? Y19.rain : 0; }, get Y19() { return Y19; }, get canShout() { const q = S.q; return q && q.id === 'signal' ? D14.canShout : q && q.id === 'nishi' ? !!N17 && N17.canShout : q && q.id === 'gazi' ? !!G26 && G26.canShout : q && q.id === 'cyclone' ? !!Y19 && Y19.canShout : T13.canShout; }, get mist() { if (R24 && S.stage === 'quest' && S.q && S.q.id === 'raft') return R24.mist; return N17 && S.stage === 'quest' && S.q && S.q.id === 'nishi' ? N17.mist : 0; }, get N17() { return N17; }, get K18() { return K18; }, get R24() { return R24; }, get G26() { return G26; }, get S30() { return S30; }, get B21() { return B21; }, get T13() { return T13; }, get D14() { return D14; }, get C15() { return C15; }, get R16() { return R16; }, target, field, showCargo, shout, stroke: () => { if (R24) R24.stroke(); FN.stroke(); }, get FN() { return FN; }, places: P, traps, _dbg: { hulls, place, dak, poach, party: p => partyScene(p), caught: () => feastCaught({ setAlarm() {}, fail() {} }, 'fire'), hangUp, snareAt: trapM, get PW() { return PW; }, get herd() { return herd; }, torchG, diyas, setupBlock, setupRansom, FE, feastShow, resetFeast, makeBb, setDiv, bbFaceBoat, bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z), ghost, lair, pug, pT: () => pTiger } };
+  return { _camps: camps.map(c => c.s.g), get look() { return lookQ; }, get ebb() { return S.q ? ebb : 0; }, start, jumpFor, update, world, bump: vn => { T13.bump(vn); D14.bump(vn); if (S30) S30.bump(vn); if (Y19) Y19.bump(vn); }, bail: dt => !!Y19 && S.q && S.q.id === 'cyclone' && Y19.bail(dt), get bilge() { return Y19 && S.q && S.q.id === 'cyclone' ? Y19.bilge : 0; }, get rain() { return Y19 && S.q && S.q.id === 'cyclone' ? Y19.rain : 0; }, get Y19() { return Y19; }, get canShout() { const q = S.q; return q && q.id === 'signal' ? D14.canShout : q && q.id === 'nishi' ? !!N17 && N17.canShout : q && q.id === 'gazi' ? !!G26 && G26.canShout : q && q.id === 'cyclone' ? !!Y19 && Y19.canShout : T13.canShout; }, get mist() { if (R24 && S.stage === 'quest' && S.q && S.q.id === 'raft') return R24.mist; return N17 && S.stage === 'quest' && S.q && S.q.id === 'nishi' ? N17.mist : 0; }, get N17() { return N17; }, get K18() { return K18; }, get R24() { return R24; }, get G26() { return G26; }, get S30() { return S30; }, get B21() { return B21; }, get H28() { return H28; }, get T13() { return T13; }, get D14() { return D14; }, get C15() { return C15; }, get R16() { return R16; }, target, field, showCargo, shout, stroke: () => { if (R24) R24.stroke(); FN.stroke(); }, get FN() { return FN; }, places: P, traps, _dbg: { hulls, place, dak, poach, party: p => partyScene(p), caught: () => feastCaught({ setAlarm() {}, fail() {} }, 'fire'), hangUp, snareAt: trapM, get PW() { return PW; }, get herd() { return herd; }, torchG, diyas, setupBlock, setupRansom, FE, feastShow, resetFeast, makeBb, setDiv, bbFaceBoat, bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z), ghost, lair, pug, pT: () => pTiger } };
 }
