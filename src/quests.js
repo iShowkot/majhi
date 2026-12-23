@@ -1,25 +1,25 @@
-import { makeWounded } from './wounded.js?v=225';
-import { hangMan } from './hang.js?v=225';
-import { makeThaan } from './shrine.js?v=225';
-import { makeKantha } from './share.js?v=225';
-import { makeFire } from './fire.js?v=225';
-import { makeWoodWork } from './wood.js?v=225';
-import { makePatrol } from './patrol.js?v=225';
-import { makeBundle } from './jetty.js?v=225';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=225';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=225';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=225';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=225';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=225';
-import { makeSalt30 } from './salt30.js?v=225';
-import { makeGazi26, G26_AT } from './gazi26.js?v=225';
-import { makeKana18, K18_AT } from './kana18.js?v=225';
-import { makeRaft24 } from './raft24.js?v=225';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=225220';
-import { makeDukhe23 } from './dukhe23.js?v=225';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=225';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=225';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=225';
+import { makeWounded } from './wounded.js?v=228';
+import { hangMan } from './hang.js?v=228';
+import { makeThaan } from './shrine.js?v=228';
+import { makeKantha } from './share.js?v=228';
+import { makeFire } from './fire.js?v=228';
+import { makeWoodWork } from './wood.js?v=228';
+import { makePatrol } from './patrol.js?v=228';
+import { makeBundle } from './jetty.js?v=228';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=228';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=228';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=228';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=228';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=228';
+import { makeSalt30 } from './salt30.js?v=228';
+import { makeGazi26, G26_AT } from './gazi26.js?v=228';
+import { makeKana18, K18_AT } from './kana18.js?v=228';
+import { makeRaft24 } from './raft24.js?v=228';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=228220';
+import { makeDukhe23 } from './dukhe23.js?v=228';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=228';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=228';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=228';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
