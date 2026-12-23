@@ -11,7 +11,7 @@ import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=214';
 import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=214';
 import { makeRace16, R16_LN, R16_AT } from './race16.js?v=214';
 import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=214';
-import { makeKana18, K18_LN, K18_AT } from './kana18.js?v=214';
+import { makeKana18, K18_AT } from './kana18.js?v=214';
 import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=214';
 import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=214';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
@@ -38,7 +38,7 @@ export const QUESTS = {
   nishi: { n: 17, title: 'মিশন ১৭ · নিশির ডাক', time: 'night' },
   kana: { n: 18, title: 'মিশন ১৮ · কানাভুলা', time: 'night' }
 };
-const LN = { ...K18_LN, ...T13_LN, ...D14_LN, ...C15_LN, ...R16_LN, ...N17_LN,
+const LN = { ...T13_LN, ...D14_LN, ...C15_LN, ...R16_LN, ...N17_LN,
   w1: ['q_w1', 'Bawali', 'মাঝি, আইজ গোলপাতা কাটতে যামু। উত্তরের খালে নিয়া চলো।', 'Majhi, we cut golpata today. Take us up the north khal.'],
   w2: ['q_w2', 'Majhi', 'ভাটা লাগার আগে ফিরতে হইবো কিন্তু।', 'We have to be out before the ebb, mind.'],
   w3: ['q_w3', 'Bawali', 'হ, তাড়াতাড়ি কাটমু। বাঘের ভয়ও আছে।', 'Yes, we\u2019ll be quick. There\u2019s the tiger too.'],

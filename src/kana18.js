@@ -7,17 +7,17 @@ import { makeVillage } from './village.js?v=214';
 import { POLE } from './stars18.js?v=214';
 
 export const K18_LN = {
-  k1: ['q_k1', 'Tea seller', 'ঘাট তো খালি, মাঝি। একলাই যাইবা?', 'The ghat is empty, majhi. Rowing home alone?'],
-  k2: ['q_k2', 'Majhi', 'হ, চাচা। আর তো কেউ নাই।', 'Yes, uncle. There is nobody else.'],
-  k3: ['q_k3', 'Tea seller', 'এই মুড়ি কয়টা রাখো। দিক ভুল হইলে বৈঠা থামাইও। নদী মিছা কয় না।', 'Take this puffed rice. If you lose your way, stop your oar. The river does not lie.'],
-  k4: ['q_k4', 'Tea seller', 'আবার আইলা? এই নিয়া তিনবার।', 'Back again? That makes three times tonight.'],
-  k5: ['q_k5', 'Majhi', 'তিনবার? আমি তো একবারই আইছি!', 'Three times? I came only once!'],
-  k6: ['q_k6', 'Tea seller', 'দুই গেলাস চা তো খাইলা। গেলাস এখনো গরম।', 'You drank two glasses of tea. They are still warm.'],
-  k9: ['q_k9', 'Majhi', 'ভাড়াটা দেন, চাচা।', 'The fare, uncle.'],
-  k10: ['q_k10', 'Majhi', 'আমি তো কাউরে নৌকায় তুলি নাই।', 'I never took anybody into this boat.'],
-  k11: ['q_k11', 'Tea seller', 'চাইর গেলাস হইলো, মাঝি। বাড়ি যাও।', 'That is four glasses, majhi. Go home.'],
-  k12: ['q_k12', 'Tea seller', 'আবার তুমি? চা তো ফুরায়া আইলো।', 'You again? The tea is nearly gone.'],
-  k13: ['q_k13', 'Tea seller', 'কইছি না? বৈঠা থামাও। পানির দিকে চাও। নদী মিছা কয় না।', 'Didn’t I tell you? Stop your oar. Look at the water. The river does not lie.']
+  k1: ['q_kn1', 'Tea seller', 'ঘাট তো খালি, মাঝি। একলাই যাইবা?', 'The ghat is empty, majhi. Rowing home alone?'],
+  k2: ['q_kn2', 'Majhi', 'হ, চাচা। আর তো কেউ নাই।', 'Yes, uncle. There is nobody else.'],
+  k3: ['q_kn3', 'Tea seller', 'এই মুড়ি কয়টা রাখো। দিক ভুল হইলে বৈঠা থামাইও। নদী মিছা কয় না।', 'Take this puffed rice. If you lose your way, stop your oar. The river does not lie.'],
+  k4: ['q_kn4', 'Tea seller', 'আবার আইলা? এই নিয়া তিনবার।', 'Back again? That makes three times tonight.'],
+  k5: ['q_kn5', 'Majhi', 'তিনবার? আমি তো একবারই আইছি!', 'Three times? I came only once!'],
+  k6: ['q_kn6', 'Tea seller', 'দুই গেলাস চা তো খাইলা। গেলাস এখনো গরম।', 'You drank two glasses of tea. They are still warm.'],
+  k9: ['q_kn9', 'Majhi', 'ভাড়াটা দেন, চাচা।', 'The fare, uncle.'],
+  k10: ['q_kn10', 'Majhi', 'আমি তো কাউরে নৌকায় তুলি নাই।', 'I never took anybody into this boat.'],
+  k11: ['q_kn11', 'Tea seller', 'চাইর গেলাস হইলো, মাঝি। বাড়ি যাও।', 'That is four glasses, majhi. Go home.'],
+  k12: ['q_kn12', 'Tea seller', 'আবার তুমি? চা তো ফুরায়া আইলো।', 'You again? The tea is nearly gone.'],
+  k13: ['q_kn13', 'Tea seller', 'কইছি না? বৈঠা থামাও। পানির দিকে চাও। নদী মিছা কয় না।', 'Didn’t I tell you? Stop your oar. Look at the water. The river does not lie.']
 };
 export const K18_SAY = {
   kq0: ['ঘাটে কে খাড়ায়া থাকে, মাঝি?', 'Who waits at your ghat, majhi?', 'Passenger'],

@@ -3,7 +3,7 @@
 import re,sys,subprocess,unicodedata,numpy as np,onnxruntime as ort,pyworld as pw,soundfile as sf
 G,MD=sys.argv[1:3];only=set(sys.argv[3:]);SR=16000
 s=open(G+'/src/kana18.js').read()
-L=[(a,w,b) for a,w,b in re.findall(r"\['(q_k\d+)', '([^']+)', '([^']+)'",s)]
+L=[(a,w,b) for a,w,b in re.findall(r"\['(q_kn\d+)', '([^']+)', '([^']+)'",s)]
 L+=[('s_'+k,w,b) for k,b,w in re.findall(r"(k\w+): \['([^']+)', '[^']*', '([^']+)'\]",s)]
 T={}
 for l in open(MD+'/tokens.txt',encoding='utf8').read().split('\n'):
