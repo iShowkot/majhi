@@ -42,24 +42,38 @@ export function createTouch({ keys, actions }) {
 
   // ---- stick
   const zone = root.querySelector('#tZone'), stick = root.querySelector('#tStick'), knob = stick.firstChild, R = 54;
-  let pid = null, cx = 0, cy = 0, home = null;
+  let id = null, cx = 0, cy = 0, home = null; // id: the finger (or mouse) that holds the stick
   const clear = () => { keys.w = keys.s = keys.a = keys.d = keys.shift = false; };
   const place = (x, y) => { const r = zone.getBoundingClientRect(); stick.style.left = (x - r.left) + 'px'; stick.style.top = (y - r.top) + 'px'; };
-  const move = e => { let dx = (e.clientX - cx) / R, dy = (e.clientY - cy) / R; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+  const move = (x, y) => { let dx = (x - cx) / R, dy = (y - cy) / R; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
     knob.style.transform = 'translate(' + (dx * R).toFixed(1) + 'px,' + (dy * R).toFixed(1) + 'px)';
     keys.w = dy < -0.3; keys.s = dy > 0.5; keys.a = dx < -0.34; keys.d = dx > 0.34; keys.shift = m > 0.93 && dy < -0.55; };
-  const end = e => { if (e.pointerId !== pid) return; pid = null; clear(); knob.style.transform = ''; stick.classList.remove('on'); if (home) { stick.style.left = home[0]; stick.style.top = home[1]; } };
-  zone.addEventListener('pointerdown', e => { if (pid != null) return; e.preventDefault(); pid = e.pointerId; try { zone.setPointerCapture(pid); } catch (x) {}
-    if (!home) home = [stick.style.left, stick.style.top]; cx = e.clientX; cy = e.clientY; place(cx, cy); stick.classList.add('on'); move(e); });
-  zone.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
-  zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end); zone.addEventListener('lostpointercapture', end);
-  addEventListener('blur', () => { pid = null; clear(); knob.style.transform = ''; });
+  const letGo = () => { if (id == null) return; id = null; clear(); knob.style.transform = ''; stick.classList.remove('on'); if (home) { stick.style.left = home[0]; stick.style.top = home[1]; } };
+  const grab = (i, x, y) => { letGo(); id = i; if (!home) home = [stick.style.left, stick.style.top]; cx = x; cy = y; place(x, y); stick.classList.add('on'); move(x, y); };
+  // Dec 23 (Shawon, iPhone: the stick stuck to the top right and the boat went round and round). iOS sometimes never says that a finger was lifted
+  // (long press, edge swipe, a scene cut). Then the old stick kept its direction and refused every new finger. Now: a new finger on the stick always
+  // takes it over; every touch anywhere carries the list of fingers really on the glass, and if ours is not in it the stick lets go.
+  const TE = 'ontouchstart' in window, holds = []; let seen = 0;
+  if (TE) {
+    zone.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; if (id != null && performance.now() - seen < 1200 && [...e.touches].some(q => q.identifier === id)) return; /* a second finger beside a live one */ seen = performance.now(); grab(t.identifier, t.clientX, t.clientY); }, { passive: false });
+    zone.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === id) { seen = performance.now(); move(t.clientX, t.clientY); } }, { passive: false });
+    const check = e => { const T = [...e.touches]; if (id != null && !T.some(t => t.identifier === id)) letGo(); if (!T.length) for (const f of holds) f(); };
+    for (const n of ['touchstart', 'touchend', 'touchcancel']) addEventListener(n, check, { capture: true, passive: true });
+  }
+  const mine = e => !(TE && e.pointerType === 'touch'); // a mouse or pen, or a browser without touch events
+  zone.addEventListener('pointerdown', e => { if (!mine(e)) return; e.preventDefault(); try { zone.setPointerCapture(e.pointerId); } catch (x) {} grab('p' + e.pointerId, e.clientX, e.clientY); });
+  zone.addEventListener('pointermove', e => { if (id === 'p' + e.pointerId) { if (e.pointerType === 'mouse' && !e.buttons) letGo(); else move(e.clientX, e.clientY); } });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(n, e => { if (id === 'p' + e.pointerId) letGo(); });
+  const all = () => { letGo(); for (const f of holds) f(); };
+  addEventListener('blur', all); addEventListener('pagehide', all); addEventListener('orientationchange', all); document.addEventListener('visibilitychange', () => { if (document.hidden) all(); });
+  // a scene, the title or a menu takes the controls away: whatever was held is let go
+  new MutationObserver(() => { const c = document.body.classList; if (c.contains('cine') || c.contains('poster')) all(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   // ---- buttons
   const B = {}; root.querySelectorAll('#tBtns button').forEach(b => { B[b.dataset.a] = b;
-    if (b.dataset.a === 'bail') { const up = () => { keys.bail = false; b.classList.remove('down'); }; b.addEventListener('pointerdown', e => { e.preventDefault(); keys.bail = true; b.classList.add('down'); }); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); return; }
+    if (b.dataset.a === 'bail') { const up = () => { keys.bail = false; b.classList.remove('down'); }; holds.push(up); b.addEventListener('pointerdown', e => { e.preventDefault(); keys.bail = true; b.classList.add('down'); }); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); return; }
     b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('down'); const f = actions[b.dataset.a]; f && f(); });
-    const up = () => b.classList.remove('down'); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); });
+    const up = () => b.classList.remove('down'); holds.push(up); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); });
   root.querySelector('#tPause').addEventListener('click', () => actions.pause && actions.pause());
   root.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -72,6 +86,6 @@ export function createTouch({ keys, actions }) {
       B.lamp.classList.toggle('on', !!st.lamp); B.lamp.classList.toggle('alert', !!st.lampAlert);
       B.engine.classList.toggle('on', !!st.engOn); B.engine.classList.toggle('alert', !!st.engAlert); B.engine.classList.toggle('empty', !st.cans && !st.engOn);
       B.engine.querySelector('em').textContent = st.cans; },
-    release() { pid = null; clear(); knob.style.transform = ''; }
+    release: all
   };
 }
