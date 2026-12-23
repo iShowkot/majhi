@@ -1,10 +1,10 @@
-import { makeThaan } from './shrine.js?v=167';
-import { makeKantha } from './share.js?v=167';
-import { makeFire } from './fire.js?v=167';
-import { makeWoodWork } from './wood.js?v=167';
-import { makePatrol } from './patrol.js?v=167';
+import { makeThaan } from './shrine.js?v=168';
+import { makeKantha } from './share.js?v=168';
+import { makeFire } from './fire.js?v=168';
+import { makeWoodWork } from './wood.js?v=168';
+import { makePatrol } from './patrol.js?v=168';
 import { makeForestCamp, makeJeleCamp } from './camps.js?v=165';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=167';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=168';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -167,10 +167,11 @@ export function makeQuests(C) {
   const sKhal = site(P.khal, 2, [], (j, g) => { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6), lam({ color: '#8a7a52' })); post.position.set(0.8, 0.2, -1.6); j.g.add(post); });
   let sCampFlag = null;
   // Mission 3: a Forest Department camp: a jetty, a tin hut, a flag pole with the green flag, the guard in khaki
-  const sCamp = site(P.camp, 5, [['guard', ['#4d5a32', '#8f8a5a', '#2f3d1e'], 0, -0.8, 1.02], ['guard', ['#4d5a32', '#8f8a5a', '#2f3d1e'], 1.2, 1.4, 0.98]], (j, g) => {
+  const sCamp = site(P.camp, 5, [['guard', ['#4d5a32', '#8f8a5a', '#2f3d1e'], 0, -0.8, 1.02], ['guard', ['#4d5a32', '#8f8a5a', '#2f3d1e'], 0.38, 1.1, 0.98]], (j, g) => {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 6, 6), lam({ color: '#d8d4c8' })); pole.position.set(4.3, 3, 5.6); g.add(pole);
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.72), lam({ color: '#1f6b3a', side: THREE.DoubleSide })); fl.position.set(4.92, 5.5, 5.6); g.add(fl);
-    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.17, 16), lam({ color: '#c8352a', side: THREE.DoubleSide })); dot.position.set(4.88, 5.5, 5.59); g.add(dot); sCampFlag = fl;
+    const fc = document.createElement('canvas'); fc.width = 200; fc.height = 120; { const c = fc.getContext('2d'); c.fillStyle = '#006a4e'; c.fillRect(0, 0, 200, 120); c.fillStyle = '#f42a41'; c.beginPath(); c.arc(90, 60, 40, 0, 7); c.fill(); for (let k = 0; k < 200; k++) { c.fillStyle = `rgba(0,0,0,${0.09 * (0.5 + 0.5 * Math.sin(k * 0.11))})`; c.fillRect(k, 0, 1, 120); } }
+    const ft = new THREE.CanvasTexture(fc); ft.colorSpace = THREE.SRGBColorSpace; const fg = new THREE.PlaneGeometry(1.3, 0.78, 18, 4).translate(0.65, 0, 0), fp = fg.attributes.position; for (let i = 0; i < fp.count; i++) { const x = fp.getX(i); fp.setZ(i, Math.sin(x * 5) * 0.09 * x); fp.setY(i, fp.getY(i) - 0.1 * x * x); } fg.computeVertexNormals();
+    const fl = new THREE.Mesh(fg, lam({ map: ft, side: THREE.DoubleSide })); fl.position.set(4.33, 5.5, 5.6); fl.rotation.y = 0.5; g.add(fl); sCampFlag = fl;
     lampPole(j.g, 0.78, -4.6, 3.0); });
   sCamp.fs.forEach(f => { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 12), lam({ color: '#2f3d1e' })); cap.position.y = 1.7; f.add(cap); });
   // the deer snare on the west khal bank: stakes and a rope noose, a net hung between them
@@ -185,7 +186,7 @@ export function makeQuests(C) {
   const bankSpot = (pt, want) => { let [x, z] = L(...pt); for (let k = 0; k < 90 && bankD(x, z) < want; k++) { const [nx, nz] = bankN(x, z); x += nx * 0.4; z += nz * 0.4; } return [x, z]; };
   const trapW = bankSpot(P.trap, 3.4), trapM = [trapW[0] + OX, trapW[1] + OZ], herdW = bankSpot(P.herd, 1.3); let PW = null, herd = null;
   // Mission 4: a jele (fishing) camp on the big south river: drying racks of shutki, nets, a hut, the elder and a fisherman
-  const sFish = site(P.fish, 5, [['elder', ['#3f6b45', '#e8e0cc', null], 0, -0.8], ['fishseller', ['#2e4a6e', '#e8e0cc', null], 1.1, 0.6]], (j, g) => {
+  const sFish = site(P.fish, 5, [['elder', ['#3f6b45', '#e8e0cc', null], 0, -0.8], ['fishseller', ['#2e4a6e', '#e8e0cc', null], 0.42, 0.6]], (j, g) => {
     litLantern(g, 0.6, 1.0, -0.5, 1.5); lampPole(j.g, -0.78, -4.6, 3.0); });
   // Mission 5: the lost jele: clues along narrow khals at rising distance by water from the jele camp, and Kashem on his split boat
   P.kashem = snap(23, 149); // picked once with narrowAt(field(fish), 700..1000); fixed so main.js SITES can clear the forest there

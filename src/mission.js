@@ -4,12 +4,13 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=167';
-import { makeBazar, STALLS } from './bazar.js?v=167';
-import { createJourney } from './journey.js?v=167';
-import { makeHurricane } from './lantern.js?v=167';
-import { makeMashal, mashalsLit } from './fire.js?v=167';
-import { makeQuests, QUESTS } from './quests.js?v=167';
+import { makeKantha } from './share.js?v=168';
+import { makeBazar, STALLS } from './bazar.js?v=168';
+import { makeJetty } from './jetty.js?v=168';
+import { createJourney } from './journey.js?v=168';
+import { makeHurricane } from './lantern.js?v=168';
+import { makeMashal, mashalsLit } from './fire.js?v=168';
+import { makeQuests, QUESTS } from './quests.js?v=168';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -182,8 +183,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const [wx, wz] = L(mx, mz); let px = wx, pz = wz; // walk to the bank
     for (let k = 0; k < 80 && bankD(px, pz) < 0.4; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; }
     const [nx, nz] = bankN(px, pz), g = new THREE.Group(); g.position.set(px, 0, pz); g.rotation.y = Math.atan2(nx, nz); // local -z runs out over the water
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, len + 1.5), plank); deck.position.set(0, 1.0, -len / 2 + 0.5); deck.receiveShadow = deck.castShadow = true; g.add(deck);
-    for (let i = 0; i <= len; i += 1.5) for (const sx of [-0.65, 0.65]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.2, 6), bamboo); p.position.set(sx, -0.4, -i + 0.5); g.add(p); }
+    g.add(makeJetty(THREE, len, mx * 0.37 + mz * 1.13 + len));
     scene.add(g); (window._decks || (window._decks = [])).push({ g, w: 0.75, z0: -len - 0.25, z1: 1.25, y: 1.03 }); return { g, tip: [px - nx * len, pz - nz * len], nx, nz };
   }
   const MAPH = window.majhiMapHalf || 500; const local = (mx, mz) => { const [x, z] = L(mx, mz); return Math.abs(x) < MAPH - 4 && Math.abs(z) < MAPH - 4; };

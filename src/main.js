@@ -9,12 +9,12 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { makeDeerRig } from './deer.js?v=167';
-import { turnedClips } from './share.js?v=167';
-import { makeForest } from './forest.js?v=167';
+import { makeDeerRig } from './deer.js?v=168';
+import { turnedClips } from './share.js?v=168';
+import { makeForest } from './forest.js?v=168';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=167';
-import { createTouch, touchText } from './touch.js?v=167';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=168';
+import { createTouch, touchText } from './touch.js?v=168';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -23,22 +23,23 @@ const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return 
 const NEWF = !TOUCH && !/[?&]forest=0/.test(location.search), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=167';
+import { loadMap } from './worldmap.js?v=168';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=167';
-import { buildNouka } from './nouka.js?v=167';
-import { createScore } from './score.js?v=167';
-import { createMission } from './mission.js?v=167';
-import { createBirds } from './birds.js?v=167';
-import { makeMeadows, makeUnder } from './meadow.js?v=167';
-import { makeHurricane } from './lantern.js?v=167';
-import { createPlaytest } from './playtest.js?v=167';
-import { makeFloats } from './flora.js?v=167';
-import { makeHifi, loadHifiModels } from './hifi.js?v=167';
-import { makeBank } from './bank.js?v=167';
-import { makeBigMap } from './bigmap.js?v=167';
+import { createHud } from './hud.js?v=168';
+import { buildNouka } from './nouka.js?v=168';
+import { createScore } from './score.js?v=168';
+import { createMission } from './mission.js?v=168';
+import { createBirds } from './birds.js?v=168';
+import { makeMeadows, makeUnder } from './meadow.js?v=168';
+import { makeHurricane } from './lantern.js?v=168';
+import { createPlaytest } from './playtest.js?v=168';
+import { makeFloats } from './flora.js?v=168';
+import { makeHifi, loadHifiModels } from './hifi.js?v=168';
+import { makeBank } from './bank.js?v=168';
+import { makeJetty } from './jetty.js?v=168';
+import { makeBigMap } from './bigmap.js?v=168';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -715,10 +716,15 @@ window._shops = SHOPS;
       mud: new THREE.MeshStandardMaterial({ map: mud, roughness: 1 }), bottle: new THREE.MeshStandardMaterial({ color: '#3d6b3a', roughness: 0.3, metalness: 0.1, transparent: true, opacity: 0.85 }) }; })();
   window._hutM = hutM; // the shrine (shrine.js) uses the same mud, mat and thatch
   const sign = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#e8d9a8'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#7a1f12'; g.font = '700 54px "Noto Serif Bengali", serif'; g.textAlign = 'center'; g.fillText('তেল', 128, 62); g.font = '700 18px sans-serif'; g.fillText('DIESEL · KEROSENE', 128, 86); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshLambertMaterial({ map: t }); })();
+  // Dec 23: real jerrycans (rounded body, pressed X, three-bar handle, spout) and ribbed oil drums, one mesh each
+  const canG = (() => { const r = 0.045, w = 0.13, h = 0.17, sh = new THREE.Shape(); sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); sh.absarc(w - r, -h + r, r, -Math.PI / 2, 0); sh.lineTo(w, h - 0.07); sh.lineTo(w - 0.06, h); sh.lineTo(-w + r, h); sh.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI); sh.lineTo(-w, -h + r); sh.absarc(-w + r, -h + r, r, Math.PI, Math.PI * 1.5);
+    const L = [new THREE.ExtrudeGeometry(sh, { depth: 0.1, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.02, bevelSegments: 2, curveSegments: 4 }).translate(0, 0, -0.05)]; const bar = (w0, h0, d0, x, y, z, rz = 0) => L.push(new THREE.BoxGeometry(w0, h0, d0).rotateZ(rz).translate(x, y, z).toNonIndexed());
+    for (const z of [-0.076, 0.076]) { bar(0.26, 0.018, 0.012, 0, -0.02, z, 0.85); bar(0.26, 0.018, 0.012, 0, -0.02, z, -0.85); } for (const z of [-0.045, 0, 0.045]) { bar(0.15, 0.018, 0.02, -0.03, h + 0.05, z); bar(0.018, 0.05, 0.02, -0.1, h + 0.025, z); bar(0.018, 0.05, 0.02, 0.04, h + 0.025, z); }
+    L.push(new THREE.CylinderGeometry(0.026, 0.03, 0.07, 10).rotateZ(-0.75).translate(w - 0.02, h - 0.01, 0).toNonIndexed()); return mergeGeometries(L); })();
+  const drumG = new THREE.LatheGeometry([[0, -0.42], [0.27, -0.42], [0.28, -0.44], [0.3, -0.44], [0.3, -0.42], [0.285, -0.4], [0.285, -0.17], [0.302, -0.15], [0.285, -0.13], [0.285, 0.13], [0.302, 0.15], [0.285, 0.17], [0.285, 0.4], [0.3, 0.42], [0.3, 0.44], [0.28, 0.44], [0.27, 0.42], [0, 0.42]].map(a => new THREE.Vector2(...a)), 20);
   for (const S of SHOPS) { const g = new THREE.Group(), yaw = Math.atan2(S.nx, S.nz); g.position.set(S.x, 0, S.z); g.rotation.y = yaw; scene.add(g); // local +z runs inland, -z out over the water
     const gy = (lx, lz) => { const v = g.localToWorld(new THREE.Vector3(lx, 0, lz)); return Math.max(groundY(v.x, v.z), -0.3); }; g.updateMatrixWorld(true);
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 7), wood); deck.position.set(0, 1.0, -2.2); deck.castShadow = deck.receiveShadow = true; g.add(deck); (window._decks || (window._decks = [])).push({ g, w: 0.75, z0: -5.7, z1: 1.3, y: 1.03 });
-    for (let i = 0; i <= 6; i += 1.5) for (const sx of [-0.65, 0.65]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.2, 6), bam); p.position.set(sx, -0.4, -i + 0.8); g.add(p); }
+    g.add(makeJetty(THREE, 5.5, S.x * 0.37 + S.z)); (window._decks || (window._decks = [])).push({ g, w: 0.75, z0: -5.7, z1: 1.3, y: 1.03 });
     // Dec 22 (Shawon): the oil is sold from a small hut, not an open shed. A mud plinth, woven bamboo-mat (bera) walls,
     // a two-slope roof of dried golpata thatch over a small verandah, and a wide counter window facing the water.
     const sh = new THREE.Group(); sh.position.set(0, gy(0, 5), 5); g.add(sh);
@@ -741,29 +747,29 @@ window._shops = SHOPS;
       for (const x of [-HW, HW]) { const o = new THREE.Mesh(gg, hutM.mat); o.position.set(x, P0 + WH, 0); sh.add(o); } }
     box(2 * HW - 0.3, 0.05, 0.32, wood, 0, P0 + 1.25, HD - 0.2, false); box(2 * HW - 0.3, 0.05, 0.32, wood, 0, P0 + 1.75, HD - 0.2, false); // shelves inside
     for (let k = 0; k < 14; k++) { const top = k >= 7, x = -HW + 0.35 + (k % 7) * 0.4, y = P0 + (top ? 1.775 : 1.275); const b = new THREE.Mesh(k % 3 ? new THREE.CylinderGeometry(0.07, 0.08, 0.3, 8) : new THREE.BoxGeometry(0.2, 0.3, 0.13), k % 3 === 0 ? canM : k % 3 === 1 ? hutM.bottle : canY); b.position.set(x, y + 0.15, HD - 0.2); sh.add(b); }
-    for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 0.15), k % 2 ? canY : canM); c.position.set(-0.55 + k * 0.36, sill + 0.23, -HD - 0.15); c.rotation.y = (k - 1.5) * 0.12; c.castShadow = true; sh.add(c); } // cans set out on the counter
-    for (let k = 0; k < 3; k++) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.88, 14), drumM); d.position.set(HW + 0.55, P0 + 0.24, -0.9 + k * 0.66); d.castShadow = true; sh.add(d); } // drums by the side wall
-    { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.88, 14), drumM); d.rotation.x = Math.PI / 2; d.rotation.z = 0.3; d.position.set(-HW - 0.55, P0 - 0.02, -0.6); d.castShadow = true; sh.add(d); }
-    for (let k = 0; k < 5; k++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.36, 0.16), k % 2 ? canM : canY); c.position.set(-HW - 0.45 + (k % 3) * 0.3, P0 - 0.02 + 0.18 + Math.floor(k / 3) * 0.37, 0.3); c.castShadow = true; sh.add(c); }
+    for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(canG, k % 2 ? canY : canM); c.position.set(-0.55 + k * 0.36, sill + 0.23, -HD - 0.15); c.rotation.y = (k - 1.5) * 0.12; c.castShadow = true; sh.add(c); } // cans set out on the counter
+    for (let k = 0; k < 3; k++) { const d = new THREE.Mesh(drumG, drumM); d.position.set(HW + 0.55, P0 + 0.24, -0.9 + k * 0.66); d.castShadow = true; sh.add(d); } // drums by the side wall
+    { const d = new THREE.Mesh(drumG, drumM); d.rotation.x = Math.PI / 2; d.rotation.z = 0.3; d.position.set(-HW - 0.55, P0 - 0.02, -0.6); d.castShadow = true; sh.add(d); }
+    for (let k = 0; k < 5; k++) { const c = new THREE.Mesh(canG, k % 2 ? canM : canY); c.position.set(-HW - 0.45 + (k % 3) * 0.3, P0 - 0.02 + 0.18 + Math.floor(k / 3) * 0.37, 0.3); c.castShadow = true; sh.add(c); }
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.52), sign); sg.position.set(0, P0 + 1.9, -HD - 0.04); sg.rotation.y = Math.PI; sh.add(sg);
     const lt = makeHurricane(THREE, {}).g; lt.scale.setScalar(1.6); lt.position.set(-1.25, P0 + 1.25, -HD - 0.75); sh.add(lt); // hung from the verandah eave
-    const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexMain(), color: '#ffb866', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 })); gl.scale.setScalar(4); gl.position.set(-1.25, P0 + 1.6, -HD - 0.75); sh.add(gl);
+    const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexMain(), color: '#ffb866', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.6 })); gl.scale.setScalar(1.7); gl.position.set(-1.25, P0 + 1.42, -HD - 0.86); sh.add(gl); S.gl = gl;
     const man = new THREE.Group(); man.position.set(0.15, 0.3, -0.6); man.rotation.y = Math.PI; sh.add(man); S.man = man; S.tip = g.localToWorld(new THREE.Vector3(0, 0, -5.5)); S.g = g; } }
 function glowTexMain() { if (glowTexMain.t) return glowTexMain.t; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return glowTexMain.t = new THREE.CanvasTexture(c); }
 let shopNear = null, shopHintT = 0;
-function shopTick(dt) { for (const S of SHOPS) if (!S.real && window.simpleFigure) { const f = window.simpleFigure('#6b4a2e', '#d9cdb4', '#e8e0cc', 0.97); S.real = { g: f }; S.man.add(f); }
-  for (const S of SHOPS) if (S.real && S.real.mix && !S.real.far) S.real.mix.update(dt);
+function shopTick(dt) { for (const S of SHOPS) if (!S.real && window.simpleFigure) { const f = window.simpleFigure('#6b4a2e', '#d9cdb4', '#e8e0cc', 0.97); S.real = { g: f, f }; S.man.add(f); if (window.missionCast) window.missionCast(f, ['villager', 'farmer', 'fruitman'][SHOPS.indexOf(S) % 3]); }
+  for (const S of SHOPS) { if (S.gl) S.gl.visible = !window._day; if (S.real && S.real.f && S.real.f.userData.real) S.real = S.real.f.userData.real; } // the lamp is out by day; missionCast drives the shopkeeper's clip
   if (foot || posterMode) { shopNear = null; return; }
   shopNear = SHOPS.find(S => Math.hypot(B.x - S.tip.x, B.z - S.tip.z) < 16 && boatSpeed(B) < 1.6) || null;
   if (shopNear && (shopHintT -= dt) < 0) { shopHintT = 3.4; footMsg(eng.left >= CAN_MAX ? 'Fuel cans full · ৳ ' + WALLET.t : '<kbd>B</kbd> buy engine oil · ৳' + FUEL_P + ' a can · you have ৳ ' + WALLET.t, 3.5); } }
 function buyFuel() { if (!shopNear) return; if (eng.left >= CAN_MAX) { footMsg('Fuel cans full', 2); return; } if (WALLET.t < FUEL_P) { footMsg('Not enough taka · deliver honey to earn more', 3); return; }
-  WALLET.t = WALLET.t - FUEL_P; eng.left++; engBtn && engBtn(); Sound.coin && Sound.coin(1.2); footMsg('Bought a can of oil · ৳ ' + WALLET.t + ' left', 3); shopHintT = 3.2; if (shopNear.real) shopNear.real.play('talk'); setTimeout(() => shopNear && shopNear.real && shopNear.real.play('idle'), 2500); }
+  WALLET.t = WALLET.t - FUEL_P; eng.left++; engBtn && engBtn(); Sound.coin && Sound.coin(1.2); footMsg('Bought a can of oil · ৳ ' + WALLET.t + ' left', 3); shopHintT = 3.2; if (shopNear.real && shopNear.real.play) shopNear.real.play('talk'); setTimeout(() => shopNear && shopNear.real && shopNear.real.play && shopNear.real.play('idle'), 2500); }
 window._buyFuel = buyFuel;
 scene.add(...makeUnder(THREE, { pts: under.map(p => CLEAR2.some(c => Math.hypot(p[0] - c[0], p[2] - c[1]) < c[2]) ? [p[0], -60, p[2], p[3]] : p) /* swept yards */, rng }).map(m => { m.castShadow = false; return chunkify(m); }));
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=167' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=168' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -946,7 +952,7 @@ const boat = new THREE.Group();
   const shareClips = (G, from) => { const hip = o => { let h = null; o.traverse(b => { if (b.isBone && /Hips$/.test(b.name)) h = b; }); return h; }, a = hip(G.scene), b = hip(from.scene); if (!a || !b) return; const k = a.position.y / (b.position.y || 1), names = {}; G.scene.traverse(o => { if (o.isBone) names[o.name] = 1; });
     const tc = PEOPLE.includes(G.who) ? turnedClips(THREE, G, from) : null;
     for (const c of from.animations) { if (G.animations.some(x => x.name === c.name)) continue; if (tc) { const h = c.tracks.filter(t => /Hips\.position$/.test(t.name)).map(t => { const t2 = t.clone(); t2.name = a.name + '.position'; for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; return t2; }); G.animations.push(new THREE.AnimationClip(c.name, c.duration, [...tc.conv(c), ...h])); continue; } const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), bn = t.name.slice(0, i), pr = t.name.slice(i + 1); if (!names[bn]) continue; if (pr === 'quaternion') tr.push(t); else if (pr === 'position' && /Hips$/.test(bn)) { const t2 = t.clone(); for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; tr.push(t2); } } G.animations.push(new THREE.AnimationClip(c.name, c.duration, tr)); } };
-  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=167').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
+  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=168').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
     .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
