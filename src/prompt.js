@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=220';
+import { RING } from './touch.js?v=221';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -28,6 +28,7 @@ const HOLD = {
   Throw: ['to throw them the tow rope', 1],
   Aboard: ['to help them into the boat', 1],
   'Give rope': ['to hand them the rope of their own boat', 1],
+  Pull: ['to pull Ratna into the boat', 1],
   Goat: ['to lift the goat onto your shoulders', 1],
   Help: ['to help the grandfather up', 1],
   'Pull in': ['to pull the empty boat alongside', 1],
@@ -83,6 +84,11 @@ const ASK = {
   windW: { k: 'W', how: 'Keep rowing: hold W', t: 'Keep the stick pushed', why: 'to hold the boat against the wind', hi: 1 },
   treeA: { k: 'A', how: 'Steer left: hold A', t: 'Push the stick left', why: 'to go round the fallen tree', hi: 1 },
   treeD: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to go round the fallen tree', hi: 1 },
+  // Mission 19: meet the great wave with the bow; call the boy
+  bowA: { k: 'A', how: 'Turn left: hold A', t: 'Push the stick left', why: 'to meet the big wave with the bow', hi: 1 },
+  bowD: { k: 'D', how: 'Turn right: hold D', t: 'Push the stick right', why: 'to meet the big wave with the bow', hi: 1 },
+  bowW: { k: 'W', how: 'Straight at it: hold W', t: 'Keep the stick pushed up', why: 'to ride over the wave', hi: 1 },
+  Ratna: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to call Ratna, then look where she answers', on: 1 },
   beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
   // Mission 26: Gazi's tigers
   'Let them cross': { k: 'S', how: 'Hold S and wait', t: 'Pull the stick back and wait', why: 'to let the tigers swim past. Don’t touch them' },
