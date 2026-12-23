@@ -21,6 +21,7 @@ import { turnedClips, turnedArms } from './share.js?v=219';
 import { makeForest } from './forest.js?v=219';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { K18_CLEAR } from './kana18.js?v=219';
+import { K23_CLEAR } from './dukhe23.js?v=219';
 import { N17_CLEAR } from './nishi17.js?v=219';
 import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=219';
 import { createTouch, touchText, RING } from './touch.js?v=219';
@@ -784,7 +785,7 @@ const nearLeaves = (() => { if (TOUCH || NEWF) return null;
 })();
 if (nearLeaves) { U.nearR.value = 30; scene.add(...nearLeaves.meshes); window._nearLeaves = nearLeaves; }
 // clearings only the new forest knows (the old placing order must stay as it was): the tiger's tracks (Mission 11), the pirates' lair, the hiding place, the bazar's stalls and its tea corner
-const CLEAR2 = [...K18_CLEAR /* the tea stall and two homes (Mission 18) */, ...N17_CLEAR /* the way in among the trees and the clearing (Mission 17) */, [-877, 442.6, 6, -90], [-871, 442.6, 5, -90], [-866, 442.6, 3.5, -90] /* the wounded tiger's glade (Mission 11) */, [-823, 440, 8, 0], [-823, 440, 6, 9], [-823, 440, 6, 17], [737, 921, 9, 3], [-760, 860, 8, 2], [400.5, 94, 14, -90], [390, 98, 7, -90], [-557.8, 354, 11, -90], [-565, 353, 7, -90], [-550, 351, 8, -90], [-559.6, 345, 9, -90] /* the forest guards' post */, ...VILC].map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; });
+const CLEAR2 = [...K23_CLEAR /* the camp and the path on Dukhe's island (Mission 23) */, ...K18_CLEAR /* the tea stall and two homes (Mission 18) */, ...N17_CLEAR /* the way in among the trees and the clearing (Mission 17) */, [-877, 442.6, 6, -90], [-871, 442.6, 5, -90], [-866, 442.6, 3.5, -90] /* the wounded tiger's glade (Mission 11) */, [-823, 440, 8, 0], [-823, 440, 6, 9], [-823, 440, 6, 17], [737, 921, 9, 3], [-760, 860, 8, 2], [400.5, 94, 14, -90], [390, 98, 7, -90], [-557.8, 354, 11, -90], [-565, 353, 7, -90], [-550, 351, 8, -90], [-559.6, 345, 9, -90] /* the forest guards' post */, ...VILC].map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; });
 const CLEARN = NEWF ? CLEAR.concat(CLEAR2) : CLEAR, bare = (x, z) => CLEARN.some(c => (x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < c[2] * c[2]) || beachK(x, z) > 0.12;
 const bankPatch = TOUCH ? null : makeBank(THREE, { material: groundMat(true), fineH, groundY, colorAt: groundCol, bankD, inTile, ox: OX, oz: OZ, uBox: uBank.box, uBed: WU.tBedN, canvasTex, uTime: U.time, meadowK, floor: !HI, clear: bare, sand: (x, z) => beachK(x, z) > 0.4 });
 if (bankPatch) { scene.add(bankPatch.group); window._bankPatch = bankPatch; }
@@ -1047,10 +1048,10 @@ const boat = new THREE.Group();
   // window.castClone(name) gives a fresh copy: { g, mix, A: { idle, talk, walking, running }, head, play(name) }
   const castSrc = {};
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
-  const CAST_H = { chital: 1.22, bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, fruitman: 1.69, farmer: 1.7, batik: 1.64, nana: 1.63, nani: 1.5, mom: 1.56, kid: 1.9 /* her figure is already scaled to 0.62 */, bawali: 1.7, wood1: 1.67, wood2: 1.64, guard: 1.76, dancer: 1.6, bride: 1.57, chairman: 1.74, kashem: 1.68, doctor: 1.7, jamal: 1.7, captive1: 1.7, captive2: 1.71, crab: 1.66, crew3: 1.72, gshawl: 1.74, gbrown: 1.66, gjeans: 1.73, gbeard: 1.72, ggrey: 1.68, gvest: 1.7 }; // props and animals are scaled to a real height; people keep Meshy's own scale
+  const CAST_H = { chital: 1.22, bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, fruitman: 1.69, farmer: 1.7, batik: 1.64, nana: 1.63, nani: 1.5, mom: 1.56, kid: 1.9 /* her figure is already scaled to 0.62 */, bawali: 1.7, wood1: 1.67, wood2: 1.64, guard: 1.76, dancer: 1.6, bride: 1.57, chairman: 1.74, kashem: 1.68, doctor: 1.7, jamal: 1.7, captive1: 1.7, captive2: 1.71, crab: 1.66, crew3: 1.72, gshawl: 1.74, gbrown: 1.66, gjeans: 1.73, gbeard: 1.72, ggrey: 1.68, gvest: 1.7, dukhe: 1.5 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
   // models that are only fetched when one of their people is about to be seen (mission.js castTick asks), and whose missing clips come from a shared skeleton
-  const PEOPLE = ['villager', 'sareew', 'fruitman', 'farmer', 'batik', 'nana', 'nani', 'mom', 'kid', 'gshawl', 'gbrown', 'gjeans', 'gbeard', 'ggrey', 'gvest']; // free community people (CC0): the bazar crowd, the pilgrims, the mother and her girl, six of Monir's men (g...) (Dec 23)
+  const PEOPLE = ['villager', 'sareew', 'fruitman', 'farmer', 'batik', 'nana', 'nani', 'mom', 'kid', 'gshawl', 'gbrown', 'gjeans', 'gbeard', 'ggrey', 'gvest', 'dukhe']; // free community people (CC0): the bazar crowd, the pilgrims, the mother and her girl, six of Monir's men (g...) (Dec 23)
   const PARTY = new Set(['gshawl', 'gbrown', 'gjeans', 'gbeard', 'ggrey', 'gvest', 'villager', 'fruitman', 'farmer', 'batik']); // they need pcrew's dances (Mission 7)
   const castShare = { ...Object.fromEntries(PEOPLE.map(n => [n, PARTY.has(n) ? ['crew1', 'pcrew'] : ['crew1']])), bawali: ['crew1'], wood1: ['crew1', 'bawali', 'pcrew'], wood2: ['crew1', 'bawali', 'pcrew'], guard: ['crew1', 'bawali'], dancer: ['crew1', 'pcrew'], bride: ['crew1'], chairman: ['crew1'], kashem: ['crew1'], doctor: ['crew1'], jamal: ['crew1'], captive1: ['crew1'], captive2: ['crew1'], crab: ['crew1', 'bawali'], crew3: ['crew1', 'pcrew'] };
   const FACES = new Set(['chairman', 'kashem', 'doctor', 'jamal', 'captive1', 'captive2', 'crab', 'crew3']); // made from Shawon's face photos (Dec 23): their lips move too
@@ -1573,7 +1574,7 @@ function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document
 document.getElementById('again').addEventListener('click', () => leaveFor(() => { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); }));
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
 // Dec 21: mission select (pause menu) and "Next mission" on the result card. Missions 2-4 start at their own ghat (the world reloads centred there).
-const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'char', 'race', 'nishi', 'kana'];
+const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'char', 'race', 'nishi', 'kana', 'dukhe'];
 // Every mission starts on a freshly loaded page. The old page runs on until the browser lets go of it, so first the old mission is shut:
 // otherwise its next save wrote the old mission over the new one (Dec 23: Mission 1's goal and call in a daytime place). Then the picture goes dark, and only then the page reloads.
 function leaveFor(write) { if (leaving) return; leaving = true; if (mission) mission.leave(); try { write(); } catch (e) {}

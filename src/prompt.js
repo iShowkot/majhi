@@ -38,6 +38,11 @@ const HOLD = {
   Fold: ['to fold the map away. It is wrong tonight'],
   Fare: ['to ask him for the fare'],
   Rice: ['to throw the puffed rice on the river, and see where the tide takes it'],
+  // Mission 23
+  'Cut rope': ['to cut the rope and go back for Dukhe', 1],
+  'Throw honey': ['to throw a honey jar overboard. A light boat is faster'],
+  Firewood: ['to pick up the firewood Dukhe dropped', 1],
+  Brand: ['to wave the burning brand at the tiger'],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
@@ -81,6 +86,12 @@ const ASK = {
   treeD: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to go round the fallen tree', hi: 1 },
   beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
   stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
+  brand23: { k: 'E', how: 'Hold E', t: 'Hold Brand', why: 'to wave the fire at him before he jumps', hi: 1 },
+  left23: { k: 'A', how: 'Turn left: hold A', t: 'Push the stick left', why: 'to face the tiger', hi: 1 },
+  right23: { k: 'D', how: 'Turn right: hold D', t: 'Push the stick right', why: 'to face the tiger', hi: 1 },
+  'Call Bonbibi': { k: 'H', how: 'Press H, three times', t: 'Tap Shout, three times', why: 'to call Bonbibi', on: 1 },
+  log23A: { k: 'A', how: 'Steer left: hold A', t: 'Push the stick left', why: 'to swing past the floating trunk', hi: 1 },
+  log23D: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to swing past the floating trunk', hi: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
