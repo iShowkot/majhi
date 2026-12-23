@@ -1,18 +1,18 @@
-import { makeWounded } from './wounded.js?v=211';
-import { hangMan } from './hang.js?v=211';
-import { makeThaan } from './shrine.js?v=211';
-import { makeKantha } from './share.js?v=211';
-import { makeFire } from './fire.js?v=211';
-import { makeWoodWork } from './wood.js?v=211';
-import { makePatrol } from './patrol.js?v=211';
-import { makeBundle } from './jetty.js?v=211';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=211';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=211';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=211';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=211';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=211';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=211';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=211';
+import { makeWounded } from './wounded.js?v=212';
+import { hangMan } from './hang.js?v=212';
+import { makeThaan } from './shrine.js?v=212';
+import { makeKantha } from './share.js?v=212';
+import { makeFire } from './fire.js?v=212';
+import { makeWoodWork } from './wood.js?v=212';
+import { makePatrol } from './patrol.js?v=212';
+import { makeBundle } from './jetty.js?v=212';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=212';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=212';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=212';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=212';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=212';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=212';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=212';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -465,7 +465,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   let N17 = null; const n17 = () => N17 || (N17 = makeNishi17({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, sFish, go: st => go(st), sayNow: (l, d) => sayNow(l, d), onFoot, field, stepOn, snap, litLantern, glow, setWeather }));
   // ---------- flow ----------
   let lineT = 0; const sayNow = ([bn, en, who, id], d = 4) => { ui.subtitle(bn, en, who); lineT = Math.max(d, id && C.vdur ? C.vdur(id) + 0.4 : 0); if (id && C.voice) C.voice(id); };
-  const kick = t => { const k = document.querySelector('#obj .kick'); if (k) k.innerHTML = '<i></i>' + t; };
+  const kick = t => { const k = document.querySelector('#obj .kick'); if (k && k.dataset.t !== t) { k.dataset.t = t; k.innerHTML = '<i></i>' + t; } };
   const fmtT = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const distTxt = (F, mx, mz, pt) => { const d = F(mx, mz); const m = d ?? Math.hypot(mx - pt[0], mz - pt[1]); return (m > 950 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m') + (d == null ? '' : ' by water'); };
   const scene2 = (st, lines, fin, est) => { const s = getMoor() ? getMoor().side : 1, len = st.len;

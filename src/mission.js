@@ -4,17 +4,17 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=211';
-import { makeBazar, STALLS } from './bazar.js?v=211';
-import { makeJetty } from './jetty.js?v=211';
-import { createJourney } from './journey.js?v=211';
-import { makeHurricane } from './lantern.js?v=211';
-import { mergeStatic } from './merge.js?v=211';
+import { makeKantha } from './share.js?v=212';
+import { makeBazar, STALLS } from './bazar.js?v=212';
+import { makeJetty } from './jetty.js?v=212';
+import { createJourney } from './journey.js?v=212';
+import { makeHurricane } from './lantern.js?v=212';
+import { mergeStatic } from './merge.js?v=212';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=211';
-import { tieWrists } from './hang.js?v=211';
-import { createLife } from './life.js?v=211';
-import { makeQuests, QUESTS } from './quests.js?v=211';
+import { makeMashal, mashalsLit } from './fire.js?v=212';
+import { tieWrists } from './hang.js?v=212';
+import { createLife } from './life.js?v=212';
+import { makeQuests, QUESTS } from './quests.js?v=212';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -60,7 +60,8 @@ const LINES = {
 export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, bankN, ui, setWeather, sfx = {}, groundAt }) {
   let S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 };
   try { const v = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (v) S = v; } catch (e) {}
-  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  let closed = false; // the player is leaving for another mission: the page still runs for a moment, and must not write the old mission over the new one
+  const save = () => { if (closed) return; try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const lam = o => new THREE.MeshLambertMaterial(o);
   const L = (mx, mz) => [mx - OX, mz - OZ]; // map -> world (this tile)
 
@@ -290,7 +291,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const showPots = () => boatPots.forEach((p, k) => { p.visible = k < S.pots && (S.stage === 'carry' || ((S.stage === 'cutscene' || S.stage === 'arrive') && k < loadedN)); });
 
   // ---------- flow ----------
-  let lineQ = [], lineT = 0, crackCool = 0, slowT = 0, nearSaid = false, callT = 0;
+  let lineQ = [], lineT = 0, crackCool = 0, slowT = 0, nearSaid = false, callT = 0, calls = 0, callNear = false;
   const say = (bn, en, dur = 4.5, who = '') => { if (bn) lineQ.push([bn, en, dur, who]); };
   // ---------- mooring: inside MOOR_R the boat glides alongside the jetty and is tied up (controls are held) ----------
   const V3 = THREE.Vector3; let moor = null;
@@ -498,7 +499,9 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const objective = () => S.stage === 'pickup' ? 'Row to the mouals waiting on the bank' : S.stage === 'loading' || S.stage === 'cutscene' ? 'Loading the honey…' : S.stage === 'carry' ? 'Carry the honey to Modhu Bazar' : '';
   function setStage(st) { S.stage = st; save(); showPots(); const t = target(); if (t && t !== fieldFor) buildField(t); }
   function explore() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; save(); showPots(); ui.subtitle(null); ui.objective(null); } // free roaming: no beats, no objective
-  function start() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; if (setWeather) setWeather('night'); setStage('pickup'); say(...LINES.call[0]); voice('call', 0.55); }
+  function start() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; if (setWeather) setWeather('night'); setStage('pickup'); calls = 0; callNear = false; callOut(0.55); }
+  // the moual's call: once at the start, twice more with longer and longer pauses, and a last time when the boat comes near (it used to come every 14 s all the way)
+  function callOut(vol) { calls++; callT = 45 * calls; say(...LINES.call[0], 3); voice('call', vol); }
   // Dec 21: Missions 2-4 (quests.js) share the jetties, scenes, faces and mooring of Mission 1
   let qAlarm = null;
   const RES = { pass: (pay, what, note) => endQuest(false, pay, what, note), fail: (what, note) => endQuest(true, 0, what, note), lampOff: () => freeLamp, setLamp: off => { if (freeLamp !== off) lamp(off); }, engine: () => !!(window.majhiEngineOn && window.majhiEngineOn()), setAlarm: a => { qAlarm = a; } };
@@ -544,7 +547,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     // subtitles
     if (lineT > 0) { lineT -= dt; if (lineT <= 0) ui.subtitle(null); }
     if (lineT <= 0 && lineQ.length) { const [bn, en, d, who] = lineQ.shift(); ui.subtitle(bn, en, who); lineT = d; }
-    if (pickupProps && S.stage === 'pickup') { const a = performance.now() / 1000; pickupProps.sardar.userData.armR.rotation.z = 1.9 + Math.sin(a * 5) * 0.5; if ((callT -= dt) < 0 && Math.hypot(mx - PICKUP[0], mz - PICKUP[1]) > 40) { callT = 14; say(...LINES.call[0], 3); voice('call', Math.max(0.18, 0.7 - Math.hypot(mx - PICKUP[0], mz - PICKUP[1]) / 400)); } } // farther away = fainter
+    if (pickupProps && S.stage === 'pickup') { const a = performance.now() / 1000; pickupProps.sardar.userData.armR.rotation.z = 1.9 + Math.sin(a * 5) * 0.5; const far = Math.hypot(mx - PICKUP[0], mz - PICKUP[1]), near = !callNear && calls > 0 && far < 75; callT -= dt; if (far > 40 && callT < 0 && (calls < 3 || near)) { if (near) callNear = true; callOut(Math.max(0.18, 0.7 - far / 400)); } } // farther away = fainter
     if (moor) stepMoor(dt, B);
     if (scn) stepScene(dt);
     if (bazarProps && bazarProps.lifeStep) bazarProps.lifeStep(dt, env.t, env.tide);
@@ -613,5 +616,5 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const hx = toPickup ? PICKUP[0] - x : nx - x, hz = toPickup ? PICKUP[1] - z : nz - z;
     return { mx: x, mz: z, psi: Math.atan2(-hx, -hz), state: st };
   }
-  return { start, explore, update, bump, reset, skip, lamp, testJump, bail, get bilge() { return S.stage === 'carry' ? S.bilge || 0 : 0; }, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && ((q.id === 'wood' && q.step === 2) || Q.canShout)); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get ebb() { return S.stage === 'quest' ? Q.ebb : 0; }, get look() { return S.stage === 'carry' && journey ? journey.look : S.stage === 'quest' && !scn && !moor ? Q.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); else if (S.stage === 'quest') Q.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get kin() { return !!moor || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' || (S.q && S.q.id === 'nishi') ? 0 : rainK; }, get mist() { return S.stage === 'quest' && S.q && S.q.id === 'ghost' ? 1 : Q.mist; } /* above 1: how many metres one can see (Mission 17) */, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
+  return { leave: () => { closed = true; }, start, explore, update, bump, reset, skip, lamp, testJump, bail, get bilge() { return S.stage === 'carry' ? S.bilge || 0 : 0; }, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && ((q.id === 'wood' && q.step === 2) || Q.canShout)); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get ebb() { return S.stage === 'quest' ? Q.ebb : 0; }, get look() { return S.stage === 'carry' && journey ? journey.look : S.stage === 'quest' && !scn && !moor ? Q.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); else if (S.stage === 'quest') Q.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get kin() { return !!moor || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' || (S.q && S.q.id === 'nishi') ? 0 : rainK; }, get mist() { return S.stage === 'quest' && S.q && S.q.id === 'ghost' ? 1 : Q.mist; } /* above 1: how many metres one can see (Mission 17) */, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
 }
