@@ -56,5 +56,8 @@ export function makeBank(THREE, { material, fineH, groundY, colorAt, bankD, inTi
       for (let n = 0; (all || n < 24) && j.ph === 1; n++) { const iz = j.r, z = z0 + iz * ST; for (let ix = 0; ix < V; ix++) { const x = x0 + ix * ST, i = iz * V + ix, h = (iz + 1) * W2 + ix + 1, y = H[h]; P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; const nx = H[h - 1] - H[h + 1], nz = H[h - W2] - H[h + W2], l = Math.hypot(nx, 2 * ST, nz); Nr[i * 3] = nx / l; Nr[i * 3 + 1] = 2 * ST / l; Nr[i * 3 + 2] = nz / l; colorAt(x, z, y, col); C[i * 3] = col.r; C[i * 3 + 1] = col.g; C[i * 3 + 2] = col.b; T[i * 2] = x / uBox.w + 0.5; T[i * 2 + 1] = 0.5 - z / uBox.h; } if (++j.r >= V) j.ph = 2; }
       if (j.ph === 2) { for (const n in A) A[n].needsUpdate = true; M[front].visible = false; m.visible = true; front = 1 - front; cx = j.x; cz = j.z; uBox.value.set(cx, cz, HALF - 0.02); if (uBed) { const d = bed.image.data; for (let iz = 0; iz < V; iz++) for (let ix = 0; ix < V; ix++) d[iz * V + ix] = bedByte(H[(iz + 1) * W2 + ix + 1]); bed.needsUpdate = true; uBed.value = bed; } job = null; } }
     floorStep(px, pz, all); };
-  return { group, meshes: M, floor: F, step };
+  // the height of the patch as it is drawn now, or null outside it (the coarse ground shows there)
+  const heightAt = (x, z) => { const m = M[front]; if (!m.visible) return null; const fx = (x - cx + HALF) / ST, fz = (z - cz + HALF) / ST, ix = Math.floor(fx), iz = Math.floor(fz); if (ix < 0 || iz < 0 || ix >= N || iz >= N) return null; const P = m.geometry.attributes.position.array, h = (a, b) => P[(b * V + a) * 3 + 1], u = fx - ix, v = fz - iz, b = h(ix, iz + 1), d = h(ix + 1, iz);
+    if (u + v <= 1) { const a = h(ix, iz); return a + (d - a) * u + (b - a) * v; } const c = h(ix + 1, iz + 1); return c + (b - c) * (1 - u) + (d - c) * (1 - v); };
+  return { group, meshes: M, floor: F, step, heightAt };
 }
