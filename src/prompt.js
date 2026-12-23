@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=224';
+import { RING } from './touch.js?v=225';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -29,6 +29,8 @@ const HOLD = {
   Aboard: ['to help them into the boat', 1],
   'Give rope': ['to hand them the rope of their own boat', 1],
   Pull: ['to pull Ratna into the boat', 1],
+  Things: ['to lift their things into the boat too, if the crack leaves you time'],
+  'Pull up': ['to pull them out of the river', 1],
   Goat: ['to lift the goat onto your shoulders', 1],
   Help: ['to help the grandfather up', 1],
   'Pull in': ['to pull the empty boat alongside', 1],
@@ -120,6 +122,10 @@ const ASK = {
   croc24: { k: 'W', how: 'Row between the crocodile and the raft', t: 'Row between the crocodile and the raft', why: 'to take the bite yourself' },
   windR24: { k: '→', how: 'Go to the right side of the raft', t: 'Go to the right side of the raft', why: 'and push it back from the bank' },
   windL24: { k: '←', how: 'Go to the left side of the raft', t: 'Go to the left side of the raft', why: 'and push it back from the bank' },
+  // Mission 21: the falling bank
+  'Row clear!': { k: 'W', how: 'Row away: hold W', t: 'Row away: push the stick', why: 'before the bank falls on the boat', hi: 1 },
+  'Back off!': { k: 'S', how: 'Back off: hold S', t: 'Back off: pull the stick down', why: 'before the bank falls on the boat', hi: 1 },
+  'Run!': { k: 'Shift', how: 'Hold W and Shift', t: 'Push the stick all the way', why: 'to run. The bank is falling behind you', hi: 1 },
   brand23: { k: 'E', how: 'Hold E', t: 'Hold Brand', why: 'to wave the fire at him before he jumps', hi: 1 },
   left23: { k: 'A', how: 'Turn left: hold A', t: 'Push the stick left', why: 'to face the tiger', hi: 1 },
   right23: { k: 'D', how: 'Turn right: hold D', t: 'Push the stick right', why: 'to face the tiger', hi: 1 },
