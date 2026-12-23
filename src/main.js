@@ -1514,7 +1514,7 @@ function smokePuff(t) { const e = boat.userData.eng; if (!e) return; let p = puf
   e.updateMatrixWorld(); p.sp.position.copy(e.localToWorld(new THREE.Vector3(0.075, 0.6, -0.12))); p.life = 1; p.v = new THREE.Vector3((Math.random() - 0.5) * 0.3, 0.5 + Math.random() * 0.3, (Math.random() - 0.5) * 0.3); }
 function stepPuffs(dt) { for (const p of puffs) { if (p.life <= 0) { p.sp.visible = false; continue; } p.life -= dt / 1.8; p.sp.visible = true; p.sp.position.addScaledVector(p.v, dt); const u = 1 - p.life; p.sp.scale.setScalar(0.25 + u * 1.1); p.sp.material.opacity = 0.35 * p.life; } }
 // emergency engine: a small shallow-engine on the stern, two short runs per trip (Shift or the Engine button). Shawon (Dec 20): at least 3x rowing speed, ~12 m/s, and it must FEEL fast
-const ENG_T = 12, ENG_F = 4400, eng = { left: 2, t: 0 }; window.majhiEngineOn = () => eng.t > 0;
+const ENG_T = 12, ENG_F = 4400, eng = { left: 2, t: 0 }; window.majhiEngineOn = () => eng.t > 0; window.majhiCans = (add = 0) => { if (add) { eng.left += add; engBtn(); } return eng.left; };
 function engBtn() { const b = document.getElementById('engBtn'); if (!b) return; b.textContent = eng.t > 0 ? 'Engine running' : 'Engine · Shift · ' + eng.left + ' left'; b.setAttribute('aria-pressed', eng.t > 0); b.disabled = eng.left <= 0 && eng.t <= 0; }
 function startEngine() { if (eng.t > 0 || eng.left <= 0 || posterMode || (mission && mission.hold)) return; eng.left--; eng.t = ENG_T; eng.kick = 1; Sound.engine(true); engBtn();
   // the start has to be felt: a pull-cord cough, a shove forward, the bow lifting, a short shudder
@@ -1662,6 +1662,7 @@ function footStep(dt) { const k = keys, aim = window._aim && TOUCH, st = aim ? n
   if (st) { // he turns to where the stick points on the screen and walks there; the view stays put, and only swings behind him while he walks away from it
     const e = wrapA(yawOff + st.a), d = Math.sign(e) * Math.min(Math.abs(e), 9 * dt); foot.yaw += d; yawOff = wrapA(yawOff - d); if (!drag) yawOff -= 1.1 * Math.max(0, Math.cos(yawOff)) * Math.sin(yawOff) * dt; }
   const wade = 1 - 0.55 * Math.min(1, Math.max(0, (uBank.tide.value - foot.y) / 0.55)), want = (fw ? (run ? 3.4 : 1.45) * (st ? Math.max(0.35, st.m) : 1) : bk ? -0.8 : 0) * wade; foot.spd += (want - foot.spd) * Math.min(1, dt * 4);
+  foot.run = !!(run && fw); // Mission 7: nobody catches him while he runs, however slowly the water lets him
   foot.yaw += (((k.a || k.arrowleft) ? 1 : 0) - ((k.d || k.arrowright) ? 1 : 0)) * 2.1 * dt;
   const nx = foot.x - Math.sin(foot.yaw) * foot.spd * dt, nz = foot.z - Math.cos(foot.yaw) * foot.spd * dt;
   // Dec 22 (Shawon: the view broke while the majhi was getting to the water): at high tide he waded in over his head. He now stops knee to thigh deep,
@@ -1707,6 +1708,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   const st = !foot && !held && !(mission && mission.pilot) ? stickDir() : null, bs = st && stickBoat(st, dt); if (bs) { fwd = bs.dir > 0; back = !fwd; }
   window._hands = !!(!foot && !held && (keys.e || keys.bail));
   if (mission && !foot && !held && (keys.e || keys.bail) && mission.bail(dt)) fwd = back = false; // bailing: both hands on the scoop
+  window._rowing = !!(!foot && (fwd || back || autoRow)); // Mission 7: a boat he keeps rowing is not caught in the khal
   const pil = mission && mission.pilot; if (pil) ({ fwd, back, left, right } = pil); // the majhi rows himself in to the jetty
   if (!!foot !== footWas) { footWas = !!foot; document.body.classList.toggle('onfoot', footWas); }
   touchTick();
