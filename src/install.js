@@ -1,6 +1,6 @@
 // Put Majhi on a phone without an app store (Dec 23, Shawon: "No App But can be installed on my phone, for both iOS and Android").
 // 1. registers sw.js, which keeps the game's files on the device; 2. the "Install on this phone" button on the title, on the
-// turn-your-phone screen and in the menu; 3. a sheet: one tap on Android, three steps on iPhone; 4. "Keep the whole game" for playing offline.
+// turn-your-phone screen and in the menu; 3. a sheet: one tap on Android, three steps on iPhone; 4. once installed, the whole game downloads by itself.
 const N = navigator, UA = N.userAgent, LINK = 'https://ishowkot.github.io/majhi/', $ = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const IPAD = /iPad/.test(UA) || (/Macintosh/.test(UA) && N.maxTouchPoints > 1), IOS = IPAD || /iPhone|iPod/.test(UA), ANDROID = /Android/.test(UA);
 const INAPP = /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|TikTok|musical_ly|Snapchat|WhatsApp|; wv\)/i.test(UA); // a browser inside another app: it cannot install anything
@@ -33,49 +33,51 @@ document.head.append(css);
 const DOWN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v10M5.5 8.5 10 13l4.5-4.5M3 17.3h14"/></svg>';
 const I = { share: '<svg viewBox="0 0 24 24" role="img" aria-label="Share"><path d="M12 14V3M8.5 6 12 2.8 15.5 6M8 9.5H5.5V21h13V9.5H16"/></svg>', dots: '<svg viewBox="0 0 24 24" role="img" aria-label="three dots"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg>', vdots: '<svg viewBox="0 0 24 24" role="img" aria-label="three dots"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/></svg>', add: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>' };
 const step = a => '<ol>' + a.map((s, i) => `<li><b>${i + 1}</b><span>${s}</span></li>`).join('') + '</ol>';
-const mb = n => n < 1e6 ? 'less than 1 MB' : Math.round(n / 1e6) + ' MB';
 
 // ---- the storage worker
 const ask = (m, wait = 90000) => new Promise(r => { const w = N.serviceWorker && N.serviceWorker.controller; if (!w) return r({ ok: false }); const c = new MessageChannel(), t = setTimeout(() => r({ ok: false }), wait); c.port1.onmessage = e => { clearTimeout(t); r(e.data); }; w.postMessage(m, [c.port2]); });
 const status = async () => { info = CAN ? await ask({ ask: 'status' }, 8000) : null; if (info && !info.ok) info = null; labels(); return info; };
 async function keepSeen() { // files that arrived before the worker was in charge: keep them too, one by one, from the browser's own cache
-  if (N.connection && N.connection.saveData) return; const s = await status(); if (!s) return; const miss = new Set(s.missing), root = new URL('./', location.href).href;
+  if (N.connection && N.connection.saveData && !done) return; const s = await status(); if (!s) return; const miss = new Set(s.missing), root = new URL('./', location.href).href;
   for (const r of performance.getEntriesByType('resource')) { if (!r.name.startsWith(root)) { if (/fonts\.(gstatic|googleapis)\.com/.test(r.name)) await fetch(r.name).then(x => x.arrayBuffer(), () => {}); continue; }
     const p = decodeURIComponent(new URL(r.name).pathname.slice(new URL(root).pathname.length)); if (!miss.delete(p)) continue; if (saving) return; await ask({ ask: 'keep', path: p, url: r.name }); await new Promise(f => setTimeout(f, 250)); }
   status(); }
 if (CAN) { const go = async () => { try { await N.serviceWorker.register('sw.js', { updateViaCache: 'none' }); } catch (e) { return; }
     if (!N.serviceWorker.controller) await new Promise(r => N.serviceWorker.addEventListener('controllerchange', r, { once: true }));
     if (INSTALLED && N.storage && N.storage.persist) N.storage.persist().catch(() => {});
-    status(); setTimeout(keepSeen, 15000); };
+    status(); setTimeout(async () => { await keepSeen(); auto(); }, INSTALLED ? 4000 : 15000); };
   document.readyState === 'complete' ? go() : addEventListener('load', go);
   N.serviceWorker.addEventListener('message', e => { if (e.data && e.data.majhi === 'new-version') { newer = true; labels(); } }); }
-let newer = false, bar = () => {};
+let newer = false, bar = () => {}, have = 0, total = 0;
 
-async function keepAll() { // the whole game, three files at a time; a lost line just pauses it
-  if (saving) return; const s = await status(); if (!s) return; saving = true; if (N.storage && N.storage.persist) N.storage.persist().catch(() => {});
-  let left = s.left, bad = 0, i = 0; const total = s.total, show = bar = () => views().forEach(o => count(o, total - left, total));
+// installed = the whole game downloads by itself (Shawon, Dec 23: "by default download the whole game. Dont ask separately"), also what a new version changed.
+// Two files at a time so the play stays smooth; a lost line pauses it and it goes on by itself, at the latest the next time the game opens.
+let stuck = 0, again = 0;
+async function auto() {
+  if (!done || saving || !CAN) return; clearTimeout(again); saving = true; const s = await status(); if (!s) { saving = false; again = setTimeout(auto, 20000); return; }
+  if (!s.missing.length) { saving = false; offline(); labels(); return; }
+  if (N.storage && N.storage.persist) N.storage.persist().catch(() => {});
+  let left = s.left, bad = 0, i = 0, got = 0; const show = bar = () => { have = s.total - left; total = s.total; views().forEach(count); labels(); };
   offline(); show();
-  const one = async () => { while (i < s.missing.length && bad < 4) { const k = i++; let r = await ask({ ask: 'keep', path: s.missing[k] }); if (!r.ok) r = await ask({ ask: 'keep', path: s.missing[k] }); if (r.ok) left -= s.sizes[k]; else bad++; show(); } };
-  await Promise.all([one(), one(), one()]); saving = false; await status(); offline(bad > 0); }
+  const one = async () => { while (i < s.missing.length && bad < 4) { const k = i++, r = await ask({ ask: 'keep', path: s.missing[k] }); if (r.ok) { left -= s.sizes[k]; got++; } else bad++; show(); } };
+  await Promise.all([one(), one()]); saving = false; await status(); stuck = !info || !info.left ? 0 : got ? 1 : stuck + 1; offline();
+  if (info && info.left && stuck < 6) again = setTimeout(auto, 5000 * 2 ** stuck); }
+addEventListener('online', () => { stuck = 0; auto(); });
 
 // ---- the two parts, the same everywhere: 1. the icon on the home screen, 2. playing without internet
 const OK = '<svg viewBox="0 0 24 24" role="img" aria-label="done"><path d="M4 13l5.5 6L20 5"/></svg>';
 const head = (x, ok) => $('h3', 'h', x + (ok ? OK : ''));
 const views = () => document.querySelectorAll('.inC .off');
-function offline(failed) { views().forEach(o => fill(o, failed)); if (saving) bar(); }
-function fill(o, failed) { o.textContent = ''; const full = info && !info.left && !saving; o.append(head('Play without internet', full));
-  if (!CAN || (IOS && !INSTALLED)) { o.append($('p', '', 'This comes after the icon. Open Majhi from its icon on Wi-Fi, then come back to this page to keep the whole game.')); return; } // an iPhone keeps the icon's files apart from Safari's
+function offline() { views().forEach(fill); if (saving) bar(); }
+function fill(o) { o.textContent = ''; const full = info && !info.left && !saving; o.append(head('Play without internet', full));
   if (full) { o.append($('p', '', `Every mission is on this ${DEV}. New versions still arrive by themselves when you are online.`)); return; }
-  if (!info) { o.append($('p', 'q', 'The game is still settling in. This will be ready in a minute.')); return; }
-  o.append($('div', 'pb', '<i></i>'), $('p', 'pn')); count(o, info.total - info.left, info.total);
-  if (saving) { o.append($('p', 'q', 'Keep the game open until this is done. You can go on playing.')); return; }
-  if (failed) o.append($('p', '', 'The connection dropped. What arrived is kept.'));
-  const b = $('button', 'go g', (failed ? 'Go on' : 'Keep the whole game') + ' · ' + mb(info.left)); b.addEventListener('click', keepAll); o.append(b);
-  o.append($('p', 'q', (N.connection || {}).type === 'cellular' ? 'You are on mobile data now. Wi-Fi is better for this.' : 'What you play is kept by itself. This gets the rest, for every mission.')); }
-const count = (o, have, total) => { const b = o.querySelector('.pb'); if (b) { b.style.setProperty('--p', 100 * have / total + '%'); o.querySelector('.pn').textContent = `${Math.round(have / 1e6)} of ${Math.round(total / 1e6)} MB on this ${DEV}`; } };
+  if (!done || !CAN) { o.append($('p', '', IOS ? `Open Majhi from its new icon on Wi-Fi. The whole game (about ${info ? Math.round(info.total / 1e6) : 70} MB) then downloads by itself, and every mission plays with no internet.` : `The whole game (about ${info ? Math.round(info.total / 1e6) : 70} MB) downloads by itself when you install. After that every mission plays with no internet.`)); return; } // an iPhone keeps the icon's files apart from Safari's
+  if (!saving && info) { have = info.total - info.left; total = info.total; }
+  o.append($('div', 'pb', '<i></i>'), $('p', 'pn'), $('p', 'q', saving || stuck < 1 ? 'The whole game is downloading by itself. You can go on playing.' : stuck < 4 ? 'Waiting for the connection. It goes on by itself.' : `It stopped. Check the connection and the free space on this ${DEV}. It tries again when you open Majhi.`)); count(o); }
+const count = o => { const b = o.querySelector('.pb'); if (b) { b.style.setProperty('--p', total ? 100 * have / total + '%' : '0%'); o.querySelector('.pn').textContent = total ? `${Math.round(have / 1e6)} of ${Math.round(total / 1e6)} MB on this ${DEV}` : 'Getting ready'; } };
 function how() { const d = $('div', 'how'); d.append(head('Icon on your home screen'.replace('home screen', IOS || ANDROID ? 'home screen' : 'computer'), done)); if (done) { d.append($('p', '', INSTALLED ? 'Majhi is installed and opens full screen from its own icon.' : 'Installed. Look for the Majhi icon.')); return d; }
   const link = async b => { try { await N.clipboard.writeText(LINK); b.textContent = 'Link copied'; } catch (e) { window.prompt('Copy this link', LINK); } }, copy = () => { const b = $('button', 'go', 'Copy the link'); b.addEventListener('click', () => link(b)); return b; };
-  if (prompt) { const b = $('button', 'go', 'Install Majhi'); b.addEventListener('click', async () => { const p = prompt; if (!p) return; prompt = window._bip = null; p.prompt(); const r = await p.userChoice.catch(() => ({})); if (r.outcome === 'accepted') done = true; labels(); refresh(); });
+  if (prompt) { const b = $('button', 'go', 'Install Majhi'); b.addEventListener('click', async () => { const p = prompt; if (!p) return; prompt = window._bip = null; p.prompt(); const r = await p.userChoice.catch(() => ({})); if (r.outcome === 'accepted') done = true; labels(); refresh(); auto(); });
     d.append($('p', '', 'It gets its own icon and opens full screen. No app store, free.'), b); }
   else if (INAPP) { d.append($('p', '', `This page is open inside another app, which cannot install it. Open it in ${IOS ? 'Safari' : 'Chrome'} first.`));
     if (ANDROID) { const a = $('button', 'go', 'Open in Chrome'); a.addEventListener('click', () => { location.href = 'intent://ishowkot.github.io/majhi/#Intent;scheme=https;package=com.android.chrome;end'; }); d.append(a); }
@@ -98,10 +100,10 @@ if (pane) { pane.classList.add('inC'); pane.append($('div', 'mh', '<span></span>
 // ---- the buttons
 const mk = (id, where, before) => { const b = $('button'); b.id = id; b.hidden = true; b.addEventListener('click', e => { e.stopPropagation(); if (newer && id === 'inT') location.reload(); else open(); }); where && where.insertBefore(b, before || null); return b; };
 const bT = mk('inT', document.querySelector('#intro .foot'), document.querySelector('#intro .foot .small')), bR = mk('inR', document.getElementById('rot'));
-function labels() { const inst = !done && (IOS || ANDROID || !!prompt), save = INSTALLED && info && info.left > 1e6;
-  bT.hidden = !(inst || save || newer); bT.innerHTML = DOWN + (newer ? 'New version ready. Tap to load it' : inst ? `Install on this ${DEV}` : 'Keep the whole game for offline play');
+function labels() { const inst = !done && (IOS || ANDROID || !!prompt), save = done && saving && total - have > 1e6;
+  bT.hidden = !(inst || save || newer); bT.innerHTML = DOWN + (newer ? 'New version ready. Tap to load it' : inst ? `Install on this ${DEV}` : `Saving the game for offline play · ${Math.round(have / 1e6)} of ${Math.round(total / 1e6)} MB`);
   bR.hidden = !inst; bR.innerHTML = DOWN + `Install on this ${DEV}`;
   if (bM) { bM.hidden = !(inst || CAN); bM.textContent = INSTALLED ? 'Offline play' : 'Install & offline'; pane.querySelector('.mh span').textContent = bM.textContent; } }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = window._bip = e; labels(); refresh(); });
-addEventListener('appinstalled', () => { done = true; prompt = window._bip = null; labels(); refresh(); });
+addEventListener('appinstalled', () => { done = true; prompt = window._bip = null; labels(); refresh(); auto(); });
 labels();
