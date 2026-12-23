@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=223';
+import { RING } from './touch.js?v=224';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -52,6 +52,8 @@ const HOLD = {
   Rinse: ['to wash the salt taste out of the boat', 1],
   Overboard: ['to throw a basket away and go faster'],
   Share: ['to fill their bowls with salt', 1],
+  'Cut rope': ['to cut Goda’s rope', 1],
+  Light: ['to feed Behula’s lamp from your lantern'],
   Clear: ['to cut the dry brush away', 1],
   'Close now': ['to close the gap now. The deer are still inside!'],
   Fill: ['to fill the kolshi with river water', 1],
@@ -114,6 +116,12 @@ const ASK = {
   'Let go!': { k: 'E', how: 'Let go of E', t: 'Take your finger off', why: 'until the tiger lies still again', hi: 1 },
   stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
   fire30: { k: '✋', how: 'Let go of E', t: 'Lift your thumb', why: 'to let the fire sink before the guards see its glow', hi: 1 },
+  // Mission 24: Behula's raft
+  snake24: { k: 'W', how: 'Row between the snake and the raft', t: 'Row between the snake and the raft', why: 'your lantern turns it away' },
+  rope24: { k: 'W', how: 'Row up to the rope', t: 'Row up to the rope', why: 'to cut it before they haul the raft in' },
+  croc24: { k: 'W', how: 'Row between the crocodile and the raft', t: 'Row between the crocodile and the raft', why: 'to take the bite yourself' },
+  windR24: { k: '→', how: 'Go to the right side of the raft', t: 'Go to the right side of the raft', why: 'and push it back from the bank' },
+  windL24: { k: '←', how: 'Go to the left side of the raft', t: 'Go to the left side of the raft', why: 'and push it back from the bank' },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 

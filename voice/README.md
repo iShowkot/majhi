@@ -333,3 +333,43 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_ydark | Ratna (free voice, MMS + pyworld, tools/say19.py) | বাতি নিভা গেছে! ডর লাগে! |
 | s_yhold | Majhi (free voice, MMS + pyworld, tools/say19.py) | ধরছি তোরে! শক্ত কইরা বইসা থাক! |
 | s_yback | Majhi (free voice, MMS + pyworld, tools/say19.py) | বাতাস ফিরা আইছে! ধইরা বস, রত্না! |
+| q_bh1 | Old boatman (free voice, MMS + pyworld, tools/say24.py) | বেহুলার ভেলা এই গাঙ দিয়াই গেছিল, মাঝি। |
+| q_bh2 | Majhi (free voice, MMS + pyworld, tools/say24.py) | একলা একটা মাইয়া, এত বড় গাঙে? |
+| q_bh3 | Old boatman (free voice, MMS + pyworld, tools/say24.py) | বাসর রাইতে সাপে কাটছে তার স্বামীরে। মনসার রাগ। কলার ভেলায় মরা স্বামী লইয়া ছয় মাস ভাসছে। |
+| q_bh4 | Old boatman (free voice, MMS + pyworld, tools/say24.py) | চোখ বন্ধ করো। মনে করো, তোমার নাও তার পাশে। |
+| q_bh5 | Behula (free voice, MMS + pyworld, tools/say24.py) | পথ ছাড়ো, মাঝি। আমার স্বামীরে আমি ফিরায়া আনমু। |
+| q_bh6 | Majhi (free voice, MMS + pyworld, tools/say24.py) | পথ আটকামু না, মা। পাশে পাশে থাকমু। |
+| q_bh7 | Behula (free voice, MMS + pyworld, tools/say24.py) | তাইলে এই প্রদীপটা দেইখো। এইটা নিভলে সব শেষ। |
+| q_bh8 | Goda (free voice, MMS + pyworld, tools/say24.py) | মরা মানুষ লইয়া কই যাও? আমার ঘাটে নামো। |
+| q_bh9 | Behula (free voice, MMS + pyworld, tools/say24.py) | আমি বেহুলা। মরা হউক, সে আমার স্বামী। পথ ছাড়ো। |
+| q_bh10 | Goda (free voice, MMS + pyworld, tools/say24.py) | রশি মারো! ভেলা টাইনা আনো! |
+| q_bh11 | Goda (free voice, MMS + pyworld, tools/say24.py) | যাও, মা। আমারে মাফ কইরো। |
+| q_bh12 | Neta (free voice, MMS + pyworld, tools/say24.py) | দুষ্টামি করিস না! কাপড় কাচতে দে! |
+| q_bh13 | Behula (free voice, MMS + pyworld, tools/say24.py) | মরা বাচ্চাডারে পানি ছিটায়া বাঁচাইলো! |
+| q_bh14 | Neta (free voice, MMS + pyworld, tools/say24.py) | আমি নেতা। দেবতাগো কাপড় ধুই। তোমার স্বামীরে মারছে মনসা, আমি বাঁচাইতে পারমু না। |
+| q_bh15 | Neta (free voice, MMS + pyworld, tools/say24.py) | আমার লগে চলো। দেবতাগো সামনে নাচো। দেখি, মন গলে কি না। |
+| q_bh16 | Behula (free voice, MMS + pyworld, tools/say24.py) | মাঝি, তোমার বাত্তির কথা মনে রাখমু। |
+| q_bh17 | Old boatman (free voice, MMS + pyworld, tools/say24.py) | বেহুলা নাচলো। দেবতারা কানলো। মনসা লখিন্দরের জান ফিরায়া দিলো। |
+| q_bh18 | Old boatman (free voice, MMS + pyworld, tools/say24.py) | চোখ খোলো, মাঝি। তোমার গলুইয়ে ওইটা কী? |
+| q_bh19 | Majhi (free voice, MMS + pyworld, tools/say24.py) | গাঁদা ফুলের মালা! এখনো ভিজা! |
+| s_bhsl | Majhi (free voice, MMS + pyworld, tools/say24.py) | বাঁ দিকে সাপ! |
+| s_bhsr | Majhi (free voice, MMS + pyworld, tools/say24.py) | ডাইন দিকে সাপ! |
+| s_bhs2 | Majhi (free voice, MMS + pyworld, tools/say24.py) | দুই দিক দিয়া আইতেছে! |
+| s_bhsg | Majhi (free voice, MMS + pyworld, tools/say24.py) | আলো দেইখা পালাইছে। |
+| s_bhsu | Behula (free voice, MMS + pyworld, tools/say24.py) | ভেলায় সাপ উঠছে! |
+| s_bhlow | Behula (free voice, MMS + pyworld, tools/say24.py) | প্রদীপ নিভা যায়, মাঝি! |
+| s_bhlit | Behula (free voice, MMS + pyworld, tools/say24.py) | আবার জ্বলছে। |
+| s_bhr1 | Behula (free voice, MMS + pyworld, tools/say24.py) | রশি কাটো, মাঝি! |
+| s_bhr2 | Goda (free voice, MMS + pyworld, tools/say24.py) | আবার মারো! দুইটা একলগে! |
+| s_bhcut | Majhi (free voice, MMS + pyworld, tools/say24.py) | কাটছি রশি! |
+| s_bhc0 | Behula (free voice, MMS + pyworld, tools/say24.py) | শরীর ক্ষয় হইয়া যায়। গন্ধে কুমির আসে। |
+| s_bhc1 | Majhi (free voice, MMS + pyworld, tools/say24.py) | কুমির! আমি মাঝখানে থাকমু! |
+| s_bhc2 | Majhi (free voice, MMS + pyworld, tools/say24.py) | আরেকটা আইতেছে! |
+| s_bhcg | Majhi (free voice, MMS + pyworld, tools/say24.py) | ভাগছে কুমির! |
+| s_bhch | Behula (free voice, MMS + pyworld, tools/say24.py) | ভেলা কামড়ায়া ধরছে! |
+| s_bhw0 | Behula (free voice, MMS + pyworld, tools/say24.py) | ছয় মাস হইলো, মাঝি। আর কত দূর? |
+| s_bhw1 | Majhi (free voice, MMS + pyworld, tools/say24.py) | তুফান আইতেছে। ভেলারে পাড়ে লাগতে দিমু না! |
+| s_bhwr | Majhi (free voice, MMS + pyworld, tools/say24.py) | বাতাস ডাইনে ঠেলতেছে! |
+| s_bhwl | Majhi (free voice, MMS + pyworld, tools/say24.py) | বাতাস বাঁয়ে ঠেলতেছে! |
+| s_bhwh | Behula (free voice, MMS + pyworld, tools/say24.py) | ভেলা ভাইঙ্গা যাইবো! |
+| s_bhd | Behula (free voice, MMS + pyworld, tools/say24.py) | ওই যে ঘাট। কে জানি কাপড় কাচে। |
