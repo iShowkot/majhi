@@ -21,6 +21,7 @@ import { turnedClips, turnedArms } from './share.js?v=219';
 import { makeForest } from './forest.js?v=219';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { K18_CLEAR } from './kana18.js?v=219';
+import { H28_CLEAR } from './harmad28.js?v=219';
 import { N17_CLEAR } from './nishi17.js?v=219';
 import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=219';
 import { createTouch, touchText, RING } from './touch.js?v=219';
@@ -784,7 +785,7 @@ const nearLeaves = (() => { if (TOUCH || NEWF) return null;
 })();
 if (nearLeaves) { U.nearR.value = 30; scene.add(...nearLeaves.meshes); window._nearLeaves = nearLeaves; }
 // clearings only the new forest knows (the old placing order must stay as it was): the tiger's tracks (Mission 11), the pirates' lair, the hiding place, the bazar's stalls and its tea corner
-const CLEAR2 = [...K18_CLEAR /* the tea stall and two homes (Mission 18) */, ...N17_CLEAR /* the way in among the trees and the clearing (Mission 17) */, [-877, 442.6, 6, -90], [-871, 442.6, 5, -90], [-866, 442.6, 3.5, -90] /* the wounded tiger's glade (Mission 11) */, [-823, 440, 8, 0], [-823, 440, 6, 9], [-823, 440, 6, 17], [737, 921, 9, 3], [-760, 860, 8, 2], [400.5, 94, 14, -90], [390, 98, 7, -90], [-557.8, 354, 11, -90], [-565, 353, 7, -90], [-550, 351, 8, -90], [-559.6, 345, 9, -90] /* the forest guards' post */, ...VILC].map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; });
+const CLEAR2 = [...H28_CLEAR /* three ghats, the old boatman's place and the banks where the ship runs aground (Mission 28) */, ...K18_CLEAR /* the tea stall and two homes (Mission 18) */, ...N17_CLEAR /* the way in among the trees and the clearing (Mission 17) */, [-877, 442.6, 6, -90], [-871, 442.6, 5, -90], [-866, 442.6, 3.5, -90] /* the wounded tiger's glade (Mission 11) */, [-823, 440, 8, 0], [-823, 440, 6, 9], [-823, 440, 6, 17], [737, 921, 9, 3], [-760, 860, 8, 2], [400.5, 94, 14, -90], [390, 98, 7, -90], [-557.8, 354, 11, -90], [-565, 353, 7, -90], [-550, 351, 8, -90], [-559.6, 345, 9, -90] /* the forest guards' post */, ...VILC].map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; });
 const CLEARN = NEWF ? CLEAR.concat(CLEAR2) : CLEAR, bare = (x, z) => CLEARN.some(c => (x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < c[2] * c[2]) || beachK(x, z) > 0.12;
 const bankPatch = TOUCH ? null : makeBank(THREE, { material: groundMat(true), fineH, groundY, colorAt: groundCol, bankD, inTile, ox: OX, oz: OZ, uBox: uBank.box, uBed: WU.tBedN, canvasTex, uTime: U.time, meadowK, floor: !HI, clear: bare, sand: (x, z) => beachK(x, z) > 0.4 });
 if (bankPatch) { scene.add(bankPatch.group); window._bankPatch = bankPatch; }
@@ -1573,7 +1574,7 @@ function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document
 document.getElementById('again').addEventListener('click', () => leaveFor(() => { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); }));
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
 // Dec 21: mission select (pause menu) and "Next mission" on the result card. Missions 2-4 start at their own ghat (the world reloads centred there).
-const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'char', 'race', 'nishi', 'kana'];
+const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'char', 'race', 'nishi', 'kana', 'harmad'];
 // Every mission starts on a freshly loaded page. The old page runs on until the browser lets go of it, so first the old mission is shut:
 // otherwise its next save wrote the old mission over the new one (Dec 23: Mission 1's goal and call in a daytime place). Then the picture goes dark, and only then the page reloads.
 function leaveFor(write) { if (leaving) return; leaving = true; if (mission) mission.leave(); try { write(); } catch (e) {}
@@ -1629,7 +1630,7 @@ function stepPuffs(dt) { for (const p of puffs) { if (p.life <= 0) { p.sp.visibl
 // emergency engine: a small shallow-engine on the stern, two short runs per trip (Shift or the Engine button). Shawon (Dec 20): at least 3x rowing speed, ~12 m/s, and it must FEEL fast
 const ENG_T = 12, ENG_F = 4400, eng = { left: 2, t: 0 }; window.majhiEngineOn = () => eng.t > 0; window.majhiCans = (add = 0) => { if (add) { eng.left += add; engBtn(); } return eng.left; };
 function engBtn() { const b = document.getElementById('engBtn'); if (!b) return; b.textContent = eng.t > 0 ? 'Engine running' : 'Engine · Shift · ' + eng.left + ' left'; b.setAttribute('aria-pressed', eng.t > 0); b.disabled = eng.left <= 0 && eng.t <= 0; }
-function startEngine() { if (window._race || eng.t > 0 || eng.left <= 0 || posterMode || (mission && mission.hold)) return; eng.left--; eng.t = ENG_T; eng.kick = 1; Sound.engine(true); engBtn();
+function startEngine() { if (window._race || window._noEng || eng.t > 0 || eng.left <= 0 || posterMode || (mission && mission.hold)) return; eng.left--; eng.t = ENG_T; eng.kick = 1; Sound.engine(true); engBtn();
   // the start has to be felt: a pull-cord cough, a shove forward, the bow lifting, a short shudder
   if (Sound.on && Sound.ctx) { Sound.burst(Sound.white, 'lowpass', 300, 1.2, 0.16, 0.18); Sound.burst(Sound.white, 'lowpass', 220, 1.5, 0.2, 0.22, 0.28); Sound.burst(Sound.white, 'bandpass', 900, 2, 0.06, 0.12, 0.3); }
   B.vx -= Math.sin(B.psi) * 2.2; B.vz -= Math.cos(B.psi) * 2.2; shake += 0.1; }
@@ -1763,7 +1764,7 @@ function footMsg(html, sec = 3.5) { const el = footEl(); if (!el) return; html =
 function landNear() {
   { let best = null; for (const D of window._decks || []) { const p = D.g.position, dx = B.x - p.x, dz = B.z - p.z; if (dx * dx + dz * dz > 400) continue; const c = Math.cos(D.g.rotation.y), s = Math.sin(D.g.rotation.y), lz = Math.min(D.z1 - 0.5, Math.max(D.z0 + 0.5, dx * s + dz * c)), x = p.x + lz * s, z = p.z + lz * c, d = Math.hypot(B.x - x, B.z - z); if (d < 6 && (!best || d < best.d)) best = { x, z, d, yaw: D.g.rotation.y + Math.PI }; } if (best) return best; } // beside a jetty he steps up onto its planks, facing the land
   for (const r of window._wadeOut ? [1.6, 3.2, 5.4, 7, 9, 11, 13] : [1.6, 2.4, 3.2, 4.2, 5.4, 7]) { /* _wadeOut: Mission 15, the flooded sandbank is flat for a long way */ let best = null; for (let k = 0; k < 32; k++) { const a = k / 32 * 6.283, x = B.x + Math.sin(a) * r, z = B.z + Math.cos(a) * r, d = bankD(x, z); if (d > 0.7 && inTile(x, z) && uBank.tide.value - walkY(x, z) < (window._wadeOut ? 0.62 : 0.5) && (!best || d < best.d)) best = { x, z, d }; } if (best) return best; } return null; }
-function stepAshore() { if (window._race) return;
+function stepAshore() { if (window._race || window._noEng) return;
   if (foot) { const dd = Math.hypot(foot.x - B.x, foot.z - B.z); if (dd > (window._wadeOut ? 13.5 : 7.5)) { footMsg('Walk back to the boat to get in · <kbd>F</kbd>'); return; }
     const first = foot.intro; scene.remove(foot.g); foot = null; boat.userData.majhi.visible = true; footMsg(first ? '<kbd>W</kbd> row · <kbd>A</kbd> <kbd>D</kbd> steer with the haal' : 'Back in the boat', first ? 5 : 2); return; }
   if (posterMode || (mission && (mission.hold || mission.cam || mission.pilot))) return;
@@ -1846,7 +1847,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   touchTick();
   if (foot) { fwd = back = left = right = false; footStep(dt); }
   if (footHintT > 0 && (footHintT -= dt) <= 0) { const el = footEl(); if (el) el.style.opacity = 0; document.body.classList.remove('fmsg'); }
-  else if (!foot && footHintT <= 0 && !posterMode && boatSpeed(B) < 1.0 && bankD(B.x, B.z) > -4.5 && !(mission && (mission.hold || mission.cam))) footMsg('<kbd>F</kbd> step ashore', 0.6);
+  else if (!foot && !window._noEng && footHintT <= 0 && !posterMode && boatSpeed(B) < 1.0 && bankD(B.x, B.z) > -4.5 && !(mission && (mission.hold || mission.cam))) footMsg('<kbd>F</kbd> step ashore', 0.6);
   if (autoRow && !held) { // #auto in the address: the majhi rows himself and follows the channel (demo and testing)
     fwd = true; stuckT = boatSpeed(B) < 0.25 ? stuckT + dt : 0; if (stuckT > 2.5) { unstickT = 1.8; stuckT = 0; autoWant = B.psi + Math.PI * 0.6; } if (unstickT > 0) { unstickT -= dt; fwd = false; back = true; } else if ((autoT -= dt) < 0) { autoT = 0.25; autoWant = pickHeading(); } let e = autoWant - B.psi; e = Math.atan2(Math.sin(e), Math.cos(e)); left = e > 0.06; right = e < -0.06;
     if (mission && mission.stage === 'carry') { const bx = mission.BAZAR[0] - (B.x + OX), bz = mission.BAZAR[1] - (B.z + OZ), bd = Math.hypot(bx, bz); if (bd < 55) { autoWant = Math.atan2(-bx, -bz); let e2 = autoWant - B.psi; e2 = Math.atan2(Math.sin(e2), Math.cos(e2)); left = e2 > 0.06; right = e2 < -0.06; fwd = boatSpeed(B) < (bd < 30 ? 0.9 : 2.2); back = false; } } }
@@ -2006,7 +2007,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
 
 // named places on the map (map coordinates). Dec 22 (Shawon): show the bazar and the ghats.
 const MAP_PLACES = [{ n: 'Modhu Bazar', k: 'bazar', x: 395, z: 119, big: 1 }, { n: 'Home jetty', k: 'ghat', x: -227, z: 305, big: 1 }, { n: 'Bawali ghat', k: 'ghat', x: 330, z: 126, nl: 1 },
-  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }, { n: 'Dublar Char', k: 'camp', x: -78, z: 1520 }, { n: 'Sinking char', k: 'ghat', x: -297, z: 1163 }, { n: 'Boat race start', k: 'ghat', x: 667, z: -196 }];
+  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }, { n: 'Dublar Char', k: 'camp', x: -78, z: 1520 }, { n: 'Sinking char', k: 'ghat', x: -297, z: 1163 }, { n: 'Boat race start', k: 'ghat', x: 667, z: -196 }, { n: 'Firingi Khal', k: 'ghat', x: 545, z: 801 }];
 const PLACE_INFO = {
   'Modhu Bazar': { bn: 'মধু বাজার', d: 'The honey market. Bepari buys your pots here.', q: ['kana'] },
   'Home jetty': { bn: 'বাড়ির জেটি', d: 'Where the Moual waits with his honey.', q: ['honey'] },
@@ -2018,7 +2019,8 @@ const PLACE_INFO = {
   'Jele camp': { bn: 'জেলে ক্যাম্প', d: 'The fishermen\u2019s camp by the big river.', q: ['block', 'lost', 'ransom', 'ghost', 'fever', 'nishi'] },
   'Dublar Char': { bn: 'দুবলার চর', d: 'The dried-fish camp on the open sea. Fishermen live here only in winter.', q: ['signal'] },
   'Sinking char': { bn: 'ডুবন্ত চর', d: 'A sandbank in the wide river. High water covers it twice a day.', q: ['char'] },
-  'Boat race start': { bn: 'নৌকা বাইচ', d: 'Where the long boats line up. The race ends at Modhu Bazar.', q: ['race'] } };
+  'Boat race start': { bn: 'নৌকা বাইচ', d: 'Where the long boats line up. The race ends at Modhu Bazar.', q: ['race'] },
+  'Firingi Khal': { bn: 'ফিরিঙ্গি খাল', d: 'An old boatman lives here. He knows how the khal got its name.', q: ['harmad'] } };
 // minimap: a round, painterly chart centred on the boat (north up). Click or Enter shows the whole area.
 function setupMini() {
   const cv = document.getElementById('mini'); if (!cv) return; let S = 600; cv.width = cv.height = S;

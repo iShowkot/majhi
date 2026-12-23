@@ -38,6 +38,9 @@ const HOLD = {
   Fold: ['to fold the map away. It is wrong tonight'],
   Fare: ['to ask him for the fare'],
   Rice: ['to throw the puffed rice on the river, and see where the tide takes it'],
+  Drum: ['to beat the drum, so that they hear it', 1],
+  Leaves: ['to pull the leaves shut. Let go when the light has gone: your arms tire'],
+  'Cut cane': ['to cut the cane from the captives’ hands', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
@@ -81,6 +84,13 @@ const ASK = {
   treeD: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to go round the fallen tree', hi: 1 },
   beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
   stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
+  // Mission 28: the raiders' ship
+  harmad: { k: 'W', how: 'Row: hold W', t: 'Push the stick', why: 'to get away. They are right behind you', hi: 1 },
+  leaves: { k: 'E', how: 'Hold E', t: 'Hold Leaves', why: 'to keep the leaves shut while the light is on you', hi: 1 },
+  rest28: { k: '✋', how: 'Let go of E', t: 'Let go', why: 'to rest your arms while it is dark', on: 1 },
+  wait28: { k: '✋', how: 'Keep still', t: 'Keep still', why: 'and rest your arms. The light will come back' },
+  dodge28: { k: 'A D', how: 'Turn: press A or D', t: 'Push the stick left or right', why: 'to get out of the red ring before the ball falls', hi: 1 },
+  slow28: { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to let them come closer, or they turn back', hi: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
