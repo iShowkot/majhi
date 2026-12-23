@@ -57,6 +57,7 @@ import { makeBank, bedByte } from './bank.js?v=218'; import { makeLogs } from '.
 import { makeEngine } from './engine.js?v=218';
 import { lateTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=218'; // the late afternoon look
 import { createShushuk } from './shushuk.js?v=218';
+import { createPirateBoat } from './pirateboat.js?v=218';
 goldenFog(THREE);
 import { makeJetty } from './jetty.js?v=218';
 import { makeStars, starSky, starWater } from './stars18.js?v=218';
@@ -945,6 +946,8 @@ const birdSys = createBirds({ THREE, scene, bankD, bankN, height, inTile });
 // the shushuk (river dolphin, shushuk.js); its model comes a little after the start. journey.js calls it up
 const shushuk = createShushuk({ THREE, scene, bankD, clone: o => skClone(o), sfx: { splash: k => Sound.splash(k), blow: k => Sound.blow(k) }, load: done => setTimeout(() => fetch('shushuk.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', done, e => console.warn('shushuk model', e)); }).catch(e => console.warn('shushuk model', e)), 5000) });
 window._shushuk = shushuk;
+// the pirates' boat (pirateboat.js): fetched the first time a mission wants one
+window.pirateBoat = createPirateBoat({ THREE, load: done => fetch('pirateboat.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', g => done(g.scene), e => console.warn('pirate boat model', e)); }).catch(e => console.warn('pirate boat model', e)) });
 
 // boat: plank nouka with upswept bow, woven chhoi; placeholder majhi until the real model
 const boat = new THREE.Group();
