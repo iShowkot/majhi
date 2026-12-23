@@ -13,6 +13,7 @@ const SC = {
   danger:  { list: ['danger'], vol: 0.5, loop: true },
   storm:   { list: ['storm'], vol: 0.42, loop: true },
   bazar:   { list: ['bazar'], vol: 0.36, loop: true },
+  hush:    { list: [], vol: 0 }, // silence, for a song of a mission's own (song below)
   feast:   { list: ['feast'], vol: 0.6, loop: true }, // Mission 7: the pirates' party song (our own)
 };
 const CALMISH = new Set(['calm', 'night', 'explore', 'wonder', 'relief']);
@@ -20,7 +21,7 @@ const CALMISH = new Set(['calm', 'night', 'explore', 'wonder', 'relief']);
 export function createScore(ctx, dest, base = 'music/', ver = '4') {
   const out = ctx.createGain(); out.gain.value = 0; out.connect(dest);
   const duckG = ctx.createGain(); duckG.gain.value = 1; duckG.disconnect(); out.disconnect(); const userG = ctx.createGain(); userG.gain.value = 1; userG.connect(dest); duckG.connect(userG); out.connect(duckG); /* Dec 22: the player's music slider */
-  const tracks = {}; let on = true, mood = 'dusk', scene = '', cur = null, restUntil = 0, explore = false; const idx = {};
+  const tracks = {}, songs = {}; let on = true, mood = 'dusk', scene = '', cur = null, restUntil = 0, explore = false; const idx = {};
   const now = () => ctx.currentTime;
   function T(n) { let t = tracks[n]; if (t) return t;
     const a = new Audio(base + n + '.mp3?v=' + ver); a.preload = 'auto'; const g = ctx.createGain(); g.gain.value = 0;
@@ -34,7 +35,7 @@ export function createScore(ctx, dest, base = 'music/', ver = '4') {
     t.g.gain.cancelScheduledValues(now()); t.g.gain.setValueAtTime(0, now()); t.g.gain.setTargetAtTime(vol, now() + 0.05, fade / 3); }
   const listName = () => scene === 'calm' ? (explore ? 'explore' : mood === 'rain' || mood === 'night' ? 'night' : 'calm') : scene;
   function next(name) { const s = SC[name]; const i = idx[name] = ((idx[name] ?? Math.floor(Math.random() * s.list.length)) + 1) % s.list.length; return s.list[i]; }
-  function apply() { const name = listName(), s = SC[name]; if (!s) return;
+  function apply() { const name = listName(), s = SC[name]; if (!s) return; if (!s.list.length) { fadeOut(cur, 1.5); cur = null; return; }
     if (s.soft) { if (cur && SC.calm.list.concat(SC.night.list, SC.explore.list).includes(cur.n) && !cur.a.paused) return; play(next(name), s.vol, false, 2.5); return; } // a moment of wonder: a flute, unless calm music is already playing
     if (s.rest) { if (cur && CALMISH.has(scene) && !cur.a.loop && !cur.a.paused) { cur.g.gain.setTargetAtTime(s.vol, now(), 1.5); return; } fadeOut(cur, 3); cur = null; restUntil = now() + 6; return; } // back to calm: let the river breathe first
     play(next(name), name === 'feast' ? s.vol * feastK : s.vol, !!s.loop, name === 'danger' ? 1 : 3); }
@@ -48,6 +49,10 @@ export function createScore(ctx, dest, base = 'music/', ver = '4') {
     user(v) { userG.gain.setTargetAtTime(Math.max(0, Math.min(1, v)), now(), 0.08); },
     vol(v) { feastK = v; if (cur && scene === 'feast') cur.g.gain.setTargetAtTime(SC.feast.vol * v, now(), 0.4); },
     duck(k) { duckG.gain.setTargetAtTime(k ? 0.45 : 1, now(), k ? 0.15 : 0.8); }, // under a spoken line
+    // a song played from memory, so its beats are known to the hundredth of a second (the boat race). pos() = what is heard now, or null while it is silent
+    songLoad(n) { return songs[n] || (songs[n] = fetch(base + n + '.mp3?v=' + ver).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(b => (songs[n].buf = b)).catch(() => null)); },
+    song(n) { const w = M.songLoad(n), g = ctx.createGain(); g.gain.value = 0.62; g.connect(out); let src = null, t0 = 0, late = 0; const cut = () => { if (src) { try { src.stop(); } catch (e) {} src.disconnect(); src = null; } };
+      return { get on() { return !!src; }, start(at) { if (!songs[n].buf || ctx.state !== 'running' || at < 0) return; cut(); src = ctx.createBufferSource(); src.buffer = songs[n].buf; src.connect(g); t0 = now() - at; late = ctx.outputLatency || ctx.baseLatency || 0; src.start(0, at); }, pos() { return src && ctx.state === 'running' ? now() - t0 - late : null; }, fade(v) { g.gain.setTargetAtTime(0.62 * v, now(), 0.6); }, stop(sec = 0.5) { g.gain.setTargetAtTime(0, now(), sec / 3); const s0 = src; src = null; if (s0) setTimeout(() => { try { s0.stop(); } catch (e) {} }, sec * 1000 + 200); } }; },
     get sceneName() { return scene; },
     kick() { if (on && cur && cur.a.paused) cur.a.play().catch(() => {}); },
     preload(list) { for (const n of list) T(n); },
