@@ -4,9 +4,9 @@
 // This mission lies between the two: Behula has reached the gods (Mission 24), the flower is not given yet.
 // Rules: the tide is the clock and it is real (kalidaha.js, U.ebb). The snakes guard the ships and are never hurt: hold the merchant's staff back.
 // Ours, not the legend's: the bell under the water, the soundings with the pole, the cobra on the bow.
-import { shipKit } from './dinga-ship.js?v=228';
-import { snakeKit } from './snakes25.js?v=228';
-import { held } from './hush.js?v=228';
+import { shipKit } from './dinga-ship.js?v=229';
+import { snakeKit } from './snakes25.js?v=229';
+import { held } from './hush.js?v=229';
 
 export const D25_LN = {
   n1: ['q_sd1', 'Old boatman', 'আইজ ভরা কটাল, মাঝি। এমন দিনে পানি সব থেইকা নিচে নামে। একখান কিসসা শুনবা?', 'It’s the spring tide today, majhi. On such a day the water falls lowest of all. Will you hear a tale?'],
@@ -88,7 +88,7 @@ export function makeDinga25(C) {
     // his staff of hental wood: crooked, dark, taller than his shoulder
     { const pts = [[0, -0.75, 0], [0.02, -0.35, 0.02], [-0.015, 0.05, 0], [0.02, 0.45, -0.015], [0, 0.78, 0.01], [0.05, 0.92, 0]].map(p => new V3(...p)), m = new THREE.MeshStandardMaterial({ color: '#4a2f1c', roughness: 0.6 }); T.staff = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.021, 7), m); T.staff.castShadow = true; T.staff.visible = false; scene.add(T.staff); }
     SHIPS.forEach((s, i) => { const o = kit.make({ wreck: 1, seed: i + 2, ...s }), [x, z] = loc(s.at), k = s.k || 1; o.g.scale.setScalar(k); o.g.rotation.set(0, s.yaw, s.heel, 'YXZ'); o.g.position.set(x, s.y, z); o.x = x; o.z = z; T.g.add(o.g); T.wreck.push(o); });
-    { const m = T.wreck[6]; m.y = floorY(m.x, m.z) + 0.75; }
+    { const m = T.wreck[6]; m.y = floorY(m.x, m.z) - 0.25; }
     for (let i = 0; i < 9; i++) { const s = sk.river(i % 3 === 1 ? 'brown' : 'olive', 2.1 + (i % 4) * 0.25, 0.034 + (i % 3) * 0.006); s.g.visible = false; T.g.add(s.g); T.snakes.push(s); }
     T.cobra = sk.cobra(0.135); T.cobra.g.visible = false; T.g.add(T.cobra.g);
     // lotus: one to pick, and many drifting round the last bank
@@ -249,7 +249,7 @@ export function makeDinga25(C) {
     flower(q, fp); staffAt(dt, Z.staff || 0); hats(); rings(dt); dwell(dt, t, q);
     // the guardian
     { const K = T.cobra, [x, z] = loc(COBRA); K.g.visible = q.step === 5 || (q.step === 6 && Z.leave && Z.lv2 < 1); if (q.step < 5) { Z.leave = Z.rise = Z.bow = 0; Z.lv2 = 0; } if (K.g.visible) { const w = T.walk, on = Z.rise || q.met; K.rise += ((on ? 1 - 0.55 * (Z.bow || 0) : 0.12) - K.rise) * Math.min(1, dt * 1.3); K.hood += ((on ? 1 - (Z.bow || 0) : 0) - K.hood) * Math.min(1, dt * 1.8); Z.strike = Math.max(0, (Z.strike || 0) - dt * 1.6); K.strike = Math.sin(Math.PI * clamp(Z.strike, 0, 1)); if (Z.leave) { Z.lv2 = Math.min(1, (Z.lv2 || 0) + dt / 4); K.rise *= 1 - dt * 1.5; K.hood = 0; } const tx = on && w.f.visible ? w.x : B.x, tz = on && w.f.visible ? w.z : B.z; K.yaw += clamp(wrap(Math.atan2(tx - x, tz - z) - K.yaw), -1.5 * dt, 1.5 * dt); K.g.position.set(x + (Z.lv2 || 0) * 7, floorY(x, z) - (Z.lv2 || 0) * 0.35, z - (Z.lv2 || 0) * 2.5); K.step(dt); } }
-    if (q.step === 6) { const w = T.walk; clipOf(w, 'idle'); w.f.position.set(w.x, floorY(w.x, w.z), w.z); } else if (q.step === 5 && T.walk.f.visible) { const w = T.walk; w.f.position.set(w.x, floorY(w.x, w.z), w.z); if (q.met) w.f.rotation.y = Math.atan2(loc(COBRA)[0] - w.x, loc(COBRA)[1] - w.z); }
+    if (q.step === 6) { const w = T.walk; clipOf(w, 'idle'); w.f.position.set(w.x, floorY(w.x, w.z), w.z); } else if (q.step === 5 && T.walk.f.visible) { const w = T.walk; if (q.met && fp) { const [cx, cz] = loc(COBRA); fp.x = cx - 5.4; fp.z = cz + 2.7; fp.spd = 0; } /* he stands where the scene put him, even with W held */ w.f.position.set(w.x, floorY(w.x, w.z), w.z); if (q.met) w.f.rotation.y = Math.atan2(loc(COBRA)[0] - w.x, loc(COBRA)[1] - w.z); }
     window._solids = Z.sol || (Z.sol = hullFoot); void late; }
   // the hull of the Madhukar is solid for his feet
   function hullFoot(x, z, r) { const s = SHIPS[6], [cx, cz] = loc(s.at), c = cap(cx, cz, s.yaw, 10.5, 2.6), dx = c.x2 - c.x1, dz = c.z2 - c.z1, u = clamp(((x - c.x1) * dx + (z - c.z1) * dz) / (dx * dx + dz * dz), 0, 1), ex = x - c.x1 - dx * u, ez = z - c.z1 - dz * u, d = Math.hypot(ex, ez) || 0.01; return d < c.r + r ? [x + ex / d * (c.r + r - d), z + ez / d * (c.r + r - d)] : null; }
