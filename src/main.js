@@ -11,13 +11,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; // the models are meshopt-packed (gltfpack -cc): about half the download
 const gltfLoader = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-import { makeDeerRig } from './deer.js?v=202';
-import { turnedClips } from './share.js?v=202';
-import { makeForest } from './forest.js?v=202';
+import { makeDeerRig } from './deer.js?v=203';
+import { turnedClips } from './share.js?v=203';
+import { makeForest } from './forest.js?v=203';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=202';
-import { createTouch, touchText, RING } from './touch.js?v=202';
-import { createPrompt } from './prompt.js?v=202';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=203';
+import { createTouch, touchText, RING } from './touch.js?v=203';
+import { createPrompt } from './prompt.js?v=203';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -26,25 +26,25 @@ const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return 
 const NEWF = !/[?&]forest=0/.test(location.search) && (!TOUCH || /[?&]forest=1/.test(location.search)), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=202';
+import { loadMap } from './worldmap.js?v=203';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=202';
-import { buildNouka } from './nouka.js?v=202';
-import { mergeStatic } from './merge.js?v=202';
-import { createScore } from './score.js?v=202';
-import { createMission } from './mission.js?v=202';
-import { createBirds } from './birds.js?v=202';
-import { makeMeadows, makeUnder } from './meadow.js?v=202';
-import { makeHurricane } from './lantern.js?v=202';
-import { createPlaytest } from './playtest.js?v=202';
-import { makeFloats } from './flora.js?v=202';
-import { makeHifi, loadHifiModels } from './hifi.js?v=202';
-import { makeBank, bedByte } from './bank.js?v=202'; import { makeLogs } from './logs.js?v=202'; import { makeFresh } from './fresh.js?v=202';
-import { makeEngine } from './engine.js?v=202';
-import { makeJetty } from './jetty.js?v=202';
-import { makeBigMap } from './bigmap.js?v=202';
+import { createHud } from './hud.js?v=203';
+import { buildNouka } from './nouka.js?v=203';
+import { mergeStatic } from './merge.js?v=203';
+import { createScore } from './score.js?v=203';
+import { createMission } from './mission.js?v=203';
+import { createBirds } from './birds.js?v=203';
+import { makeMeadows, makeUnder } from './meadow.js?v=203';
+import { makeHurricane } from './lantern.js?v=203';
+import { createPlaytest } from './playtest.js?v=203';
+import { makeFloats } from './flora.js?v=203';
+import { makeHifi, loadHifiModels } from './hifi.js?v=203';
+import { makeBank, bedByte } from './bank.js?v=203'; import { makeLogs } from './logs.js?v=203'; import { makeFresh } from './fresh.js?v=203';
+import { makeEngine } from './engine.js?v=203';
+import { makeJetty } from './jetty.js?v=203';
+import { makeBigMap } from './bigmap.js?v=203';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -102,7 +102,13 @@ const QLEV = [{ dpr: 1.5, refl: 0.6, shadow: 2048, rays: true, bloom: true, cull
   { dpr: 1.0, refl: 0.38, shadow: 1024, rays: false, bloom: true, cull: 35, view: 270 }, { dpr: 0.8, refl: 0.3, shadow: 1024, rays: false, bloom: false, cull: 15, view: 220 }];
 // measured on the iMac M3 (Dec 23): light shafts, glow and shadows cost next to nothing there, the number of pixels does. So on computers the lower levels keep the effects and give up pixels
 if (!TOUCH) { Object.assign(QLEV[2], { shadow: 2048, rays: true, view: 300 }); Object.assign(QLEV[3], { bloom: true, view: 250 }); }
-let qLev = (() => { try { const v = localStorage.getItem('majhi-q2'); return v == null ? (TOUCH ? 2 : 1) /* starts at High and climbs to the top by itself where it runs smoothly; the old saved levels came from the slow builds before Dec 23 */ : Math.min(3, +v || 0); } catch (e) { return 0; } })(), QUAL = QLEV[qLev];
+// Dec 23 (Shawon: "if it can detect the system load considering the device so that the gameplay adapt"): a first visit starts at a level that fits the graphics chip, so an old
+// laptop is not at its hottest in the first minute. Chips built into older processors (Intel), machines with little memory or few cores, and drawing without a graphics chip start
+// at the lowest level and climb only where there is room; the rest start as before.
+const QDEV = (() => { let g = ''; try { const gl = renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); g = String(e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch (e) {}
+  const weak = /Intel|SwiftShader|llvmpipe|Basic Render/i.test(g) && !/Arc|Iris.*Xe/i.test(g), strong = /NVIDIA|GeForce|RTX|GTX|Radeon.*(RX|Pro)|Apple M[0-9]+ (Pro|Max|Ultra)/i.test(g);
+  const small = (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4; return { gpu: g, start: weak || (small && !strong) ? 3 : TOUCH ? 2 : 1 }; })();
+let qLev = (() => { try { const v = localStorage.getItem('majhi-q2'); return v == null ? QDEV.start /* starts at High and climbs to the top by itself where it runs smoothly; the old saved levels came from the slow builds before Dec 23 */ : Math.min(3, +v || 0); } catch (e) { return 0; } })(), QUAL = QLEV[qLev];
 const dprOf = Q => Math.min(devicePixelRatio || 1, Q.dpr * (TOUCH ? 1.6 : 1)); // Dec 22 (iPhone 17 Pro looked blocky at 1 pixel per point on a 3x screen): phones draw 1.3-2.4x
 dpr = dprOf(QUAL);
 renderer.setPixelRatio(dpr);
@@ -805,7 +811,7 @@ scene.add(...makeUnder(THREE, { pts: under.map(p => CLEAR2.some(c => Math.hypot(
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=202' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=203' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -989,11 +995,11 @@ const boat = new THREE.Group();
   // person at about 3,000 triangles (gltfpack -si 0.1), without pictures or clips: its geometry is put on the full model's own mesh and skeleton beyond ~35 m (castCull).
   const LOD_N = new Set(['batik', 'bawali', 'bepari', 'boatman', 'bonbibi', 'bride', 'captive1', 'captive2', 'chairman', 'crab', 'crew1', 'crew2', 'crew3', 'dancer', 'doctor', 'elder', 'farmer', 'fishseller', 'fruitman', 'gbeard', 'gbrown', 'ggrey', 'gjeans', 'gshawl', 'gvest', 'guard', 'jamal', 'kashem', 'kid', 'mom', 'monir', 'nana', 'nani', 'pcrew', 'sardar', 'sareew', 'villager', 'wood1', 'wood2']), castLod = window._castLod = new Map();
   const LIGHT = !/[?&]light=0/.test(location.search); // far-away people use lighter models (Shawon, Dec 23: "Good to go"); ?light=0 shows the full ones everywhere
-  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=202').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=203').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(L => { const F = [], Lm = []; G.scene.traverse(o => { if (o.isSkinnedMesh) F.push(o); }); L.scene.traverse(o => { if (o.isSkinnedMesh) Lm.push(o); });
       F.forEach((f, k) => { const l = Lm.find(x => x.material.name === f.material.name) || Lm[k]; if (!l) return; const g = l.geometry, si = g.attributes.skinIndex, map = l.skeleton.bones.map(b => f.skeleton.bones.findIndex(x => x.name === b.name)); if (map.some(i => i < 0)) return;
         const arr = new Uint16Array(si.count * 4); for (let i = 0; i < arr.length; i++) arr[i] = map[si.array[i]]; g.setAttribute('skinIndex', new THREE.BufferAttribute(arr, 4)); g.boundingSphere = f.geometry.boundingSphere; g.boundingBox = f.geometry.boundingBox; castLod.set(f.geometry, g); }); }).catch(e => console.warn('cast lod ' + n, e)); };
-  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = fetch('cast/' + n + '.txt?v=202').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = fetch('cast/' + n + '.txt?v=203').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; castLodLoad(n, g); setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)).then(castDone));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
@@ -1305,16 +1311,19 @@ const qLoading = () => performance.now() - (window._castT || 0) < (window._castB
 // Dec 23 (a player's MacBook ran hot and lagged). Measured on a MacBook Air M2: the graphics chip works 28% at the lowest level, 43% and 70% at the next two and flat out at the top
 // (46 fps), and after half a minute flat out the laptop slows its own chip down (45 -> 25 fps). So a level is only tried when there is room for it: for a second and a half the
 // same picture is drawn twice a frame (nothing to see). Only where that still runs smoothly, so the level in use takes less than half the chip, does the game step up.
+// A laptop on battery gets one more check: if the level in use takes more than half the chip, the game steps one level down (and looks again there), for less heat and a longer charge.
+let onBat = false, batOK = false, qpDown = false; try { navigator.getBattery && navigator.getBattery().then(b => { const f = () => { onBat = !b.charging; if (onBat) batOK = false; }; f(); b.addEventListener('chargingchange', f); }).catch(() => {}); } catch (e) {}
 let qProbe = 0, qpAcc = 0, qpN = 0, qK = 1; // qK: the pace the game is held at, against 60 (120 Hz screens, the cool setting)
 function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) { qProbe = 0; return; } if (qLoading()) { qAcc = qN = qGood = qProbe = 0; return; }
-  if (qProbe) { if (++qProbe < 12) return; qpAcc += raw; qpN++; if (qpAcc < 1.5) return; const f = qpN / qpAcc * qK; qProbe = 0; qAcc = qN = qGood = 0; qWait = 4; if (f > 57) setQuality(qLev - 1); else qFail = qLev - 1; return; }
+  if (qProbe) { if (++qProbe < 12) return; qpAcc += raw; qpN++; if (qpAcc < 1.5) return; const f = qpN / qpAcc * qK; qProbe = 0; qAcc = qN = qGood = 0; qWait = 4; if (qpDown) { if (f > 57 || qLev >= QLEV.length - 1) batOK = true; else { qFail = Math.max(qFail, qLev); setQuality(qLev + 1); } } else if (f > 57) setQuality(qLev - 1); else qFail = qLev - 1; return; }
   if ((qWait -= raw) > 0) return; qAcc += raw; qN++;
   if (qAcc >= 3) { const fps = qN / qAcc * qK; qAcc = 0; qN = 0; qHold -= 3;
     // a step down has to pay: where it brings less than an eighth more frames (the iMac: 50 fps at High, 40-59 at the lowest), the better picture comes back and stays. Under 40 fps it keeps stepping down: at dusk by the bank the iMac made 25 at High, 28 a step lower, 40 at the lowest
     if (qDrop) { const D = qDrop; qDrop = null; if (D.fps >= 40 && fps < 55 && fps < D.fps * 1.125) { setQuality(D.lev); qFail = Math.max(-1, D.lev - 1); qWait = 4; qGood = 0; qHold = 180; return; } }
     qBad = fps < 48 ? qBad + 1 : 0; // one short dip (a model arriving, a cut) is no reason for a softer picture: two slow windows in a row, or one under 40
     if (fps < 48 && (qBad > 1 || fps < 40) && qHold <= 0 && qLev < QLEV.length - 1) { qFail = Math.max(qFail, qLev); qDrop = { lev: qLev, fps }; setQuality(qLev + 1); qWait = 4; qGood = qBad = 0; } // aim for a steady 60: below 48 it judders more than one step less detail shows
-    else if (fps > 58.5 && qLev > qFail + 1) { if (++qGood >= 4) { qGood = 0; qProbe = 1; qpAcc = qpN = 0; } } // 12 smooth seconds: see whether there is room for one level up (once per level per session; a saved low level from an old slow build can recover)
+    else if (fps > 58.5 && onBat && !batOK && qLev < QLEV.length - 1) { if (++qGood >= 2) { qGood = 0; qProbe = 1; qpDown = true; qpAcc = qpN = 0; } }
+    else if (fps > 58.5 && qLev > qFail + 1) { if (++qGood >= 4) { qGood = 0; qProbe = 1; qpDown = false; qpAcc = qpN = 0; } } // 12 smooth seconds: see whether there is room for one level up (once per level per session; a saved low level from an old slow build can recover)
     else qGood = 0; } }
 let qFail = -1, qGood = 0, qDrop = null, qHold = 0, qBad = 0;
 
@@ -1640,7 +1649,7 @@ function pace(now) { // true: draw on this refresh of the screen
   const was = paceN; paceN = PACE ? Math.max(1, Math.floor(paceHz / want + (want < 45 ? 0.5 : 0.3))) : 1; if (paceN !== was) { qAcc = qN = qGood = qBad = qProbe = 0; qDrop = null; qWait = Math.max(qWait, 1.5); } // a change of pace is no news about the machine: the count starts again
   qK = 60 * paceN / paceHz; if (qK > 0.9 && qK < 1.12) qK = 1;
   if (++paceI < paceN && now - paceDrawn < 1000 / want - 3) return false; paceI = 0; paceDrawn = now; return true; } // a machine that draws slower than the pace anyway never skips
-window._pace = () => ({ hz: +paceHz.toFixed(1), every: paceN, cool, probe: qProbe });
+window._pace = () => ({ hz: +paceHz.toFixed(1), every: paceN, cool, probe: qProbe, gpu: QDEV.gpu, start: QDEV.start, battery: onBat, batOK });
 function loop(time) { if (!pace(time || performance.now())) return; const raw = clock.getDelta(); PT && PT.tick(raw); qWatch(raw); if (paused) return; const sub = raw > 0.05 ? Math.min(3, Math.ceil(raw / 0.05)) : 1; stepDt = Math.min(raw, 0.15) / sub; // below 20 fps the world still moves at real speed (it used to slow down)
   const n = FAST * sub; for (let i = 0; i < n; i++) { noDraw = i < n - 1; step(); } }
 // ---------- on foot (Dec 20, Shawon: "the land can be explorable by the Majhi, the land, the Modhubajar as well") ----------
