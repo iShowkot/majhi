@@ -1,0 +1,79 @@
+// The big instruction on the screen: what to press, how, and why, at the moment it is needed (Dec 23, Shawon: "there should be hints that what to
+// press and how to press"; the only instruction used to be the tiny text at the top left).
+// Missions do not draw anything. They set, on every frame it applies:
+//   window._handsWant = label  a hold on E (its own button on a phone)      -> HOLD
+//   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
+//   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
+// A new action only needs a line here.
+import { RING } from './touch.js?v=197';
+
+// label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
+const HOLD = {
+  Load: ['to load the golpata onto the boat', 1],
+  Pull: ['to pull the rope and free the deer', 1],
+  Torch: ['to shine the torch, so the guard can read their number'],
+  'Lie low': ['to lie low, so the pirates don’t see you'],
+  Call: ['to call Kashem’s name and hear where he is'],
+  Rope: ['to throw Kashem the rope and pull him in', 1],
+  Lamp: ['to light a clay lamp for Bonbibi'],
+  Untie: ['to untie Jamal', 1],
+  Cut: ['to cut the jeles loose', 1],
+  Haul: ['to pull the crab trap up', 1],
+  Cloth: ['to cool her fever with the wet cloth'],
+  Dart: ['to help the guard load the dart'],
+  Gamcha: ['to lay the wet gamcha over the tiger’s eyes'],
+  Bail: ['to scoop the rainwater out of the boat']
+};
+// id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
+const ASK = {
+  'Shout!': { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to scare the tiger off', hi: 1 },
+  Speak: { k: 'H', how: 'Face the men, press H', t: 'Face the men, tap Shout', why: 'to send them back behind the line', hi: 1 },
+  'Strike the water!': { k: 'W', how: 'Row hard: press W', t: 'Row hard: push the stick', why: 'to strike the water and scare the crocodile', hi: 1 },
+  'Lantern out!': { k: 'L', how: 'Press L', t: 'Tap Lantern', why: 'to put the lantern out before they see you', hi: 1 },
+  'Too close': { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to drop back, or the boat will see you', hi: 1 },
+  'Falling behind': { k: 'W', how: 'Hold W', t: 'Push the stick', why: 'to row closer before you lose the boat', hi: 1 },
+  'Get closer': { k: 'Shift', how: 'Press Shift', t: 'Tap Engine', why: 'to catch up with their boat on the engine', hi: 1 },
+  'Don’t run!': { k: 'W', how: 'Let go of Shift, hold only W', t: 'Push the stick only halfway', why: 'to walk: running makes the tiger charge', hi: 1 },
+  'Keep walking!': { k: 'W', how: 'Hold W', t: 'Push the stick halfway', why: 'to keep walking to the boat', hi: 1 },
+  'Tiger behind you': { k: 'W', how: 'Hold W, without Shift', t: 'Push the stick halfway', why: 'to walk calmly to the boat' },
+  'Step back!': { k: 'S', how: 'Hold S', t: 'Pull the stick down', why: 'to step back slowly from the tiger', hi: 1 },
+  'Go closer': { k: 'W', how: 'Hold W', t: 'Push the stick up', why: 'to bring the light closer to the tiger', hi: 1 },
+  'Light on the tiger': { k: 'A D', how: 'Press A or D', t: 'Push the stick left or right', why: 'to turn the light onto the tiger', hi: 1 },
+  Pugmarks: { k: 'W', how: 'Hold W, turn with A and D', t: 'Push the stick', why: 'to walk along the footprints' },
+  'Run to the boat': { k: 'Shift', how: 'Hold W and Shift', t: 'Push the stick all the way', why: 'to run to the boat', hi: 1 },
+  ashore: { k: 'F', how: 'Press F', t: 'Tap Ashore', why: 'to step out of the boat', on: 1 },
+  board: { k: 'F', how: 'Press F', t: 'Tap Get in', why: 'to get into the boat', on: 1 },
+  lampon: { k: 'L', how: 'Press L', t: 'Tap Lantern', why: 'to light the lantern again', on: 1 },
+  lampchoice: { k: 'L', how: 'Press L', t: 'Tap Lantern', why: 'to sneak in dark and free Jamal, or row on and pay' },
+  // Mission 12: the storm turns the boat, holds it back, or drops a tree across the way
+  windA: { k: 'A', how: 'Hold A', t: 'Push the stick left', why: 'to steer against the whirlwind', hi: 1 },
+  windD: { k: 'D', how: 'Hold D', t: 'Push the stick right', why: 'to steer against the whirlwind', hi: 1 },
+  windW: { k: 'W', how: 'Keep rowing: hold W', t: 'Keep the stick pushed', why: 'to hold the boat against the wind', hi: 1 },
+  treeA: { k: 'A', how: 'Steer left: hold A', t: 'Push the stick left', why: 'to go round the fallen tree', hi: 1 },
+  treeD: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to go round the fallen tree', hi: 1 },
+  slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
+};
+
+const SHOW = 9, REST = 18; // an instruction that can wait shows for 9 s, then rests 18 s, until the player has done it once
+export function createPrompt({ touch }) {
+  const el = document.createElement('div'); el.id = 'prompt'; el.setAttribute('role', 'status');
+  el.innerHTML = '<div class="k">' + RING + '<b></b></div><p><strong></strong><span></span></p>'; document.body.appendChild(el);
+  const kk = el.querySelector('.k'), key = el.querySelector('b'), how = el.querySelector('strong'), why = el.querySelector('span'), put = (e, s) => { if (e.textContent !== s) e.textContent = s; };
+  let done = new Set(), cur = '', t = 0, used = 0, gone = 9, was = '';
+  try { done = new Set(JSON.parse(sessionStorage.getItem('majhi-knows') || '[]')); } catch (e) {} // the map reloads in the middle of a mission
+  const learnt = id => { if (done.has(id)) return; done.add(id); try { sessionStorage.setItem('majhi-knows', JSON.stringify([...done])); } catch (e) {} };
+  // s: { quest, want, held, ring: { v, txt, hi, full } | null, ask, first: the ask beats any hold, count, off }
+  return function tick(dt, s) { const T = touch(), A0 = ASK[s.ask], ask1 = A0 && (!s.want || s.first || (!s.held && !(s.ring && (s.ring.hi || s.ring.full)) && (A0.hi || A0.on))), id = s.off ? '' : ask1 ? s.ask : s.want ? 'h:' + s.want : '' /* an ask the mission needs beats a hold that can wait */, kn = (s.quest || '') + '/' + id;
+    if (!id) { gone += dt; if (gone > 0.3) { el.classList.remove('on'); if (gone > 1.5) cur = ''; } return; }
+    gone = 0; if (id !== cur) { cur = id; t = 0; used = 0; } t += dt;
+    const H = !ask1 ? HOLD[s.want] || ['', 1] : null, A = H ? null : ASK[id]; if (!H && !A) { el.classList.remove('on'); return; }
+    const r = s.ring, hi = !!(r && r.hi) || !!(A && A.hi);
+    if (H && s.held) { used += dt; if (used > 1) learnt(kn); }
+    const wait = t % (SHOW + REST) < SHOW, on = H ? H[1] || hi || s.held || (r && r.full) || (!done.has(kn) && wait) : hi || A.on || t < SHOW;
+    el.classList.toggle('on', !!on); if (!on) return;
+    const full = !!(r && r.full); el.classList.toggle('hi', hi && !full); el.classList.toggle('full', full); el.classList.toggle('press', !s.held && !full);
+    const cap = H ? 'E' : A.k, num = !T && r && (s.held || full) && r.txt; kk.classList.toggle('rg', !!r && !T); kk.classList.toggle('wide', cap.length > 1 && !num);
+    kk.hidden = T; el.style.setProperty('--p', r ? Math.max(0, Math.min(1, r.v)).toFixed(3) : 0); put(key, num || cap);
+    put(how, H ? (full ? 'Done' : s.held ? 'Keep holding' : T ? 'Press and hold ' + s.want : 'Press and hold E') : T ? A.t : A.how);
+    put(why, full ? '' : (H ? H[0] : A.why) + (s.count ? ' · ' + s.count : '')); };
+}

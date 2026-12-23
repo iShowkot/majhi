@@ -1,7 +1,7 @@
 // Dec 23 (Shawon): the crossing in Mission 12 is a rough journey. The storm shoves the boat, spins it or holds it back, lightning drops trees
 // across the way so he has to steer round them, crocodiles come for the boat, and what people say changes all the way.
 // quests.js calls step() on every frame of the crossing. What has already happened is kept in q (saved), so a map reload goes on from there.
-import { logGeo } from './logs.js?v=194';
+import { logGeo } from './logs.js?v=197';
 
 export const FEVER_SAY = {
   // gusts: said just before the wind hits, and true about where it comes from
@@ -58,12 +58,12 @@ const POOL = { gl: ['ngl', 'ngl2', 'ngl3'], gr: ['ngr', 'ngr2', 'ngr3'], spin: [
 const TALK = [['t1', 't2'], ['t3', 't4'], ['t5'], ['t6', 't7'], ['t8', 't9']];
 const CROC_T = 6.5, SLAPS = 3; // seconds beside the boat before it strikes; strokes that drive it off
 
-export function makeFeverNight({ THREE, scene, SAY, sayNow, vdur, ui, sfx, bankD, OX, OZ, gY, routeStep, save, keep }) {
+export function makeFeverNight({ THREE, scene, glowTex, SAY, sayNow, vdur, ui, sfx, bankD, OX, OZ, gY, routeStep, save, keep }) {
   const V3 = THREE.Vector3, rnd = (a, b) => a + Math.random() * (b - a);
   let croc = null, tree = null, look = null, lookT = 0, sayT = 0, queue = [], gust = null, warn = null, gale = [0, 0], knock = 0, last = null;
-  const rings = [], ringG = new THREE.RingGeometry(0.8, 1, 28).rotateX(-Math.PI / 2);
+  const rings = [], ringG = new THREE.RingGeometry(0.93, 1, 36).rotateX(-Math.PI / 2);
   const ring = (x, z, y) => { let r = rings.find(r => r.t >= 1.4); if (!r) { if (rings.length > 23) return; r = { m: new THREE.Mesh(ringG, new THREE.MeshBasicMaterial({ color: '#dfe6ea', transparent: true, depthWrite: false })) }; scene.add(r.m); rings.push(r); } r.t = 0; r.m.visible = true; r.m.position.set(x, y + 0.04, z); };
-  const ringStep = dt => { for (const r of rings) { if (r.t >= 1.4) continue; r.t += dt; r.m.visible = r.t < 1.4; r.m.scale.setScalar(0.2 + r.t * 1.9); r.m.material.opacity = 0.5 * Math.max(0, 1 - r.t / 1.4); } };
+  const ringStep = dt => { for (const r of rings) { if (r.t >= 1.4) continue; r.t += dt; r.m.visible = r.t < 1.4; r.m.scale.setScalar(0.2 + r.t * 1.9); r.m.material.opacity = 0.34 * Math.max(0, 1 - r.t / 1.4); } };
   const say = (k, d = 3) => { sayNow(SAY[k], d); sayT = Math.max(d, vdur(SAY[k][3]) + 0.4); };
   // the next line of a pool: every line once before any is heard again
   const pick = (q, name) => { const P = POOL[name], U = q.said || (q.said = {}), used = U[name] || []; let left = P.filter(k => !used.includes(k)); if (!left.length) { left = P.filter(k => k !== used[used.length - 1]); U[name] = []; } const k = name === 'croc' || name === 'hit' || used.length < 1 ? left[0] : left[Math.floor(Math.random() * left.length)]; (U[name] = U[name] || []).push(k); return k; };
@@ -77,19 +77,22 @@ export function makeFeverNight({ THREE, scene, SAY, sayNow, vdur, ui, sfx, bankD
   // ---------- the crocodile ----------
   function crocStart(q, B, tide) { const a = ahead(B, 36), R = a && window.crocClone && (croc && croc.R || window.crocClone()); if (!R) return false;
     let x = a.x, z = a.z; const s = Math.random() < 0.5 ? 1 : -1; for (const [sg, o] of [[s, 5], [-s, 5], [s, 2], [-s, 2]]) { const px = a.x - a.uz * o * sg, pz = a.z + a.ux * o * sg; if (bankD(px, pz) < -2) { x = px; z = pz; break; } }
-    if (!croc) { croc = { R, g: R.g }; R.g.traverse(o => o.userData.noGround = true); scene.add(R.g); }
-    Object.assign(croc, { mode: 'eyes', t: 0, at: 0, dep: 0, slaps: 0, bub: 0 }); croc.g.visible = true; croc.g.rotation.set(0, Math.atan2(-(B.x - x), -(B.z - z)), 0); croc.g.position.set(x, tide - 0.12, z);
+    if (!croc) { croc = { R, g: R.g }; const em = new THREE.MeshBasicMaterial({ color: '#ffcf5a', toneMapped: false }); // the eyes catch the light; a little light of its own keeps the body readable in the dark
+      R.g.traverse(o => { if (o.isMesh && o.material.emissive) { o.material.emissive.set('#454f38'); o.material.emissiveIntensity = 1; } });
+      for (const sx of [-0.075, 0.075]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 6), em); e.position.set(sx, 0.19, -1.54); R.g.add(e); if (glowTex) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffc04a', blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.8 })); sp.scale.setScalar(0.55); sp.position.copy(e.position); R.g.add(sp); } }
+      R.g.traverse(o => o.userData.noGround = true); scene.add(R.g); }
+    Object.assign(croc, { mode: 'eyes', t: 0, at: 0, dep: 0, slaps: 0, bub: 0 }); croc.g.visible = true; croc.g.rotation.order = 'YXZ'; croc.g.rotation.set(0, Math.atan2(-(B.x - x), -(B.z - z)), 0); croc.g.position.set(x, tide + 0.08, z); croc.g.scale.setScalar(1.15);
     tell(q, 'croc', 3.2); sfx.hiss && sfx.hiss(0.9); ring(x, z, tide); focus(x, tide + 0.3, z, 2.6); return true; }
   function crocStep(dt, q, B, spd, tide, t) { const c = croc, g = c.g, p = g.position, dx = B.x - p.x, dz = B.z - p.z, dd = Math.hypot(dx, dz) || 1; c.t += dt; c.at += dt;
-    const m = c.mode; c.R.pose(c.at, m === 'under' ? 0.32 : m === 'beside' ? 0.42 : m === 'gone' ? 0.35 : 0.08, m === 'under' ? 8 : m === 'beside' ? 9 : m === 'gone' ? 7 : 1.4, m === 'beside' ? 0.32 + 0.28 * Math.max(0, Math.sin(c.at * 3.4)) : 0);
-    if (m === 'eyes') { p.y = tide - 0.12 + Math.sin(t * 1.3) * 0.02; if (dd < 22 || c.t > 5) { c.mode = 'under'; c.t = 0; sfx.plop && sfx.plop(0.9); ring(p.x, p.z, tide); } }
+    const m = c.mode; c.R.pose(c.at, m === 'under' ? 0.32 : m === 'beside' ? 0.42 : m === 'gone' ? 0.35 : 0.08, m === 'under' ? 8 : m === 'beside' ? 9 : m === 'gone' ? 7 : 1.4, m === 'beside' ? 0.25 + 0.4 * Math.max(0, Math.sin(t * 3.4 + 0.5)) : 0);
+    if (m === 'eyes') { p.y = tide + 0.08 + Math.sin(t * 1.3) * 0.02; if (dd < 22 || c.t > 5) { c.mode = 'under'; c.t = 0; g.rotation.x = g.rotation.z = 0; sfx.plop && sfx.plop(0.9); ring(p.x, p.z, tide); } }
     else if (m === 'under') { c.dep = Math.min(0.75, c.dep + dt * 0.7); p.y = tide - 0.12 - c.dep; const sp = Math.min(6.4, Math.max(3.8, spd + 1.6)); p.x += dx / dd * sp * dt; p.z += dz / dd * sp * dt; g.rotation.y = Math.atan2(-dx, -dz); // the engine can outrun it
       if ((c.bub -= dt) < 0) { c.bub = 0.28; ring(p.x + rnd(-0.3, 0.3), p.z + rnd(-0.3, 0.3), tide); if (Math.random() < 0.4) sfx.plop && sfx.plop(Math.max(0.1, 0.7 - dd / 40)); }
       if (dd < 3) { c.mode = 'beside'; c.t = 0; c.slaps = 0; c.side = (dx * Math.cos(B.psi) - dz * Math.sin(B.psi)) > 0 ? -1 : 1; sfx.bump && sfx.bump(1.1); sfx.splash && sfx.splash(1.1); sfx.bellow && sfx.bellow(0.8); B.r += 0.45 * c.side; B.vx *= 0.6; B.vz *= 0.6; B.roll += 0.1 * c.side; tell(q, 'hit', 2.6); }
       else if (c.t > 16 || dd > 60) { c.mode = 'gone'; c.t = 0; } }
-    else if (m === 'beside') { const rx = Math.cos(B.psi), rz = -Math.sin(B.psi), fx = -Math.sin(B.psi), fz = -Math.cos(B.psi), k = Math.min(1, dt * 5), tx = B.x + rx * 1.95 * c.side + fx * 0.6, tz = B.z + rz * 1.95 * c.side + fz * 0.6;
-      p.x += (tx - p.x) * k; p.z += (tz - p.z) * k; p.y += (tide - 0.02 + Math.sin(t * 4) * 0.06 - p.y) * k; g.rotation.set(0, B.psi + 0.3 * c.side + Math.sin(t * 5) * 0.2, Math.sin(t * 7) * 0.12);
-      const drag = Math.max(0, 1 - dt * 0.9); B.vx *= drag; B.vz *= drag; B.r += Math.sin(t * 3.1) * 0.5 * dt; B.roll += Math.sin(t * 6) * 0.12 * dt; if ((c.bub -= dt) < 0) { c.bub = 0.3; ring(p.x + rnd(-1, 1), p.z + rnd(-1, 1), tide); }
+    else if (m === 'beside') { const rx = Math.cos(B.psi), rz = -Math.sin(B.psi), fx = -Math.sin(B.psi), fz = -Math.cos(B.psi), k = Math.min(1, dt * 5), snap = Math.max(0, Math.sin(t * 3.4)), off = 3.5 - snap * 0.75, tx = B.x + rx * off * c.side + fx * 0.5, tz = B.z + rz * off * c.side + fz * 0.5; // it comes at the gunwale head first, jaws out of the water
+      p.x += (tx - p.x) * k; p.z += (tz - p.z) * k; p.y += (tide + 0.3 + snap * 0.22 - p.y) * k; g.rotation.set(0.2 + snap * 0.2, B.psi + 1.25 * c.side + Math.sin(t * 5) * 0.1, Math.sin(t * 7) * 0.1);
+      const drag = Math.max(0, 1 - dt * 0.9); B.vx *= drag; B.vz *= drag; B.r += Math.sin(t * 3.1) * 0.5 * dt; B.roll += Math.sin(t * 6) * 0.12 * dt; if ((c.bub -= dt) < 0) { c.bub = 0.7; ring(p.x + rnd(-1, 1), p.z + rnd(-1, 1), tide); }
       window._watch = { label: 'Strike the water!', p: c.slaps / SLAPS, txt: c.slaps + '/' + SLAPS, hi: true };
       if (c.slaps >= SLAPS) { c.mode = 'gone'; c.t = 0; sfx.splash && sfx.splash(1.3); for (let i = 0; i < 4; i++) ring(p.x + rnd(-1, 1), p.z + rnd(-1, 1), tide); tell(q, 'gone', 2.8); }
       else if (c.t > CROC_T) { c.mode = 'gone'; c.t = 0; sfx.splash && sfx.splash(1.5); sfx.bump && sfx.bump(1.4); ui.flash && ui.flash(); B.vx -= rx * c.side * 2.6; B.vz -= rz * c.side * 2.6; B.r += 1.1 * c.side; B.roll -= 0.16 * c.side; q.fv = Math.min(0.97, q.fv + 0.09); queue.length = 0; say('nch', 3); } }
@@ -101,8 +104,8 @@ export function makeFeverNight({ THREE, scene, SAY, sayNow, vdur, ui, sfx, bankD
       for (let k = 0; k < 34; k++) { const x = cx + (r() - 0.5) * 0.95, y = cy + (r() - 0.5) * 0.7, z = cz + (r() - 0.5) * 0.95, w = 0.045 + r() * 0.035, u = r() * 6.283, v = (r() - 0.5) * 2.2, ax = Math.cos(u) * Math.cos(v), ay = Math.sin(v), az = Math.sin(u) * Math.cos(v), bx = -Math.sin(u), bz = Math.cos(u), n = P.length / 3; // one pointed leaf
         P.push(x, y, z, x + ax * w * 1.4 + bx * w * 0.5, y + ay * w * 1.4, z + az * w * 1.4 + bz * w * 0.5, x + ax * w * 3, y + ay * w * 3, z + az * w * 3, x + ax * w * 1.4 - bx * w * 0.5, y + ay * w * 1.4, z + az * w * 1.4 - bz * w * 0.5); for (let j = 0; j < 4; j++) N.push(0, 0.8, 0.6); I.push(n, n + 1, n + 2, n, n + 2, n + 3); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g; }
-  function treeMesh() { if (tree) return tree; const geo = logGeo(THREE, 2), g = new THREE.Group(), body = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: '#5a4a3a' })), leaf = new THREE.Mesh(crownGeo(geo), new THREE.MeshLambertMaterial({ color: '#3f5a2c', side: THREE.DoubleSide }));
-    g.add(body, leaf); g.traverse(o => { o.userData.noGround = true; o.frustumCulled = false; }); body.castShadow = true; g.visible = false; scene.add(g); if (window.warmObj) window.warmObj(g.clone()); return tree = { g, L: geo.userData.L, X: new V3(1, 0, 0), d: new V3(), fall: 1 }; }
+  function treeMesh() { if (tree) return tree; const geo = logGeo(THREE, 2), g = new THREE.Group(), body = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: '#7a6854', emissive: '#2a241c' })), leaf = new THREE.Mesh(crownGeo(geo), new THREE.MeshLambertMaterial({ color: '#5d7f3e', emissive: '#16210f', side: THREE.DoubleSide }));
+    g.add(body, leaf); g.traverse(o => { o.userData.noGround = true; o.frustumCulled = false; }); body.castShadow = true; g.visible = false; scene.add(g); if (window.warmObj) { const w = g.clone(); w.visible = true; window.warmObj(w); } return tree = { g, L: geo.userData.L, X: new V3(1, 0, 0), d: new V3(), fall: 1 }; }
   // the bank nearest to the way, at right angles to it; the trunk covers most of the width and always leaves at least 9 m
   function treeSpot(B) { const a = ahead(B, 66); if (!a || keep.some(k => Math.hypot(k[0] - a.x - OX, k[1] - a.z - OZ) < 60)) return null; // never across a jetty
     const far = sg => { for (let k = 0; k < 80; k++) if (bankD(a.x - a.uz * k * sg, a.z + a.ux * k * sg) > 0.4) return k; return 99; }, l = far(-1), r = far(1), w = l + r; if (w < 20 || w > 74) return null;
@@ -110,9 +113,9 @@ export function makeFeverNight({ THREE, scene, SAY, sayNow, vdur, ui, sfx, bankD
     return [x + OX, z + OZ, a.uz * sg, -a.ux * sg, len, sg]; }
   function treePut(q) { const T = treeMesh(); T.on = q.tr; T.x = q.tr[0] - OX; T.z = q.tr[1] - OZ; T.dx = q.tr[2]; T.dz = q.tr[3]; T.len = q.tr[4]; T.y0 = Math.max(0.6, gY(T.x, T.z) + 0.35); T.g.scale.set(T.len / T.L, 2.5, 2.5); T.g.visible = true;
     window._block = { x: q.tr[0], z: q.tr[1], dx: T.dx, dz: T.dz, len: T.len }; } // the small map bends the way round it
-  function treeStart(q, B) { const s = treeSpot(B); if (!s) return false; q.tr = s; treePut(q); tree.fall = 0; tree.said = 0; ui.bolt && ui.bolt(); sfx.thunder && sfx.thunder(1.7); focus(tree.x + tree.dx * tree.len * 0.4, 2.5, tree.z + tree.dz * tree.len * 0.4, 3.4); save(); return true; }
+  function treeStart(q, B) { const s = treeSpot(B); if (!s) return false; q.tr = s; treePut(q); tree.fall = 0; tree.said = 0; tree.t = 0; ui.bolt && ui.bolt(); sfx.thunder && sfx.thunder(1.7); focus(tree.x + tree.dx * tree.len * 0.4, 2.5, tree.z + tree.dz * tree.len * 0.4, 3.4); save(); return true; }
   function treeStep(dt, q, B, tide) { if (!q.tr) { if (tree && tree.on) treeHide(); return; } if (!tree || tree.on !== q.tr) { treePut(q); tree.fall = 1; tree.said = 1; }
-    const T = tree; if (T.fall < 1) { const was = T.fall; T.fall = Math.min(1, T.fall + dt * (0.12 + T.fall * 1.1)); if (T.fall > 0.12 && !T.said) { T.said = 1; queue.length = 0; say(q.tr[5] < 0 ? 'ntr' : 'ntl', 3.6); sfx.creak && sfx.creak(1.4); }
+    const T = tree; T.t = (T.t ?? 99) + dt; if (T.fall < 1) { const was = T.fall; T.fall = Math.min(1, T.fall + dt * (0.12 + T.fall * 1.1)); if (T.fall > 0.12 && !T.said) { T.said = 1; queue.length = 0; say(q.tr[5] < 0 ? 'ntr' : 'ntl', 3.6); sfx.creak && sfx.creak(1.4); }
       if (was < 1 && T.fall >= 1) { sfx.splash && sfx.splash(1.6); sfx.bump && sfx.bump(1.2); for (let i = 0; i < 9; i++) ring(T.x + T.dx * T.len * (0.3 + i * 0.08), T.z + T.dz * T.len * (0.3 + i * 0.08), tide); } }
     const lie = Math.atan2(tide - 0.1 - T.y0, T.len), an = Math.PI * 0.47 * (1 - T.fall) + lie * T.fall; T.g.position.set(T.x, T.y0, T.z); T.g.quaternion.setFromUnitVectors(T.X, T.d.set(T.dx * Math.cos(an), Math.sin(an), T.dz * Math.cos(an)));
     if (T.fall < 0.9) return;
@@ -142,7 +145,8 @@ export function makeFeverNight({ THREE, scene, SAY, sayNow, vdur, ui, sfx, bankD
     gustStep(dt, q, B, dark, res, !crocOn && !nearTree && left > 90); window._gale = gale;
     // talk fills the quiet stretches
     if (sayT <= 0) { if (queue.length) say(queue.shift(), 3); else if (!crocOn && !gust && !warn && !nearTree && q.gu > 7 && (q.tk || 0) < TALK.length) { if ((q.tw = (q.tw ?? 6) - dt) <= 0) { q.tw = 13; queue = [...TALK[q.tk || 0]]; q.tk = (q.tk || 0) + 1; say(queue.shift(), 3); } } }
-    return { croc: !!(croc && croc.mode === 'beside'), tree: nearTree && tree && tree.fall >= 1 && !q.trP ? (q.tr[5] < 0 ? 'right' : 'left') : null, head: !!(gust && gust.kind === 'head'), danger: crocOn }; }
+    const ask = croc && croc.mode === 'beside' ? null : gust && gust.kind === 'spin' ? (gust.s > 0 ? 'windA' : 'windD') : gust && gust.kind === 'head' ? 'windW' : nearTree && tree && tree.t > 1 && tree.t < 9 && !q.trP ? (q.tr[5] < 0 ? 'treeD' : 'treeA') : null; // the big instruction (prompt.js)
+    return { ask, croc: !!(croc && croc.mode === 'beside'), tree: nearTree && tree && tree.fall >= 1 && !q.trP ? (q.tr[5] < 0 ? 'right' : 'left') : null, head: !!(gust && gust.kind === 'head'), danger: crocOn }; }
   // called on every frame the crossing is not running
   function idle() { if (!last) return; last = null; if (croc && croc.mode) { croc.mode = ''; croc.g.visible = false; } if (tree && tree.on) treeHide(); gust = warn = look = null; lookT = sayT = 0; queue = []; window._gale = null; for (const r of rings) { r.t = 9; r.m.visible = false; } }
   return { step, idle, tell: (q, n, d) => tell(q, n, d), line: (k, d) => { queue.length = 0; say(k, d); }, stroke() { if (croc && croc.mode === 'beside') { croc.slaps++; sfx.splash && sfx.splash(0.9); ring(croc.g.position.x, croc.g.position.z, croc.g.position.y); } }, get talking() { return sayT > 0; }, get look() { return look; }, get dbg() { return { croc, tree, gust, warn, queue }; } };
