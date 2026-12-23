@@ -11,14 +11,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; // the models are meshopt-packed (gltfpack -cc): about half the download
 const gltfLoader = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-import { makeDeerRig } from './deer.js?v=209';
-import { turnedClips, turnedArms } from './share.js?v=209';
-import { makeForest } from './forest.js?v=209';
+import { makeDeerRig } from './deer.js?v=212';
+import { turnedClips, turnedArms } from './share.js?v=212';
+import { makeForest } from './forest.js?v=212';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { N17_CLEAR } from './nishi17.js?v=209';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=209';
-import { createTouch, touchText, RING } from './touch.js?v=209';
-import { createPrompt } from './prompt.js?v=209';
+import { N17_CLEAR } from './nishi17.js?v=212';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=212';
+import { createTouch, touchText, RING } from './touch.js?v=212';
+import { createPrompt } from './prompt.js?v=212';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -27,27 +27,29 @@ const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return 
 const NEWF = !/[?&]forest=0/.test(location.search) && (!TOUCH || /[?&]forest=1/.test(location.search)), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=209'; import { makeSea, seaShader } from './sea.js?v=209';
+import { loadMap } from './worldmap.js?v=212'; import { makeSea, seaShader } from './sea.js?v=212';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
-import { createWake } from './wake.js?v=209';
-import { createHud } from './hud.js?v=209';
-import { buildNouka } from './nouka.js?v=209';
-import { mergeStatic } from './merge.js?v=209';
-import { createScore } from './score.js?v=209';
-import { createMission } from './mission.js?v=209';
-import { createBirds } from './birds.js?v=209';
-import { makeMeadows, makeUnder } from './meadow.js?v=209';
-import { makeHurricane } from './lantern.js?v=209';
-import { createPlaytest } from './playtest.js?v=209';
-import { makeFloats } from './flora.js?v=209';
-import { makeHifi, loadHifiModels } from './hifi.js?v=209';
-import { makeBank, bedByte } from './bank.js?v=209'; import { makeLogs } from './logs.js?v=209'; import { makeFresh } from './fresh.js?v=209';
-import { makeEngine } from './engine.js?v=209';
-import { lateTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=209'; // the late afternoon look
+import { createWake } from './wake.js?v=212';
+import { createHud } from './hud.js?v=212';
+import { buildNouka } from './nouka.js?v=212';
+import { mergeStatic } from './merge.js?v=212';
+import { createScore } from './score.js?v=212';
+import { R16_CLEAR } from './race16.js?v=212';
+import { createMission } from './mission.js?v=212';
+import { createBirds } from './birds.js?v=212';
+import { makeMeadows, makeUnder } from './meadow.js?v=212';
+import { makeHurricane } from './lantern.js?v=212';
+import { createPlaytest } from './playtest.js?v=212';
+import { makeFloats } from './flora.js?v=212';
+import { makeHifi, loadHifiModels } from './hifi.js?v=212';
+import { makeBank, bedByte } from './bank.js?v=212'; import { makeLogs } from './logs.js?v=212'; import { makeFresh } from './fresh.js?v=212';
+import { makeEngine } from './engine.js?v=212';
+import { lateTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=212'; // the late afternoon look
 goldenFog(THREE);
-import { makeJetty } from './jetty.js?v=209';
-import { makeBigMap } from './bigmap.js?v=209';
+import { makeJetty } from './jetty.js?v=212';
+import { makeBigMap } from './bigmap.js?v=212';
+import { makeHold, held } from './hush.js?v=212';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -414,7 +416,7 @@ const SHOPS = (() => { const c = [], keep = [[395 - OX, 119 - OZ], [-227 - OX, 3
   for (let gz = 6; gz < MAP.N - 6; gz += 5) for (let gx = 6; gx < MAP.N - 6; gx += 5) { const x = gx * MAP.cell - MAP.half - OX, z = gz * MAP.cell - MAP.half - OZ, d = bankD(x, z); if (d > 1.0 && d < 2.6 && inTile(x, z) && Math.abs(x) < TW - 60 && Math.abs(z) < TH - 60) { const hw = MAP.hwAt(x + OX, z + OZ); if (hw > 14 && hw < 60) c.push([x, z]); } }
   const out = []; let seeds = [[SX, SZ]]; for (let k = 0; k < 3; k++) { let best = null, bd = -Infinity; for (const [x, z] of c) { if (keep.some(([a, b]) => Math.hypot(a - x, b - z) < 120)) continue; const dm = Math.min(...seeds.map(([a, b]) => Math.hypot(a - x, b - z)), ...out.map(o => Math.hypot(o.x - x, o.z - z))); const sc = k === 0 ? -Math.abs(dm - 260) : dm; if (sc > bd) { bd = sc; best = [x, z]; } } if (!best) break; const [nx, nz] = bankN(best[0], best[1]); out.push({ x: best[0], z: best[1], nx, nz }); } return out; })();
 // clearings at the fuel shops and the Mission 2-4 sites (bawali ghat, wood khal landing, forest camp, jele camp)
-const SITES = [[330, 126, 12], [300, -318, 9], [-540, 420, 16], [60, 850, 16], [23, 149, 10], [767, -157, 13], [307, 131, 9], [61, 346, 5], [700, -740, 8], [-752, 350, 8], [-665, 366, 13], [-94, 1160, 15] /* the landing of Mission 15 */]; // last three: the deer trap and the grazing deer (Mission 3);: the pirates' landing (Mission 7)
+const SITES = [[330, 126, 12], [300, -318, 9], [-540, 420, 16], [60, 850, 16], [23, 149, 10], [767, -157, 13], [307, 131, 9], [61, 346, 5], [700, -740, 8], [-752, 350, 8], [-665, 366, 13], [-94, 1160, 15] /* the landing of Mission 15 */, ...R16_CLEAR /* the crowd's places at the boat race (Mission 16) */]; // last three: the deer trap and the grazing deer (Mission 3);: the pirates' landing (Mission 7)
 const VILC = [[-716, 126, 15, 14], [-716, 140, 15, 12], [-716, 154, 15, 14], [-716, 126, 15, 30], [-716, 140, 15, 30], [-716, 154, 15, 30], [-716, 129, 13, 44], [-716, 144, 14, 46], [-868, 136, 8, 4]]; // the village of Mission 13 and the far bank where the tiger is set down
 const CLEAR = [...SHOPS.map(S => [S.x + S.nx * 4, S.z + S.nz * 4, 9]), ...SITES.map(([x, z, r]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 120 && bankD(px, pz) < 2; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; }), [395 - OX, 119 - OZ, 22], [-227 - OX, 305 - OZ, 18] /* Mission 1 jetty: wider so no tree stands behind or in front of a face in the opening talk */, ...(TOUCH ? VILC.map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; }) : []), [740 - OX, -752 - OZ, 17], [722 - OX, -746 - OZ, 8], [712 - OX, -743 - OZ, 6], /* Mission 7: the pirates' feast clearing and the path up from their landing */ ...(TIE ? [[TIE.x + TIE.nx * 5, TIE.z + TIE.nz * 5, 6.5]] : []),
   ...(FOOT0 ? Array.from({ length: Math.ceil((FOOT0.r + 4) / 3) }, (_, i) => { const r = 6 + i * 3, w = Math.sin(r * 0.35) * 1.2; return [TIE.x + TIE.nx * r - TIE.nz * w, TIE.z + TIE.nz * r + TIE.nx * w, r > FOOT0.r - 3 ? 5 : 3.2]; }) : [])];
@@ -849,7 +851,7 @@ south(true); if (underS.length) scene.add(...makeUnder(THREE, { pts: underS, rng
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=209' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=212' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -1033,11 +1035,11 @@ const boat = new THREE.Group();
   // person at about 3,000 triangles (gltfpack -si 0.1), without pictures or clips: its geometry is put on the full model's own mesh and skeleton beyond ~35 m (castCull).
   const LOD_N = new Set(['batik', 'bawali', 'bepari', 'boatman', 'bonbibi', 'bride', 'captive1', 'captive2', 'chairman', 'crab', 'crew1', 'crew2', 'crew3', 'dancer', 'doctor', 'elder', 'farmer', 'fishseller', 'fruitman', 'gbeard', 'gbrown', 'ggrey', 'gjeans', 'gshawl', 'gvest', 'guard', 'jamal', 'kashem', 'kid', 'mom', 'monir', 'nana', 'nani', 'pcrew', 'sardar', 'sareew', 'villager', 'wood1', 'wood2']), castLod = window._castLod = new Map();
   const LIGHT = !/[?&]light=0/.test(location.search); // far-away people use lighter models (Shawon, Dec 23: "Good to go"); ?light=0 shows the full ones everywhere
-  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=209').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=212').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(L => { const F = [], Lm = []; G.scene.traverse(o => { if (o.isSkinnedMesh) F.push(o); }); L.scene.traverse(o => { if (o.isSkinnedMesh) Lm.push(o); });
       F.forEach((f, k) => { const l = Lm.find(x => x.material.name === f.material.name) || Lm[k]; if (!l) return; const g = l.geometry, si = g.attributes.skinIndex, map = l.skeleton.bones.map(b => f.skeleton.bones.findIndex(x => x.name === b.name)); if (map.some(i => i < 0)) return;
         const arr = new Uint16Array(si.count * 4); for (let i = 0; i < arr.length; i++) arr[i] = map[si.array[i]]; g.setAttribute('skinIndex', new THREE.BufferAttribute(arr, 4)); g.boundingSphere = f.geometry.boundingSphere; g.boundingBox = f.geometry.boundingBox; castLod.set(f.geometry, g); }); }).catch(e => console.warn('cast lod ' + n, e)); };
-  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = fetch('cast/' + n + '.txt?v=209').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = fetch('cast/' + n + '.txt?v=212').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; castLodLoad(n, g); setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)).then(castDone));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
@@ -1177,7 +1179,7 @@ goldenGrade(GradeShader); const grade = new ShaderPass(GradeShader); composer.ad
 const Sound = {
   on:false, ctx:null,
   start() {
-    if (this.ctx) { this.ctx.resume(); this.set(true); return; }
+    if (this.ctx) { if (!held()) this.ctx.resume(); this.set(true); return; }
     const ctx = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
     const master = this.master = ctx.createGain(); master.gain.value = 0.0; master.connect(ctx.destination); this.loadSamples();
     const len = ctx.sampleRate * 4, mk = brown => { const b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; } return b; };
@@ -1235,8 +1237,12 @@ const Sound = {
   dawn(k) { if (!this.ctx) return; const ctx = this.ctx; if (!this.crowdG) { this.crowdG = ctx.createGain(); this.crowdG.gain.value = 0; const src = ctx.createBufferSource(); src.buffer = this.brown || this.white; src.loop = true; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = 1.4; const am = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 3.1; lg.gain.value = 0.4; am.gain.value = 0.6; lfo.connect(lg).connect(am.gain); src.connect(f).connect(am).connect(this.crowdG).connect(this.master); src.start(); lfo.start(); }
     this.crowdG.gain.setTargetAtTime(Math.max(0, k - 0.3) * 0.22, ctx.currentTime, 1.5);
     if (k > 0.35 && !this.bellsDone) { this.bellsDone = true; for (let i = 0; i < 7; i++) setTimeout(() => this.bell(i % 2 ? 0.7 : 1), i * 1900 + Math.random() * 300); } },
+  cheer(k) { if (!this.ctx) return; const ctx = this.ctx; if (!this.cheerG) { if (!(k > 0)) return; const g = this.cheerG = ctx.createGain(); g.gain.value = 0; g.connect(this.master); for (const [hz, q, rate, a] of [[620, 1.6, 2.3, 1], [1150, 2.4, 3.7, 0.7], [2100, 3, 5.1, 0.25]]) { const src = ctx.createBufferSource(); src.buffer = this.white; src.loop = true; src.playbackRate.value = 0.8 + a * 0.3; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = q; const am = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = rate; lg.gain.value = 0.35 * a; am.gain.value = 0.6 * a; lfo.connect(lg).connect(am.gain); src.connect(f).connect(am).connect(g); src.start(); lfo.start(); } }
+    this.cheerG.gain.setTargetAtTime(this.on ? k * k * 0.16 : 0, ctx.currentTime, 0.5); }, // the crowd at the boat race: many voices, no words
   bell(k = 1) { if (!this.on) return; this.duck(0.5, 3); const ctx = this.ctx, t = ctx.currentTime; [[392, 1], [784.6, 0.35], [1053, 0.25], [1567, 0.12]].forEach(([f, a]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * (0.995 + Math.random() * 0.01); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05 * a * k, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0003, t + 4.5); o.connect(g).connect(this.master); o.start(t); o.stop(t + 4.6); }); },
   coin(k = 1) { if (!this.on) return; const ctx = this.ctx, t = ctx.currentTime; [2600, 3900, 5200].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f + Math.random() * 200; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03 * k / (i + 1), t + 0.002); g.gain.exponentialRampToValueAtTime(0.0002, t + 0.35); o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.4); }); },
+  bell(k = 1) { if (!this.on || held()) return; this.duck(0.5, 3); const ctx = this.ctx, t = ctx.currentTime; [[392, 1], [784.6, 0.35], [1053, 0.25], [1567, 0.12]].forEach(([f, a]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * (0.995 + Math.random() * 0.01); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05 * a * k, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0003, t + 4.5); o.connect(g).connect(this.master); o.start(t); o.stop(t + 4.6); }); },
+  coin(k = 1) { if (!this.on || held()) return; const ctx = this.ctx, t = ctx.currentTime; [2600, 3900, 5200].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f + Math.random() * 200; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03 * k / (i + 1), t + 0.002); g.gain.exponentialRampToValueAtTime(0.0002, t + 0.35); o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.4); }); },
   rustle(pan = 0, k = 1) { if (!this.on) return; const ctx = this.ctx, t = ctx.currentTime; for (let i = 0; i < 3 + Math.floor(Math.random() * 3); i++) { const s = ctx.createBufferSource(); s.buffer = this.white; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400 + Math.random() * 1800; f.Q.value = 0.8; const g = ctx.createGain(), p = ctx.createStereoPanner(), t0 = t + i * (0.08 + Math.random() * 0.12); p.pan.value = Math.max(-1, Math.min(1, pan)); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.05 * k, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18); s.connect(f).connect(g).connect(p).connect(this.master); s.start(t0, Math.random() * 3, 0.2); } },
   hiss(k = 1) { if (!this.on) return; this.duck(0.4 * k, 1.2); this.burst(this.white, 'bandpass', 2600, 1.1, 0.11 * k, 1.0); this.burst(this.white, 'highpass', 5200, 0.7, 0.05 * k, 0.7, 0.08); }, // crocodile hiss
   bellow(k = 1) { if (!this.on) return; this.duck(0.55 * k, 2); const ctx = this.ctx, t = ctx.currentTime, o = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(), l = ctx.createBiquadFilter(), g = ctx.createGain(); // a low, throbbing croc growl
@@ -1284,14 +1290,17 @@ const Sound = {
   // UI sounds (Dec 21): a plucked dotara-like string (Karplus-Strong, made once) for hovering the Play button, a lower pluck and a soft splash for pressing it
   pluckBuf(f) { const ctx = this.ctx, sr = ctx.sampleRate, n = Math.floor(sr * 1.4), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), P = Math.round(sr / f); const ring = new Float32Array(P); for (let i = 0; i < P; i++) ring[i] = Math.random() * 2 - 1;
     let k = 0; for (let i = 0; i < n; i++) { const a = ring[k], c = ring[(k + 1) % P]; d[i] = a; ring[k] = 0.4985 * (a + c); k = (k + 1) % P; } return b; },
-  ui(kind) { if (!this.ctx || !this.on || this.ctx.state !== 'running') return; const ctx = this.ctx, t = ctx.currentTime; this.plk = this.plk || { hover: this.pluckBuf(587.3), go: this.pluckBuf(293.7), go2: this.pluckBuf(440) };
+  ui(kind) { if (!this.ctx || !this.on || held() || this.ctx.state !== 'running') return; const ctx = this.ctx, t = ctx.currentTime; this.plk = this.plk || { hover: this.pluckBuf(587.3), go: this.pluckBuf(293.7), go2: this.pluckBuf(440) };
     const hit = (buf, at, amp, pan = 0) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner(); s.buffer = buf; f.type = 'lowpass'; f.frequency.value = 3200; g.gain.value = amp; p.pan.value = pan; s.connect(f).connect(g).connect(p).connect(this.master); s.start(at); };
     if (kind === 'hover') { if (t - (this.lastHover || 0) < 0.12) return; this.lastHover = t; hit(this.plk.hover, t, 0.22, 0.1); }
     else if (kind === 'go') { hit(this.plk.go, t, 0.32, -0.1); hit(this.plk.go2, t + 0.11, 0.2, 0.15); this.burst && this.white && this.burst(this.white, 'bandpass', 700, 0.8, 0.05, 0.5, 0.05); } },
 };
 // sound from the very start (Dec 21): try at once; browsers usually hold audio until the first click or key, so it starts then (the loader and title keep listening)
 window.majhiSound = Sound;
-if (!shot) { try { Sound.start(); } catch (e) {} const wake = async () => { try { Sound.start(); if (Sound.ctx) await Sound.ctx.resume(); Sound.music && Sound.music.kick && Sound.music.kick(); } catch (e) {} if (Sound.ctx && Sound.ctx.state === 'running') { removeEventListener('pointerdown', wake, true); removeEventListener('keydown', wake, true); } };
+// everything that sounds stops with the pause menu, and when the tab or the phone's screen is put away (src/hush.js)
+const holdSound = makeHold(() => Sound.ctx, go => { const back = () => { for (const ev of ['pointerdown', 'touchend', 'keydown']) removeEventListener(ev, back, true); if (!held()) { Sound.ctx.resume().catch(() => {}); go(); } }; for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, back, true); });
+const holdAway = () => holdSound('away', document.hidden); document.addEventListener('visibilitychange', holdAway); holdAway();
+if (!shot) { try { Sound.start(); } catch (e) {} const wake = async () => { if (held()) return; try { Sound.start(); if (Sound.ctx) await Sound.ctx.resume(); Sound.music && Sound.music.kick && Sound.music.kick(); } catch (e) {} if (Sound.ctx && Sound.ctx.state === 'running') { removeEventListener('pointerdown', wake, true); removeEventListener('keydown', wake, true); } };
   addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
   for (const id of ['go']) { const el = document.getElementById(id); if (el) { el.addEventListener('pointerenter', () => Sound.ui('hover')); el.addEventListener('focus', () => Sound.ui('hover')); } } }
 
@@ -1373,7 +1382,7 @@ function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) { qProbe = 0
 let qFail = -1, qGood = 0, qDrop = null, qHold = 0, qBad = 0;
 
 const keys = {};
-addEventListener('keydown', e => { if (e.key.toLowerCase() === 'l' && !e.repeat) toggleLamp(); if (e.key === 'Shift' && !e.repeat && !foot) startEngine(); if (e.key.toLowerCase() === 'f' && !e.repeat) stepAshore(); if (e.key.toLowerCase() === 'b' && !e.repeat) buyFuel(); if (e.key.toLowerCase() === 'h' && !e.repeat && mission && mission.shout) mission.shout(); keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keydown', e => { if (paused) return; if (e.key.toLowerCase() === 'l' && !e.repeat) toggleLamp(); if (e.key === 'Shift' && !e.repeat && !foot) startEngine(); if (e.key.toLowerCase() === 'f' && !e.repeat) stepAshore(); if (e.key.toLowerCase() === 'b' && !e.repeat) buyFuel(); if (e.key.toLowerCase() === 'h' && !e.repeat && mission && mission.shout) mission.shout(); keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 const freeKeys = () => { for (const k in keys) if (k !== 'grab') keys[k] = false; if (touchUI) touchUI.release(); }; // nothing may stay pressed when the game loses the player's hands
 addEventListener('blur', freeKeys); document.addEventListener('visibilitychange', () => { if (document.hidden) { freeKeys(); drag = null; } });
@@ -1452,7 +1461,7 @@ document.getElementById('skip').addEventListener('click', e => { e.stopPropagati
 // Dec 20 (Shawon): the top bar is a test tool, not the game. It hides unless dev mode is on (` key or #dev in the address).
 const setDev = on => { document.body.classList.toggle('dev', on); try { localStorage.setItem('majhi-dev', on ? '1' : ''); } catch (e) {} };
 setDev(location.hash.includes('dev') || (() => { try { return !!localStorage.getItem('majhi-dev'); } catch (e) { return false; } })());
-let paused = false; const menu = document.getElementById('menu');
+let paused = false, mapHeld = false; const menu = document.getElementById('menu');
 const menuLabels = () => { const sOn = /on/i.test(document.getElementById('snd').textContent), mOn = /on/i.test(document.getElementById('mus').textContent);
   for (const [b, r, n, on, k] of [['mSnd', 'vSnd', 'vSndN', sOn, 's'], ['mMus', 'vMus', 'vMusN', mOn, 'm']]) { const B = document.getElementById(b), R = document.getElementById(r), N = document.getElementById(n); if (!B || !R) continue;
     B.textContent = on ? 'On' : 'Off'; B.classList.toggle('off', !on); B.setAttribute('aria-pressed', on); const v = Math.round((Sound.uvol[k] ?? 1) * 100); R.value = v; R.parentNode.style.setProperty('--p', v + '%'); R.disabled = !on; if (N) N.textContent = v; }
@@ -1486,7 +1495,7 @@ const menuMarks = () => { const D = doneSet(), cur = mission && mission.quest ? 
   document.querySelectorAll('#menu .ms [data-q]').forEach(b => { const d = D.has(b.dataset.q); if (d) n++; b.classList.toggle('done', d); b.classList.toggle('cur', b.dataset.q === cur); b.classList.toggle('tried', !d && b.dataset.q !== cur && triedSet().has(b.dataset.q)); });
   misPath(cur);
   const el = document.getElementById('mDone'); if (el) el.textContent = n + ' of ' + MISSIONS.length + ' done'; };
-function setPaused(on) { if (on && (posterMode || document.body.classList.contains('cine'))) return; paused = on; menu.hidden = !on; if (on) { freeKeys(); menuLabels(); menuMarks(); document.getElementById('mResume').focus({ focusVisible: false }); } }
+function setPaused(on) { if (on && (posterMode || document.body.classList.contains('cine'))) return; paused = on; mapHeld = false; menu.hidden = !on; document.body.classList.toggle('paused', on); holdSound('menu', on); if (on) { freeKeys(); menuLabels(); menuMarks(); document.getElementById('mResume').focus({ focusVisible: false }); } }
 document.getElementById('mResume').addEventListener('click', () => setPaused(false));
 { // Exit: back to the title screen. During a mission it asks once more, because the mission starts over.
   const x = document.getElementById('mExit'), lb = x.querySelector('span'); let t = 0;
@@ -1494,7 +1503,7 @@ document.getElementById('mResume').addEventListener('click', () => setPaused(fal
   x.addEventListener('click', () => { const on = !!mission && ['pickup', 'carry', 'arrive', 'quest'].includes(mission.stage); if (on && !x.classList.contains('sure')) { x.classList.add('sure'); lb.textContent = 'Leave mission?'; t = setTimeout(calm, 4000); return; }
     leaveFor(() => { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }); });
   x.addEventListener('blur', calm); }
-document.getElementById('mMap') && document.getElementById('mMap').addEventListener('click', () => { setPaused(false); setTimeout(() => { if (window._mapToggle && !window._mapWide()) window._mapToggle(); }, 50); });
+document.getElementById('mMap') && document.getElementById('mMap').addEventListener('click', () => { if (!window._mapToggle || window._mapWide()) return; menu.hidden = true; document.body.classList.remove('paused'); mapHeld = true; window._mapToggle(); }); // the map opened from here keeps the game paused; closing it comes back to the menu
 document.getElementById('mSnd').addEventListener('click', () => { document.getElementById('snd').click(); menuLabels(); });
 document.getElementById('mMus').addEventListener('click', () => { document.getElementById('mus').click(); menuLabels(); });
 document.getElementById('mNotes').addEventListener('click', () => { setPaused(false); const b = document.querySelector('#pt .all'); b && b.click(); });
@@ -1532,7 +1541,7 @@ function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document
 document.getElementById('again').addEventListener('click', () => leaveFor(() => { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); }));
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
 // Dec 21: mission select (pause menu) and "Next mission" on the result card. Missions 2-4 start at their own ghat (the world reloads centred there).
-const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'char', 'nishi'];
+const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'char', 'race', 'nishi'];
 // Every mission starts on a freshly loaded page. The old page runs on until the browser lets go of it, so first the old mission is shut:
 // otherwise its next save wrote the old mission over the new one (Dec 23: Mission 1's goal and call in a daytime place). Then the picture goes dark, and only then the page reloads.
 function leaveFor(write) { if (leaving) return; leaving = true; if (mission) mission.leave(); try { write(); } catch (e) {}
@@ -1562,7 +1571,7 @@ function flow(x, z, tidePhase, t, peak) {
   const depth = tide - height(x, z);
   return { vx: m * gx, vz: m * gz, shallow: sstep(0.95, 0.3, depth), depth, state: Math.abs(ty) < 0.2 ? 'slack' : ty > 0 ? 'flood' : 'ebb', speed: Math.abs(m) };
 }
-const wake = createWake(THREE, scene); let drawMirror = () => {};
+const wake = createWake(THREE, scene, 1600); window._wakeEmit = wake.emit; let drawMirror = () => {};
 // a person's bones cannot move between two drawings of the same frame: they are worked out and sent to the graphics card once
 let frameNo = 0, frameCount = 0; { const P = THREE.Skeleton.prototype, up = P.update; P.update = function () { if (frameNo && this._fn === frameNo) return; this._fn = frameNo; up.call(this); }; }
 // the water's mirror renders the scene a second time; it was the biggest single cost on Shawon's Mac (18 -> 29 fps without it).
@@ -1588,7 +1597,7 @@ function stepPuffs(dt) { for (const p of puffs) { if (p.life <= 0) { p.sp.visibl
 // emergency engine: a small shallow-engine on the stern, two short runs per trip (Shift or the Engine button). Shawon (Dec 20): at least 3x rowing speed, ~12 m/s, and it must FEEL fast
 const ENG_T = 12, ENG_F = 4400, eng = { left: 2, t: 0 }; window.majhiEngineOn = () => eng.t > 0; window.majhiCans = (add = 0) => { if (add) { eng.left += add; engBtn(); } return eng.left; };
 function engBtn() { const b = document.getElementById('engBtn'); if (!b) return; b.textContent = eng.t > 0 ? 'Engine running' : 'Engine · Shift · ' + eng.left + ' left'; b.setAttribute('aria-pressed', eng.t > 0); b.disabled = eng.left <= 0 && eng.t <= 0; }
-function startEngine() { if (eng.t > 0 || eng.left <= 0 || posterMode || (mission && mission.hold)) return; eng.left--; eng.t = ENG_T; eng.kick = 1; Sound.engine(true); engBtn();
+function startEngine() { if (window._race || eng.t > 0 || eng.left <= 0 || posterMode || (mission && mission.hold)) return; eng.left--; eng.t = ENG_T; eng.kick = 1; Sound.engine(true); engBtn();
   // the start has to be felt: a pull-cord cough, a shove forward, the bow lifting, a short shudder
   if (Sound.on && Sound.ctx) { Sound.burst(Sound.white, 'lowpass', 300, 1.2, 0.16, 0.18); Sound.burst(Sound.white, 'lowpass', 220, 1.5, 0.2, 0.22, 0.28); Sound.burst(Sound.white, 'bandpass', 900, 2, 0.06, 0.12, 0.3); }
   B.vx -= Math.sin(B.psi) * 2.2; B.vz -= Math.cos(B.psi) * 2.2; shake += 0.1; }
@@ -1722,7 +1731,7 @@ function footMsg(html, sec = 3.5) { const el = footEl(); if (!el) return; html =
 function landNear() {
   { let best = null; for (const D of window._decks || []) { const p = D.g.position, dx = B.x - p.x, dz = B.z - p.z; if (dx * dx + dz * dz > 400) continue; const c = Math.cos(D.g.rotation.y), s = Math.sin(D.g.rotation.y), lz = Math.min(D.z1 - 0.5, Math.max(D.z0 + 0.5, dx * s + dz * c)), x = p.x + lz * s, z = p.z + lz * c, d = Math.hypot(B.x - x, B.z - z); if (d < 6 && (!best || d < best.d)) best = { x, z, d, yaw: D.g.rotation.y + Math.PI }; } if (best) return best; } // beside a jetty he steps up onto its planks, facing the land
   for (const r of window._wadeOut ? [1.6, 3.2, 5.4, 7, 9, 11, 13] : [1.6, 2.4, 3.2, 4.2, 5.4, 7]) { /* _wadeOut: Mission 15, the flooded sandbank is flat for a long way */ let best = null; for (let k = 0; k < 32; k++) { const a = k / 32 * 6.283, x = B.x + Math.sin(a) * r, z = B.z + Math.cos(a) * r, d = bankD(x, z); if (d > 0.7 && inTile(x, z) && uBank.tide.value - walkY(x, z) < (window._wadeOut ? 0.62 : 0.5) && (!best || d < best.d)) best = { x, z, d }; } if (best) return best; } return null; }
-function stepAshore() {
+function stepAshore() { if (window._race) return;
   if (foot) { const dd = Math.hypot(foot.x - B.x, foot.z - B.z); if (dd > (window._wadeOut ? 13.5 : 7.5)) { footMsg('Walk back to the boat to get in · <kbd>F</kbd>'); return; }
     const first = foot.intro; scene.remove(foot.g); foot = null; boat.userData.majhi.visible = true; footMsg(first ? '<kbd>W</kbd> row · <kbd>A</kbd> <kbd>D</kbd> steer with the haal' : 'Back in the boat', first ? 5 : 2); return; }
   if (posterMode || (mission && (mission.hold || mission.cam || mission.pilot))) return;
@@ -1815,7 +1824,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
     if (e.type === 'catch') { mission && mission.stroke && mission.stroke(); Sound.stroke(e.q, e.dir); if (Math.random() < 0.2) Sound.creak(e.q * 0.6); ringAt = e.q > 1 ? 1 : 0; hud.pulse(e.q > 1); B.catchT = 0.0; }
     else Sound.drip();
   }
-  steerS += ((bs ? bs.steer : (left ? 1 : 0) - (right ? 1 : 0)) - steerS) * Math.min(1, dt * 6);
+  window._steer = steerS; steerS += ((bs ? bs.steer : (left ? 1 : 0) - (right ? 1 : 0)) - steerS) * Math.min(1, dt * 6);
   // ---- tide and current
   tidePh = t * 0.035 - 1.2; { const w = mission && mission.ebb || 0; window._tideBase = 0.85 * Math.sin(tidePh); if (window._tideSnap && w) { ebbNow = w; window._tideSnap = false; } /* a mission that starts at its own water level */ ebbNow += Math.max(-dt * 0.25, Math.min(dt * 0.25, w - ebbNow)); } const tide = 0.85 * Math.sin(tidePh) - ebbNow;
   const W = flow(B.x, B.z, tidePh, t, TUNE.current);
@@ -1925,16 +1934,16 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   fovKick *= 1 - Math.min(1, dt * 2.5); { const fast = Math.max(0, Math.min(1, (spd - 6.5) / 7)), fv = 50 + Math.min(3, spd * 0.6) + fast * 13 + fovKick; speedK = fast; if (Math.abs(camera.fov - fv) > 0.05) { camera.fov = fv; camera.updateProjectionMatrix(); } }
   // cinematic help from the story: turn to frame the boat and what matters (look), or crane up and back (crane)
   const lk = mission && mission.look, cr = mission ? mission.crane : 0; if (lk) lookP.copy(lk); lookW += ((lk ? 1 : 0) - lookW) * Math.min(1, dt * (lk ? 1.2 : 0.6));
-  let a = B.psi + yawOff; const dist = ((7.5 + 3 * openK) + Math.min(spd, 4.5) * 0.7 - speedK * 2.2) * (1 + 0.45 * cr); shake *= 1 - Math.min(1, dt * 5);
+  let a = B.psi + yawOff; const dist = ((7.5 + 3 * openK) + Math.min(spd, 4.5) * 0.7 - speedK * 2.2) * (1 + 0.45 * cr) + (window._race ? window._race.back : 0); shake *= 1 - Math.min(1, dt * 5);
   if (lookW > 0.01) { let la = Math.atan2(B.x - lookP.x, B.z - lookP.z), da = la - a; da = Math.atan2(Math.sin(da), Math.cos(da)); da -= Math.sign(da) * Math.min(Math.abs(da), 0.55); if (bs) da = Math.max(-0.9, Math.min(0.9, da)); /* while he steers by stick the view never turns so far that left becomes right */ a += da * lookW * 0.9; } // keep the subject a little off-centre
-  camPos.set(B.x + Math.sin(a) * dist, tide + 3.7 - speedK * 1.3 + (speedK > 0 ? Math.sin(t * 23) * 0.025 * speedK : 0) + pitchOff * 8 + Math.sin(t * 0.5) * 0.08 + cr * 2.6, B.z + Math.cos(a) * dist);
+  camPos.set(B.x + Math.sin(a) * dist, tide + 3.7 - speedK * 1.3 + (speedK > 0 ? Math.sin(t * 23) * 0.025 * speedK : 0) + pitchOff * 8 + Math.sin(t * 0.5) * 0.08 + cr * 2.6 + (window._race ? window._race.up : 0), B.z + Math.cos(a) * dist);
   const cf = mission && mission.cine; if (cf) { const ca = Math.atan2(B.x - cf.x, B.z - cf.z) + 0.9 + Math.sin(t * 0.05) * 0.3, mx = (B.x + cf.x) / 2, mz = (B.z + cf.z) / 2; camPos.set(mx + Math.sin(ca) * 11, tide + 2.4, mz + Math.cos(ca) * 11); }
   if (posterMode) { if (posterA === null) { const base = Math.atan2(-sunDir.x, -sunDir.z); let best = -1e9; for (let k = -7; k <= 7; k++) { const a = base + k * 0.14; let m = 1e9; for (const r of [3, 6, 9, 12, 15, 18, 22]) m = Math.min(m, -bankD(B.x + Math.sin(a) * r, B.z + Math.cos(a) * r)); const sc2 = Math.min(m, 9) - Math.abs(k) * 0.3; if (sc2 > best) { best = sc2; posterA = a; } } } const pa = posterA + Math.sin(t * 0.05) * 0.1; camPos.set(B.x + Math.sin(pa) * 13.5, tide + 2.3 + Math.sin(t * 0.2) * 0.15, B.z + Math.cos(pa) * 13.5); }
   { const cd = bankD(camPos.x, camPos.z); if (cd > -2.5) { const [nx, nz] = bankN(camPos.x, camPos.z); camPos.x -= nx * (cd + 2.5); camPos.z -= nz * (cd + 2.5); camPos.y += sstep(-2.5, 6, cd) * 3; } }
   if (foot) { let R0 = 3.6; if (window._camIn) for (; R0 > 1.2 && window._camIn(foot.x + Math.sin(foot.yaw + yawOff) * R0, foot.z + Math.cos(foot.yaw + yawOff) * R0); R0 -= 0.3); camPos.set(foot.x + Math.sin(foot.yaw + yawOff) * R0, foot.y + 2.0 - (3.6 - R0) * 0.12 + pitchOff * 6, foot.z + Math.cos(foot.yaw + yawOff) * R0); camPos.y = Math.max(camPos.y, footCamMin(camPos.x, camPos.z)); }
   const sc = mission && mission.cam; if (sc) { camPos.copy(sc.p); if (sc.cut) camera.position.copy(sc.p); }
   camera.position.lerp(camPos, 1 - Math.exp(-(sc ? 6 : 3) * dt)); if (foot && !sc) camera.position.y = Math.max(camera.position.y, footCamMin(camera.position.x, camera.position.z) - 0.2); if (shake > 0.002) camera.position.add(tmp.set(Math.sin(t * 47) * shake, Math.sin(t * 61) * shake * 0.6, Math.cos(t * 53) * shake));
-  { const va = B.psi + yawOff; camTarget.set(B.x - Math.sin(va) * 8, tide + 1.9, B.z - Math.cos(va) * 8); } // turned views look across the boat (a fixed point off the bow flipped the picture when looking back)
+  { const va = B.psi + yawOff, ah = window._race ? window._race.look : 8; camTarget.set(B.x - Math.sin(va) * ah, tide + 1.9, B.z - Math.cos(va) * ah); } // turned views look across the boat (a fixed point off the bow flipped the picture when looking back)
   if (lookW > 0.01) camTarget.lerp(tmp.set((B.x + lookP.x) / 2, (tide + 1.9 + lookP.y) / 2, (B.z + lookP.z) / 2), lookW * 0.8); if (cr > 0.01) camTarget.y += cr * 1.4;
   if (cf) camTarget.set((B.x + cf.x) / 2, tide + 1.6, (B.z + cf.z) / 2);
   if (sc) camTarget.copy(sc.t);
@@ -1963,7 +1972,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
 
 // named places on the map (map coordinates). Dec 22 (Shawon): show the bazar and the ghats.
 const MAP_PLACES = [{ n: 'Modhu Bazar', k: 'bazar', x: 395, z: 119, big: 1 }, { n: 'Home jetty', k: 'ghat', x: -227, z: 305, big: 1 }, { n: 'Bawali ghat', k: 'ghat', x: 330, z: 126, nl: 1 },
-  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }, { n: 'Dublar Char', k: 'camp', x: -78, z: 1520 }, { n: 'Sinking char', k: 'ghat', x: -297, z: 1163 }];
+  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }, { n: 'Dublar Char', k: 'camp', x: -78, z: 1520 }, { n: 'Sinking char', k: 'ghat', x: -297, z: 1163 }, { n: 'Boat race start', k: 'ghat', x: 667, z: -196 }];
 const PLACE_INFO = {
   'Modhu Bazar': { bn: 'মধু বাজার', d: 'The honey market. Bepari buys your pots here.' },
   'Home jetty': { bn: 'বাড়ির জেটি', d: 'Where the Moual waits with his honey.', q: ['honey'] },
@@ -1974,7 +1983,8 @@ const PLACE_INFO = {
   'Gangpar village': { bn: 'গাঙপাড়', d: 'A few mud houses on the edge of the forest. The Chairman lives here.', q: ['tigervil'] },
   'Jele camp': { bn: 'জেলে ক্যাম্প', d: 'The fishermen\u2019s camp by the big river.', q: ['block', 'lost', 'ransom', 'ghost', 'fever', 'nishi'] },
   'Dublar Char': { bn: 'দুবলার চর', d: 'The dried-fish camp on the open sea. Fishermen live here only in winter.', q: ['signal'] },
-  'Sinking char': { bn: 'ডুবন্ত চর', d: 'A sandbank in the wide river. High water covers it twice a day.', q: ['char'] } };
+  'Sinking char': { bn: 'ডুবন্ত চর', d: 'A sandbank in the wide river. High water covers it twice a day.', q: ['char'] },
+  'Boat race start': { bn: 'নৌকা বাইচ', d: 'Where the long boats line up. The race ends at Modhu Bazar.', q: ['race'] } };
 // minimap: a round, painterly chart centred on the boat (north up). Click or Enter shows the whole area.
 function setupMini() {
   const cv = document.getElementById('mini'); if (!cv) return; let S = 600; cv.width = cv.height = S;
@@ -1996,7 +2006,7 @@ function setupMini() {
   const c = cv.getContext('2d'), trail = []; let wide = false, trailT = 0, mWay = null;
   const BIG = [...MAP_PLACES.map(p => ({ ...p, ...PLACE_INFO[p.n] })), ...SHOPS.map((S, i) => ({ n: 'Oil shop ' + (i + 1), k: 'oil', x: S.tip.x + OX, z: S.tip.z + OZ, bn: 'তেলের দোকান', d: 'Tie up slowly and press B (tap Buy oil on a phone) to fill a can.' }))];
   const mTitle = q => { const b = document.querySelector(`#menu .ms [data-q="${q}"]`); return b && { n: b.querySelector('b').textContent, t: b.querySelector('.t').textContent, done: doneSet().has(q) }; };
-  const big = makeBigMap({ MAP, places: BIG, touch: TOUCH, meadow: (x, z) => meadowK(x - OX, z - OZ), get: () => { const ft = window._foot && foot, psi = ft ? foot.yaw : B.psi, h = a => Math.atan2(-Math.cos(a), -Math.sin(a)), tg = mission && mission.target();
+  const big = makeBigMap({ onClose: () => { if (mapHeld) setPaused(true); }, MAP, places: BIG, touch: TOUCH, meadow: (x, z) => meadowK(x - OX, z - OZ), get: () => { const ft = window._foot && foot, psi = ft ? foot.yaw : B.psi, h = a => Math.atan2(-Math.cos(a), -Math.sin(a)), tg = mission && mission.target();
     return { x: (ft ? foot.x : B.x) + OX, z: (ft ? foot.z : B.z) + OZ, a: h(psi), boat: { x: B.x + OX, z: B.z + OZ, a: h(B.psi) }, target: tg || null, objective: tg ? (document.querySelector('#obj b') || {}).textContent || '' : '', time: state.time, dawn: mission && mission.dawn || 0, lamp: !(mission && mission.lampOff), trail, title: mTitle }; } });
   window._big = big; const toggle = () => { if (!document.body.classList.contains('poster') && !document.body.classList.contains('cine') || big.open) { freeKeys(); big.toggle(); } };
   cv.addEventListener('click', toggle); window._mapToggle = toggle; window._mapWide = () => big.open; cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }); /* M, Esc and the close button live in bigmap.js */
@@ -2062,7 +2072,7 @@ function setupMini() {
     if (wide) { c.font = '600 34px Barlow Condensed, sans-serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = 'rgba(14,10,7,.8)'; c.fillStyle = '#f3ece0'; c.strokeText('N', S / 2, 46); c.fillText('N', S / 2, 46); c.beginPath(); c.moveTo(S / 2, 62); c.lineTo(S / 2 - 10, 78); c.lineTo(S / 2 + 10, 78); c.closePath(); c.fill(); }
     // ring, ticks and N come from the chalk overlay (#miniRing)
   };
-  draw(); setInterval(() => { if (!big.open) draw(); }, 100);
+  draw(); setInterval(() => { if (!big.open && !paused) draw(); }, 100);
 }
 function start() {
   try { Object.assign(state, shot ? {} : JSON.parse(localStorage.getItem('majhi-v2') || '{}')); } catch (e) {}

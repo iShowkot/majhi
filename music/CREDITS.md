@@ -20,3 +20,4 @@ All tracks are from Pixabay (https://pixabay.com/music/), under the Pixabay Cont
 | bazar.mp3 | Indian Folk - Indian Folk Music | JonasBlakewood | 342490 | |
 | explore.mp3 | soft pads & bamboo flute | diepthanhdk | 426619 | |
 | feast.mp3 | মনির জলদস্যুর রাজ (pirates’ party song, Mission 7) | made for Majhi with Google Gemini (Create music, Lyria), prompt and lyrics by Shawon and Claude | - | our own track, lyrics in lyrics/feast-song.md (Dec 22 lyric version; first version Kings of the Mangrove kept in originals/) |
+| race.mp3 | নৌকা বাইচের গান (the boat-race song, Mission 16) | made for Majhi: words, tune and computed instruments by Claude, sung by the free MMS Bengali voice | - | our own track, words in lyrics/race-song.md |
