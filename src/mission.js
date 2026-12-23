@@ -65,19 +65,9 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const L = (mx, mz) => [mx - OX, mz - OZ]; // map -> world (this tile)
 
   // ---------- distance by water to the current target (a flood fill over the map grid) ----------
-  const N = MAP.N, cell = MAP.cell, half = MAP.half; let field = null, fieldFor = null;
-  function buildField(target) {
-    const NN = N * N, d = new Float32Array(NN).fill(1e9), q = new Int32Array(NN), inQ = new Uint8Array(NN); let h = 0, tl = 0, cnt = 0; // SPFA with a ring queue
-    const ti = Math.min(N - 1, Math.max(0, Math.floor((target[0] + half) / cell))), tj = Math.min(N - 1, Math.max(0, Math.floor((target[1] + half) / cell)));
-    d[tj * N + ti] = 0; q[tl] = tj * N + ti; tl = (tl + 1) % NN; cnt = 1; inQ[tj * N + ti] = 1;
-    while (cnt > 0) { const c = q[h]; h = (h + 1) % NN; cnt--; inQ[c] = 0; const ci = c % N, cj = (c / N) | 0, dc = d[c];
-      for (let k = 0; k < 8; k++) { const di = [1, -1, 0, 0, 1, 1, -1, -1][k], dj = [0, 0, 1, -1, 1, -1, 1, -1][k], ni = ci + di, nj = cj + dj; if (ni < 0 || nj < 0 || ni >= N || nj >= N) continue;
-        const n = nj * N + ni; if (MAP.bank[n] > 0.5) continue; const nd = dc + (k < 4 ? 1 : 1.4142) * cell; if (nd < d[n]) { d[n] = nd; if (!inQ[n]) { inQ[n] = 1; q[tl] = n; tl = (tl + 1) % NN; cnt++; } } } }
-    field = d; fieldFor = target;
-  }
-  const fieldAt = (mx, mz) => { const i = Math.floor((mx + half) / cell), j = Math.floor((mz + half) / cell); if (!field || i < 0 || j < 0 || i >= N || j >= N) return null; let best = field[j * N + i];
-    if (best > 1e8) for (let r = 1; r < 4 && best > 1e8; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const ii = i + a, jj = j + b; if (ii >= 0 && jj >= 0 && ii < N && jj < N) best = Math.min(best, field[jj * N + ii]); }
-    return best > 1e8 ? null : best; };
+  const N = MAP.N, NZ = MAP.NZ, cell = MAP.cell, half = MAP.half; let field = null, fieldFor = null;
+  function buildField(target) { field = MAP.flood(target); fieldFor = target; }
+  const fieldAt = (mx, mz) => field ? field(mx, mz) : null;
 
   // ---------- props ----------
   const skin = lam({ color: '#7a4e33' }), clay = lam({ color: '#a4562f' }), clayDark = lam({ color: '#5a2d18' }), cloth = lam({ color: '#d9cdb4' });
@@ -605,7 +595,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const lamp = off => S.stage === 'carry' && journey ? journey.lamp(off) : (freeLamp = off === undefined ? !freeLamp : !!off, S.lampOff = freeLamp, save(), freeLamp);
   // test jumps: map point + heading + mission state for each part of the trip (Tune panel)
   const JUMPS = { jetty: null, shrine: 1775, tiger: 1470, squall: 1165, croc: 920, pirates: 775, flies: 335, bazar: 70 };
-  const wet = (mx, mz) => { const i = Math.floor((mx + half) / cell), j = Math.floor((mz + half) / cell); return i >= 0 && j >= 0 && i < N && j < N && MAP.bank[j * N + i] <= 0.5; };
+  const wet = (mx, mz) => { const i = Math.floor((mx + half) / cell), j = Math.floor((mz + half) / cell); return i >= 0 && j >= 0 && i < N && j < NZ && MAP.bank[j * N + i] <= 0.5; };
   function testJump(name) {
     if (name === 'jetty') { if (fieldFor !== PICKUP) buildField(PICKUP); return pointAt(14, { stage: 'pickup', pots: POTS, cracked: 0, t: 0, cut: 1 }, true); } // lands beside the jetty and plays the opening
     buildField(BAZAR); const want = JUMPS[name], beats = {};

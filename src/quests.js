@@ -151,17 +151,11 @@ export function makeQuests(C) {
   const S = new Proxy({}, { get: (_, k) => C.S[k], set: (_, k, v) => { C.S[k] = v; return true; } }); // the live mission state (mission.js replaces its S object)
   const N = MAP.N, cell = MAP.cell, half = MAP.half, L = (mx, mz) => [mx - OX, mz - OZ], V3 = THREE.Vector3;
   const lam = o => new THREE.MeshLambertMaterial(o);
-  const wetAt = (mx, mz) => { const i = Math.floor((mx + half) / cell), j = Math.floor((mz + half) / cell); return i >= 0 && j >= 0 && i < N && j < N && MAP.bank[j * N + i] <= -1.0; };
+  const wetAt = (mx, mz) => { const i = Math.floor((mx + half) / cell), j = Math.floor((mz + half) / cell); return i >= 0 && j >= 0 && i < N && j < MAP.NZ && MAP.bank[j * N + i] <= -1.0; };
   const snap = (mx, mz) => { if (wetAt(mx, mz)) return [mx, mz]; for (let r = 2; r < 90; r += 2) for (let a = 0; a < 24; a++) { const x = mx + Math.cos(a / 24 * 6.283) * r, z = mz + Math.sin(a / 24 * 6.283) * r; if (wetAt(x, z)) return [x, z]; } return [mx, mz]; };
   // a distance field by water to a map point (own copy, so several can live at once)
   const fields = new Map();
-  function field(t) { const key = t.join(','); if (fields.has(key)) return fields.get(key); const NN = N * N, d = new Float32Array(NN).fill(1e9), q = new Int32Array(NN), inQ = new Uint8Array(NN); let h = 0, tl = 0, cnt = 1;
-    const ti = Math.min(N - 1, Math.max(0, Math.floor((t[0] + half) / cell))), tj = Math.min(N - 1, Math.max(0, Math.floor((t[1] + half) / cell))); d[tj * N + ti] = 0; q[0] = tj * N + ti; tl = 1; inQ[q[0]] = 1;
-    const DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1];
-    while (cnt > 0) { const c = q[h]; h = (h + 1) % NN; cnt--; inQ[c] = 0; const ci = c % N, cj = (c / N) | 0, dc = d[c];
-      for (let k = 0; k < 8; k++) { const ni = ci + DI[k], nj = cj + DJ[k]; if (ni < 0 || nj < 0 || ni >= N || nj >= N) continue; const n = nj * N + ni; if (MAP.bank[n] > 0.5) continue; const nd = dc + (k < 4 ? 1 : 1.4142) * cell; if (nd < d[n]) { d[n] = nd; if (!inQ[n]) { inQ[n] = 1; q[tl] = n; tl = (tl + 1) % NN; cnt++; } } } }
-    const F = (mx, mz) => { const i = Math.floor((mx + half) / cell), j = Math.floor((mz + half) / cell); if (i < 0 || j < 0 || i >= N || j >= N) return null; let b = d[j * N + i]; if (b > 1e8) for (let r = 1; r < 4 && b > 1e8; r++) for (let a = -r; a <= r; a++) for (let c = -r; c <= r; c++) { const ii = i + a, jj = j + c; if (ii >= 0 && jj >= 0 && ii < N && jj < N) b = Math.min(b, d[jj * N + ii]); } return b > 1e8 ? null : b; };
-    fields.set(key, F); return F; }
+  function field(t) { const key = t.join(','); if (!fields.has(key)) fields.set(key, MAP.flood(t)); return fields.get(key); }
   // walk downhill on a field from a point: the next point along the route
   const stepOn = (F, mx, mz, r = 6) => { let best = null, bv = F(mx, mz) ?? 1e9; for (let a = 0; a < 16; a++) { const t = a / 16 * 6.283, x = mx + Math.sin(t) * r, z = mz + Math.cos(t) * r; if (!wetAt(x, z)) continue; const v = F(x, z); if (v != null && v < bv) { bv = v; best = [x, z]; } } return best; };
 
