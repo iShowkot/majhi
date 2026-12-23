@@ -78,7 +78,7 @@ export function makeFeverNight({ THREE, scene, glowTex, SAY, sayNow, vdur, ui, s
   function crocStart(q, B, tide) { const a = ahead(B, 36), R = a && window.crocClone && (croc && croc.R || window.crocClone()); if (!R) return false;
     let x = a.x, z = a.z; const s = Math.random() < 0.5 ? 1 : -1; for (const [sg, o] of [[s, 5], [-s, 5], [s, 2], [-s, 2]]) { const px = a.x - a.uz * o * sg, pz = a.z + a.ux * o * sg; if (bankD(px, pz) < -2) { x = px; z = pz; break; } }
     if (!croc) { croc = { R, g: R.g }; const em = new THREE.MeshBasicMaterial({ color: '#ffcf5a', toneMapped: false }); // the eyes catch the light; a little light of its own keeps the body readable in the dark
-      R.g.traverse(o => { if (o.isMesh && o.material.emissive) { o.material.emissive.set('#454f38'); o.material.emissiveIntensity = 1; } });
+      R.g.traverse(o => { if (o.isMesh && o.material.emissive) { o.material.emissive.set('#2a3123'); o.material.emissiveIntensity = 1; } });
       for (const sx of [-0.075, 0.075]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 6), em); e.position.set(sx, 0.19, -1.54); R.g.add(e); if (glowTex) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffc04a', blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.8 })); sp.scale.setScalar(0.55); sp.position.copy(e.position); R.g.add(sp); } }
       R.g.traverse(o => o.userData.noGround = true); scene.add(R.g); }
     Object.assign(croc, { mode: 'eyes', t: 0, at: 0, dep: 0, slaps: 0, bub: 0 }); croc.g.visible = true; croc.g.rotation.order = 'YXZ'; croc.g.rotation.set(0, Math.atan2(-(B.x - x), -(B.z - z)), 0); croc.g.position.set(x, tide + 0.08, z); croc.g.scale.setScalar(1.15);
