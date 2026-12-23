@@ -15,6 +15,25 @@ export function turnedClips(THREE, G, from) {
     return A.map(a => new THREE.QuaternionKeyframeTrack(a.name + '.quaternion', times, out.get(a))); };
   return { conv, worst };
 }
+// Dec 23 (Shawon: "The person's hand is distorted somehow"): the people made from face photos have no clip of their own to compare, and their
+// arm bones are rolled up to 100 degrees away from crew1's, so his rotations wrung their fingers and thumbs round. Here the two resting bodies
+// give the turn: both stand with the thumbs forward, only the arms hang at another angle, and that angle is taken out first. Only the arms,
+// from the shoulder to the fingertips, go through it; the rest of the body keeps the rotations as they are.
+export function turnedArms(THREE, G, from) {
+  const Q = THREE.Quaternion, V = THREE.Vector3, ARM = /(Left|Right)(Shoulder|Arm|ForeArm|Hand.*)$/;
+  const rest = o => { const L = [], W = new Map(), by = {}; o.updateMatrixWorld(true); o.traverse(b => { if (!b.isBone) return; const p = W.get(b.parent); W.set(b, p ? p.clone().multiply(b.quaternion) : b.quaternion.clone()); L.push(b); by[b.name] = b; }); return { L, W, by }; }, A = rest(G.scene), B = rest(from.scene);
+  const next = { Shoulder: 'Arm', Arm: 'ForeArm', ForeArm: 'Hand', Hand: 'HandMiddle1' }, turn = new Map();
+  const dir = (S, side, part) => { const c = S.by[side + next[part]], b = S.by[side + part]; return c && b ? new V().copy(c.position).normalize().applyQuaternion(S.W.get(b)) : null; };
+  for (const a of A.L) { const m = ARM.exec(a.name), b = m && B.by[a.name]; if (!b) continue; const part = m[2].startsWith('Hand') ? 'Hand' : m[2], side = a.name.slice(0, a.name.length - m[2].length), da = dir(A, side, part), db = dir(B, side, part); if (!da || !db) continue;
+    turn.set(a, B.W.get(b).clone().invert().multiply(new Q().setFromUnitVectors(da, db)).multiply(A.W.get(a))); }
+  if (!turn.size) return null;
+  return clip => { const S = {}; for (const t of clip.tracks) { const i = t.name.lastIndexOf('.'); if (t.name.slice(i + 1) === 'quaternion') S[t.name.slice(0, i)] = t.createInterpolant(); }
+    const at = (L, t) => { const W = new Map(); for (const b of L) { const s = S[b.name], q = s ? new Q().fromArray(s.evaluate(t)).normalize() : b.quaternion, p = W.get(b.parent); W.set(b, p ? p.clone().multiply(q) : q.clone()); } return W; };
+    const times = [], out = new Map([...turn.keys()].map(a => [a, []])); for (let t = 0; t < clip.duration; t += 1 / 15) times.push(t); times.push(clip.duration);
+    for (const t of times) { const WA = at(A.L, t), WB = at(B.L, t); for (const a of A.L) { if (!turn.has(a)) continue; const w = WB.get(B.by[a.name]).clone().multiply(turn.get(a)); WA.set(a, w);
+      const p = WA.get(a.parent), l = p ? p.clone().invert().multiply(w) : w.clone(), v = out.get(a), n = v.length; if (n && v[n - 4] * l.x + v[n - 3] * l.y + v[n - 2] * l.z + v[n - 1] * l.w < 0) l.set(-l.x, -l.y, -l.z, -l.w); v.push(l.x, l.y, l.z, l.w); } }
+    return new Map([...out].map(([a, v]) => [a.name + '.quaternion', new THREE.QuaternionKeyframeTrack(a.name + '.quaternion', times, v)])); };
+}
 // a kantha: the quilt of old saris stitched together with rows of running stitch. A soft shape laid over someone lying down
 export function makeKantha(THREE, w = 0.24, h = 0.15, l = 0.42) {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); let s = 7; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647;
