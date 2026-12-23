@@ -230,6 +230,25 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_dsnap | Fisherman (free voice, MMS) | রশি ছিঁড়ছে! আবার দেও! |
 | s_dold | Grandfather (free voice, MMS) | আমার পা চলে না বাবা… তোমরা যাও। |
 | s_dold2 | Majhi (free voice, MMS) | আমারে ধরেন, নানা। একলগে যামু। |
+| q_b1 | Grandmother (free voice, MMS) | মাঝি! আমার পোলা আর নাতিরা ভোরে ওই চরে নামছে। জোয়ার আইতেছে, অহনও ফিরে নাই! |
+| q_b2 | Grandmother (free voice, MMS) | ওই দেখো, কাপড় নাড়তেছে! |
+| q_b3 | Majhi (free voice, MMS) | ডরাইয়েন না, নানি। আমি আনতেছি। |
+| q_b4 | Father (free voice, MMS) | মাঝি! আমাগো নাও ভাইসা গেছে! চর ডুবতেছে! |
+| q_b5 | Majhi (free voice, MMS) | আমার নাওয়ে একবারে তিনজন। কারা আগে যাইবেন? |
+| q_b6 | Grandfather (free voice, MMS) | পোলাপান আগে নেও, বাবা। আমরা সবুর করি। |
+| q_b7 | Father (free voice, MMS) | আমাগো নাওডা ওই দক্ষিণে ভাসতেছে। কেউ যদি টাইনা আনতো! |
+| q_b8 | Grandmother (free voice, MMS) | সবাইরে ফিরাইয়া দিলা, বাবা। আল্লাহ তোমার ভালা করুক। |
+| q_b9 | Child (free voice, MMS) | আমার ছাগলডাও আইছে! |
+| q_b0 | Majhi (free voice, MMS) | চর ডুবে, চর আবার জাগে। মানুষ গেলে আর ফিরে না, নানি। |
+| s_cmom | Mother (free voice, MMS) | আয় বাবা, আস্তে আস্তে! হাত ধর! |
+| s_cold | Grandfather (free voice, MMS) | ধরো বাবা, পা পিছলায়। |
+| s_cwait | Father (free voice, MMS) | আমি শ্যাষে যামু। আগে ওগো নেও! |
+| s_cknee | Father (free voice, MMS) | পানি হাঁটু পর্যন্ত উঠছে! জলদি! |
+| s_cgoat | Father (free voice, MMS) | ছাগলডা ডরাইছে, পানিতে নামে না! |
+| s_cgoat2 | Majhi (free voice, MMS) | আয়, আয়। আমি ধরছি তোরে। |
+| s_cboat | Father (free voice, MMS) | আমাগো নাও! আমাগো নাও আনছে! |
+| s_cback | Majhi (free voice, MMS) | আবার আইতেছি! একটু সবুর করেন! |
+| s_cbye | Mother (free voice, MMS) | জলদি যাও, মাঝি! ওরা অহনও চরে! |
 | q_z1 | Sona Mia’s wife (free voice, MMS + pyworld, tools/say17.py) | মাঝি, তিন রাইত হইলো। সোনা মিয়া মধু ভাঙতে গিয়া আর ফিরে নাই। |
 | q_z2 | Sona Mia’s wife (free voice, MMS + pyworld, tools/say17.py) | এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান। |
 | q_z3 | Sona Mia’s wife (free voice, MMS + pyworld, tools/say17.py) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি… |

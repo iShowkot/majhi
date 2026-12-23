@@ -1,0 +1,13 @@
+// Dec 23: a rope from the player's stern to another boat's bow. Mission 14 tows a dead engine home with it, Mission 15 an empty boat that drifted off.
+export function makeTow({ THREE, scene, boat, bankN, bankD }) {
+  const V3 = THREE.Vector3, rope = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ color: '#c9b27a' })); rope.visible = false; rope.frustumCulled = false; scene.add(rope); const ra = new V3(), rb = new V3(), rc = new V3();
+  const RN = 14, RS = 5; { const P0 = new Float32Array((RN + 1) * RS * 3), I = []; for (let i = 0; i < RN; i++) for (let j = 0; j < RS; j++) { const a = i * RS + j, b = i * RS + (j + 1) % RS; I.push(a, a + RS, b, b, a + RS, b + RS); } rope.geometry.setAttribute('position', new THREE.BufferAttribute(P0, 3)); rope.geometry.setIndex(I); }
+  // sagging when slack; bow = where it is tied on the towed boat, in that boat's own frame
+  function draw(g, bow, sag) { rope.visible = true; boat.updateMatrixWorld(true); g.updateMatrixWorld(true); boat.localToWorld(ra.set(0, 0.25, 3.35)); g.localToWorld(rb.set(...bow)); const p = rope.geometry.attributes.position, n = rc.subVectors(rb, ra).normalize(), sx = -n.z, sz = n.x; for (let i = 0; i <= RN; i++) { const f = i / RN, x = ra.x + (rb.x - ra.x) * f, y = ra.y + (rb.y - ra.y) * f - Math.sin(f * Math.PI) * sag, z = ra.z + (rb.z - ra.z) * f; for (let j = 0; j < RS; j++) { const a = j / RS * 6.283, c = Math.cos(a) * 0.024, s = Math.sin(a) * 0.024; p.setXYZ(i * RS + j, x + sx * c, y + s, z + sz * c); } } p.needsUpdate = true; rope.geometry.computeVertexNormals(); }
+  // b = { x, z, psi }, len = from its middle to its bow, L = free length of the rope. Returns how far the rope is stretched and its angle off the player's stern
+  function pull(b, B, dt, len, L) { const sx = B.x + Math.sin(B.psi) * 3.35, sz = B.z + Math.cos(B.psi) * 3.35, bx = b.x - Math.sin(b.psi) * len, bz = b.z - Math.cos(b.psi) * len, dx = sx - bx, dz = sz - bz, d = Math.hypot(dx, dz) || 1, w = Math.atan2(-dx, -dz), a = Math.atan2(Math.sin(w - b.psi), Math.cos(w - b.psi)), ex = Math.max(0, d - L);
+    if (ex > 0) { const k = Math.min(1, dt * 5) * ex; b.x += dx / d * k; b.z += dz / d * k; b.psi += Math.max(-0.9, Math.min(0.9, a)) * Math.min(1, dt * 1.1); B.vx -= dx / d * ex * dt * 1.5; B.vz -= dz / d * ex * dt * 1.5; const v = Math.exp(-dt * 0.1); B.vx *= v; B.vz *= v; }
+    offBank(b); return { ex, side: Math.abs(Math.atan2(Math.sin(w - B.psi), Math.cos(w - B.psi))) }; }
+  function offBank(b) { const nd = bankD(b.x, b.z); if (nd > -1.2) { const [nx, nz] = bankN(b.x, b.z); b.x -= nx * (nd + 1.2) * 0.3; b.z -= nz * (nd + 1.2) * 0.3; } }
+  return { draw, pull, offBank, hide() { rope.visible = false; } };
+}
