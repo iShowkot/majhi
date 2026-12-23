@@ -11,12 +11,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; // the models are meshopt-packed (gltfpack -cc): about half the download
 const gltfLoader = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-import { makeDeerRig } from './deer.js?v=193';
-import { turnedClips } from './share.js?v=193';
-import { makeForest } from './forest.js?v=193';
+import { makeDeerRig } from './deer.js?v=194';
+import { turnedClips } from './share.js?v=194';
+import { makeForest } from './forest.js?v=194';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=193';
-import { createTouch, touchText } from './touch.js?v=193';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=194';
+import { createTouch, touchText } from './touch.js?v=194';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -25,25 +25,25 @@ const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return 
 const NEWF = !/[?&]forest=0/.test(location.search) && (!TOUCH || /[?&]forest=1/.test(location.search)), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=193';
+import { loadMap } from './worldmap.js?v=194';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=193';
-import { buildNouka } from './nouka.js?v=193';
-import { mergeStatic } from './merge.js?v=193';
-import { createScore } from './score.js?v=193';
-import { createMission } from './mission.js?v=193';
-import { createBirds } from './birds.js?v=193';
-import { makeMeadows, makeUnder } from './meadow.js?v=193';
-import { makeHurricane } from './lantern.js?v=193';
-import { createPlaytest } from './playtest.js?v=193';
-import { makeFloats } from './flora.js?v=193';
-import { makeHifi, loadHifiModels } from './hifi.js?v=193';
-import { makeBank, bedByte } from './bank.js?v=193'; import { makeLogs } from './logs.js?v=193'; import { makeFresh } from './fresh.js?v=193';
-import { makeEngine } from './engine.js?v=193';
-import { makeJetty } from './jetty.js?v=193';
-import { makeBigMap } from './bigmap.js?v=193';
+import { createHud } from './hud.js?v=194';
+import { buildNouka } from './nouka.js?v=194';
+import { mergeStatic } from './merge.js?v=194';
+import { createScore } from './score.js?v=194';
+import { createMission } from './mission.js?v=194';
+import { createBirds } from './birds.js?v=194';
+import { makeMeadows, makeUnder } from './meadow.js?v=194';
+import { makeHurricane } from './lantern.js?v=194';
+import { createPlaytest } from './playtest.js?v=194';
+import { makeFloats } from './flora.js?v=194';
+import { makeHifi, loadHifiModels } from './hifi.js?v=194';
+import { makeBank, bedByte } from './bank.js?v=194'; import { makeLogs } from './logs.js?v=194'; import { makeFresh } from './fresh.js?v=194';
+import { makeEngine } from './engine.js?v=194';
+import { makeJetty } from './jetty.js?v=194';
+import { makeBigMap } from './bigmap.js?v=194';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -804,7 +804,7 @@ scene.add(...makeUnder(THREE, { pts: under.map(p => CLEAR2.some(c => Math.hypot(
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=193' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=194' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -988,11 +988,11 @@ const boat = new THREE.Group();
   // person at about 3,000 triangles (gltfpack -si 0.1), without pictures or clips: its geometry is put on the full model's own mesh and skeleton beyond ~35 m (castCull).
   const LOD_N = new Set(['batik', 'bawali', 'bepari', 'boatman', 'bonbibi', 'bride', 'captive1', 'captive2', 'chairman', 'crab', 'crew1', 'crew2', 'crew3', 'dancer', 'doctor', 'elder', 'farmer', 'fishseller', 'fruitman', 'gbeard', 'gbrown', 'ggrey', 'gjeans', 'gshawl', 'gvest', 'guard', 'jamal', 'kashem', 'kid', 'mom', 'monir', 'nana', 'nani', 'pcrew', 'sardar', 'sareew', 'villager', 'wood1', 'wood2']), castLod = window._castLod = new Map();
   const LIGHT = !/[?&]light=0/.test(location.search); // far-away people use lighter models (Shawon, Dec 23: "Good to go"); ?light=0 shows the full ones everywhere
-  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=193').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=194').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(L => { const F = [], Lm = []; G.scene.traverse(o => { if (o.isSkinnedMesh) F.push(o); }); L.scene.traverse(o => { if (o.isSkinnedMesh) Lm.push(o); });
       F.forEach((f, k) => { const l = Lm.find(x => x.material.name === f.material.name) || Lm[k]; if (!l) return; const g = l.geometry, si = g.attributes.skinIndex, map = l.skeleton.bones.map(b => f.skeleton.bones.findIndex(x => x.name === b.name)); if (map.some(i => i < 0)) return;
         const arr = new Uint16Array(si.count * 4); for (let i = 0; i < arr.length; i++) arr[i] = map[si.array[i]]; g.setAttribute('skinIndex', new THREE.BufferAttribute(arr, 4)); g.boundingSphere = f.geometry.boundingSphere; g.boundingBox = f.geometry.boundingBox; castLod.set(f.geometry, g); }); }).catch(e => console.warn('cast lod ' + n, e)); };
-  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = fetch('cast/' + n + '.txt?v=193').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = fetch('cast/' + n + '.txt?v=194').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; castLodLoad(n, g); setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)).then(castDone));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
@@ -1313,7 +1313,7 @@ let qFail = -1, qGood = 0, qDrop = null, qHold = 0, qBad = 0;
 const keys = {};
 addEventListener('keydown', e => { if (e.key.toLowerCase() === 'l' && !e.repeat) toggleLamp(); if (e.key === 'Shift' && !e.repeat && !foot) startEngine(); if (e.key.toLowerCase() === 'f' && !e.repeat) stepAshore(); if (e.key.toLowerCase() === 'b' && !e.repeat) buyFuel(); if (e.key.toLowerCase() === 'h' && !e.repeat && mission && mission.shout) mission.shout(); keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-const freeKeys = () => { for (const k in keys) keys[k] = false; if (touchUI) touchUI.release(); }; // nothing may stay pressed when the game loses the player's hands
+const freeKeys = () => { for (const k in keys) if (k !== 'grab') keys[k] = false; if (touchUI) touchUI.release(); }; // nothing may stay pressed when the game loses the player's hands
 addEventListener('blur', freeKeys); document.addEventListener('visibilitychange', () => { if (document.hidden) { freeKeys(); drag = null; } });
 let yawOff = 0, pitchOff = 0, drag = null, dragT = 0;
 canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !TOUCH) touchOn(); if (drag && performance.now() - dragT < 1200) return; dragT = performance.now(); drag = [e.clientX, e.clientY, e.pointerId]; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} });
@@ -1321,7 +1321,7 @@ canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag[
 { const dragEnd = e => { if (drag && e.pointerId === drag[2]) drag = null; }; canvas.addEventListener('pointerup', dragEnd); canvas.addEventListener('pointercancel', dragEnd); for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { if (!e.touches.length) drag = null; }, { capture: true, passive: true }); }
 function touchOn() { TOUCH = true; if (touchUI) return;
   touchUI = createTouch({ keys, actions: { lamp: () => toggleLamp(), engine: () => { if (!foot) startEngine(); }, foot: () => stepAshore(), buy: () => buyFuel(), shout: () => mission && mission.shout && mission.shout(), pause: () => { if (document.body.classList.contains('cine') && mission) mission.skip(); else setPaused(!paused); } } });
-  const h = document.getElementById('hint'); if (h) h.innerHTML = 'Left thumb: push the stick to row and steer · drag anywhere to look'; }
+  const h = document.getElementById('hint'); if (h) h.innerHTML = 'Left thumb: push the stick where you want to go · drag anywhere to look'; }
 function touchTick() { const hw = window._handsWant; window._handsWant = ''; if (!touchUI) return; window._handsWant0 = hw; const al = mission && mission.alarm, busy = posterMode || (mission && (mission.hold || mission.cam || mission.pilot));
   touchUI.update({ foot: !!foot, fKind: foot ? (Math.hypot(foot.x - B.x, foot.z - B.z) < 7.5 ? 'boat' : null) : (!busy && boatSpeed(B) < 1.3 && bankD(B.x, B.z) > -4.5 ? 'foot' : null),
     shop: !!shopNear && eng.left < CAN_MAX, shout: !!(mission && mission.canShout), bail: mission && !foot ? (mission.bilge > 0.1 ? 'Bail' : window._handsWant0 || '') : '', lamp: !(mission && mission.lampOff), lampAlert: !!(al && al.lamp), cans: eng.left, engOn: eng.t > 0, engAlert: !!(al && al.eng && eng.left > 0 && eng.t <= 0) }); }
@@ -1617,8 +1617,21 @@ function stepAshore() {
 }
 window._ashore = () => { if (!foot) stepAshore(); }; // missions put him ashore and back aboard after a scene
 window._aboard = () => { if (!foot) return; scene.remove(foot.g); foot = null; window._foot = null; boat.userData.majhi.visible = true; };
-function footStep(dt) { const k = keys, run = !!k.shift, fw = k.w || k.arrowup, bk = k.s || k.arrowdown;
-  const wade = 1 - 0.55 * Math.min(1, Math.max(0, (uBank.tide.value - foot.y) / 0.55)), want = (fw ? (run ? 3.4 : 1.45) : bk ? -0.8 : 0) * wade; foot.spd += (want - foot.spd) * Math.min(1, dt * 4);
+// Dec 23 (Shawon, iPhone: left and right seemed reversed): the thumb stick points on the SCREEN. angle: 0 = away from the viewer, + = left; m: how far it is pushed
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+const stickDir = () => { const x = keys.sx || 0, y = keys.sy || 0, m = Math.min(1, Math.hypot(x, y)); return m > 0.01 ? { a: Math.atan2(-x, -y), m } : null; };
+let boatRef = 0, boatGrab = 0; // the view was turned when the stick was taken: the boat first swings round to that view
+function stickBoat(st, dt) { // -> { steer, power (0..1), dir (1 row, -1 back-water) }
+  if (boatGrab !== keys.grab) { boatGrab = keys.grab; boatRef = Math.abs(yawOff) > 0.35 ? yawOff : 0; }
+  if (boatRef) { const d = B.r * dt, n = boatRef - d; yawOff -= d; boatRef = Math.abs(n) < 0.12 || n * boatRef < 0 ? 0 : wrapA(n); } // the view holds still in the world while the hull turns under it
+  else if (!drag) yawOff *= Math.exp(-1.1 * dt); // rowing with the view aside: it comes back behind the boat
+  const back = Math.abs(st.a) > 2.1 && Math.abs(boatRef) < 1, e = back ? wrapA(st.a + Math.PI) : wrapA(boatRef + st.a); // pulled back: back-water, the stern goes where the stick points
+  const es = Math.sign(e) * Math.max(0, Math.abs(e) - 0.1); // a thumb is never exactly straight
+  return { steer: Math.max(-1, Math.min(1, es * 1.15)) * Math.min(1, st.m * 1.4), power: st.m * (back ? 1 : Math.max(0.35, Math.cos(e))), dir: back ? -1 : 1 }; }
+function footStep(dt) { const k = keys, st = stickDir(), run = !!(k.shift || (st && k.run)), fw = st || k.w || k.arrowup, bk = k.s || k.arrowdown;
+  if (st) { // he turns to where the stick points on the screen and walks there; the view stays put, and only swings behind him while he walks away from it
+    const e = wrapA(yawOff + st.a), d = Math.sign(e) * Math.min(Math.abs(e), 9 * dt); foot.yaw += d; yawOff = wrapA(yawOff - d); if (!drag) yawOff -= 1.1 * Math.max(0, Math.cos(yawOff)) * Math.sin(yawOff) * dt; }
+  const wade = 1 - 0.55 * Math.min(1, Math.max(0, (uBank.tide.value - foot.y) / 0.55)), want = (fw ? (run ? 3.4 : 1.45) * (st ? Math.max(0.35, st.m) : 1) : bk ? -0.8 : 0) * wade; foot.spd += (want - foot.spd) * Math.min(1, dt * 4);
   foot.yaw += (((k.a || k.arrowleft) ? 1 : 0) - ((k.d || k.arrowright) ? 1 : 0)) * 2.1 * dt;
   const nx = foot.x - Math.sin(foot.yaw) * foot.spd * dt, nz = foot.z - Math.cos(foot.yaw) * foot.spd * dt;
   // Dec 22 (Shawon: the view broke while the majhi was getting to the water): at high tide he waded in over his head. He now stops knee to thigh deep,
@@ -1661,6 +1674,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   const dt = stepDt * (mission && mission.slow || 1), t = (simT += stepDt) + T0; cullChunks(0.016); // mission.slow: a second of slow motion as the tiger sails over the boat
   let fwd = keys.w || keys.arrowup, back = keys.s || keys.arrowdown, left = keys.a || keys.arrowleft, right = keys.d || keys.arrowright;
   const held = (mission && mission.hold) || footWait; if (held) fwd = back = left = right = false;
+  const st = !foot && !held && !(mission && mission.pilot) ? stickDir() : null, bs = st && stickBoat(st, dt); if (bs) { fwd = bs.dir > 0; back = !fwd; }
   window._hands = !!(!foot && !held && (keys.e || keys.bail));
   if (mission && !foot && !held && (keys.e || keys.bail) && mission.bail(dt)) fwd = back = false; // bailing: both hands on the scoop
   const pil = mission && mission.pilot; if (pil) ({ fwd, back, left, right } = pil); // the majhi rows himself in to the jetty
@@ -1678,7 +1692,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
     if (e.type === 'catch') { mission && mission.stroke && mission.stroke(); Sound.stroke(e.q, e.dir); if (Math.random() < 0.2) Sound.creak(e.q * 0.6); ringAt = e.q > 1 ? 1 : 0; hud.pulse(e.q > 1); B.catchT = 0.0; }
     else Sound.drip();
   }
-  steerS += ((left ? 1 : 0) - (right ? 1 : 0) - steerS) * Math.min(1, dt * 6);
+  steerS += ((bs ? bs.steer : (left ? 1 : 0) - (right ? 1 : 0)) - steerS) * Math.min(1, dt * 6);
   // ---- tide and current
   tidePh = t * 0.035 - 1.2; { const w = mission && mission.ebb || 0; ebbNow += Math.max(-dt * 0.25, Math.min(dt * 0.25, w - ebbNow)); } const tide = 0.85 * Math.sin(tidePh) - ebbNow;
   const W = flow(B.x, B.z, tidePh, t, TUNE.current);
@@ -1693,7 +1707,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   streaks(dt, speedK);
   if (eng.kick > 0) eng.kick = Math.max(0, eng.kick - dt / 1.6); engVib = engK;
   if (engK > 0) { boat.userData.eng.rotation.z = Math.sin(t * 70) * 0.012; if (Math.random() < dt * 8) smokePuff(t); if (Math.random() < dt * 60) { const sx = B.x + Math.sin(B.psi) * 4.6, sz = B.z + Math.cos(B.psi) * 4.6; wake.emit(sx + (Math.random() - 0.5) * 0.5, tide + 0.04, sz + (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 1.4, 0.6 + Math.random() * 1.2, (Math.random() - 0.5) * 1.4, 1.4, 0.14 + Math.random() * 0.1, 1); } }
-  stepBoat(B, { thrust: (strokeF * (strokeF > 0 ? TUNE.thrust : TUNE.backThrust) + engK * ENG_F) * (1 - 0.4 * (mission ? mission.bilge : 0)), steer: steerS, stroking: strokeS.phase !== 'idle' || engK > 0 }, W, dt);
+  stepBoat(B, { thrust: (strokeF * (strokeF > 0 ? TUNE.thrust : TUNE.backThrust) + engK * ENG_F) * (bs ? bs.power : 1) * (1 - 0.4 * (mission ? mission.bilge : 0)), steer: steerS, assist: bs ? 1 : 0, stroking: strokeS.phase !== 'idle' || engK > 0 }, W, dt);
   // ---- banks: the hull bumps off mud and roots
   // bank collision (Dec 21, Shawon: "the boat and the area get inside each other"): the old test used only the boat's centre, so the 7 m hull's bow and stern ran into the mud.
   // Now seven points along the hull (bow, stern, quarters, both sides of the beam) must stay in the water; the deepest one pushes the boat out and turns it about that point.
@@ -1780,13 +1794,13 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   birdSys.update(dt, t, B, state.time === 'night' && !((mission && mission.dawn || 0) > 0.6), tide);
   pfm('birds'); if (!Sound.hushed && (birdTimer -= dt * (Sound.birdRate ?? 0.4) * (Sound.placeK || 1)) < 0) { birdTimer = 1 + Math.random() * 2.5; Sound.bird(); }
   if (Sound.cricketRate && !Sound.hushed && (cricketTimer -= dt * Sound.cricketRate * (Sound.placeK || 1)) < 0) { cricketTimer = 1.5 + Math.random() * 3; Sound.cricket(); }
-  if (!drag) yawOff *= 1 - 0.35 * dt;
+  yawOff = wrapA(yawOff); if (!drag && !(TOUCH && (foot || boatRef))) yawOff *= 1 - 0.35 * dt; // by touch on foot the view stays where the thumb left it
   if ((placeT -= dt) < 0) { placeT = 0.3; let cl = 0; for (let k = 0; k < 8; k++) { const q = k / 8 * 6.283; cl += Math.min(25, Math.max(0, -bankD(B.x + Math.cos(q) * 12, B.z + Math.sin(q) * 12))); } openK += (Math.min(1, cl / 8 / 12) - openK) * 0.3; Sound.place(openK); }
   fovKick *= 1 - Math.min(1, dt * 2.5); { const fast = Math.max(0, Math.min(1, (spd - 6.5) / 7)), fv = 50 + Math.min(3, spd * 0.6) + fast * 13 + fovKick; speedK = fast; if (Math.abs(camera.fov - fv) > 0.05) { camera.fov = fv; camera.updateProjectionMatrix(); } }
   // cinematic help from the story: turn to frame the boat and what matters (look), or crane up and back (crane)
   const lk = mission && mission.look, cr = mission ? mission.crane : 0; if (lk) lookP.copy(lk); lookW += ((lk ? 1 : 0) - lookW) * Math.min(1, dt * (lk ? 1.2 : 0.6));
   let a = B.psi + yawOff; const dist = ((7.5 + 3 * openK) + Math.min(spd, 4.5) * 0.7 - speedK * 2.2) * (1 + 0.45 * cr); shake *= 1 - Math.min(1, dt * 5);
-  if (lookW > 0.01) { let la = Math.atan2(B.x - lookP.x, B.z - lookP.z), da = la - a; da = Math.atan2(Math.sin(da), Math.cos(da)); da -= Math.sign(da) * Math.min(Math.abs(da), 0.55); a += da * lookW * 0.9; } // keep the subject a little off-centre
+  if (lookW > 0.01) { let la = Math.atan2(B.x - lookP.x, B.z - lookP.z), da = la - a; da = Math.atan2(Math.sin(da), Math.cos(da)); da -= Math.sign(da) * Math.min(Math.abs(da), 0.55); if (bs) da = Math.max(-0.9, Math.min(0.9, da)); /* while he steers by stick the view never turns so far that left becomes right */ a += da * lookW * 0.9; } // keep the subject a little off-centre
   camPos.set(B.x + Math.sin(a) * dist, tide + 3.7 - speedK * 1.3 + (speedK > 0 ? Math.sin(t * 23) * 0.025 * speedK : 0) + pitchOff * 8 + Math.sin(t * 0.5) * 0.08 + cr * 2.6, B.z + Math.cos(a) * dist);
   const cf = mission && mission.cine; if (cf) { const ca = Math.atan2(B.x - cf.x, B.z - cf.z) + 0.9 + Math.sin(t * 0.05) * 0.3, mx = (B.x + cf.x) / 2, mz = (B.z + cf.z) / 2; camPos.set(mx + Math.sin(ca) * 11, tide + 2.4, mz + Math.cos(ca) * 11); }
   if (posterMode) { if (posterA === null) { const base = Math.atan2(-sunDir.x, -sunDir.z); let best = -1e9; for (let k = -7; k <= 7; k++) { const a = base + k * 0.14; let m = 1e9; for (const r of [3, 6, 9, 12, 15, 18, 22]) m = Math.min(m, -bankD(B.x + Math.sin(a) * r, B.z + Math.cos(a) * r)); const sc2 = Math.min(m, 9) - Math.abs(k) * 0.3; if (sc2 > best) { best = sc2; posterA = a; } } } const pa = posterA + Math.sin(t * 0.05) * 0.1; camPos.set(B.x + Math.sin(pa) * 13.5, tide + 2.3 + Math.sin(t * 0.2) * 0.15, B.z + Math.cos(pa) * 13.5); }
@@ -1794,12 +1808,12 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   if (foot) { let R0 = 3.6; if (window._camIn) for (; R0 > 1.2 && window._camIn(foot.x + Math.sin(foot.yaw + yawOff) * R0, foot.z + Math.cos(foot.yaw + yawOff) * R0); R0 -= 0.3); camPos.set(foot.x + Math.sin(foot.yaw + yawOff) * R0, foot.y + 2.0 - (3.6 - R0) * 0.12 + pitchOff * 6, foot.z + Math.cos(foot.yaw + yawOff) * R0); camPos.y = Math.max(camPos.y, footCamMin(camPos.x, camPos.z)); }
   const sc = mission && mission.cam; if (sc) { camPos.copy(sc.p); if (sc.cut) camera.position.copy(sc.p); }
   camera.position.lerp(camPos, 1 - Math.exp(-(sc ? 6 : 3) * dt)); if (foot && !sc) camera.position.y = Math.max(camera.position.y, footCamMin(camera.position.x, camera.position.z) - 0.2); if (shake > 0.002) camera.position.add(tmp.set(Math.sin(t * 47) * shake, Math.sin(t * 61) * shake * 0.6, Math.cos(t * 53) * shake));
-  camTarget.set(B.x - Math.sin(B.psi) * 8, tide + 1.9, B.z - Math.cos(B.psi) * 8);
+  { const va = B.psi + yawOff; camTarget.set(B.x - Math.sin(va) * 8, tide + 1.9, B.z - Math.cos(va) * 8); } // turned views look across the boat (a fixed point off the bow flipped the picture when looking back)
   if (lookW > 0.01) camTarget.lerp(tmp.set((B.x + lookP.x) / 2, (tide + 1.9 + lookP.y) / 2, (B.z + lookP.z) / 2), lookW * 0.8); if (cr > 0.01) camTarget.y += cr * 1.4;
   if (cf) camTarget.set((B.x + cf.x) / 2, tide + 1.6, (B.z + cf.z) / 2);
   if (sc) camTarget.copy(sc.t);
   if (posterMode) camTarget.set(B.x, tide + 2.9, B.z); // boat centred in the lower third, title in the sky above it
-  if (foot && !sc) camTarget.set(foot.x - Math.sin(foot.yaw) * 2.2, foot.y + 1.3, foot.z - Math.cos(foot.yaw) * 2.2);
+  if (foot && !sc) camTarget.set(foot.x - Math.sin(foot.yaw + yawOff) * 2.2, foot.y + 1.3, foot.z - Math.cos(foot.yaw + yawOff) * 2.2);
   camera.lookAt(camTarget); if (window.majhiDebug && majhiDebug.camOv) majhiDebug.camOv(camera, boat);
   sky.position.copy(camera.position);
   { // Dec 21 deep diagnosis: the far plane sat at 1400 m, so everything inside the view cone was drawn even where the fog had already hidden it. It now follows the fog.

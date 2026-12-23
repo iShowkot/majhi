@@ -1,8 +1,8 @@
 // Touch controls for phones and tablets.
-// Left thumb: a stick that appears where the thumb lands (up = row / walk, sideways = steer / turn, down = back-water,
-// pushed right out on foot = run). Right thumb: chalk buttons for the lantern, the engine, stepping ashore, buying oil
+// Left thumb: a stick that appears where the thumb lands. It points where to go ON THE SCREEN (Dec 23, Shawon: left and right felt
+// reversed): the majhi walks that way, the boat swings that way and rows; pushed past the ring on foot = run. Right thumb: chalk buttons for the lantern, the engine, stepping ashore, buying oil
 // and shouting. Dragging anywhere else turns the camera (handled by the canvas in main.js).
-// The stick writes into the same `keys` table the keyboard fills, so the game code does not know the difference.
+// The stick writes keys.sx / sy (-1..1, right and down positive), keys.run and keys.grab (counts new holds); stickDir() in main.js turns that into a direction.
 
 const ICON = {
   foot: '<svg viewBox="0 0 30 30"><path d="M4 22 H26"/><path d="M9 17 L15 9 L21 17"/><path d="M15 9 V20"/></svg>',
@@ -20,7 +20,7 @@ export function touchText(s) {
   if (!s) return s;
   return String(s)
     .replace(/Walk down to your boat.*$/, 'Walk down to your boat · push the stick')
-    .replace(/^<kbd>W<\/kbd> row.*$/, 'Stick up to row · sideways to steer').replace(/^<kbd>W<\/kbd> walk.*$/, 'Stick to walk · push it right out to run')
+    .replace(/^<kbd>W<\/kbd> row.*$/, 'Push the stick where you want to go').replace(/^<kbd>W<\/kbd> walk.*$/, 'Push the stick where you want to go · further to run')
     .split(' · ').filter(p => !/<kbd>/.test(p)).join(' · ')
     .replace(/press H to shout!/, 'tap Shout!').replace(/Lantern · L\s+Engine · Shift/, 'Lantern out · Engine').replace(/Engine · Shift/, 'Engine')
     .replace(/ ?\((L|H|B|F|Shift)\)/g, '');
@@ -43,13 +43,16 @@ export function createTouch({ keys, actions }) {
   // ---- stick
   const zone = root.querySelector('#tZone'), stick = root.querySelector('#tStick'), knob = stick.firstChild, R = 54;
   let id = null, cx = 0, cy = 0, home = null; // id: the finger (or mouse) that holds the stick
-  const clear = () => { keys.w = keys.s = keys.a = keys.d = keys.shift = false; };
+  const DEAD = 0.18, clear = () => { keys.sx = keys.sy = 0; keys.run = false; stick.classList.remove('run'); };
   const place = (x, y) => { const r = zone.getBoundingClientRect(); stick.style.left = (x - r.left) + 'px'; stick.style.top = (y - r.top) + 'px'; };
-  const move = (x, y) => { let dx = (x - cx) / R, dy = (y - cy) / R; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+  const move = (x, y) => { let dx = (x - cx) / R, dy = (y - cy) / R; const m = Math.hypot(dx, dy);
+    // the ring follows a thumb that slides far out, so turning back the other way answers at once
+    if (m > 1.3) { const k = (1 - 1.3 / m) * R; cx += dx * k; cy += dy * k; place(cx, cy); } if (m > 1) { dx /= m; dy /= m; }
     knob.style.transform = 'translate(' + (dx * R).toFixed(1) + 'px,' + (dy * R).toFixed(1) + 'px)';
-    keys.w = dy < -0.3; keys.s = dy > 0.5; keys.a = dx < -0.34; keys.d = dx > 0.34; keys.shift = m > 0.93 && dy < -0.55; };
+    const q = Math.min(1, m), k = q < DEAD ? 0 : (q - DEAD) / (1 - DEAD) / q; keys.sx = dx * k; keys.sy = dy * k; keys.run = m > (keys.run ? 0.95 : 1.12); stick.classList.toggle('run', keys.run); };
   const letGo = () => { if (id == null) return; id = null; clear(); knob.style.transform = ''; stick.classList.remove('on'); if (home) { stick.style.left = home[0]; stick.style.top = home[1]; } };
-  const grab = (i, x, y) => { letGo(); id = i; if (!home) home = [stick.style.left, stick.style.top]; cx = x; cy = y; place(x, y); stick.classList.add('on'); move(x, y); };
+  const grab = (i, x, y) => { letGo(); id = i; if (!home) home = [stick.style.left, stick.style.top]; keys.grab = (keys.grab || 0) + 1;
+    const r = zone.getBoundingClientRect(); cx = Math.max(x, r.left + 36); cy = Math.min(y, r.bottom - 36); /* room to push left and down even when the thumb lands at the edge */ place(cx, cy); stick.classList.add('on'); move(x, y); };
   // Dec 23 (Shawon, iPhone: the stick stuck to the top right and the boat went round and round). iOS sometimes never says that a finger was lifted
   // (long press, edge swipe, a scene cut). Then the old stick kept its direction and refused every new finger. Now: a new finger on the stick always
   // takes it over; every touch anywhere carries the list of fingers really on the glass, and if ours is not in it the stick lets go.
