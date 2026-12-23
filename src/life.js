@@ -19,10 +19,10 @@ export function createLife({ THREE, boat, camera, cast }) {
   // ---------- gestures. Each gives the right arm [upper, fore] and the left arm [upper, fore]; x is written for that arm's own side (+ = outward)
   const s = Math.sin;
   const ACTS = {
-    hips: { R: () => [[0.72, -0.66, -0.12], [-0.72, -0.55, 0.3]], L: () => [[0.72, -0.66, -0.12], [-0.72, -0.55, 0.3]], hold: [6, 14] },
-    hip: { R: () => [[0.72, -0.66, -0.12], [-0.72, -0.55, 0.3]], hold: [5, 12] },
-    fold: { R: () => [[0.24, -0.88, 0.36], [-0.88, 0.1, 0.42]], L: () => [[0.24, -0.88, 0.3], [-0.86, 0.26, 0.5]], hold: [6, 14] },
-    behind: { R: () => [[0.3, -0.9, -0.34], [-0.62, -0.62, -0.46]], L: () => [[0.3, -0.9, -0.34], [-0.62, -0.62, -0.42]], hold: [6, 14] },
+    hips: { R: () => [[0.72, -0.66, -0.12], [-0.72, -0.55, 0.3]], L: () => [[0.72, -0.66, -0.12], [-0.72, -0.55, 0.3]], hold: [4, 8] },
+    hip: { R: () => [[0.72, -0.66, -0.12], [-0.72, -0.55, 0.3]], hold: [3, 7] },
+    fold: { R: () => [[0.24, -0.88, 0.36], [-0.88, 0.1, 0.42]], L: () => [[0.24, -0.88, 0.3], [-0.86, 0.26, 0.5]], hold: [4, 8] },
+    behind: { R: () => [[0.3, -0.9, -0.34], [-0.62, -0.62, -0.46]], L: () => [[0.3, -0.9, -0.34], [-0.62, -0.62, -0.42]], hold: [4, 8] },
     chin: { R: t => [[0.02, -0.8, 0.6], [-0.66, 0.74, 0.12 + 0.05 * s(t * 5)]], L: () => [[0.2, -0.86, 0.4], [-0.86, 0.12, 0.45]], hold: [3, 6] },
     neck: { R: t => [[0.8, 0.02, 0.3], [-0.8, 0.5 + 0.08 * s(t * 9), -0.5]], hold: [1.6, 2.6] }, // rubs the back of the neck
     brow: { R: () => [[0.74, 0.12, 0.6], [-0.72, 0.6, 0.12]], hold: [2.5, 4.5] }, // shades the eyes and looks out over the water
@@ -43,11 +43,19 @@ export function createLife({ THREE, boat, camera, cast }) {
     fist: { R: t => [[0.6, 0.35, 0.55], [-0.05, 0.92, 0.12 + 0.4 * s(t * 8)]], hold: [1.6, 2.8] },
     shock: { R: () => [[0.5, -0.62, 0.55], [-0.4, 0.9, 0.0]], L: () => [[0.5, -0.62, 0.55], [-0.4, 0.9, 0.0]], hold: [1.4, 2.4] },
     tend: { R: t => [[0.16, -0.62, 0.72], [-0.2, -0.34 + 0.1 * s(t * 1.8), 0.9]], hold: [3, 6] },
-    hug: { R: () => [[0.18, -0.92, 0.3], [-0.92, 0.12, 0.34]], L: () => [[0.18, -0.92, 0.3], [-0.92, 0.02, 0.38]], hold: [6, 12] },
+    hug: { R: () => [[0.18, -0.92, 0.3], [-0.92, 0.12, 0.34]], L: () => [[0.18, -0.92, 0.3], [-0.92, 0.02, 0.38]], hold: [4, 8] },
     give: { R: (t, a) => { const k = Math.min(1, a / 1.1); return [[0.16, -0.95 + 0.4 * k, 0.4 + 0.5 * k], [-0.16, -0.5 + 0.55 * k, 0.8]]; }, L: (t, a) => { const k = Math.min(1, a / 1.1); return [[0.16, -0.95 + 0.4 * k, 0.4 + 0.5 * k], [-0.16, -0.5 + 0.55 * k, 0.8]]; }, hold: [1.3, 1.5] }, // hands a pot over
     point: { point: 1, hold: [1.6, 2.8] },
+    // small things people do while they wait
+    wipe: { R: t => [[0.34, -0.42, 0.84], [-0.62, 0.72 + 0.1 * s(t * 6), 0.1 + 0.05 * s(t * 6)]], hold: [1.6, 2.6] }, // sweat off the face
+    scratch: { R: t => [[0.86, 0.3, 0.3], [-0.72, 0.62 + 0.05 * s(t * 14), -0.2]], hold: [1.4, 2.4] }, // the head
+    stretch: { R: (t, a) => { const k = Math.min(1, a / 1.2); return [[0.45, -0.7 + 1.55 * k, 0.35 - 0.2 * k], [-0.3 * k, 0.95, 0.1]]; }, L: (t, a) => { const k = Math.min(1, a / 1.2); return [[0.45, -0.7 + 1.55 * k, 0.35 - 0.2 * k], [-0.3 * k, 0.95, 0.1]]; }, hold: [2.2, 3], lean: -0.16 },
+    rub: { R: t => [[0.2, -0.86, 0.42], [-0.6, 0.12 + 0.1 * s(t * 8), 0.78]], L: t => [[0.2, -0.86, 0.42], [-0.6, 0.12 - 0.1 * s(t * 8), 0.78]], hold: [2, 3.6] }, // the hands
+    dust: { R: t => [[0.24, -0.95, 0.2], [-0.1, -0.85, 0.35 + 0.35 * s(t * 9)]], L: t => [[0.24, -0.95, 0.2], [-0.1, -0.85, 0.35 - 0.35 * s(t * 9)]], hold: [1.6, 2.6], lean: 0.3 }, // mud off the lungi
+    peer: { R: () => [[0.42, -0.86, 0.28], [-0.2, -0.6, 0.77]], L: () => [[0.42, -0.86, 0.28], [-0.2, -0.6, 0.77]], hold: [2.4, 4], lean: 0.42 }, // bends down to look at something, hands to the knees
+    shoulder: { R: t => [[0.12, -0.36, 0.92], [-0.86, 0.45 + 0.06 * s(t * 7), 0.2]], hold: [1.4, 2.4] }, // sets the gamcha right
   };
-  const HABIT = ['hips', 'hip', 'fold', 'behind', 'chin', 'neck', 'brow'], HABIT_W = ['fold', 'hip', 'chin', 'hug'], HABIT_SIT = ['chin', 'neck', 'brow', 'point'], TALK = ['open', 'both', 'beat', 'count', 'chest', 'shrug', 'open', 'both'], SPEAK = ['open', 'chest', 'both', 'open', 'count'];
+  const HABIT = ['hips', 'hip', 'fold', 'behind', 'chin', 'neck', 'brow', 'wipe', 'scratch', 'stretch', 'rub', 'dust', 'peer', 'shoulder', 'point'], HABIT_W = ['fold', 'hip', 'chin', 'hug', 'rub', 'wipe', 'dust', 'shoulder', 'point'], HABIT_SIT = ['chin', 'neck', 'brow', 'point', 'wipe', 'scratch', 'rub', 'shoulder'], TALK = ['open', 'both', 'beat', 'count', 'chest', 'shrug', 'open', 'both'], SPEAK = ['open', 'chest', 'both', 'open', 'count'];
   const FOE = ['point', 'fist', 'open', 'hip'], WOMEN = new Set(['mom', 'sareew', 'nani', 'bride', 'dancer', 'bonbibi']);
 
   const state = R => R.life || (R.life = { yaw: 0, pit: 0, body: 0, want: 0, lookT: 0, tgt: null, sy: 0, sp: 0, act: null, aw: 0, at: 0, ae: 0, next: rnd(1, 6), nod: 0, nk: 0, ph: rnd(0, 20), px: 0, pz: 0, py: 0, still: 0, saved: [], met: 0, laugh: 0, hx: 0, hy: 0, hz: 0, on: false, step: 0, grp: null, mouth: 0 });
@@ -71,8 +79,9 @@ export function createLife({ THREE, boat, camera, cast }) {
     spin(b.Head, g, FWD, L.tilt);
     // small steps while the body turns
     if (L.step > 0.05 && !R.sitQ) { const u = s(L.sph) * 0.3 * L.step; for (const [U, D, k] of [[b.LeftUpLeg, b.LeftLeg, Math.max(0, u)], [b.RightUpLeg, b.RightLeg, Math.max(0, -u)]]) { keep(L, U); keep(L, D); spin(U, g, RIGHT, -k); spin(D, g, RIGHT, k * 1.7); } }
-    if (L.act && L.aw > 0.002 && !R.arms) { const w = L.aw * L.aw * (3 - 2 * L.aw), A = L.act, arm = (sd, a) => { const x = sd === 'Right' ? -1 : 1, U = b[sd + 'Arm'], F = b[sd + 'ForeArm'], H = b[sd + 'Hand']; if (!U || !F || !H) return; keep(L, U); keep(L, F); aim(U, F, g, [a[0][0] * x, a[0][1], a[0][2]], w); aim(F, H, g, [a[1][0] * x, a[1][1], a[1][2]], w); };
-      if (A.point) { const d = L.dir || [0.3, 0.05, 1], sd = d[0] > 0 ? 'Left' : 'Right', x = sd === 'Right' ? -1 : 1; arm(sd, [[d[0] * x + 0.08, d[1] - 0.1, d[2]], [d[0] * x, d[1] + 0.05 * s(t * 5), d[2]]]); }
+    if (L.act && L.aw > 0.002 && (!R.arms || L.one)) { const w = L.aw * L.aw * (3 - 2 * L.aw), A = L.act, arm = (sd, a) => { const x = sd === 'Right' ? -1 : 1, U = b[sd + 'Arm'], F = b[sd + 'ForeArm'], H = b[sd + 'Hand']; if (!U || !F || !H) return; keep(L, U); keep(L, F); aim(U, F, g, [a[0][0] * x, a[0][1], a[0][2]], w); aim(F, H, g, [a[1][0] * x, a[1][1], a[1][2]], w); };
+      if (A.point) { const d = L.dir || [0.3, 0.05, 1], sd = L.one || (d[0] > 0 ? 'Left' : 'Right'), x = sd === 'Right' ? -1 : 1; arm(sd, [[d[0] * x + 0.08, d[1] - 0.1, d[2]], [d[0] * x, d[1] + 0.05 * s(t * 5), d[2]]]); }
+      else if (L.one) arm(L.one, A.R(t, L.at)); // the other hand holds something
       else if (L.side > 0) { arm('Right', A.R(t, L.at)); A.L && arm('Left', A.L(t, L.at)); } else arm('Left', A.R(t, L.at)); } };
 
   // ---------- who is with whom. Looked at again twice a second
@@ -85,20 +94,59 @@ export function createLife({ THREE, boat, camera, cast }) {
       if (G.who) { const w = G.who; G.last = w; G.who = null; G.t = rnd(0.5, able.length > 1 ? 2.6 : 9); if (Math.random() < 0.3) for (const R of G.m) if (!R.maj && Math.random() < 0.7) R.life.laugh = rnd(0.8, 1.6); }
       else { const c = able.filter(R => R !== G.last), l = c.length ? c : able; let n = pick(l); if (n.maj && Math.random() < 0.6) n = pick(l); G.who = n; G.t = n.maj ? rnd(1.6, 3) : rnd(2.4, 6.5); if (!n.maj) n.life.next = 0; } } };
 
+  // ---------- on the ground: feet go exactly on the soil, yard or planks as drawn; and whoever has nothing to do walks a few steps, looks around and comes back
+  const _m = new THREE.Matrix4();
+  const afloat = (R, f) => { for (let q = f; q; q = q.parent) { if (q === boat) return q; if (q.userData.hull || q.userData.hullOf) return q.userData.hullOf || q; for (const c of q.children) if (c.userData.hull) return c; if (!q.parent || q.parent.isScene) break; } return null; };
+  const plant = (R, f, dt) => { const L = R.life, m = f.matrixWorld.elements, w = R.g.matrixWorld.elements; if ((L.ft = (L.ft || 0) - dt) < 0) { L.ft = 1.5; L.fl = afloat(R, f); }
+    let t = 0; if (!L.fl && !R.sitQ && window.standY) { const y = window.standY(w[12], w[14]), d = y - m[13]; if (d > (L.ox || L.oz ? -1.2 : -0.55) && d < (L.ox || L.oz ? 1.2 : 0.7)) t = d + 0.02; }
+    else if (L.fl && L.fl !== boat && !R.sitQ) { const h = L.fl.matrixWorld, y = _a.set(m[12], m[13], m[14]).applyMatrix4(_m.copy(h).invert()).setY(0.2).applyMatrix4(h).y, d = y - m[13]; if (Math.abs(d) < 0.45) t = d + 0.02; } // on the boards of another boat (FLOOR_Y in main.js) if (R.sitQ && !L.gy) return; // the soles hang 2 cm under the model's zero
+    const g = L.gy === undefined ? t : L.gy + (t - L.gy) * Math.min(1, dt * 10); R.g.position.y += (g - (L.gy || 0)) / (m[5] || 1); L.gy = g; };
+  const shift = (R, x, z) => { const L = R.life; R.g.position.x += x - (L.ox || 0); R.g.position.z += z - (L.oz || 0); L.ox = x; L.oz = z; };
+  // what stands in the way of a short walk: huts, stalls, benches, fires. Squares of 12 m are read from the scene once, as cells of 25 cm, a millisecond or so a frame
+  const CH = 12, CELL = 0.25, CN = CH / CELL, grids = new Map(); let job = null; const va = new V3(), vb = new V3(), vc = new V3(), bs = new THREE.Sphere();
+  const grid = (gx, gz) => { const key = gx + ',' + gz, G0 = grids.get(key), now = performance.now() / 1000; if ((!G0 || now - G0.t > 300) && !job) job = { key, x0: gx * CH, z0: gz * CH, a: new Uint8Array(CN * CN), list: null, m: 0, i: 0 }; return G0 ? G0.a : null; };
+  const gather = (o, J) => { if (!o.visible || o.userData.real || o.userData.armR || o.isSkinnedMesh || o.isSprite || o.isPoints || o.isLight) return; for (const c of o.children) gather(c, J); if (!o.isMesh || o.isInstancedMesh || !o.geometry.attributes.position || (o.material && o.material.transparent)) return;
+    const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); bs.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); if (Math.abs(bs.center.x - J.x0 - CH / 2) <= bs.radius + CH / 2 && Math.abs(bs.center.z - J.z0 - CH / 2) <= bs.radius + CH / 2) J.list.push(o); };
+  const dig = () => { const J = job, end = performance.now() + 1.2; if (!J.list) { J.list = []; let top = boat; while (top.parent) top = top.parent; gather(top, J); return; } const { x0, z0, a } = J;
+    const mark = (x, y, z) => { const i = Math.floor((x - x0) / CELL), j = Math.floor((z - z0) / CELL); if (i < 0 || j < 0 || i >= CN || j >= CN || a[j * CN + i]) return; const h = y - window.standY(x, z); if (h > 0.22 && h < 1.7) a[j * CN + i] = 1; };
+    while (J.m < J.list.length) { const o = J.list[J.m], P = o.geometry.attributes.position, I = o.geometry.index, n = P ? I ? I.count : P.count : 0;
+      for (let c = 0; J.i + 2 < n; J.i += 3) { if (++c % 64 === 0 && performance.now() > end) return; const i = J.i; va.fromBufferAttribute(P, I ? I.getX(i) : i).applyMatrix4(o.matrixWorld); if (va.x < x0 - 6 || va.z < z0 - 6 || va.x > x0 + CH + 6 || va.z > z0 + CH + 6) continue; vb.fromBufferAttribute(P, I ? I.getX(i + 1) : i + 1).applyMatrix4(o.matrixWorld); vc.fromBufferAttribute(P, I ? I.getX(i + 2) : i + 2).applyMatrix4(o.matrixWorld);
+        const m = Math.min(40, Math.max(1, Math.ceil(Math.max(va.distanceTo(vb), vb.distanceTo(vc), vc.distanceTo(va)) / 0.22))); for (let u = 0; u <= m; u++) for (let v = 0; u + v <= m; v++) { const p = u / m, q = v / m, r = 1 - p - q; mark(va.x * r + vb.x * p + vc.x * q, va.y * r + vb.y * p + vc.y * q, va.z * r + vb.z * p + vc.z * q); } }
+      J.i = 0; J.m++; if (performance.now() > end) return; }
+    grids.set(J.key, { t: performance.now() / 1000, a }); if (grids.size > 40) grids.delete(grids.keys().next().value); job = null; };
+  const solidAt = (x, z) => { if (window._trunk && window._trunk(x, z, 0.3)) return true; if (window._solids && window._solids(x, z, 0.3)) return true; // a hand's breadth of room on every side
+    for (const [ex, ez] of [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]]) { const X = x + ex, Z = z + ez, gx = Math.floor(X / CH), gz = Math.floor(Z / CH), a = grid(gx, gz); if (!a || a[Math.floor((Z - gz * CH) / CELL) * CN + Math.floor((X - gx * CH) / CELL)]) return true; } return false; };
+  const blocked = (x, z) => { const gx = Math.floor(x / CH), gz = Math.floor(z / CH), a = grid(gx, gz); return !!a && !!a[Math.floor((z - gz * CH) / CELL) * CN + Math.floor((x - gx * CH) / CELL)]; }; // for the bazar's walkers: false while unknown
+  const spot = (R, f) => { const m = f.matrixWorld.elements, w = R.g.matrixWorld.elements, y0 = window.standY(w[12], w[14]), deck = window.deckY(w[12], w[14]) != null; if ((y0 < 0.45 && !deck) || Math.abs(w[13] - y0) > 0.15) return null; // not from a raised floor the ground knows nothing of
+    for (let k = 0; k < 7; k++) { const a = rnd(0, 6.283), r = rnd(0.7, deck ? 1.1 : 1.9), x = s(a) * r, z = Math.cos(a) * r, wx = m[0] * x + m[8] * z + m[12], wz = m[2] * x + m[10] * z + m[14]; let ok = true;
+      for (const u of [0.35, 0.7, 1, 1.25]) { const X = w[12] + (wx - w[12]) * u, Z = w[14] + (wz - w[14]) * u; if (Math.abs(window.standY(X, Z) - y0) > 0.22 || (window.deckY(X, Z) != null) !== deck || solidAt(X, Z)) { ok = false; break; } }
+      if (ok) for (const o of near) { if (o === R) continue; const e = o.g.matrixWorld.elements, dx = wx - w[12], dz = wz - w[14], q = clamp(((e[12] - w[12]) * dx + (e[14] - w[14]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(w[12] + dx * q - e[12], w[14] + dz * q - e[14]) < 0.75) { ok = false; break; } }
+      if (ok) return [x, z]; } return null; };
+  const stroll = (R, f, dt, env) => { const L = R.life, U = L.U, home = !L.ox && !L.oz, W = R.A.walking; if (home && !L.go && !L.can) return false;
+    if (env.scene || !L.can) { if (!L.go && !home) L.go = [0, 0]; if (L.go) L.go = [0, 0]; }
+    if (!L.go) { if ((L.rest = (L.rest ?? rnd(3, 16)) - dt) > 0 || env.scene || (L.grp && L.grp.who === R) || L.act) return false; L.rest = rnd(6, 17); L.go = home ? spot(R, f) : Math.random() < 0.7 ? [0, 0] : spot(R, f); if (!L.go) { L.rest = rnd(3, 8); return false; } }
+    const dx = L.go[0] - (L.ox || 0), dz = L.go[1] - (L.oz || 0), d = Math.hypot(dx, dz), want = Math.atan2(dx, dz); if (d > 0.06) { const da = Math.atan2(s(want - L.body), Math.cos(want - L.body)), v = env.scene ? 1.5 : 0.85; L.body += clamp(da * 6, -4.2, 4.2) * dt; if (Math.abs(da) < 0.6) { const st = Math.min(d, v * dt); shift(R, L.ox + dx / d * st || dx / d * st, L.oz + dz / d * st || dz / d * st); }
+      if (W && R.cur !== W && (!R.asked || R.asked === 'idle')) { const a = R.asked; R.chat = false; R.play('walking', 0.3); R.asked = a || 'idle'; W.timeScale = v * 0.95; } L.step += (0 - L.step) * Math.min(1, dt * 7); return true; }
+    shift(R, L.go[0], L.go[1]); L.go = null; L.body = Math.atan2(s(L.body), Math.cos(L.body)); L.want = 0; if (W && R.cur === W) { W.timeScale = 1; R.redo(); } L.next = rnd(0.2, 1.5); L.sy = rnd(-0.6, 0.6); return false; };
+
   // ---------- one frame. env = { speaker (a figure, 'majhi' or null), scene (a scene is playing), majhi (Vector3 of the player's head), foot (on foot?), resting (the oar is still), spd }
   function tick(dt, env) { time += dt; const cp = camera.position; near = []; maj.p.copy(env.majhi); maj.on = !env.foot; maj.free = env.resting && !env.foot; maj.look = null;
     const spR = env.speaker && env.speaker !== 'majhi' && env.speaker.userData ? env.speaker.userData.real : null;
     for (const R of cast) { const L = state(R), f = R.g.parent, U = (f && f.userData.life) || {}, e = R.g.matrixWorld.elements, x = e[12], y = e[13], z = e[14], d = Math.hypot(x - cp.x, z - cp.z); L.t = (L.t || 0) + dt;
-      L.on = !R.far && !!f && !!R.bn.Head && !!R.bn.Spine2 && !U.still && d < 48 && e[5] / (Math.hypot(e[4], e[5], e[6]) || 1) > 0.9; if (L.on) for (let q = f; q; q = q.parent) if (!q.visible) { L.on = false; break; }
-      if (!L.on) { if (R.chat) { R.chat = false; R.redo(); } if (L.mouth) { L.mouth = 0; window.setMouth && window.setMouth(R.g, 0); } L.body = 0; L.act = null; L.aw = 0; L.yaw = L.pit = 0; L.laugh = L.nod = L.no = L.step = 0; L.lean = L.tilt = 0; L.grp = null; if (!U.still) R.g.rotation.y = 0; continue; }
+      { let v = !!f && !R.far && d < 110; for (let q = f; v && q; q = q.parent) if (!q.visible) v = false; if (v && e[5] > 0) plant(R, f, dt); }
+      L.on = !R.far && !!f && !!R.bn.Head && !!R.bn.Spine2 && !U.still && d < 62 && e[5] / (Math.hypot(e[4], e[5], e[6]) || 1) > 0.9; if (L.on) for (let q = f; q; q = q.parent) if (!q.visible) { L.on = false; break; }
+      if (!L.on) { if (R.chat) { R.chat = false; R.redo(); } if (L.mouth) { L.mouth = 0; window.setMouth && window.setMouth(R.g, 0); } L.body = 0; L.act = null; L.aw = 0; L.yaw = L.pit = 0; L.laugh = L.nod = L.no = L.step = 0; L.lean = L.tilt = 0; L.grp = null; L.go = null; if (L.ox || L.oz) shift(R, 0, 0); if (!U.still) R.g.rotation.y = 0; continue; }
       if (!L.inited) { L.inited = true; for (let q = f; q; q = q.parent) { if (q === boat) L.aboard = true; if (q.userData.blind) L.bl = true; if (q.userData.foe) L.foe = true; } L.lean = L.tilt = 0; }
       L.d = d; { const h = R.bn.Head.matrixWorld.elements; L.hx = h[12]; L.hy = h[13] + 0.1; L.hz = h[14]; } // the eyes, as last drawn
       const mv = Math.hypot(f.position.x - L.px, f.position.z - L.pz) / Math.max(dt, 1e-3); L.px = f.position.x; L.pz = f.position.z; L.still = mv > 0.12 && mv < 30 ? 0 : L.still + dt;
-      L.U = U; L.blind = !!(U.blind || L.bl); const idle = !R.asked || R.asked === 'idle'; L.busy = !idle && R.asked !== 'talk'; L.dance = L.busy && !/^(walking|running|carry|sneaky)/.test(R.asked); L.free = idle && L.still > 0.5 && U.role !== 'sleep' && !U.alone && R !== spR; L.mute = U.role === 'sick' || U.role === 'sleep' || U.role === 'mob' || !!U.mute; L.locked = L.busy || !!R.arms || !!U.locked || U.role === 'bound' || U.role === 'sleep' || (L.laden = laden(R)); near.push(R); }
+      L.U = U; L.blind = !!(U.blind || L.bl); const idle = !R.asked || R.asked === 'idle'; L.busy = !idle && R.asked !== 'talk'; L.dance = L.busy && !/^(walking|running|carry|sneaky)/.test(R.asked); L.free = idle && L.still > 0.5 && U.role !== 'sleep' && !U.alone && R !== spR; L.mute = U.role === 'sick' || U.role === 'sleep' || U.role === 'mob' || !!U.mute; L.one = U.one || null; L.locked = L.busy || (!!R.arms && !L.one) || !!U.locked || U.role === 'bound' || U.role === 'sleep' || (L.laden = !L.one && laden(R));
+      L.can = !!R.A.walking && idle && L.still > 0.5 && (!L.locked || U.stroll) && !R.sitQ && !L.fl && !L.aboard && !U.act && U.body !== false && !U.alone && !['sick', 'mother', 'help', 'mob', 'pray'].includes(U.role) && !(U.focus && U.focus()) && !f.userData.noStroll && R !== spR;
+      if (R === spR && (L.ox || L.oz)) { shift(R, 0, 0); L.go = null; L.body = 0; R.redo(); } near.push(R); }
+    if (job) dig();
     if ((gt -= dt) < 0) { gt = 0.5; together(); } chat(dt, env.scene);
     const P = env.majhi; let bestMaj = 1e9;
     for (const R of near) { const L = R.life, U = L.U, G = L.grp, role = U.role, dp = Math.hypot(P.x - L.hx, P.z - L.hz), sp = R === spR, inBoat = L.aboard; let T = null, turn = !L.locked && !R.sitQ && L.free && U.body !== false, talking = false;
-      const look = (v) => { T = v; };
+      const look = (v) => { T = v; }; const off = stroll(R, R.g.parent, dt, env); if (off) turn = false;
       if (L.dance || role === 'sleep') { L.yaw *= Math.max(0, 1 - dt * 4); L.pit += ((role === 'sleep' ? -0.42 + s(L.t * 0.9) * 0.05 : 0) - L.pit) * Math.min(1, dt * 2); T = null; }
       else if (sp) { look(P); turn = false; if (L.was !== 1) { L.body = 0; L.act = null; L.aw = 0; L.next = rnd(0.3, 0.8); } }
       else if (env.scene && env.speaker && (env.speaker === 'majhi' ? dp : spR ? Math.hypot(spR.life.hx - L.hx, spR.life.hz - L.hz) : 99) < 11 && !L.blindS) { // everyone near turns to whoever has the word, with a glance at a neighbour now and then
@@ -106,7 +154,7 @@ export function createLife({ THREE, boat, camera, cast }) {
         if ((L.nt = (L.nt || rnd(0.6, 2.5)) - dt) < 0) { L.nt = rnd(1.6, 4.5); L.nod = 0.9; } }
       else { const foc = U.focus && U.focus();
         if (foc && (!G || s(L.t * 0.4 + L.ph) < 0.7)) { look(foc); if ((L.nt = (L.nt || 3) - dt) < 0) L.nt = rnd(3, 7); }
-        else if (G && G.who && !L.busy) { if (G.who === R) { talking = true; if ((L.lookT -= dt) < 0 || !L.to || !G.m.includes(L.to)) { L.lookT = rnd(1.1, 2.6); L.to = pick(G.m.filter(X => X !== R)); } if (L.to) look(L.to.maj ? P : headAt(L.to, new V3())); if (L.to && L.to.maj) maj.look = headAt(R, new V3()); }
+        else if (G && G.who && !L.busy && !off) { if (G.who === R) { talking = true; if ((L.lookT -= dt) < 0 || !L.to || !G.m.includes(L.to)) { L.lookT = rnd(1.1, 2.6); L.to = pick(G.m.filter(X => X !== R)); } if (L.to) look(L.to.maj ? P : headAt(L.to, new V3())); if (L.to && L.to.maj) maj.look = headAt(R, new V3()); }
           else { look(G.who.maj ? P : headAt(G.who, new V3())); if ((L.nt = (L.nt || rnd(0.6, 2.5)) - dt) < 0) { L.nt = rnd(1.4, 4); if (Math.random() < 0.85) L.nod = 0.9; else L.no = 0.8; } } }
         else if (!L.blind && !inBoat && dp < (env.foot ? 6.5 : 26) && (L.away = (L.away || 0) - dt) < 0) { look(P); if ((L.lookT -= dt) < 0) { L.lookT = rnd(2.5, 6); if (L.lk) L.away = rnd(0.8, 2.2); L.lk = !L.lk; } }
         if (!L.blind && !inBoat && dp < (env.foot ? 4.6 : 20) && !L.busy && time - L.met > 45 && !(G && G.greet > time)) { L.met = time; if (G) G.greet = time + 1.1; // one after another, not all at once
@@ -118,26 +166,26 @@ export function createLife({ THREE, boat, camera, cast }) {
       if (role === 'sick') { p = Math.min(p, 0) - 0.3; L.tilt = 0.2; }
       if (T || !(L.dance || role === 'sleep')) { const full = L.body + y, wr = Math.atan2(Math.sin(full), Math.cos(full)); if (turn && T && Math.abs(y) > 0.55) L.want = clamp(wr - Math.sign(wr) * 0.25, -2.3, 2.3); else if (!turn || (!T && Math.abs(L.body) > 0.01 && L.lookT < 0.1)) L.want = 0;
         if (Math.abs(y) > 2.0 && !turn) y = L.sy; const ym = clamp(y, -1.1, 1.1), k = Math.min(1, dt * (sp ? 6 : 4.2)); L.yaw += clamp((ym - L.yaw) * k, -2.6 * dt, 2.6 * dt); L.pit += clamp((clamp(p, -0.5, 0.35) - L.pit) * k, -1.6 * dt, 1.6 * dt); }
-      if (sp || !turn) L.want = 0; { const db = L.want - L.body, r = L.busy ? 4 : 1.9, m = clamp(db * 3.5, -r, r) * dt; L.body += m; L.step += ((Math.abs(m) > 0.25 * dt ? 1 : 0) - L.step) * Math.min(1, dt * 7); L.sph = (L.sph || 0) + dt * 9.5; L.yaw = clamp(L.yaw - m, -1.2, 1.2); } R.g.rotation.y = L.body;
+      if (sp || !turn) L.want = 0; if (off) { L.yaw += (0 - L.yaw) * Math.min(1, dt * 4); L.next = Math.max(L.next, 0.4); } else { const db = L.want - L.body, r = L.busy ? 4 : 1.9, m = clamp(db * 3.5, -r, r) * dt; L.body += m; L.step += ((Math.abs(m) > 0.25 * dt ? 1 : 0) - L.step) * Math.min(1, dt * 7); L.sph = (L.sph || 0) + dt * 9.5; L.yaw = clamp(L.yaw - m, -1.2, 1.2); } R.g.rotation.y = L.body;
       // hands: gestures while talking, habits while listening or waiting
-      if (L.act) { L.at += dt; const end = L.at > L.ae || L.locked && L.name !== 'salute' || L.busy; L.aw = clamp(L.aw + (end ? -dt / 0.5 : dt / 0.42), 0, 1); if (end && L.aw <= 0) { L.act = null; L.next = talking || sp ? rnd(0.1, 0.9) : rnd(2, 9); } }
+      if (L.act) { L.at += dt; const end = L.at > L.ae || L.locked && L.name !== 'salute' || L.busy || off; L.aw = clamp(L.aw + (end ? -dt / 0.5 : dt / 0.42), 0, 1); if (end && L.aw <= 0) { L.act = null; L.next = talking || sp ? rnd(0.1, 0.9) : rnd(0.8, 4.5); } }
       else if (!L.locked && (L.next -= dt) < 0) { L.next = 1; if (U.act) { const n = typeof U.act === 'function' ? U.act() : U.act; n && start(R, n); } else if (role === 'help') { if (dp < 70) start(R, 'help'); } else if (role === 'mother' && !talking && !sp) start(R, 'tend'); else if (role === 'sick') start(R, 'hug'); else if (sp) start(R, pick(U.speak || (L.foe ? FOE : SPEAK))); else if (talking) { const o = G.m.length && Math.random() < 0.16; start(R, o ? 'point' : pick(TALK), o ? { dir: [rnd(-0.8, 0.8), rnd(0, 0.15), 1] } : {}); }
-        else if (Math.random() < 0.6) { const n = pick(role === 'guard' ? ['behind', 'behind', 'hips', 'brow'] : R.sitQ ? HABIT_SIT : WOMEN.has(R.n) ? HABIT_W : HABIT); start(R, n, n === 'point' ? { dir: [rnd(-0.9, 0.9), rnd(0.02, 0.2), 1] } : {}); } else L.next = rnd(2, 6); }
+        else if (Math.random() < 0.8) { const n = pick(role === 'mob' ? ['fist', 'point', 'fist', 'open'] : role === 'guard' ? ['behind', 'hips', 'brow', 'point', 'wipe', 'rub', 'peer'] : R.sitQ ? HABIT_SIT : WOMEN.has(R.n) ? HABIT_W : HABIT); start(R, n, n === 'point' ? { dir: [rnd(-0.9, 0.9), rnd(0.02, 0.2), 1] } : {}); } else L.next = rnd(1, 3); }
       if ((talking || sp) && L.act && L.at < L.ae - 0.4 && HABIT.includes(L.name) && L.name !== 'chin') L.ae = L.at; // a talker lets go of the folded arms
       // the talking clip under it, for people who stand
-      const c = talking && !R.sitQ && !L.laden && !R.arms; if (c !== !!R.chat) { R.chat = c; R.redo(); }
+      const c = !off && talking && !R.sitQ && !L.laden && !R.arms; if (c !== !!R.chat) { R.chat = c; R.redo(); }
       const m = talking && L.d < 9 && !env.scene ? Math.max(0, s(L.t * 15.7) * s(L.t * 6.1 + 1)) * 0.55 : 0; if (m !== L.mouth) { L.mouth = m; window.setMouth && !env.scene && window.setMouth(R.g, m); }
       if (inBoat && talking && L.to && L.to.maj && dp < bestMaj) bestMaj = dp;
-      L.nod = Math.max(0, L.nod - dt); L.no = Math.max(0, (L.no || 0) - dt); L.laugh = Math.max(0, L.laugh - dt); L.quiet = L.busy; const ln = role === 'mother' && !sp ? 0.16 : sp || talking ? 0.04 + 0.03 * s(L.t * 1.1) : role === 'sick' ? 0.14 : 0; L.lean += (ln - L.lean) * Math.min(1, dt * 2); if (role !== 'sick') L.tilt += ((G && G.who && G.who !== R ? s(L.ph) * 0.07 : 0) - L.tilt) * Math.min(1, dt * 1.5); L.was = sp ? 1 : 0; }
+      L.nod = Math.max(0, L.nod - dt); L.no = Math.max(0, (L.no || 0) - dt); L.laugh = Math.max(0, L.laugh - dt); L.quiet = L.busy; const ln = role === 'mother' && !sp ? 0.16 : sp || talking ? 0.04 + 0.03 * s(L.t * 1.1) : role === 'sick' ? 0.14 : L.act && L.act.lean && !L.one && !R.sitQ ? L.act.lean * L.aw : 0; L.lean += (ln - L.lean) * Math.min(1, dt * 2); if (role !== 'sick') L.tilt += ((G && G.who && G.who !== R ? s(L.ph) * 0.07 : 0) - L.tilt) * Math.min(1, dt * 1.5); L.was = sp ? 1 : 0; }
     // the majhi himself: whoever speaks to him, or whoever is nearest on the bank as he comes in
     let mt = null; if (env.scene) { if (spR && spR.life) { mt = headAt(spR, new V3()); api.last = spR; } else if (api.last && near.includes(api.last) && Math.hypot(P.x - api.last.life.hx, P.z - api.last.life.hz) < 11) mt = headAt(api.last, new V3()); /* he answers the one who just spoke */ else { let b = 9; for (const R of near) { const d = Math.hypot(P.x - R.life.hx, P.z - R.life.hz); if (d < b && !R.life.blind) { b = d; mt = headAt(R, new V3()); } } } }
     else if (maj.look) mt = maj.look; else { let b = env.foot ? 4.5 : 11; for (const R of near) { if (R.life.blind || R.life.aboard) continue; const d = Math.hypot(P.x - R.life.hx, P.z - R.life.hz); if (d < b) { b = d; mt = headAt(R, new V3()); } } }
     api.majhiLook = mt; api.majhiTalks = env.scene ? env.speaker === 'majhi' : groups.some(G => G.who === maj); }
   // called for every new person: the pose runs inside mixer updates, and 'idle' becomes 'talk' while they have the word
-  function adopt(R, n) { R.n = n; state(R); }
+  function adopt(R, n) { R.n = n; state(R); } // f.userData.noStroll keeps someone on the spot; life.one = 'Left' | 'Right' says which hand is free
   // the majhi on foot: his head turns to whoever is near (his model looks along -z, turning left is the same way round)
   function walker(W, dt) { const T = api.majhiLook; W.bn = W.bn || (() => { const o = {}; W.g.traverse(b => { if (b.isBone) o[b.name.replace(/^mixamorig:?/, '')] = b; }); return o; })(); const L = state(W); let y = 0; if (T) { const a = Math.atan2(-(T.x - W.x), -(T.z - W.z)) - W.yaw; y = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(y) > 2) y = 0; } L.yaw += (clamp(y, -1.05, 1.05) - L.yaw) * Math.min(1, dt * 4); L.t = (L.t || 0) + dt;
     for (const n of ['Spine1', 'Spine2', 'Neck', 'Head']) keep(L, W.bn[n]); const g = W.g; spin(W.bn.Spine2, g, UP, L.yaw * 0.2); spin(W.bn.Neck, g, UP, L.yaw * 0.3); spin(W.bn.Head, g, UP, L.yaw * 0.5); }
-  const api = { tick, adopt, walker, start, pose, undo, ACTS, get groups() { return groups; }, get near() { return near; }, majhiLook: null, majhiTalks: false };
+  const api = { blocked, tick, adopt, walker, start, pose, undo, ACTS, get groups() { return groups; }, get near() { return near; }, majhiLook: null, majhiTalks: false };
   return api;
 }
