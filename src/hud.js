@@ -15,13 +15,36 @@ export function createHud(TUNE) {
   const $ = id => document.getElementById(id);
   const spd = $('hSpd'), cur = $('hCur'), arrow = $('hArrow'), warn = $('hWarn');
   const setBar = (id, k) => { const p = (Math.max(0, Math.min(1, k)) * 100).toFixed(1) + '%'; $(id).style.width = p; $(id + 'M').style.left = p; };
-  let flash = 0, rhyK = 0, shownK = -1;
+  let flash = 0, rhyK = 0, shownK = -1, spdT = 0, spdS = '';
 
   // compass strip: 3 copies of 0..360 so it can scroll without seams; 2.6 px per degree
   const cmp = $('cmp'), strip = cmp && cmp.querySelector('.strip'), PX = 2.6;
   if (strip) { let h = ''; const names = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
     for (let d = -360; d <= 720; d += 15) { const n = ((d % 360) + 360) % 360, x = (d + 360) * PX; if (names[n]) h += `<b class="${n % 90 ? 's' : ''}" style="left:${x}px">${names[n]}</b>`; else h += `<i class="${n % 45 ? '' : 'm'}" style="left:${x}px"></i>`; }
     strip.innerHTML = h; const m0 = cmp.querySelector('.mk'); if (m0) m0.remove(); }
+  // Dec 23: the compass as a picture. The chalk look is made once per word, then the pieces are only moved.
+  const CV = strip && (() => { const c = document.createElement('canvas'), x = c.getContext('2d'); if (!x || typeof x.filter !== 'string') return null; // Safari: the live version stays
+    const src = $('chalk'); if (!src) return null; const cs = getComputedStyle(cmp), ink = cs.getPropertyValue('--chalk').trim() || '#f3ece0', amber = cs.getPropertyValue('--amber').trim() || '#ffb24a', fam = cs.getPropertyValue('--hud-f').trim() || 'sans-serif';
+    let D = 0, W = 0, tape = null, frame = null, fade = null, last = '', labels = new Map(); cmp.classList.add('cv'); cmp.appendChild(c);
+    const chalk = src.cloneNode(true); chalk.id = 'chalkC'; src.parentNode.appendChild(chalk);
+    const piece = (w, h, draw) => { const a = document.createElement('canvas'), b = document.createElement('canvas'); a.width = b.width = Math.ceil(w * D); a.height = b.height = Math.ceil(h * D); const g = a.getContext('2d'); g.scale(D, D); g.fillStyle = ink; draw(g); const q = b.getContext('2d'); q.filter = `url(#chalkC) drop-shadow(0 ${D}px ${3 * D}px rgba(0,0,0,.7))`; q.drawImage(a, 0, 0); return b; };
+    const text = (g, t, px, sp) => { g.font = `700 ${px}px ${fam}`; if ('letterSpacing' in g) g.letterSpacing = (px * sp).toFixed(2) + 'px'; g.textAlign = 'center'; g.textBaseline = 'middle'; };
+    const names = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' }, M = 40, T = 360 * PX;
+    const scale = () => Math.min(3, (devicePixelRatio || 1) * (cmp.currentCSSZoom || 1)); // big screens zoom the HUD
+    const bake = () => { D = scale(); W = cmp.clientWidth; c.width = Math.round(W * D); c.height = Math.round(54 * D); labels.clear(); last = '';
+      const f = src.querySelectorAll('feTurbulence'), F = chalk.querySelectorAll('feTurbulence'); f.forEach((e, i) => F[i].setAttribute('baseFrequency', e.getAttribute('baseFrequency') / D)); chalk.querySelector('feDisplacementMap').setAttribute('scale', 2.2 * D);
+      tape = piece(T + M * 2, 40, g => { for (let d = -30; d <= 390; d += 15) { const n = (d + 360) % 360, X = M + d * PX; if (names[n]) { const s = n % 90; g.globalAlpha = s ? 0.7 : 1; text(g, names[n], s ? 11 : 15, 0.04); g.fillText(names[n], X, s ? 10.5 : 9.5); } else { g.globalAlpha = n % 45 ? 0.75 : 1; g.fillRect(X, 18, 1.6, 8); } } });
+      frame = piece(W, 54, g => { g.globalAlpha = 0.85; g.fillRect(0, 27, W, 1.6); g.globalAlpha = 1; g.beginPath(); g.moveTo(W / 2 - 4, 37); g.lineTo(W / 2 + 4, 37); g.lineTo(W / 2, 31); g.fill(); });
+      fade = x.createLinearGradient(0, 0, c.width, 0); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(0.18, '#000'); fade.addColorStop(0.82, '#000'); fade.addColorStop(1, 'rgba(0,0,0,0)'); };
+    const label = t => { let L = labels.get(t); if (!L) { if (labels.size > 40) labels.clear(); L = piece(200, 54, g => { g.fillStyle = amber; g.save(); g.translate(100, 26); g.rotate(Math.PI / 4); g.shadowColor = 'rgba(255,190,90,.8)'; g.shadowBlur = 8 * D; g.fillRect(-5, -5, 10, 10); g.restore(); text(g, t, 12, 0.1); g.fillText(t, 100, 43.5); }); labels.set(t, L); } return L; };
+    document.fonts && document.fonts.ready.then(() => { D = 0; });
+    return (head, list) => { if (cmp.clientWidth !== W || !D || D !== scale()) { if (!cmp.clientWidth) return; bake(); }
+      const h = ((head % 360) + 360) % 360, half = W / 2, foot = document.body.classList.contains('onfoot'), ms = foot ? [] : list.map(L => { const d = ((L.deg - head + 540) % 360) - 180, p = d * PX; return [Math.max(-half + 95, Math.min(half - 95, p)), Math.abs(p) > half - 95 ? 0.7 : 1, L.label]; });
+      const key = Math.round(h * PX * D) + '|' + ms.map(m => m[0].toFixed(1) + m[1] + m[2]).join('|'); if (key === last) return; last = key;
+      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, c.width, c.height); const o = Math.round((half - h * PX) * D);
+      for (const k of [-1, 0, 1]) { const a = o + k * Math.round(T * D); if (a < c.width && a + T * D > 0) x.drawImage(tape, M * D, 0, T * D, tape.height, a, 0, T * D, tape.height); }
+      x.drawImage(frame, 0, 0); for (const [p, a, t] of ms) { x.globalAlpha = a; x.drawImage(label(t), Math.round((half + p - 100) * D), 0); }
+      x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.fillStyle = fade; x.fillRect(0, 0, c.width, c.height); }; })();
   const marks = [];
   const markEl = (i) => { while (marks.length <= i) { const m = document.createElement('div'); m.className = 'mk hide'; m.innerHTML = '<b></b><span></span>'; cmp.appendChild(m); marks.push(m); } return marks[i]; };
 
@@ -39,18 +62,20 @@ export function createHud(TUNE) {
   return {
     pulse(good) { flash = good ? 1 : 0.5; },
     update(dt, { speed, flow, relAngle, p01, phase, shallow }) {
-      const kmh = speed * 3.6; spd.textContent = kmh.toFixed(1);
+      const kmh = speed * 3.6; if ((spdT -= dt) <= 0) { const s = kmh.toFixed(1); if (s !== spdS) { spdS = s; spd.textContent = s; spdT = 0.1; } } // ten changes a second read the same as sixty
       const k = Math.min(1, kmh / 30); if (Math.abs(k - shownK) > 0.004) { shownK = k; setBar('bSpd', k); }
       flash = Math.max(0, flash - dt * 1.6);
-      rhyK += ((phase === 'idle' ? 0 : 0.25 + 0.55 * p01) + flash * 0.45 - rhyK) * Math.min(1, dt * 8); setBar('bRhy', rhyK);
+      rhyK += ((phase === 'idle' ? 0 : 0.25 + 0.55 * p01) + flash * 0.45 - rhyK) * Math.min(1, dt * 8);
+      const w = shallow > 0.35 ? 'Low tide shallows' : ''; if (warn.textContent !== w) warn.textContent = w;
+      if (!document.body.classList.contains('dev')) return; // the rest is only shown with the test tools
+      setBar('bRhy', rhyK);
       setBar('bCur', flow.speed / 1.2);
       cur.textContent = flow.state === 'slack' ? 'Slack water' : `${flow.state === 'flood' ? 'Flood' : 'Ebb'} · ${flow.speed.toFixed(1)} m/s`;
       arrow.style.transform = `rotate(${relAngle}rad)`; arrow.style.opacity = flow.state === 'slack' ? 0.3 : 1;
-      warn.textContent = shallow > 0.35 ? 'Low tide shallows' : '';
     },
     // head: the camera's bearing in degrees (0 = north, 90 = east); list: [{deg, label}] place markers
     compass(head, list) {
-      if (!strip) return; const W = cmp.clientWidth, half = W / 2;
+      if (!strip) return; if (CV) return CV(head, list || []); const W = cmp.clientWidth, half = W / 2;
       strip.style.transform = `translateX(${(half - (head + 360) * PX).toFixed(1)}px)`;
       list = list || [];
       for (let i = 0; i < Math.max(list.length, marks.length); i++) { const m = markEl(i), L = list[i];
