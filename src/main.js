@@ -17,6 +17,7 @@ import { makeForest } from './forest.js?v=194';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=194';
 import { createTouch, touchText, RING } from './touch.js?v=194';
+import { createPrompt } from './prompt.js?v=194';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -1323,11 +1324,11 @@ function touchOn() { TOUCH = true; if (touchUI) return;
   touchUI = createTouch({ keys, actions: { lamp: () => toggleLamp(), engine: () => { if (!foot) startEngine(); }, foot: () => stepAshore(), buy: () => buyFuel(), shout: () => mission && mission.shout && mission.shout(), pause: () => { if (document.body.classList.contains('cine') && mission) mission.skip(); else setPaused(!paused); } } });
   const h = document.getElementById('hint'); if (h) h.innerHTML = 'Left thumb: push the stick where you want to go · drag anywhere to look'; }
 // Dec 23 (Shawon: the rope's percentage at the top was barely noticeable): every hold that has an end fills a ring with its percentage, round the
-// button on a phone, above the speed on a computer. Missions set window._handsWant and window._holdP (0..1) each frame while a hold is offered.
-const holdUI = { label: '', p: 0, done: 0, el: null, wel: null, wt: 0 };
+// button on a phone, in the instruction (prompt.js) on a computer. Missions set window._handsWant and window._holdP (0..1) each frame while a hold is offered.
+const holdUI = { label: '', p: 0, done: 0, wel: null, wt: 0 }; let PROMPT = null;
 const ringEl = (id, html) => { const e = document.createElement('div'); e.id = id; e.innerHTML = html; document.body.appendChild(e); return e; };
 const put = (e, s) => { if (e.textContent !== s) e.textContent = s; };
-// what to draw now: { hold, shout, engine } for the phone's buttons; on a computer the same goes into #holdRing. #watch (by the map) serves both
+// what to draw now: { hold, shout, engine } for the phone's buttons; prompt.js says what to press. #watch (by the map) serves both
 function holdTick(want) { const h = holdUI, W = window, cut = !!(posterMode || (mission && (mission.hold || mission.cam))), p = cut ? null : W._holdP, n = W._holdN || '', w = cut ? null : W._watch;
   let lv = cut || foot ? null : W._holdLv, sh = cut ? null : W._shoutP; if (!lv && !cut && !foot && mission && mission.bilge > 0.1) lv = { v: mission.bilge, txt: Math.round(mission.bilge * 100) + '%', hi: mission.bilge > 0.7 };
   W._holdP = W._holdLv = W._shoutP = W._watch = null; W._holdN = '';
@@ -1336,8 +1337,10 @@ function holdTick(want) { const h = holdUI, W = window, cut = !!(posterMode || (
   const full = simT < h.done, fin = full || (!!h.label && !foot), hold = fin ? { v: full ? 1 : h.p, txt: full || h.p > 0.02 ? Math.round((full ? 1 : h.p) * 100) + '%' : n, full } : lv ? { v: lv.v, txt: lv.txt, hi: lv.hi, lv: true } : null;
   if (w || h.wel) { if (!h.wel) h.wel = ringEl('watch', '<span></span><div>' + RING + '<b></b></div>'); const e = h.wel; if (w) h.wt = simT + 0.25; const on = simT < h.wt && !cut; e.classList.toggle('on', on);
     if (w) { e.classList.toggle('hi', !!w.hi); e.style.setProperty('--p', Math.max(0, Math.min(1, w.p)).toFixed(3)); put(e.firstChild, w.label); put(e.querySelector('b'), w.txt || ''); } }
-  if (!TOUCH) { const held = keys.e, a = sh && sh.near !== false ? { v: sh.p, txt: 'H', lab: sh.label + (sh.txt ? ' \u00b7 ' + sh.txt : ''), hi: sh.hi } : hold && !hold.lv ? { ...hold, txt: hold.v > 0.02 ? hold.txt : 'E', lab: (hold.v > 0.02 ? '' : 'Hold \u00b7 ') + (h.label || h.last || '') + (n ? ' \u00b7 ' + n : '') } : hold && want && (held || hold.hi) ? { ...hold, lab: (held ? '' : 'Hold E \u00b7 ') + want } : null;
-    if (a || h.el) { if (!h.el) h.el = ringEl('holdRing', RING + '<b></b><span></span>'); const e = h.el; e.classList.toggle('on', !!a); if (a) { e.classList.toggle('full', !!a.full); e.classList.toggle('hi', !!a.hi); e.style.setProperty('--p', Math.max(0, Math.min(1, a.v)).toFixed(3)); put(e.querySelector('b'), a.txt); put(e.querySelector('span'), a.lab); } } }
+  const al = mission && mission.alarm, eng1 = eng.left > 0 && eng.t <= 0, ask = sh && sh.near !== false ? sh.label : w && w.label !== 'Lose them' && !(w.label === 'Get closer' && !eng1) ? w.label : W._ask === 'ashore' && (foot || boatSpeed(B) > 1.3) ? '' : W._ask; W._ask = '';
+  if (!PROMPT) PROMPT = createPrompt({ touch: () => TOUCH });
+  PROMPT(stepDt, { quest: mission && mission.quest, want: foot ? '' : full ? h.last : want || (lv ? 'Bail' : ''), held: !!(keys.e || keys.bail), ring: sh ? { v: sh.p, hi: sh.hi } : hold, ask, count: sh ? sh.txt : hold && !lv ? n : '',
+    off: cut || (!sh && al && ((al.lamp && ask !== 'Lantern out!') || (al.eng && eng1))) }); // the red pirate alarm says what to press by itself
   if (want) h.last = want;
   return { hold, shout: sh && { v: sh.p, txt: sh.txt || '', hi: sh.hi }, engine: eng.t > 0 ? eng.t / ENG_T : 0 }; }
 function touchTick() { const hw = window._handsWant, ho = holdTick(hw); window._handsWant = ''; if (!touchUI) return; touchUI.rings(ho); window._handsWant0 = hw || (ho.hold && ho.hold.full ? holdUI.last : ''); const al = mission && mission.alarm, busy = posterMode || (mission && (mission.hold || mission.cam || mission.pilot));

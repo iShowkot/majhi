@@ -268,7 +268,7 @@ body.poster #tc,body.cine #tc{opacity:0}body.poster #tc *,body.cine #tc *{pointe
 #tBtns [data-a=foot],#tBtns [data-a=buy],#tBtns [data-a=shout]{border-color:var(--amber,#ffb24a);color:#ffe2b0}
 #tBtns .alert{animation:tAl .5s ease-in-out infinite alternate;border-color:#ff6a4a}@keyframes tAl{from{box-shadow:0 0 0 0 rgba(255,90,50,.0);transform:scale(1)}to{box-shadow:0 0 22px 6px rgba(255,90,50,.75);transform:scale(1.08)}}
 #tPause{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st));width:42px;height:42px;box-shadow:none;background:rgba(12,8,5,.4);border-width:1.6px}#tPause svg{width:22px;height:22px}
-/* progress rings: round the button on a phone, above the boat on a computer (#holdRing), and by the map for things to keep an eye on (#watch) */
+/* progress rings: round the button on a phone, in the instruction on a computer (#prompt), and by the map for things to keep an eye on (#watch) */
 .ring{fill:none}#tBtns .ring circle,.ring circle{stroke:rgba(243,236,224,.28);stroke-width:7;stroke-linecap:butt}#tBtns .ring .f,.ring .f{stroke:var(--amber,#ffb24a);stroke-dasharray:calc(var(--p,0)*100) 100;transform:rotate(-90deg);transform-origin:50% 50%}
 #tBtns .hi .ring .f,.hi .ring .f{stroke:#ff6a4a}#tBtns .full .ring .f,.full .ring .f{stroke:#8fd06a}
 #tBtns button .ring,#tBtns .pc{display:none}
@@ -280,16 +280,23 @@ body.poster #tc,body.cine #tc{opacity:0}body.poster #tc *,body.cine #tc *{pointe
 #tBtns button.hold.num.down .pc{position:absolute;left:50%;bottom:calc(100% + 18px);transform:translateX(-50%);padding:5px 14px 6px;border-radius:18px;background:rgba(12,8,5,.78);white-space:nowrap}
 #tBtns button.hold.hi:not(.down){animation:tAl .5s ease-in-out infinite alternate}
 #tBtns.holding button:not(.hold){opacity:.06}
-#holdRing{position:fixed;left:50%;bottom:23vh;width:128px;height:128px;margin-left:-64px;z-index:6;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .25s;border-radius:50%;background:radial-gradient(circle,rgba(12,8,5,.7) 55%,rgba(12,8,5,.35) 70%,transparent 71%)}
-#holdRing.on{opacity:1}#holdRing .ring{position:absolute;inset:0;width:100%;height:100%}
-#holdRing b{font:700 34px/1 var(--hud-f);color:var(--chalk)}#holdRing.full b{color:#b9ec98}#holdRing.hi b{color:#ffb39c}
-#holdRing span{position:absolute;top:calc(100% + 6px);font:700 16px/1 var(--hud-f);letter-spacing:.06em;color:var(--chalk);text-shadow:0 1px 5px rgba(0,0,0,.9);white-space:nowrap}
+/* the big instruction: what to press, how, and why (prompt.js) */
+#prompt{position:fixed;left:50%;top:max(19vh,174px);transform:translate(-50%,-8px);z-index:6;display:flex;align-items:center;gap:20px;max-width:min(680px,90vw);padding:14px 30px 14px 18px;border-radius:60px 46px 58px 48px;background:rgba(12,8,5,.74);pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;color:var(--chalk);font-family:var(--hud-f)}#prompt.on{opacity:1;transform:translate(-50%,0)}
+#prompt .k{position:relative;flex:none;min-width:92px;height:92px;display:grid;place-items:center}#prompt .k[hidden],#prompt .k:not(.rg) .ring{display:none}#prompt .k svg{position:absolute;inset:0;width:92px;height:92px}
+#prompt b{display:grid;place-items:center;min-width:54px;height:54px;box-sizing:border-box;padding:0 10px;font:700 30px/1 var(--hud-f);color:#1a0d06;background:#f3ece0;border-radius:11px 13px 10px 12px;box-shadow:0 6px 0 #a99c86}
+#prompt .wide b{font-size:25px}#prompt.press b{animation:prK 1s ease-in-out infinite}@keyframes prK{0%,45%,100%{transform:none;box-shadow:0 6px 0 #a99c86}60%,85%{transform:translateY(5px);box-shadow:0 1px 0 #a99c86}}
+#prompt:not(.press) .rg b{background:none;box-shadow:none;color:var(--chalk);font-size:25px;padding:0}
+#prompt p{margin:0;display:flex;flex-direction:column;gap:5px}#prompt strong{font:700 30px/1.05 var(--hud-f);letter-spacing:.02em}#prompt span{font:600 20px/1.2 var(--hud-f);letter-spacing:.02em}#prompt span:empty{display:none}
+#prompt.hi strong{color:#ffb39c}#prompt.full strong{color:#b9ec98}#prompt.hi{box-shadow:0 0 0 2px rgba(255,106,74,.75)}
+body.touch #prompt{top:calc(104px + env(safe-area-inset-top,0px));padding:12px 26px;text-align:center}body.touch #prompt p{align-items:center}
+@media(max-height:520px){body.touch #prompt{top:calc(74px + env(safe-area-inset-top,0px));max-width:44vw;padding:8px 20px 9px}body.touch #prompt strong{font-size:21px}body.touch #prompt span{font-size:15px}}
+@media(prefers-reduced-motion:reduce){#prompt.press b{animation:none}}
 #watch{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:12px;pointer-events:none;opacity:0;transition:opacity .25s}#watch.on{opacity:1}
 #watch>div{position:relative;width:76px;height:76px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(12,8,5,.62)}#watch .ring{position:absolute;inset:0;width:100%;height:100%}#watch .ring circle{stroke-width:9}
 #watch b{font:700 20px/1 var(--hud-f);color:var(--chalk)}#watch span{font:700 18px/1.1 var(--hud-f);letter-spacing:.04em;color:var(--chalk);text-shadow:0 1px 5px rgba(0,0,0,.95);padding:5px 11px 6px;border-radius:14px;background:rgba(12,8,5,.55)}#tBtns em{z-index:1}#watch.hi span,#watch.hi b{color:#ffb39c}
 body.touch #watch{left:auto;transform:none;right:calc(16px + env(safe-area-inset-right,0px));top:calc(20px + clamp(104px,17vh,170px) + env(safe-area-inset-top,0px));gap:9px}
 @media(max-height:520px){body.touch #watch>div{width:62px;height:62px}body.touch #watch b{font-size:17px}body.touch #watch span{font-size:15px}}
-body.cine #holdRing,body.poster #holdRing,body.cine #watch,body.poster #watch{opacity:0}
+body.cine #prompt,body.poster #prompt,body.cine #watch,body.poster #watch{opacity:0}
 body.touch #gs{display:none}
 body.touch #obj{left:calc(66px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));max-width:min(330px,34vw)}
 body.touch #mini,body.touch #miniRing{top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:auto;width:clamp(104px,17vh,170px);height:clamp(104px,17vh,170px)}
@@ -323,9 +330,9 @@ body.touch #cmp{top:calc(64px + env(safe-area-inset-top,0px));width:min(440px,46
 body.touch #obj{max-width:46vw}
 }
 /* very large screens (a 4K monitor or TV at 100% scaling): the HUD, menus and text grow with the screen */
-@media(min-width:2200px) and (min-height:1200px){#obj,#gs,#hud,#cmp,#mini,#miniRing,.hint,#sub,#alarm,#menu .card,#result .card,#skip,#intro .foot,#intro .kick,#load .lb,#tc{zoom:1.5}}
+@media(min-width:2200px) and (min-height:1200px){#obj,#gs,#hud,#cmp,#mini,#miniRing,.hint,#sub,#alarm,#menu .card,#result .card,#skip,#intro .foot,#intro .kick,#load .lb,#tc,#prompt,#watch{zoom:1.5}}
 @media(min-width:2200px) and (min-height:1200px){#intro .wm{width:31vw}#load .lw{width:20vw}}
-@media(min-width:3200px) and (min-height:1800px){#obj,#gs,#hud,#cmp,#mini,#miniRing,.hint,#sub,#alarm,#menu .card,#result .card,#skip,#intro .foot,#intro .kick,#load .lb,#tc{zoom:2}}
+@media(min-width:3200px) and (min-height:1800px){#obj,#gs,#hud,#cmp,#mini,#miniRing,.hint,#sub,#alarm,#menu .card,#result .card,#skip,#intro .foot,#intro .kick,#load .lb,#tc,#prompt,#watch{zoom:2}}
 
 /* Dec 22 (Shawon: "the map can be still better"): a painted chart over the whole screen; places on the left, zoom on the right (src/bigmap.js) */
 #mapUI[hidden]{display:none}

@@ -463,9 +463,10 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     // progress the player must see (Dec 23, Shawon: the small text at the top is barely noticeable). main.js draws them, each set on every frame it applies:
     // _holdP: a hold that ends; _holdLv { v, txt, hi }: a level the hold keeps down; _holdN: how many are done; _shoutP: ring round Shout; _watch: ring by the map
     const watch = (label, p, txt, hi) => { window._watch = { label, p, txt, hi: !!hi }; }, chase = near => { if (!busy) watch('Lose them', near / 170, Math.round(near) + ' m', near < 40); };
+    const ask = id => { window._ask = id; }; // the big instruction on the screen (prompt.js)
     const press = (label, verb) => (document.body.classList.contains('touch') ? 'hold ' + label : 'hold E to ' + verb);
     const moorAt = (st, txt, pt, then) => { obj(txt, pt); if (!busy && nearMoor(st, mx, mz, B)) startMoor({ j: st.j, len: st.len }, then); };
-    if (q.id === 'tigervil') { T13.update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
+    if (q.id === 'tigervil') { T13.update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, ask, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
     if (gaugeEl) { const s = gaugeEl.querySelector('svg'); if (s.dataset.o) { s.innerHTML = s.dataset.o; s.dataset.o = s.dataset.k = ''; } }
     if (q.id === 'wood') {
       if (q.step === 0) { bawShow(0, 2, 3); moorAt(sBaw, 'Pick up the bawalis at their ghat', P.bawali, () => scene2(stWood, [[LN.w1, 0], [LN.w2], [LN.w3, 1]], () => go(1), () => bawShow(0, 2, 3))); }
@@ -511,7 +512,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
         if (W3.st === 'wait') { q.cry = (q.cry ?? 0) - dt; if (q.cry <= 0) { q.cry = 2.6; sfx.deer && sfx.deer(0.9, 0); } } if (W3.freed && !q.fr) { q.fr = 1; sfx.alarm && sfx.alarm(0, 0.5); sayNow(SAY.free, 4.5); }
         lookQ = PW.D.st === 'run' && PW.D.t < 2.6 ? PW.D.g.position.clone().setY(PW.D.g.position.y + 0.9) : PW.centre();
         const touch = document.body.classList.contains('touch'); tgt = q.pin ? null : trapM;
-        if (!busy) { if (!q.pin) ui.objective('Bring the boat up to the trap', dS < 13 ? 'slow down first' : Math.round(dS) + ' m', null); else ui.objective(W3.p >= 1 ? 'The guards are bringing the net aboard' : W3.freed ? 'Take the rest of the net down' : 'Free the deer', W3.p >= 1 ? '' : Math.round(W3.p * 100) + '% \u00b7 ' + (pulling ? 'pulling the rope' : touch ? 'hold Pull to help the guards' : 'hold E to pull the rope and help'), null); }
+        if (!busy && !q.pin && dS < 13) ask('slow'); if (!busy) { if (!q.pin) ui.objective('Bring the boat up to the trap', dS < 13 ? 'slow down first' : Math.round(dS) + ' m', null); else ui.objective(W3.p >= 1 ? 'The guards are bringing the net aboard' : W3.freed ? 'Take the rest of the net down' : 'Free the deer', W3.p >= 1 ? '' : Math.round(W3.p * 100) + '% \u00b7 ' + (pulling ? 'pulling the rope' : touch ? 'hold Pull to help the guards' : 'hold E to pull the rope and help'), null); }
         if (PW.done && !q.cut) { q.cut = 1; q.pin = null; q.follow = 0; sfx.coin && sfx.coin(0.5); place(poach, P.pstart[0], P.pstart[1], 0); poach.g.visible = true; sayNow(SAY.pboat, 4.5); go(4); } }
       else if (q.step === 4) { if (PW) PW.step(dt, {}); if (!poach.g.visible) { place(poach, P.pstart[0], P.pstart[1], 0); poach.g.visible = true; q.follow = q.follow || 0; } const F = field(P.pend), nxt = stepOn(F, poach.x, poach.z, 8), d = Math.hypot(mx - poach.x, mz - poach.z);
         // hold E (touch: Torch): the guard shines his torch on their boat and reads the number much faster, but they see it and row for their lives
@@ -562,6 +563,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       else if (q.step === 1) { if (!dak[0].g.visible) setupRansom(); const lampOn = !res.lampOff(), eng = res.engine(), D = dak[0], dG = Math.hypot(mx - D.x, mz - D.z), dC = Math.hypot(mx - poach.x, mz - poach.z);
         for (const d of dak) if (d.beam) d.beam.rotation.z = Math.sin(env.t * 0.5 + d.ph) * 0.4;
         obj(lampOn ? 'Take the ransom to Monir\u2019s boat' : 'Lantern out: slip past Monir\u2019s boat to Jamal', lampOn ? [D.x, D.z] : [poach.x, poach.z], lampOn ? 'or put the lantern out (L) and steal him back' : 'keep 30 m clear, no engine');
+        if (lampOn && !busy) ask('lampchoice');
         if (!busy) { if (lampOn && dG < 26) runScene([faceShot(D.fs[0], LN.r4, 4.2), majhiShot(null, 2.2, headOf(D.fs[0]))], D.g, () => { q.paid = 1; poach.fs[0].visible = false; go(3); });
           else if ((!lampOn && dG < (eng ? 80 : 26)) || (lampOn && dC < 14)) { sayNow(SAY.rseen, 3); go(5); ransomCaught(res); return; }
           else if (!lampOn && dC < 9 && hold('un', 'Untie', 3) < 1) ui.objective('Untie Jamal, quietly', q.un > 0.02 ? 'working the knot ' + Math.round(q.un * 100) + '%' : press('Untie', 'untie him'), null);
@@ -598,7 +600,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       else if (q.step === 2) { const R = FE.rafiq, K = FE.look, fp = onFoot();
         { const dFi = fp ? Math.hypot(fp.x - FE.cx, fp.z - FE.cz) : 99; if (dFi > 40) q.peek = 0; if (fp && !q.peek && !busy && dFi < 28) { q.peek = 1; q.film = 1; partyScene(fp); return; } if (!isScene()) q.film = 0; } // Shawon Dec 23: every time he comes near, the whole party plays as one film; then the sneaking goes on
         if (isScene()) return; // nothing moves on during the party scene
-        if (!fp) { obj('Step ashore (F) and follow the drums', CAMP, 'Rafiq goes with you'); }
+        if (!fp) { ask('ashore'); obj('Step ashore (F) and follow the drums', CAMP, 'Rafiq goes with you'); }
         else { tgt = CAMP; if (!busy) ui.objective('Sneak to the box behind Monir\u2019s chair', 'keep out of the firelight · let Rafiq draw the lookout off · ' + Math.round(Math.hypot(fp.x - FE.box.x, fp.z - FE.box.z)) + ' m', null); }
         // Rafiq: waits by the boat, then creeps ahead to a bush beside the lookout's beat and crouches there
         if (!fp && R.mode !== 'wait' && !busy && Math.hypot(B.x - q.bx, B.z - q.bz) > 12) { R.mode = 'wait'; R.f.visible = false; R.clip = ''; showCargo(); } // rowed off to land somewhere else: Rafiq is back in the boat
@@ -620,7 +622,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
           FE.ch = [...FE.dancers.slice(0, 3), FE.look].map(o => ({ o, x: o.f.position.x, z: o.f.position.z, f: o.f, clip: '' })); FE.ch.forEach(c => { c.f.userData.real ? c.f.userData.real.play('running', 0.3) : 0; }); FE.dancers[3].f.userData.real && FE.dancers[3].f.userData.real.play('idle', 0.4); R.mode = 'run'; }
         if (R.mode === 'run') { clipOf(R, 'running'); const ox = R.x, oz = R.z, db = walkTo(R, B.x, B.z, 3.6, dt); R.stuck = Math.hypot(R.x - ox, R.z - oz) < 0.5 * dt ? (R.stuck || 0) + dt : 0; if (db < 3 || R.stuck > 1) { R.mode = 'boat'; R.f.visible = false; showCargo(); } }
         tgt = [mx, mz]; if (!busy) ui.objective(q.cut ? 'Run to the boat! Hold Shift to run, F to get in' : 'Back to the boat, quietly…', fp ? Math.round(Math.hypot(fp.x - B.x, fp.z - B.z)) + ' m to the boat' : '', null);
-        if (q.cut && fp && !busy) { const db = Math.hypot(fp.x - B.x, fp.z - B.z); q.r0 = Math.max(q.r0 || 1, db); watch('Run to the boat', 1 - db / q.r0, Math.round(db) + ' m', true); }
+        if (q.cut && fp && !busy) { const db = Math.hypot(fp.x - B.x, fp.z - B.z); q.r0 = Math.max(q.r0 || 1, db); if (db < 7.5) ask('board'); else watch('Run to the boat', 1 - db / q.r0, Math.round(db) + ' m', true); }
         if (FE.ch && fp) for (const c of FE.ch) { const d = walkTo(c, fp.x, fp.z, q.t < 4 ? 2.6 : 3.15, dt); if (!busy && d < 1.3) { go(9); return feastCaught(res, 'chase'); } }
         if (!fp && q.t > 0.5) { if (FE.ch) FE.ch.forEach(c => c.f.userData.real && c.f.userData.real.play('idle', 0.4)); R.f.visible = false; R.mode = 'boat'; go(4); } }
       else if (q.step === 4) { let near = 1e9; for (const d of dak) near = Math.min(near, Math.hypot(mx - d.x, mz - d.z));
@@ -639,7 +641,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
         if (best) obj('Lift the crab traps before the flood: ' + q.n + ' of ' + traps.length, best.pt, 'flood in ' + fmtT(Math.max(0, q.left)));
         // Dec 22 (more hands-on): beside a stake, hold E (touch: Haul) about 2 s to pull the trap up hand over hand; drift off and the rope slips back
         const near = best && bd < 9 && spd < 2.2; if (near) { window._handsWant = 'Haul'; if (window._hands) { const p0 = q.pull || 0; q.pull = p0 + dt / 2.2; if (Math.floor(p0 * 3) !== Math.floor(q.pull * 3)) sfx.splash && sfx.splash(0.3); } else q.pull = Math.max(0, (q.pull || 0) - dt * 0.6); window._holdP = q.pull; window._holdN = q.n + '/' + traps.length;
-          obj('Lift the crab traps before the flood: ' + q.n + ' of ' + traps.length, best.pt, (q.pull > 0.02 ? 'Hauling the rope ' + Math.round(Math.min(1, q.pull) * 100) + '%' : (document.body.classList.contains('touch') ? 'Hold Haul to pull the trap up' : 'Hold E to pull the trap up')) + ' · flood in ' + fmtT(Math.max(0, q.left))); } else q.pull = 0;
+          obj('Lift the crab traps before the flood: ' + q.n + ' of ' + traps.length, best.pt, (q.pull > 0.02 ? 'Hauling the rope ' + Math.round(Math.min(1, q.pull) * 100) + '%' : (document.body.classList.contains('touch') ? 'Hold Haul to pull the trap up' : 'Hold E to pull the trap up')) + ' · flood in ' + fmtT(Math.max(0, q.left))); } else { q.pull = 0; if (best && bd < 9 && !busy) ask('slow'); }
         if (near && q.pull >= 1) { q.pull = 0; best.got = true; q.n++; (q.gl = q.gl || []).push(traps.indexOf(best)); save(); sayNow(SAY.trap, 2.2); showCargo(); sfx.coin && sfx.coin(1); }
         if (!best || q.left <= 0) { if (q.left <= 0) sayNow(SAY.flood, 3.5); go(2); } }
       else if (q.step === 2) moorAt(sBaw, q.n ? 'Bring the traps back to the ghat' : 'The flood has covered the traps: go back', P.bawali, () => { bawShow(4); const n = q.n || 0, all = n === traps.length; if (!n) return res.fail('No traps lifted', 'The flood covered every trap. Slow down beside a stake and hold E (Haul on a phone) to pull each trap up.');
@@ -663,6 +665,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
         if (ghost.k >= R.length - 1) { ghost.lamp.visible = false; ghost.glow.s.visible = false; lair.g.visible = true; sayNow(SAY.glair, 4); go(3); } }
       else if (q.step === 3) { lair.g.visible = true; lair.g.updateMatrixWorld(true); const lp = lair.g.getWorldPosition(new V3()), dl = Math.hypot(B.x - lp.x, B.z - lp.z);
         obj('Slip up to the pirates\u2019 boat and cut the jeles loose', [lp.x + OX, lp.z + OZ], lampOn ? 'lantern out (L)' : 'quietly, no engine');
+        if (!busy && lampOn && dl < 160) watch('Lantern out!', 1 - (dl - 60) / 100, Math.round(dl) + ' m', true);
         if (!busy && ((lampOn && dl < 60) || (eng && dl < 90))) { sayNow(SAY.rseen, 3); go(4); q.alarm = 1; }
         else if (!busy && dl < 11 && spd < 2.2 && hold('ct', 'Cut', 3.2) < 1) ui.objective('Cut the jeles loose, quietly', q.ct > 0.02 ? 'cutting the rope ' + Math.round(q.ct * 100) + '%' : press('Cut', 'cut the rope'), null);
         else if (!busy && dl < 11 && spd < 2.2) { faceBoat(lair.fs, lair.g); runScene([faceShot(lair.fs[0], LN.gh4, 4.4), majhiShot(null, 2.2, headOf(lair.fs[0]))], lair.g, () => { lair.fs.forEach(f => f.visible = false); go(4); }); } }
@@ -676,10 +679,10 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       else if (q.step === 5) moorAt(sFish, 'Bring the jeles home to the camp', P.fish, () => { ghost.g.visible = false; lair.g.visible = false; sfx.scene && sfx.scene('relief'); scene2(sFish, [[LN.gh5, 0]], () => res.pass(q.pay, 'The missing jeles brought home', 'The ghost boat was Monir\u2019s lure. The camp won\u2019t follow a lantern in the fog again.')); });
     } else if (q.id === 'pugs') { const fp = onFoot(); pugTrail(); pug.g.visible = q.step >= 1 && q.step <= 4; const [sx, sz] = P.pshore;
       if (q.step === 0) moorAt(sCamp, 'Go to the forest camp: the guard needs you', P.camp, () => scene2(sCamp, [[LN.t1, 0], [LN.t2], [LN.t3, 0]], () => go(1)));
-      else if (q.step === 1) { pug.marks.forEach((m, k) => m.forEach(p => p.visible = k < 2)); if (!fp) obj('Row to where the tiger crossed', P.pbank, 'step ashore there (F)');
+      else if (q.step === 1) { pug.marks.forEach((m, k) => m.forEach(p => p.visible = k < 2)); if (!fp && Math.hypot(mx - P.pbank[0], mz - P.pbank[1]) < 25) ask('ashore'); if (!fp) obj('Row to where the tiger crossed', P.pbank, 'step ashore there (F)');
         else { tgt = [sx + OX, sz + OZ]; if (!busy) ui.objective('Find the pugmarks on the bank', Math.round(Math.hypot(fp.x - sx, fp.z - sz)) + ' m', null); if (Math.hypot(fp.x - sx, fp.z - sz) < 14) { q.m = 0; go(2); } } }
       else if (q.step === 2) { q.m = q.m || 0; pug.marks.forEach((m, k) => m.forEach(p => p.visible = k <= q.m + 2)); const T = pug.trail, [tx, tz] = T[Math.min(q.m, T.length - 1)];
-        if (!fp) { obj('Step ashore (F) and follow the prints', [sx + OX, sz + OZ]); }
+        if (!fp) { ask('ashore'); obj('Step ashore (F) and follow the prints', [sx + OX, sz + OZ]); }
         else { tgt = [tx + OX, tz + OZ]; if (!busy) watch('Pugmarks', q.m / T.length, q.m + '/' + T.length); if (!busy) ui.objective('Follow the pugmarks inland', 'print ' + (q.m) + ' of ' + T.length, null);
           if (Math.hypot(fp.x - tx, fp.z - tz) < 2.8) { q.m++; if (q.m === 1) sayNow(SAY.pmark, 4); if (q.m === 5) sayNow(SAY.pblood, 3.5); sfx.coin && sfx.coin(0.4); }
           if (q.m >= T.length) { const R = pTig(), [nx, nz] = P.pnorm, [lx, lz] = T[T.length - 1], ex = lx + nx * 8, ez = lz + nz * 8; q.tx = ex; q.tz = ez; q.tm = 0; q.back = 0;
@@ -719,7 +722,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
           if (q.lm > 0 && (q.lm -= dt) <= 0 && res.lampOff()) sayNow(SAY.mlamp, 3.2);
           if (!q.half && left < q.d0 * 0.45) { q.half = 1; save(); sayNow(SAY.mchild, 2.6); q.calm = 3.4; } if (q.calm > 0 && (q.calm -= dt) <= 0) sayNow(SAY.mcalm, 4);
           if ((q.sv = (q.sv || 0) - dt) <= 0) { q.sv = 4; save(); } }
-        const hot = q.fv > 0.68, tip = res.lampOff() ? 'light the lantern (' + (touch ? 'Lantern' : 'L') + ')' : (touch ? 'hold Cloth' : 'hold E') + (hot ? ': the wet cloth, now!' : ' to cool her');
+        if (res.lampOff() && q.fv < 0.68) ask('lampon'); const hot = q.fv > 0.68, tip = res.lampOff() ? 'light the lantern (' + (touch ? 'Lantern' : 'L') + ')' : (touch ? 'hold Cloth' : 'hold E') + (hot ? ': the wet cloth, now!' : ' to cool her');
         moorAt({ j: C.bazarJ(), len: 6, fs: [] }, 'Get the girl to the doctor at Modhu Bazar', P.bazar, () => { stormUp = false; sfx.storm && sfx.storm(false); go(2); C.doctorScene([LN.m5, LN.m6, LN.m7], () => res.pass(q.pay, 'The girl reached the doctor in time', 'Her fever broke before dawn. The jele camp will not forget this night.')); });
         if (!busy) { ui.objective('Get the girl to the doctor at Modhu Bazar', 'Fever ' + (37 + q.fv * 5).toFixed(1) + ' °C · ' + tip + ' · ' + distTxt(field(P.bazar), mx, mz, P.bazar), null);
           if (q.fv >= 1) { stormUp = false; sfx.storm && sfx.storm(false); go(9); return res.fail('The fever rose too high', 'You had to turn back to the camp. Rest the oars now and then to cool her with the wet cloth, and keep the lantern lit.'); } } }
