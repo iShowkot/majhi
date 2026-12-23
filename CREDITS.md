@@ -49,3 +49,7 @@ Downloaded from Meshy's free community library (CC0), then remeshed, rigged and 
 
 ## River dolphin
 The shushuk (Ganges river dolphin, `shushuk.txt`) was modelled for this game in Blender with code.
+
+
+## Pirate boat
+The pirates' boat (`pirateboat.txt`) was modelled for this game in Blender with code.
