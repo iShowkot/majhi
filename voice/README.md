@@ -249,6 +249,25 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_cboat | Father (free voice, MMS) | আমাগো নাও! আমাগো নাও আনছে! |
 | s_cback | Majhi (free voice, MMS) | আবার আইতেছি! একটু সবুর করেন! |
 | s_cbye | Mother (free voice, MMS) | জলদি যাও, মাঝি! ওরা অহনও চরে! |
+| q_race1 | Organiser (free voice, MMS) | মাঝি! মধু বাজারের হালের মাঝির জ্বর। তুমি হাল ধরবা? |
+| q_race2 | Majhi (free voice, MMS) | বাইচের নাও বাতাসের লাহান ছুটে। আমি কি পারুম? |
+| q_race3 | Drummer (free voice, MMS) | আমি ঢোল বাজামু। আপনে তালে তালে বৈঠার ডাক দিবেন, ভাই! |
+| q_race4 | Organiser (free voice, MMS) | এই লাল গামছা মাথায় বান্ধো। মধু বাজারের মান তোমার হাতে! |
+| q_race5 | Organiser (free voice, MMS) | মধু বাজার জিতছে! আমাগো মাঝি জিতছে! |
+| q_race6 | Drummer (free voice, MMS) | এমন হাল ধরা আমি জীবনে দেহি নাই, ভাই! |
+| q_race7 | Majhi (free voice, MMS) | নাও একলা চলে না। চৌদ্দজনের হাত, এক তাল। |
+| q_race8 | Organiser (free voice, MMS) | হার-জিত বড় কথা না, মাঝি। দেখো, পুরা বাজার হাসতাছে! |
+| q_race9 | Majhi (free voice, MMS) | আবার আসুম। তালডা শিখা ফেলছি। |
+| s_rtry | Drummer (free voice, MMS) | ঢোল শোনেন! আওয়াজের লগে বৈঠা! |
+| s_rset | Organiser (free voice, MMS) | নাও সাজাও! এক, দুই, তিন! |
+| s_rgo | Organiser (free voice, MMS) | ছাড়ো! ছাড়ো! |
+| s_rgood | Drummer (free voice, MMS) | সাবাস! এই তালেই চলেন! |
+| s_rmiss | Drummer (free voice, MMS) | তাল কাইটা গেছে! ঢোল শোনেন! |
+| s_rbend | Drummer (free voice, MMS) | সামনে মোড়! হাল ধরেন! |
+| s_rbump | Drummer (free voice, MMS) | সাবধান! লাইগা গেল! |
+| s_rlead | Drummer (free voice, MMS) | আমরা আগে! আমরা আগে! |
+| s_rback | Drummer (free voice, MMS) | ওরা আগে যায়! জোরে মারেন! |
+| s_rlast | Drummer (free voice, MMS) | ওই যে বাজার! আর একটু! |
 | q_z1 | Sona Mia’s wife (free voice, MMS + pyworld, tools/say17.py) | মাঝি, তিন রাইত হইলো। সোনা মিয়া মধু ভাঙতে গিয়া আর ফিরে নাই। |
 | q_z2 | Sona Mia’s wife (free voice, MMS + pyworld, tools/say17.py) | এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান। |
 | q_z3 | Sona Mia’s wife (free voice, MMS + pyworld, tools/say17.py) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি… |
