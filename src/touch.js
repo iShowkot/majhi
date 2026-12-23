@@ -9,6 +9,7 @@ const ICON = {
   boat: '<svg viewBox="0 0 30 30"><path d="M3 14 Q15 25 27 14"/><path d="M6 14 H24"/><path d="M15 14 V6"/></svg>',
   buy: '<svg viewBox="0 0 30 30"><text x="15" y="22" text-anchor="middle" font-size="20" font-weight="700" stroke="none" fill="currentColor">৳</text></svg>',
   bail: '<svg viewBox="0 0 30 30"><path d="M4 12 H22 Q22 22 13 22 Q4 22 4 12Z"/><path d="M22 14 H27"/><path d="M9 7 Q10 4 12 6 M15 8 Q16 5 18 7"/></svg>',
+  hand: '<svg viewBox="0 0 30 30"><path d="M10 17 V8.5 a1.7 1.7 0 0 1 3.4 0 V14 M13.4 13 V6.5 a1.7 1.7 0 0 1 3.4 0 V13.5 M16.8 13.5 V8 a1.7 1.7 0 0 1 3.4 0 V15 M20.2 13 a1.6 1.6 0 0 1 3.2 0 V18 Q23 26 16 26 Q11.5 26 9.5 22.5 L6 17.2 a1.7 1.7 0 0 1 2.8 -1.9 L10 17"/></svg>',
   shout: '<svg viewBox="0 0 30 30"><path d="M5 12 V18 H9 L17 23 V7 L9 12Z"/><path d="M21 11 Q24 15 21 19"/><path d="M24 8 Q29 15 24 22"/></svg>',
   pause: '<svg viewBox="0 0 30 30"><path d="M11 8 V22 M19 8 V22"/></svg>',
   eng: '<svg viewBox="0 0 30 30"><path d="M8 10 H22 V26 H8Z"/><path d="M11 10 V6 H17 V10"/><path d="M11.5 14 L18.5 22 M18.5 14 L11.5 22" opacity=".45"/></svg>',
@@ -23,9 +24,10 @@ export function touchText(s) {
   if (!s) return s;
   return String(s)
     .replace(/Walk down to your boat.*$/, 'Walk down to your boat · push the stick')
-    .replace(/^<kbd>W<\/kbd> row.*$/, 'Push the stick where you want to go').replace(/^<kbd>W<\/kbd> walk.*$/, 'Push the stick where you want to go · further to run')
+    .replace(/^<kbd>W<\/kbd> row.*$/, 'Push the stick where you want to go').replace(/^<kbd>W<\/kbd> walk.*$/, 'Push the stick to walk · further to run')
     .split(' · ').filter(p => !/<kbd>/.test(p)).join(' · ')
-    .replace(/press H to shout!/, 'tap Shout!').replace(/Lantern · L\s+Engine · Shift/, 'Lantern out · Engine').replace(/Engine · Shift/, 'Engine')
+    
+    .replace('Strike the water · W', 'Strike the water · push the stick').replace(/press H to shout!/, 'tap Shout!').replace(/Lantern · L\s+Engine · Shift/, 'Lantern out · Engine').replace(/Engine · Shift/, 'Engine')
     .replace(/ ?\((L|H|B|F|Shift)\)/g, '');
 }
 
@@ -35,11 +37,11 @@ export function createTouch({ keys, actions }) {
     '<button id="tPause" aria-label="Pause">' + ICON.pause + '</button>' +
     '<div id="tBtns">' +
     '<button data-a="bail" hidden>' + ICON.bail + '<span>Bail</span>' + RING + '<b class="pc"></b></button>' +
-    '<button data-a="shout" hidden>' + ICON.shout + '<span>Shout</span></button>' +
+    '<button data-a="shout" hidden>' + ICON.shout + '<span>Shout</span>' + RING + '<b class="pc"></b></button>' +
     '<button data-a="buy" hidden>' + ICON.buy + '<span>Buy oil</span></button>' +
     '<button data-a="foot" hidden>' + ICON.foot + '<span>Ashore</span></button>' +
     '<button data-a="lamp">' + ICON.lamp + '<span>Lantern</span></button>' +
-    '<button data-a="engine" class="big">' + ICON.eng + '<span>Engine</span><em>2</em></button>' +
+    '<button data-a="engine" class="big">' + ICON.eng + '<span>Engine</span><em>2</em>' + RING + '</button>' +
     '</div>';
   document.body.appendChild(root); document.body.classList.add('touch');
 
@@ -77,7 +79,7 @@ export function createTouch({ keys, actions }) {
 
   // ---- buttons
   const B = {}; root.querySelectorAll('#tBtns button').forEach(b => { B[b.dataset.a] = b;
-    if (b.dataset.a === 'bail') { const up = () => { keys.bail = false; b.classList.remove('down'); }; holds.push(up); b.addEventListener('pointerdown', e => { e.preventDefault(); keys.bail = true; b.classList.add('down'); }); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); return; }
+    if (b.dataset.a === 'bail') { const up = () => { keys.bail = false; b.classList.remove('down'); b.parentNode.classList.remove('holding'); }; holds.push(up); b.addEventListener('pointerdown', e => { e.preventDefault(); keys.bail = true; b.classList.add('down'); b.parentNode.classList.add('holding'); }); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); return; }
     b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('down'); const f = actions[b.dataset.a]; f && f(); });
     const up = () => b.classList.remove('down'); holds.push(up); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); });
   root.querySelector('#tPause').addEventListener('click', () => actions.pause && actions.pause());
@@ -88,13 +90,14 @@ export function createTouch({ keys, actions }) {
     // st: { foot, fKind: null | 'foot' | 'boat', shop, shout, lamp, lampAlert, cans, engOn, engAlert }
     update(st) { const k = JSON.stringify(st); if (k === last) return; last = k;
       B.foot.hidden = !st.fKind; if (st.fKind) { B.foot.firstChild.outerHTML = ICON[st.fKind]; B.foot.querySelector('span').textContent = st.fKind === 'boat' ? 'Get in' : 'Ashore'; }
-      B.buy.hidden = !st.shop; B.shout.hidden = !st.shout; B.bail.hidden = !st.bail; if (st.bail) B.bail.querySelector('span').textContent = st.bail; if (!st.bail) keys.bail = false; B.engine.hidden = !!st.foot;
+      B.buy.hidden = !st.shop; B.shout.hidden = !st.shout; B.bail.hidden = !st.bail; if (st.bail && B.bail.dataset.l !== st.bail) { B.bail.dataset.l = st.bail; B.bail.querySelector('span').textContent = st.bail; B.bail.firstChild.outerHTML = st.bail === 'Bail' ? ICON.bail : ICON.hand; } if (!st.bail) keys.bail = false; B.engine.hidden = !!st.foot;
       B.lamp.classList.toggle('on', !!st.lamp); B.lamp.classList.toggle('alert', !!st.lampAlert);
       B.engine.classList.toggle('on', !!st.engOn); B.engine.classList.toggle('alert', !!st.engAlert); B.engine.classList.toggle('empty', !st.cans && !st.engOn);
       B.engine.querySelector('em').textContent = st.cans; },
-    // h: { on, v: 0..1, full } the ring round the hold button and the percentage above the thumb
-    hold(h) { const s = h && h.on ? h.v.toFixed(2) + h.full : ''; if (s === lastH) return; lastH = s; const b = B.bail, going = !!s && h.v > 0.02;
-      b.classList.toggle('hold', !!s); b.classList.toggle('full', !!s && h.full); b.parentNode.classList.toggle('holding', going); if (s) { b.style.setProperty('--p', h.v.toFixed(3)); b.lastChild.textContent = going ? Math.round(h.v * 100) + '%' : ''; } },
+    // r: { hold, shout: null | { v: 0..1, txt, hi, full }, engine: 0..1 } the rings round the buttons; the number sits in the button and moves above the thumb while pressed
+    rings(r) { const s = JSON.stringify([r.hold, r.shout, Math.round(r.engine * 60)]); if (s === lastH) return; lastH = s;
+      for (const [b, h] of [[B.bail, r.hold], [B.shout, r.shout]]) { b.classList.toggle('hold', !!h); b.classList.toggle('full', !!h && !!h.full); b.classList.toggle('hi', !!h && !!h.hi); b.classList.toggle('num', !!h && !!h.txt); if (h) { b.style.setProperty('--p', Math.max(0, Math.min(1, h.v)).toFixed(3)); b.lastChild.textContent = h.txt; } }
+      B.engine.style.setProperty('--p', r.engine.toFixed(3)); },
     release: all
   };
 }

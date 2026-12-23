@@ -268,20 +268,28 @@ body.poster #tc,body.cine #tc{opacity:0}body.poster #tc *,body.cine #tc *{pointe
 #tBtns [data-a=foot],#tBtns [data-a=buy],#tBtns [data-a=shout]{border-color:var(--amber,#ffb24a);color:#ffe2b0}
 #tBtns .alert{animation:tAl .5s ease-in-out infinite alternate;border-color:#ff6a4a}@keyframes tAl{from{box-shadow:0 0 0 0 rgba(255,90,50,.0);transform:scale(1)}to{box-shadow:0 0 22px 6px rgba(255,90,50,.75);transform:scale(1.08)}}
 #tPause{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st));width:42px;height:42px;box-shadow:none;background:rgba(12,8,5,.4);border-width:1.6px}#tPause svg{width:22px;height:22px}
-/* the filling ring of a hold: round the button on a phone, above the speed on a computer */
-.ring{fill:none}.ring circle{stroke:rgba(243,236,224,.28);stroke-width:7}.ring .f{stroke:var(--amber,#ffb24a);stroke-dasharray:calc(var(--p,0)*100) 100;transform:rotate(-90deg);transform-origin:50% 50%}#tBtns .ring circle,.ring circle{stroke-linecap:butt}
-.full .ring .f{stroke:#8fd06a}
+/* progress rings: round the button on a phone, above the boat on a computer (#holdRing), and by the map for things to keep an eye on (#watch) */
+.ring{fill:none}#tBtns .ring circle,.ring circle{stroke:rgba(243,236,224,.28);stroke-width:7;stroke-linecap:butt}#tBtns .ring .f,.ring .f{stroke:var(--amber,#ffb24a);stroke-dasharray:calc(var(--p,0)*100) 100;transform:rotate(-90deg);transform-origin:50% 50%}
+#tBtns .hi .ring .f,.hi .ring .f{stroke:#ff6a4a}#tBtns .full .ring .f,.full .ring .f{stroke:#8fd06a}
 #tBtns button .ring,#tBtns .pc{display:none}
 #tBtns button.hold{width:84px;height:84px;margin:0 12px 12px 14px;border-color:transparent}
-#tBtns button.hold .ring{display:block;position:absolute;left:-13px;top:-13px;width:106px;height:106px;pointer-events:none}#tBtns button.hold .ring circle{stroke-width:7}
-#tBtns button.hold .pc{display:block;position:absolute;left:50%;bottom:calc(100% + 18px);transform:translateX(-50%);padding:5px 14px 6px;border-radius:18px;background:rgba(12,8,5,.72);font:700 26px/1 var(--hud-f);letter-spacing:.02em;text-transform:none;white-space:nowrap;color:#ffe2b0}
-#tBtns button.hold.full .pc{color:#b9ec98}
-#tBtns .pc:empty{display:none!important}#tBtns.holding button:not(.hold){opacity:.06}
+#tBtns button.hold .ring{display:block;position:absolute;left:-13px;top:-13px;width:106px;height:106px;pointer-events:none}
+#tBtns [data-a=engine].on .ring{display:block;position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px);pointer-events:none}
+#tBtns button.hold.num .pc{display:block;font:700 25px/1 var(--hud-f);letter-spacing:.01em;text-transform:none;color:#ffe2b0}#tBtns button.hold.num:not(.down) svg:not(.ring){display:none}
+#tBtns button.hold.num:not(.down) .pc{order:-1}#tBtns button.hold.hi .pc{color:#ffb39c}#tBtns button.hold.full .pc{color:#b9ec98}
+#tBtns button.hold.num.down .pc{position:absolute;left:50%;bottom:calc(100% + 18px);transform:translateX(-50%);padding:5px 14px 6px;border-radius:18px;background:rgba(12,8,5,.78);white-space:nowrap}
+#tBtns button.hold.hi:not(.down){animation:tAl .5s ease-in-out infinite alternate}
+#tBtns.holding button:not(.hold){opacity:.06}
 #holdRing{position:fixed;left:50%;bottom:23vh;width:128px;height:128px;margin-left:-64px;z-index:6;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .25s;border-radius:50%;background:radial-gradient(circle,rgba(12,8,5,.7) 55%,rgba(12,8,5,.35) 70%,transparent 71%)}
 #holdRing.on{opacity:1}#holdRing .ring{position:absolute;inset:0;width:100%;height:100%}
-#holdRing b{font:700 34px/1 var(--hud-f);color:var(--chalk)}#holdRing.full b{color:#b9ec98}
+#holdRing b{font:700 34px/1 var(--hud-f);color:var(--chalk)}#holdRing.full b{color:#b9ec98}#holdRing.hi b{color:#ffb39c}
 #holdRing span{position:absolute;top:calc(100% + 6px);font:700 16px/1 var(--hud-f);letter-spacing:.06em;color:var(--chalk);text-shadow:0 1px 5px rgba(0,0,0,.9);white-space:nowrap}
-body.cine #holdRing,body.poster #holdRing{opacity:0}
+#watch{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:12px;pointer-events:none;opacity:0;transition:opacity .25s}#watch.on{opacity:1}
+#watch>div{position:relative;width:76px;height:76px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(12,8,5,.62)}#watch .ring{position:absolute;inset:0;width:100%;height:100%}#watch .ring circle{stroke-width:9}
+#watch b{font:700 20px/1 var(--hud-f);color:var(--chalk)}#watch span{font:700 18px/1.1 var(--hud-f);letter-spacing:.04em;color:var(--chalk);text-shadow:0 1px 5px rgba(0,0,0,.95);padding:5px 11px 6px;border-radius:14px;background:rgba(12,8,5,.55)}#tBtns em{z-index:1}#watch.hi span,#watch.hi b{color:#ffb39c}
+body.touch #watch{left:auto;transform:none;right:calc(16px + env(safe-area-inset-right,0px));top:calc(20px + clamp(104px,17vh,170px) + env(safe-area-inset-top,0px));gap:9px}
+@media(max-height:520px){body.touch #watch>div{width:62px;height:62px}body.touch #watch b{font-size:17px}body.touch #watch span{font-size:15px}}
+body.cine #holdRing,body.poster #holdRing,body.cine #watch,body.poster #watch{opacity:0}
 body.touch #gs{display:none}
 body.touch #obj{left:calc(66px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));max-width:min(330px,34vw)}
 body.touch #mini,body.touch #miniRing{top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:auto;width:clamp(104px,17vh,170px);height:clamp(104px,17vh,170px)}

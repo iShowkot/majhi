@@ -1324,14 +1324,23 @@ function touchOn() { TOUCH = true; if (touchUI) return;
   const h = document.getElementById('hint'); if (h) h.innerHTML = 'Left thumb: push the stick where you want to go · drag anywhere to look'; }
 // Dec 23 (Shawon: the rope's percentage at the top was barely noticeable): every hold that has an end fills a ring with its percentage, round the
 // button on a phone, above the speed on a computer. Missions set window._handsWant and window._holdP (0..1) each frame while a hold is offered.
-const holdUI = { label: '', p: 0, done: 0, el: null };
-function holdTick(want, p) { const h = holdUI; if (mission && (mission.hold || mission.cam)) p = null;
+const holdUI = { label: '', p: 0, done: 0, el: null, wel: null, wt: 0 };
+const ringEl = (id, html) => { const e = document.createElement('div'); e.id = id; e.innerHTML = html; document.body.appendChild(e); return e; };
+const put = (e, s) => { if (e.textContent !== s) e.textContent = s; };
+// what to draw now: { hold, shout, engine } for the phone's buttons; on a computer the same goes into #holdRing. #watch (by the map) serves both
+function holdTick(want) { const h = holdUI, W = window, cut = !!(posterMode || (mission && (mission.hold || mission.cam))), p = cut ? null : W._holdP, n = W._holdN || '', w = cut ? null : W._watch;
+  let lv = cut || foot ? null : W._holdLv, sh = cut ? null : W._shoutP; if (!lv && !cut && !foot && mission && mission.bilge > 0.1) lv = { v: mission.bilge, txt: Math.round(mission.bilge * 100) + '%', hi: mission.bilge > 0.7 };
+  W._holdP = W._holdLv = W._shoutP = W._watch = null; W._holdN = '';
   if (p != null && want) { if (want === h.label && p < h.p - 0.5 && h.p > 0.9) h.done = simT + 0.55; h.label = want; h.p = p; } // the hold started over: it was finished
   else if (h.label) { if (h.p > 0.9) h.done = simT + 0.55; h.label = ''; h.p = 0; }
-  const full = simT < h.done, on = full || (!!h.label && !foot), v = full ? 1 : h.p; if (TOUCH) return { on, v, full };
-  if (!h.el) { if (!on) return; h.el = document.createElement('div'); h.el.id = 'holdRing'; h.el.innerHTML = RING + '<b></b><span></span>'; document.body.appendChild(h.el); }
-  h.el.classList.toggle('on', on); h.el.classList.toggle('full', full); if (on) { h.el.style.setProperty('--p', v.toFixed(3)); h.el.querySelector('b').textContent = v > 0.02 ? Math.round(v * 100) + '%' : 'E'; if (h.label) h.el.querySelector('span').textContent = v > 0.02 ? h.label : 'Hold · ' + h.label; } }
-function touchTick() { const hw = window._handsWant, ho = holdTick(hw, window._holdP); window._handsWant = ''; window._holdP = null; if (!touchUI) return; touchUI.hold(ho); window._handsWant0 = hw || (ho && ho.full ? holdUI.last : ''); if (hw) holdUI.last = hw; const al = mission && mission.alarm, busy = posterMode || (mission && (mission.hold || mission.cam || mission.pilot));
+  const full = simT < h.done, fin = full || (!!h.label && !foot), hold = fin ? { v: full ? 1 : h.p, txt: full || h.p > 0.02 ? Math.round((full ? 1 : h.p) * 100) + '%' : n, full } : lv ? { v: lv.v, txt: lv.txt, hi: lv.hi, lv: true } : null;
+  if (w || h.wel) { if (!h.wel) h.wel = ringEl('watch', '<span></span><div>' + RING + '<b></b></div>'); const e = h.wel; if (w) h.wt = simT + 0.25; const on = simT < h.wt && !cut; e.classList.toggle('on', on);
+    if (w) { e.classList.toggle('hi', !!w.hi); e.style.setProperty('--p', Math.max(0, Math.min(1, w.p)).toFixed(3)); put(e.firstChild, w.label); put(e.querySelector('b'), w.txt || ''); } }
+  if (!TOUCH) { const held = keys.e, a = sh && sh.near !== false ? { v: sh.p, txt: 'H', lab: sh.label + (sh.txt ? ' \u00b7 ' + sh.txt : ''), hi: sh.hi } : hold && !hold.lv ? { ...hold, txt: hold.v > 0.02 ? hold.txt : 'E', lab: (hold.v > 0.02 ? '' : 'Hold \u00b7 ') + (h.label || h.last || '') + (n ? ' \u00b7 ' + n : '') } : hold && want && (held || hold.hi) ? { ...hold, lab: (held ? '' : 'Hold E \u00b7 ') + want } : null;
+    if (a || h.el) { if (!h.el) h.el = ringEl('holdRing', RING + '<b></b><span></span>'); const e = h.el; e.classList.toggle('on', !!a); if (a) { e.classList.toggle('full', !!a.full); e.classList.toggle('hi', !!a.hi); e.style.setProperty('--p', Math.max(0, Math.min(1, a.v)).toFixed(3)); put(e.querySelector('b'), a.txt); put(e.querySelector('span'), a.lab); } } }
+  if (want) h.last = want;
+  return { hold, shout: sh && { v: sh.p, txt: sh.txt || '', hi: sh.hi }, engine: eng.t > 0 ? eng.t / ENG_T : 0 }; }
+function touchTick() { const hw = window._handsWant, ho = holdTick(hw); window._handsWant = ''; if (!touchUI) return; touchUI.rings(ho); window._handsWant0 = hw || (ho.hold && ho.hold.full ? holdUI.last : ''); const al = mission && mission.alarm, busy = posterMode || (mission && (mission.hold || mission.cam || mission.pilot));
   touchUI.update({ foot: !!foot, fKind: foot ? (Math.hypot(foot.x - B.x, foot.z - B.z) < 7.5 ? 'boat' : null) : (!busy && boatSpeed(B) < 1.3 && bankD(B.x, B.z) > -4.5 ? 'foot' : null),
     shop: !!shopNear && eng.left < CAN_MAX, shout: !!(mission && mission.canShout), bail: mission && !foot ? (mission.bilge > 0.1 ? 'Bail' : window._handsWant0 || '') : '', lamp: !(mission && mission.lampOff), lampAlert: !!(al && al.lamp), cans: eng.left, engOn: eng.t > 0, engAlert: !!(al && al.eng && eng.left > 0 && eng.t <= 0) }); }
 if (TOUCH) touchOn();
@@ -1637,7 +1646,10 @@ function stickBoat(st, dt) { // -> { steer, power (0..1), dir (1 row, -1 back-wa
   const back = Math.abs(st.a) > 2.1 && Math.abs(boatRef) < 1, e = back ? wrapA(st.a + Math.PI) : wrapA(boatRef + st.a); // pulled back: back-water, the stern goes where the stick points
   const es = Math.sign(e) * Math.max(0, Math.abs(e) - 0.1); // a thumb is never exactly straight
   return { steer: Math.max(-1, Math.min(1, es * 1.15)) * Math.min(1, st.m * 1.4), power: st.m * (back ? 1 : Math.max(0.35, Math.cos(e))), dir: back ? -1 : 1 }; }
-function footStep(dt) { const k = keys, st = stickDir(), run = !!(k.shift || (st && k.run)), fw = st || k.w || k.arrowup, bk = k.s || k.arrowdown;
+function footStep(dt) { const k = keys, aim = window._aim && TOUCH, st = aim ? null : stickDir(), sx = aim ? k.sx || 0 : 0, sy = aim ? k.sy || 0 : 0; window._aim = false;
+  // holding a light on something (Mission 13): sideways turns him where he stands, up and down step closer and back, and dragging the view turns him too
+  const run = !!(k.shift || (st && k.run)), fw = st || k.w || k.arrowup || sy < -0.45, bk = k.s || k.arrowdown || sy > 0.45;
+  if (aim) { const d = yawOff * Math.min(1, dt * 10); yawOff -= d; foot.yaw += d - sx * Math.abs(sx) * 1.5 * dt; }
   if (st) { // he turns to where the stick points on the screen and walks there; the view stays put, and only swings behind him while he walks away from it
     const e = wrapA(yawOff + st.a), d = Math.sign(e) * Math.min(Math.abs(e), 9 * dt); foot.yaw += d; yawOff = wrapA(yawOff - d); if (!drag) yawOff -= 1.1 * Math.max(0, Math.cos(yawOff)) * Math.sin(yawOff) * dt; }
   const wade = 1 - 0.55 * Math.min(1, Math.max(0, (uBank.tide.value - foot.y) / 0.55)), want = (fw ? (run ? 3.4 : 1.45) * (st ? Math.max(0.35, st.m) : 1) : bk ? -0.8 : 0) * wade; foot.spd += (want - foot.spd) * Math.min(1, dt * 4);
@@ -1646,7 +1658,7 @@ function footStep(dt) { const k = keys, st = stickDir(), run = !!(k.shift || (st
   // Dec 22 (Shawon: the view broke while the majhi was getting to the water): at high tide he waded in over his head. He now stops knee to thigh deep,
   // may always walk toward shallower water, and backs up the bank by himself when the tide rises round him.
   const wet = (x, z) => uBank.tide.value - walkY(x, z), deep = wet(foot.x, foot.z), dn = wet(nx, nz);
-  if ((bankD(nx, nz) > 0.2 || window.deckY(nx, nz) != null) && inTile(nx, nz) && (dn < 0.55 || dn < deep)) { foot.x = nx; foot.z = nz; if (FOREST) { const q = FOREST.push(foot.x, foot.z, 0.32); if (q && bankD(q[0], q[1]) > 0.2) { foot.x = q[0]; foot.z = q[1]; } const lq = LOGS.push(foot.x, foot.z, 0.28); if (lq && bankD(lq[0], lq[1]) > 0.2) { foot.x = lq[0]; foot.z = lq[1]; } } /* trunks are solid */ if (window._solids) { const q = window._solids(foot.x, foot.z, 0.3); if (q && bankD(q[0], q[1]) > 0.2) { foot.x = q[0]; foot.z = q[1]; } const lq = LOGS.push(foot.x, foot.z, 0.28); if (lq && bankD(lq[0], lq[1]) > 0.2) { foot.x = lq[0]; foot.z = lq[1]; } } /* houses, fences */ } else foot.spd *= 0.3;
+  if ((bankD(nx, nz) > 0.2 || window.deckY(nx, nz) != null) && inTile(nx, nz) && (dn < 0.55 || dn < deep)) { foot.x = nx; foot.z = nz; if (FOREST) { const q = FOREST.push(foot.x, foot.z, 0.32); if (q && bankD(q[0], q[1]) > 0.2) { foot.x = q[0]; foot.z = q[1]; } const lq = LOGS.push(foot.x, foot.z, 0.28); if (lq && bankD(lq[0], lq[1]) > 0.2) { foot.x = lq[0]; foot.z = lq[1]; } } /* trunks are solid */ if (window._solids) { const q = window._solids(foot.x, foot.z, 0.3); if (q && bankD(q[0], q[1]) > 0.2) { foot.x = q[0]; foot.z = q[1]; } const lq = LOGS && LOGS.push(foot.x, foot.z, 0.28); if (lq && bankD(lq[0], lq[1]) > 0.2) { foot.x = lq[0]; foot.z = lq[1]; } } /* houses, fences; phones have no LOGS (Dec 23: Mission 13 stopped there) */ } else foot.spd *= 0.3;
   if (deep > 0.65) { const [ux, uz] = bankN(foot.x, foot.z), st = Math.min(1.2, deep) * dt; if (inTile(foot.x + ux * st, foot.z + uz * st)) { foot.x += ux * st; foot.z += uz * st; } }
   foot.y += (walkY(foot.x, foot.z) - foot.y) * Math.min(1, dt * 10); foot.g.position.set(foot.x, foot.y, foot.z); foot.g.rotation.y = foot.yaw;
   const sp = Math.abs(foot.spd), wr = Math.min(1, Math.max(0, (sp - 1.6) / 1.4)), ww = Math.min(1, sp / 1.2) * (1 - wr), A = foot.A;
