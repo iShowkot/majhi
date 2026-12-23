@@ -30,9 +30,9 @@ const swap = (s, a, b) => { if (!s.includes(a)) { console.warn('golden: shader c
 
 export function goldenSky(m) { if (!GOLDEN) return; Object.assign(m.uniforms, { gSun, gHaze, gCool }); let f = m.fragmentShader;
   f = swap(f, 'void main(){', HAZE + 'void main(){');
-  f = swap(f, 'gl_FragColor=vec4(c,0.);', `if(gSun.w>0.){
+  f = swap(f, 'vec3 c=mix(hor,top,pow(smoothstep(0.,.6,y),.7));', `if(gSun.w>0.){ // it returns before the usual sky, so no cloud is worked out twice
     vec3 S=gSun.xyz;float s2=s*s,up=max(y,0.);
-    c=mix(hor,top,pow(smoothstep(0.,.55,y),.55));
+    vec3 c=mix(hor,top,pow(smoothstep(0.,.55,y),.55));
     c=mix(c,gHaze,pow(s,6.)*.7);
     vec2 q=d.xz/(up+.14)*.85+vec2(time*.004,0.);float big=fbm(q*.55+3.),dn=fbm(q*1.6+vec2(0.,big*1.5))*.62+big*.5;
     vec2 to=normalize(S.xz)*.16/(up+.14)*.6;float lit=clamp((dn-(noise((q+to)*1.6+vec2(0.,big*1.5))*.31+noise((q+to)*3.25)*.16+.155+big*.5))*5.+.42,0.,1.); // thinner towards the sun = a lit edge
@@ -40,15 +40,15 @@ export function goldenSky(m) { if (!GOLDEN) return; Object.assign(m.uniforms, { 
     vec3 belly=mix(top*.62+hor*.16,gHaze*.36+top*.1,s2*s2*.7),edge=mix(hor*1.25,gHaze*1.9,s2*s2);
     c=mix(c,mix(belly,edge,lit*lit),cov*.9);
     c=mix(hazeCol(d),c,smoothstep(-.02,.16,y));
-    c+=sunC*(pow(s,3200.)*30.+pow(s,420.)*.9+pow(s,40.)*.1)*(1.-cov*.45);
+    c+=sunC*(pow(s,3200.)*30.+pow(s,420.)*.9+pow(s,40.)*.1)*(1.-cov*.45);gl_FragColor=vec4(c,0.);return;
   }
-  gl_FragColor=vec4(c,0.);`); m.fragmentShader = f; m.needsUpdate = true; }
+  vec3 c=mix(hor,top,pow(smoothstep(0.,.6,y),.7));`); m.fragmentShader = f; m.needsUpdate = true; }
 
 export function goldenWater(sh) { if (!GOLDEN) return; Object.assign(sh.uniforms, { gSun, gHaze, gCool }); let f = sh.fragmentShader;
   f = swap(f, 'void main(){vec2 p=vW.xz;', HAZE + 'void main(){vec2 p=vW.xz;');
   // the sun on the river: a path of separate sparks, finer further away, instead of one smooth white patch
   f = swap(f, 'vec3 c=mix(base,refl,fr)+sunC*sp;', `if(gSun.w>0.){base*=.62;vec3 r2=reflect(-v,normalize(vec3(n.x*1.5,1.,n.z*1.5)));float g=max(dot(normalize(vec3(r2.x,abs(r2.y),r2.z)),gSun.xyz),0.);
-    vec2 w=p*vec2(2.1,2.6);float k1=noise(w+vec2(time*1.1,-time*.8)),k2=noise(w*2.7-vec2(time*1.7,time*1.2)),sk=smoothstep(.86,1.18,k1*.75+k2*.62);
+    vec2 w=p*vec2(2.1,2.6);float k1=noise(w+vec2(time*1.1,-time*.8)),k2=noise(w*2.7-vec2(time*1.7,time*1.2)),sk=smoothstep(.86,1.18,k1*.75+k2*.62)*smoothstep(5.,26.,wd);{float k3=noise(p*vec2(17.,21.)+vec2(time*2.1,-time*1.6));sk+=smoothstep(.93,1.2,k1*.45+k3*.8)*.55*(1.-smoothstep(10.,30.,wd));} // close by the sparks are small
     float az=max(dot(normalize(vec2(-v.x,-v.z)),normalize(gSun.xz)),0.),path=pow(az,90.)*smoothstep(.55,.05,v.y);
     sp=pow(g,420.)*5.+pow(g,40.)*.1+path*(sk*7.+.1);}
   vec3 c=mix(base,refl,fr)+sunC*sp;`);
