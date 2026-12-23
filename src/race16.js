@@ -2,15 +2,15 @@
 // The drum is the engine: every stroke called on the beat of the song makes the boat faster. Rowers and crowd are drawn by crowd.js, the song is our own (music/race.mp3).
 import { makeCrowdBaker } from './crowd.js?v=208';
 export const R16_LN = {
-  r1: ['q_r1', 'Organiser', 'মাঝি! মধু বাজারের হালের মাঝির জ্বর। তুমি হাল ধরবা?', 'Majhi! Modhu Bazar’s helmsman is down with a fever. Will you steer?'],
-  r2: ['q_r2', 'Majhi', 'বাইচের নাও বাতাসের লাহান ছুটে। আমি কি পারুম?', 'A race boat flies like the wind. Can I do it?'],
-  r3: ['q_r3', 'Drummer', 'আমি ঢোল বাজামু। আপনে তালে তালে বৈঠার ডাক দিবেন, ভাই!', 'I’ll beat the drum. You call every stroke on the beat, brother!'],
-  r4: ['q_r4', 'Organiser', 'এই লাল গামছা মাথায় বান্ধো। মধু বাজারের মান তোমার হাতে!', 'Tie this red gamcha round your head. Modhu Bazar’s honour is in your hands!'],
-  r5: ['q_r5', 'Organiser', 'মধু বাজার জিতছে! আমাগো মাঝি জিতছে!', 'Modhu Bazar has won! Our majhi has won!'],
-  r6: ['q_r6', 'Drummer', 'এমন হাল ধরা আমি জীবনে দেহি নাই, ভাই!', 'I’ve never in my life seen steering like that, brother!'],
-  r7: ['q_r7', 'Majhi', 'নাও একলা চলে না। চৌদ্দজনের হাত, এক তাল।', 'No boat moves alone. Fourteen pairs of hands, one beat.'],
-  r8: ['q_r8', 'Organiser', 'হার-জিত বড় কথা না, মাঝি। দেখো, পুরা বাজার হাসতাছে!', 'Winning isn’t everything, majhi. Look, the whole bazar is smiling!'],
-  r9: ['q_r9', 'Majhi', 'আবার আসুম। তালডা শিখা ফেলছি।', 'I’ll be back. I’ve learnt the beat now.'] };
+  r1: ['q_race1', 'Organiser', 'মাঝি! মধু বাজারের হালের মাঝির জ্বর। তুমি হাল ধরবা?', 'Majhi! Modhu Bazar’s helmsman is down with a fever. Will you steer?'],
+  r2: ['q_race2', 'Majhi', 'বাইচের নাও বাতাসের লাহান ছুটে। আমি কি পারুম?', 'A race boat flies like the wind. Can I do it?'],
+  r3: ['q_race3', 'Drummer', 'আমি ঢোল বাজামু। আপনে তালে তালে বৈঠার ডাক দিবেন, ভাই!', 'I’ll beat the drum. You call every stroke on the beat, brother!'],
+  r4: ['q_race4', 'Organiser', 'এই লাল গামছা মাথায় বান্ধো। মধু বাজারের মান তোমার হাতে!', 'Tie this red gamcha round your head. Modhu Bazar’s honour is in your hands!'],
+  r5: ['q_race5', 'Organiser', 'মধু বাজার জিতছে! আমাগো মাঝি জিতছে!', 'Modhu Bazar has won! Our majhi has won!'],
+  r6: ['q_race6', 'Drummer', 'এমন হাল ধরা আমি জীবনে দেহি নাই, ভাই!', 'I’ve never in my life seen steering like that, brother!'],
+  r7: ['q_race7', 'Majhi', 'নাও একলা চলে না। চৌদ্দজনের হাত, এক তাল।', 'No boat moves alone. Fourteen pairs of hands, one beat.'],
+  r8: ['q_race8', 'Organiser', 'হার-জিত বড় কথা না, মাঝি। দেখো, পুরা বাজার হাসতাছে!', 'Winning isn’t everything, majhi. Look, the whole bazar is smiling!'],
+  r9: ['q_race9', 'Majhi', 'আবার আসুম। তালডা শিখা ফেলছি।', 'I’ll be back. I’ve learnt the beat now.'] };
 export const R16_SAY = {
   rtry: ['ঢোল শোনেন! আওয়াজের লগে বৈঠা!', 'Listen to the drum! Stroke with the sound!', 'Drummer'],
   rset: ['নাও সাজাও! এক, দুই, তিন!', 'Boats ready! One, two, three!', 'Organiser'],
