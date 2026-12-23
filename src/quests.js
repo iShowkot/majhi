@@ -462,7 +462,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   let N17 = null; const n17 = () => N17 || (N17 = makeNishi17({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, sFish, go: st => go(st), sayNow: (l, d) => sayNow(l, d), onFoot, field, stepOn, snap, litLantern, glow, setWeather }));
   // ---------- flow ----------
   let lineT = 0; const sayNow = ([bn, en, who, id], d = 4) => { ui.subtitle(bn, en, who); lineT = Math.max(d, id && C.vdur ? C.vdur(id) + 0.4 : 0); if (id && C.voice) C.voice(id); };
-  const kick = t => { const k = document.querySelector('#obj .kick'); if (k) k.innerHTML = '<i></i>' + t; };
+  const kick = t => { const k = document.querySelector('#obj .kick'); if (k && k.dataset.t !== t) { k.dataset.t = t; k.innerHTML = '<i></i>' + t; } };
   const fmtT = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const distTxt = (F, mx, mz, pt) => { const d = F(mx, mz); const m = d ?? Math.hypot(mx - pt[0], mz - pt[1]); return (m > 950 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m') + (d == null ? '' : ' by water'); };
   const scene2 = (st, lines, fin, est) => { const s = getMoor() ? getMoor().side : 1, len = st.len;
