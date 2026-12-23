@@ -1000,7 +1000,7 @@ const boat = new THREE.Group();
   castLoad('honeypot'); let mkChital = null; window.chital = () => { if (!castSrc.chital) { castLoad('chital'); return null; } return (mkChital || (mkChital = makeDeerRig(THREE, skClone)))(castSrc.chital.scene); }; // the real spotted deer (deer.js), fetched when first wanted
   setTimeout(() => { for (const n of ['elder', 'bepari', 'fishseller', 'boatman', 'goat', 'rowboat', 'bonbibi']) castLoad(n); }, 6000);
   // a Meshy community wooden boat (CC0) for the tied-up and passing boats: 5.2 m long along z, keel about 0.35 m under the water
-  window.boatModel = () => { const src = castSrc.rowboat; if (!src) return null; const m = src.scene.clone(), w = new THREE.Group(); m.scale.setScalar(2.72); m.rotation.y = Math.PI / 2; m.position.y = 0.32;
+  window.boatModel = () => { const src = castSrc.rowboat; if (!src) return null; const m = src.scene.clone(), w = new THREE.Group(); m.scale.setScalar(2.72); m.rotation.y = Math.PI / 2; m.position.y = 0.32; w.userData.hull = true;
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.9; } }); w.add(m); w.add(boatFloor(m)); return w; };
   // Dec 23: the floor of the bare hull lies under the waterline, so the river showed inside. Loose boards just above it, cut to the hull's own shape; people in these boats stand on them
   let floorG = null, floorM = null; const FLOOR_Y = 0.2;
@@ -1624,7 +1624,11 @@ function loop() { const raw = clock.getDelta(); PT && PT.tick(raw); qWatch(raw);
 // ---------- on foot (Dec 20, Shawon: "the land can be explorable by the Majhi, the land, the Modhubajar as well") ----------
 // Dec 22 (Shawon: the majhi sank through the jetty): the height of a jetty deck at (x,z), or null when there is none; each deck is a box in its jetty's own space
 window.deckY = (x, z) => { let y = null; for (const D of window._decks || []) { const p = D.g.position, dx = x - p.x, dz = z - p.z; if (dx * dx + dz * dz > 200) continue; const c = Math.cos(D.g.rotation.y), s = Math.sin(D.g.rotation.y), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < D.w && lz > D.z0 && lz < D.z1) y = Math.max(y ?? -9, D.y); } return y; };
-const walkY = (x, z) => Math.max(fineH(x, z), window.deckY(x, z) ?? -9);
+// the ground exactly as it is drawn here and now (fine patch near the camera, coarse grid beyond it, a village's plastered yard over both), and with the jetties
+const drawnY = (x, z) => { let y = (bankPatch && bankPatch.heightAt(x, z)) ?? groundY(x, z); for (const Y of window._yards || []) { if (!Y.g.visible) continue; const p = Y.g.position, dx = x - p.x, dz = z - p.z, c = Math.cos(Y.g.rotation.y), s = Math.sin(Y.g.rotation.y), h = Y.y(dx * c - dz * s, dx * s + dz * c); if (h != null) y = Math.max(y, h + p.y); } return y; };
+window._trunk = (x, z, r) => !!(FOREST && (FOREST.push(x, z, r) || LOGS.push(x, z, r)));
+window.standY = (x, z) => Math.max(drawnY(x, z), window.deckY(x, z) ?? -9);
+const walkY = (x, z) => Math.max(fineH(x, z), window.standY(x, z));
 let foot = null, footHintT = 0, footWas = false, footWait = false;
 const footEl = () => document.getElementById('foot');
 function footMsg(html, sec = 3.5) { const el = footEl(); if (!el) return; html = tt(html); if (!html) return; el.innerHTML = html; el.style.opacity = 1; footHintT = sec; document.body.classList.add('fmsg'); } // the row hint steps aside while this one shows
