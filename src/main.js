@@ -1845,6 +1845,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   if (posterMode) camTarget.set(B.x, tide + 2.9, B.z); // boat centred in the lower third, title in the sky above it
   if (foot && !sc) camTarget.set(foot.x - Math.sin(foot.yaw + yawOff) * 2.2, foot.y + 1.3, foot.z - Math.cos(foot.yaw + yawOff) * 2.2);
   camera.lookAt(camTarget); if (window.majhiDebug && majhiDebug.camOv) majhiDebug.camOv(camera, boat);
+  if (sc && sc.cut) { camera.updateMatrixWorld(); cullChunks(0.016); } // a cut looks somewhere new: choose the trees for this view now, or its first frame shows bare land where the forest stands
   sky.position.copy(camera.position);
   { // Dec 21 deep diagnosis: the far plane sat at 1400 m, so everything inside the view cone was drawn even where the fog had already hidden it. It now follows the fog.
     const far = Math.min(1400, scene.fog.far + 80); if (Math.abs(camera.far - far) > 1) { camera.far = far; camera.updateProjectionMatrix(); } sky.scale.setScalar(far * 0.9 / 1000); }
