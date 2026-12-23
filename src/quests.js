@@ -1,13 +1,13 @@
-import { hangMan } from './hang.js?v=201';
-import { makeThaan } from './shrine.js?v=201';
-import { makeKantha } from './share.js?v=201';
-import { makeFire } from './fire.js?v=201';
-import { makeWoodWork } from './wood.js?v=201';
-import { makePatrol } from './patrol.js?v=201';
-import { makeBundle } from './jetty.js?v=201';
+import { hangMan } from './hang.js?v=202';
+import { makeThaan } from './shrine.js?v=202';
+import { makeKantha } from './share.js?v=202';
+import { makeFire } from './fire.js?v=202';
+import { makeWoodWork } from './wood.js?v=202';
+import { makePatrol } from './patrol.js?v=202';
+import { makeBundle } from './jetty.js?v=202';
 import { makeForestCamp, makeJeleCamp } from './camps.js?v=165';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=201';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=201';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=202';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=202';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -214,7 +214,7 @@ export function makeQuests(C) {
     g.visible = false; return g; });
   // black boxes only stand in until the real wooden boat has loaded (Dec 23: up close they looked like boxes)
   const hulls = [], hullTick = () => { for (let i = hulls.length - 1; i >= 0; i--) { const H = hulls[i]; if (!H.g.visible) continue; const m = window.boatModel && window.boatModel(); if (!m) return; m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set(H.tint); } });
-    const w = new THREE.Group(); w.add(m); w.scale.set(...H.k); w.position.y = H.y; w.rotation.z = H.rz || 0; for (const b of H.box) b.visible = false; H.g.add(w); H.real = w; hulls.splice(i, 1); } };
+    const w = new THREE.Group(); w.add(m); w.scale.set(...H.k); w.position.y = H.y; w.rotation.z = H.rz || 0; for (const b of H.box) b.visible = false; H.g.add(w); H.g.userData.hullOf = m; H.real = w; hulls.splice(i, 1); } };
   const sKash = (() => { const g = new THREE.Group(); const [x, z] = L(...P.kashem); let px = x, pz = z; for (let i = 0; i < 60 && bankD(px, pz) < -0.4; i++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; }
     const [nx, nz] = bankN(px, pz); g.position.set(px, 0.15, pz); g.rotation.y = Math.atan2(nx, nz) + Math.PI / 2; scene.add(g);
     const hull = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.4, 4.6), hullM2()); hull.rotation.z = 0.28; hull.position.y = -0.05; g.add(hull); hulls.push({ g, box: [hull], tint: '#d8c4b0', k: [1, 1, 1], y: -0.1, rz: 0.2 });
@@ -237,7 +237,7 @@ export function makeQuests(C) {
   // the pilgrims: grandfather (a free community model, Dec 23) and two women (community sari models)
   const pilg = [['nana', ['#3f6b45', '#e8e0cc', null]], ['sareew', ['#b0263a', '#e9c46a', null]], ['mom', ['#2f6e5a', '#e8d9b5', null]]];
   P.pilg = snap(307, 131);
-  const sPilg = site(P.pilg, 3, pilg.map(([c, col], k) => [c, col, (k - 1) * 0.7, k === 0 ? -0.7 : 0.3]), (j) => lampPole(j.g, 0.78, -2.6, 2.6));
+  const sPilg = site(P.pilg, 3, pilg.map(([c, col], k) => [c, col, (k - 1) * 0.55, k === 0 ? -0.7 : 0.3]), (j) => lampPole(j.g, 0.78, -2.6, 2.6));
   sPilg.fs.forEach(f => { f.visible = false; f.userData.life = { get act() { return f.userData.pray ? 'pray' : undefined; }, get focus() { return f.userData.pray; } }; });
   sThaan.fs = sPilg.fs; // the same people stand at the shrine during the offering (moved there)
   const bonbibi = { g: null };
@@ -268,7 +268,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   // the box behind Monir's chair, run when the music stops, and outrun Monir's boat home.
   P.dland = snap(700, -740); const CAMP = [740.2, -751.9], EDGE = [704.2, -741.4]; // main.js SITES/CLEAR keep the forest off the landing and the clearing
   const sDland = site(P.dland, 3, [], (j) => lampPole(j.g, 0.78, -2.4, 2.4, false));
-  const bride = (() => { const f = woman ? woman('#b0263a', '#e9c46a', true, 0.95) : figure('#b0263a', '#e9c46a', null, 0.95); f.position.set(1.0, 0, 0.9); sBaw.g.add(f); castWant.push([f, 'bride']); f.visible = false; return f; })();
+  const bride = (() => { const f = woman ? woman('#b0263a', '#e9c46a', true, 0.95) : figure('#b0263a', '#e9c46a', null, 0.95); f.position.set(0.42, 0, 0.85); sBaw.g.add(f); castWant.push([f, 'bride']); f.visible = false; return f; })();
   const rafiqInBoat = (() => { const f = figure('#d9772f', '#6e4a2e', '#1a1a1a', 1.0); f.scale.y = 0.62; f.position.set(0, -0.42, -1.25); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); castWant.push([f, 'crew1', 1]); return f; })();
   const fireLight = new THREE.PointLight('#ff8a3a', 0, 34, 1.2); scene.add(fireLight); // made once (intensity 0 away from the feast) so no shader rebuild when it lights
   const FE = { built: false };

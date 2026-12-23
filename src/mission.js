@@ -4,17 +4,17 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=201';
-import { makeBazar, STALLS } from './bazar.js?v=201';
-import { makeJetty } from './jetty.js?v=201';
-import { createJourney } from './journey.js?v=201';
-import { makeHurricane } from './lantern.js?v=201';
-import { mergeStatic } from './merge.js?v=201';
+import { makeKantha } from './share.js?v=202';
+import { makeBazar, STALLS } from './bazar.js?v=202';
+import { makeJetty } from './jetty.js?v=202';
+import { createJourney } from './journey.js?v=202';
+import { makeHurricane } from './lantern.js?v=202';
+import { mergeStatic } from './merge.js?v=202';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=201';
-import { tieWrists } from './hang.js?v=201';
-import { createLife } from './life.js?v=201';
-import { makeQuests, QUESTS } from './quests.js?v=201';
+import { makeMashal, mashalsLit } from './fire.js?v=202';
+import { tieWrists } from './hang.js?v=202';
+import { createLife } from './life.js?v=202';
+import { makeQuests, QUESTS } from './quests.js?v=202';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -281,10 +281,11 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
         g.add(sh); }
       for (const W of walkers) { const f = W.f, R = f.userData.real; if (W.wait > 0) { W.wait -= dt; f.userData.armL.rotation.x = f.userData.armR.rotation.x = 0; R && R.play('idle', 0.5); continue; }
         if (R) { R.play('walking', 0.4); W.sp = 1.05; } // the walking clip moves about 1 m/s
+        if ((W.ck = (W.ck || 0) - dt) < 0) { W.ck = 0.25; const at = o => { lp.set(f.position.x + W.dir * o, 0, W.z); g.localToWorld(lp); return window._life.blocked(lp.x, lp.z); }; if (at(0.6) && !at(0)) { W.dir *= -1; W.wait = rnd(0.5, 3); continue; } } // stops at a stall's table instead of walking through it
         f.position.x += W.dir * W.sp * dt; if (f.position.x > W.x1 || f.position.x < W.x0) { W.dir *= -1; W.wait = rnd(0.5, 4); } f.rotation.y = (W.dir > 0 ? -Math.PI / 2 : Math.PI / 2) * (R ? -1 : 1);
         const sw = Math.sin(t * W.sp * 6 + W.ph); f.userData.armL.rotation.x = sw * 0.45; f.userData.armR.rotation.x = -sw * 0.45; f.position.y = lift(f) + (R ? 0 : Math.abs(sw) * 0.035); }
       for (const T of talkers) { const u = T.f.userData, a = t + T.ph, talk = Math.sin(a * 0.35) > 0.2; if (u.real) { u.real.play('idle', 0.6); continue; /* who talks and who listens: life.js */ } u.head.rotation.x = talk ? Math.sin(a * 7) * 0.08 : 0; u.head.rotation.y = Math.sin(a * 0.3) * 0.3; u.armR.rotation.x = talk && T.k > 0.5 ? -0.6 + Math.sin(a * 3) * 0.3 : u.armR.rotation.x * 0.9; }
-      for (const K of kids) { K.a += dt * K.sp / K.r; const f = K.f; f.position.set(K.cx + Math.cos(K.a) * K.r, Math.abs(Math.sin(t * 10 + K.cx)) * 0.06, K.cz + Math.sin(K.a) * K.r * 0.5); f.rotation.y = -K.a + Math.PI; f.position.y += lift(f); if (f.userData.real) { f.position.y = lift(f); f.rotation.y = Math.atan2(-Math.sin(K.a), Math.cos(K.a) * 0.5); f.userData.real.play('running', 0.3); } const sw = Math.sin(t * 12 + K.cz); f.userData.armL.rotation.x = sw * 0.7; f.userData.armR.rotation.x = -sw * 0.7; }
+      for (const K of kids) { const f = K.f, sg = K.s || (K.s = 1); if ((K.ck = (K.ck || 0) - dt) < 0) { K.ck = 0.2; const at = o => { const a = K.a + sg * o / K.r; lp.set(K.cx + Math.cos(a) * K.r, 0, K.cz + Math.sin(a) * K.r * 0.5); g.localToWorld(lp); return window._life.blocked(lp.x, lp.z); }; if (at(0.5) && !at(0)) K.s = -sg; } K.a += K.s * dt * K.sp / K.r; f.position.set(K.cx + Math.cos(K.a) * K.r, Math.abs(Math.sin(t * 10 + K.cx)) * 0.06, K.cz + Math.sin(K.a) * K.r * 0.5); f.rotation.y = -K.a + Math.PI; f.position.y += lift(f); if (f.userData.real) { f.position.y = lift(f); f.rotation.y = Math.atan2(-Math.sin(K.a) * K.s, Math.cos(K.a) * 0.5 * K.s); f.userData.real.play('running', 0.3); } const sw = Math.sin(t * 12 + K.cz); f.userData.armL.rotation.x = sw * 0.7; f.userData.armR.rotation.x = -sw * 0.7; }
       for (const M of smoke) { M.t += dt; if (M.t > 6) M.t -= 6; const u = M.t / 6; M.sp.position.set(Math.sin(u * 5 + M.t) * 0.15 + u * 0.6, 0.6 + u * 3.2, 0.2); M.sp.scale.setScalar(0.4 + u * 1.8); M.sp.material.opacity = 0.35 * Math.sin(u * Math.PI); }
       if ((goatS.wait -= dt) < 0) { const dx = goatS.tx - goat.position.x, dz = goatS.tz - goat.position.z, l = Math.hypot(dx, dz); if (l < 0.1) { goatS.wait = rnd(2, 6); goatS.tx = rnd(2, 9); goatS.tz = rnd(0.6, 2.6); } else { const st = Math.min(l, 0.5 * dt); goat.position.x += dx / l * st; goat.position.z += dz / l * st; goat.position.y = lift(goat); goat.rotation.y = goat.userData.real ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz); } }
       if (goat.userData.real) goat.userData.real.play(goatS.wait > 0 ? 'dog' : 'walk', 0.4);
@@ -519,7 +520,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       if (!D) { D = P.doc = new THREE.Group(); const doc = figure('#ece8dc', '#f6f4ee', null), mo = woman('#3a5f8a', '#d9cdb4', true, 0.97), kd = figure('#b0463a', '#e0b25a', null, 0.6), l = c => new THREE.MeshLambertMaterial({ color: c });
         const bag = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.14), l('#2a1a12')); bag.position.set(-0.3, 0.72, 0.03); bag.userData.keep = true; doc.add(bag); castWant.push([doc, 'doctor'], [mo, 'mom'], [kd, 'kid']); for (const sx of [-0.05, 0.05]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.0028, 5, 20), l('#111111')); r.position.set(sx, 1.58, 0.125); doc.add(r); }
         const mat = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.03, 1.2), l('#b59a62')); mat.position.set(0.05, 0.02, -0.9); kd.rotation.x = -Math.PI / 2; kd.position.set(0.05, 0.12, -0.45); const kan = makeKantha(THREE, 0.27, 0.23, 0.42); kan.position.set(0.05, 0.035, -0.8);
-        doc.position.set(-0.75, 0, -0.75); mo.position.set(0.75, 0, -0.95); D.add(doc, mo, kd, mat, kan); Object.assign(D.userData, { doc, mo }); P.buyer.parent.add(D); D.position.set(bp.x, bp.y, bp.z - 0.4); }
+        doc.position.set(-0.6, 0, -0.75); mo.position.set(0.62, 0, -0.95); D.add(doc, mo, kd, mat, kan); Object.assign(D.userData, { doc, mo }); P.buyer.parent.add(D); D.position.set(bp.x, bp.y, bp.z - 0.4); }
       D.visible = true; P.buyer.visible = false; const { doc, mo } = D.userData, s = moor ? moor.side : 1; faceBoat([doc, mo], D);
       runScene([{ dur: 4, cam: [[s * 12, 3.8, -P.len - 12], [s * 8, 2.8, -P.len - 8]], at: [[0, 2, 1]] }, faceShot(doc, dl, 4.4), faceShot(mo, ml, 3.6), majhiShot(tl, 3.4, headOf(mo)),
         { dur: 5, cam: [[s * 6, 2.6, -P.len - 6], [s * 9, 4.2, -P.len - 10]], at: [[0, 1.8, 1]], start: () => { setWeather && setWeather('dawn'); sfx.scene && sfx.scene('relief'); } }], P.j.g,
