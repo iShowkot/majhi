@@ -5,14 +5,20 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=228';
+import { RING } from './touch.js?v=229';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
+  // Mission 23
+  'Cut free': ['to cut the rope and go back for Dukhe', 1],
+  'Throw honey': ['to throw a honey jar overboard. A light boat is faster'],
+  Firewood: ['to pick up the firewood Dukhe dropped', 1],
+  Brand: ['to wave the burning brand at the tiger'],
+  Sound: ['to lower the pole and feel what lies on the bottom', 1], 'Hold him': ['to hold back his staff. The snake must not be struck', 1], Lotus: ['to lift the lotus from the water', 1], // Mission 25
   Load: ['to load the golpata onto the boat', 1],
   Pull: ['to pull the rope and free the deer', 1],
   Torch: ['to shine the torch, so the guard can read their number'],
-  'Lie low': ['to lie low, so the pirates don’t see you'],
+  'Lie low': ['to lie low, so they don’t see you'],
   Call: ['to call Kashem’s name and hear where he is'],
   Rope: ['to throw Kashem the rope and pull him in', 1],
   Lamp: ['to light a clay lamp for Bonbibi'],
@@ -56,20 +62,39 @@ const HOLD = {
   Share: ['to fill their bowls with salt', 1],
   'Cut rope': ['to cut Goda’s rope', 1],
   Light: ['to feed Behula’s lamp from your lantern'],
-  // Mission 23
-  'Cut rope': ['to cut the rope and go back for Dukhe', 1],
-  'Throw honey': ['to throw a honey jar overboard. A light boat is faster'],
-  Firewood: ['to pick up the firewood Dukhe dropped', 1],
-  Brand: ['to wave the burning brand at the tiger'],
+  Drum: ['to beat the drum, so that they hear it', 1],
+  Leaves: ['to pull the leaves shut. Let go when the light has gone: your arms tire'],
+  'Cut cane': ['to cut the cane from the captives’ hands', 1],
+  Clear: ['to cut the dry brush away', 1],
+  'Close now': ['to close the gap now. The deer are still inside!'],
+  Fill: ['to fill the kolshi with river water', 1],
+  Pour: ['to pour the water on the fire', 1],
+  Douse: ['to throw water on the burning boat', 1],
+  Tune: ['to turn the dial. Let go, and it turns back', 1],
+  Hide: ['to lay a mine in the boat and cover it with fish', 1],
+  'Pull him in': ['to pull him over the side', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
 const ASK = {
+  brand23: { k: 'E', how: 'Hold E', t: 'Hold Brand', why: 'to wave the fire at him before he jumps', hi: 1 },
+  left23: { k: 'A', how: 'Turn left: hold A', t: 'Push the stick left', why: 'to face the tiger', hi: 1 },
+  right23: { k: 'D', how: 'Turn right: hold D', t: 'Push the stick right', why: 'to face the tiger', hi: 1 },
+  'Call Bonbibi': { k: 'H', how: 'Press H, three times', t: 'Tap Shout, three times', why: 'to call Bonbibi', on: 1 },
+  log23A: { k: 'A', how: 'Steer left: hold A', t: 'Push the stick left', why: 'to swing past the floating trunk', hi: 1 },
+  log23D: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to swing past the floating trunk', hi: 1 },
+  // Mission 25: the merchant's ships
+  bell25: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and listen. The ship’s bell still rings under the water', on: 1 },
+  'Snake crossing': { k: '✋', how: 'Stand still', t: 'Hands off the stick', why: 'and let the snake cross. It strikes only at moving feet', hi: 1 },
+  tide25: { k: 'Shift', how: 'Hold W and Shift', t: 'Push the stick all the way', why: 'to run to the boat before the tide covers the sand', hi: 1 },
   'Shout!': { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to scare the tiger off', hi: 1 },
   Speak: { k: 'H', how: 'Face the men, press H', t: 'Face the men, tap Shout', why: 'to send them back behind the line', hi: 1 },
   Warn: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to shout the storm warning to them', hi: 1 },
+  row27: { k: 'W', how: 'Row: press W', t: 'Row: push the stick', why: 'to get away from the gunboat', hi: 1 },
   // Mission 17: the calls in the night
   Answer: { k: 'H', how: 'Third call: press H', t: 'Third call: tap Shout', why: 'to answer. The living call three times', on: 1 },
+  heat: { k: 'S', how: 'Too hot! Step back: S', t: 'Too hot! Step back', why: 'the fire is right in front of you', hi: 1 },
+  standback: { k: 'S', how: 'Walk back from the path', t: 'Walk back from the path', why: 'the deer will not come out while you stand there', hi: 1 },
   Sing: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to ask them both to sing his song', on: 1 },
   'Don’t follow it': { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to let the light pass. It leads boats aground', hi: 1 },
   'Let it pass': { k: '✋', how: 'Hold still', t: 'Hands off the stick', why: 'to let the light pass you by' },
@@ -126,12 +151,13 @@ const ASK = {
   'Row clear!': { k: 'W', how: 'Row away: hold W', t: 'Row away: push the stick', why: 'before the bank falls on the boat', hi: 1 },
   'Back off!': { k: 'S', how: 'Back off: hold S', t: 'Back off: pull the stick down', why: 'before the bank falls on the boat', hi: 1 },
   'Run!': { k: 'Shift', how: 'Hold W and Shift', t: 'Push the stick all the way', why: 'to run. The bank is falling behind you', hi: 1 },
-  brand23: { k: 'E', how: 'Hold E', t: 'Hold Brand', why: 'to wave the fire at him before he jumps', hi: 1 },
-  left23: { k: 'A', how: 'Turn left: hold A', t: 'Push the stick left', why: 'to face the tiger', hi: 1 },
-  right23: { k: 'D', how: 'Turn right: hold D', t: 'Push the stick right', why: 'to face the tiger', hi: 1 },
-  'Call Bonbibi': { k: 'H', how: 'Press H, three times', t: 'Tap Shout, three times', why: 'to call Bonbibi', on: 1 },
-  log23A: { k: 'A', how: 'Steer left: hold A', t: 'Push the stick left', why: 'to swing past the floating trunk', hi: 1 },
-  log23D: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to swing past the floating trunk', hi: 1 },
+  // Mission 28: the raiders' ship
+  harmad: { k: 'W', how: 'Row: hold W', t: 'Push the stick', why: 'to get away. They are right behind you', hi: 1 },
+  leaves: { k: 'E', how: 'Hold E', t: 'Hold Leaves', why: 'to keep the leaves shut while the light is on you', hi: 1 },
+  rest28: { k: '✋', how: 'Let go of E', t: 'Let go', why: 'to rest your arms while it is dark', on: 1 },
+  wait28: { k: '✋', how: 'Keep still', t: 'Keep still', why: 'and rest your arms. The light will come back' },
+  dodge28: { k: 'A D', how: 'Turn: press A or D', t: 'Push the stick left or right', why: 'to get out of the red ring before the ball falls', hi: 1 },
+  slow28: { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to let them come closer, or they turn back', hi: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 

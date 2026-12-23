@@ -3,7 +3,7 @@
 // You row the last of the seven. You cut the rope, go back alone against the tide, and find Dukhe before the tiger does.
 // What is from the old story: Dhona's seven boats, the bargain in a dream, the boy sent for firewood, the mother's advice to call Bonbibi, Rai's promise,
 // Seko the crocodile who carries Dukhe home, the mother who has gone blind with weeping. What is ours: the majhi who goes back.
-import { makeFire } from './fire.js?v=228';
+import { makeFire } from './fire.js?v=229';
 
 const D = 'Dhona', K = 'Dukhe', M = 'Majhi', R_ = 'Dakshin Rai', BB = 'Bonbibi', N = 'Old boatman', MA = 'Mother';
 export const K23_LN = {
@@ -181,7 +181,7 @@ export function makeDukhe23(C) {
   function tow(dt, q, B, U, hold, press) { q.tw += dt; const v = 2.6 * clamp((330 - (q.far || 0)) / 60, 0, 1); q.far = (q.far || 0) + v * dt; B.x = TA[0] + TH[0] * q.far; B.z = TA[1] + TH[1] * q.far; B.vx = TH[0] * v; B.vz = TH[1] * v; B.r = 0; B.psi = psiOf(...TH) + Math.sin(q.tw * 0.7) * 0.03; const D0 = T.F[0]; T.g.updateMatrixWorld(true); ropeTo(bp(0, 0.5, -3.3)(), D0.g.localToWorld(new V3(0, 0.55, 2.5)), 0.35 + Math.sin(q.tw) * 0.08);
     U.tgt(null); if (q.tw > 2 && !q.c0) { q.c0 = 1; sayNow(SAY.dkcall0, 3.4); } if (q.tw > 7 && !q.c1) { q.c1 = 1; sayNow(SAY.dkcall1, 3); }
     if (q.tw < 3.5) return ui.objective('Dhona is leaving the boy behind', 'your boat is tied to his', null);
-    const k = hold('cu', 'Cut rope', 1.8); ui.objective('Cut the rope and go back for Dukhe', k > 0.02 ? 'cutting ' + Math.round(k * 100) + '%' : press('Cut rope', 'cut the rope'), null);
+    const k = hold('cu', 'Cut free', 1.8); ui.objective('Cut the rope and go back for Dukhe', k > 0.02 ? 'cutting ' + Math.round(k * 100) + '%' : press('Cut free', 'cut the rope'), null);
     if (k >= 1) { q.cu = 0; sfx.creak && sfx.creak(1); sfx.splash && sfx.splash(0.3); sayNow(SAY.dkcut, 3.2); Z.w = 3.6; q.sun = 0; mark(q, B, 2); go(2); } }
 
   // ---- step 2: back against the flood tide, in a boat full of honey, while there is still light
