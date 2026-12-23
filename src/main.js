@@ -9,12 +9,12 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { makeDeerRig } from './deer.js?v=172';
-import { turnedClips } from './share.js?v=172';
-import { makeForest } from './forest.js?v=172';
+import { makeDeerRig } from './deer.js?v=173';
+import { turnedClips } from './share.js?v=173';
+import { makeForest } from './forest.js?v=173';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=172';
-import { createTouch, touchText } from './touch.js?v=172';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=173';
+import { createTouch, touchText } from './touch.js?v=173';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -23,25 +23,25 @@ const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return 
 const NEWF = !/[?&]forest=0/.test(location.search) && (!TOUCH || /[?&]forest=1/.test(location.search)), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=172';
+import { loadMap } from './worldmap.js?v=173';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=172';
-import { buildNouka } from './nouka.js?v=172';
-import { mergeStatic } from './merge.js?v=172';
-import { createScore } from './score.js?v=172';
-import { createMission } from './mission.js?v=172';
-import { createBirds } from './birds.js?v=172';
-import { makeMeadows, makeUnder } from './meadow.js?v=172';
-import { makeHurricane } from './lantern.js?v=172';
-import { createPlaytest } from './playtest.js?v=172';
-import { makeFloats } from './flora.js?v=172';
-import { makeHifi, loadHifiModels } from './hifi.js?v=172';
-import { makeBank, bedByte } from './bank.js?v=172'; import { makeLogs } from './logs.js?v=172'; import { makeFresh } from './fresh.js?v=172';
-import { makeEngine } from './engine.js?v=172';
-import { makeJetty } from './jetty.js?v=172';
-import { makeBigMap } from './bigmap.js?v=172';
+import { createHud } from './hud.js?v=173';
+import { buildNouka } from './nouka.js?v=173';
+import { mergeStatic } from './merge.js?v=173';
+import { createScore } from './score.js?v=173';
+import { createMission } from './mission.js?v=173';
+import { createBirds } from './birds.js?v=173';
+import { makeMeadows, makeUnder } from './meadow.js?v=173';
+import { makeHurricane } from './lantern.js?v=173';
+import { createPlaytest } from './playtest.js?v=173';
+import { makeFloats } from './flora.js?v=173';
+import { makeHifi, loadHifiModels } from './hifi.js?v=173';
+import { makeBank, bedByte } from './bank.js?v=173'; import { makeLogs } from './logs.js?v=173'; import { makeFresh } from './fresh.js?v=173';
+import { makeEngine } from './engine.js?v=173';
+import { makeJetty } from './jetty.js?v=173';
+import { makeBigMap } from './bigmap.js?v=173';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -97,6 +97,8 @@ let dpr = Math.min(devicePixelRatio || 1, 1.5);
 // adaptive quality (Dec 21, Shawon: "too laggy"): the game watches its own frame rate and steps down until it runs smoothly; the level is remembered for the next visit
 const QLEV = [{ dpr: 1.5, refl: 0.6, shadow: 2048, rays: true, bloom: true, cull: 100, view: 380 }, { dpr: 1.25, refl: 0.45, shadow: 2048, rays: true, bloom: true, cull: 60, view: 320 },
   { dpr: 1.0, refl: 0.38, shadow: 1024, rays: false, bloom: true, cull: 35, view: 270 }, { dpr: 0.8, refl: 0.3, shadow: 1024, rays: false, bloom: false, cull: 15, view: 220 }];
+// measured on the iMac M3 (Dec 23): light shafts, glow and shadows cost next to nothing there, the number of pixels does. So on computers the lower levels keep the effects and give up pixels
+if (!TOUCH) { Object.assign(QLEV[2], { shadow: 2048, rays: true, view: 300 }); Object.assign(QLEV[3], { bloom: true, view: 250 }); }
 let qLev = (() => { try { const v = localStorage.getItem('majhi-q2'); return v == null ? (TOUCH ? 2 : 1) /* starts at High and climbs to the top by itself where it runs smoothly; the old saved levels came from the slow builds before Dec 23 */ : Math.min(3, +v || 0); } catch (e) { return 0; } })(), QUAL = QLEV[qLev];
 const dprOf = Q => Math.min(devicePixelRatio || 1, Q.dpr * (TOUCH ? 1.6 : 1)); // Dec 22 (iPhone 17 Pro looked blocky at 1 pixel per point on a 3x screen): phones draw 1.3-2.4x
 dpr = dprOf(QUAL);
@@ -781,7 +783,7 @@ scene.add(...makeUnder(THREE, { pts: under.map(p => CLEAR2.some(c => Math.hypot(
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=172' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=173' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -960,8 +962,8 @@ const boat = new THREE.Group();
   const shareClips = (G, from) => { const hip = o => { let h = null; o.traverse(b => { if (b.isBone && /Hips$/.test(b.name)) h = b; }); return h; }, a = hip(G.scene), b = hip(from.scene); if (!a || !b) return; const k = a.position.y / (b.position.y || 1), names = {}; G.scene.traverse(o => { if (o.isBone) names[o.name] = 1; });
     const tc = PEOPLE.includes(G.who) ? turnedClips(THREE, G, from) : null;
     for (const c of from.animations) { if (G.animations.some(x => x.name === c.name)) continue; if (tc) { const h = c.tracks.filter(t => /Hips\.position$/.test(t.name)).map(t => { const t2 = t.clone(); t2.name = a.name + '.position'; for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; return t2; }); G.animations.push(new THREE.AnimationClip(c.name, c.duration, [...tc.conv(c), ...h])); continue; } const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), bn = t.name.slice(0, i), pr = t.name.slice(i + 1); if (!names[bn]) continue; if (pr === 'quaternion') tr.push(t); else if (pr === 'position' && /Hips$/.test(bn)) { const t2 = t.clone(); for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; tr.push(t2); } } G.animations.push(new THREE.AnimationClip(c.name, c.duration, tr)); } };
-  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=172').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
-    .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)));
+  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = fetch('cast/' + n + '.txt?v=173').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
+    .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)).then(castDone));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot'); let mkChital = null; window.chital = () => { if (!castSrc.chital) { castLoad('chital'); return null; } return (mkChital || (mkChital = makeDeerRig(THREE, skClone)))(castSrc.chital.scene); }; // the real spotted deer (deer.js), fetched when first wanted
@@ -1256,7 +1258,9 @@ function setQuality(l) { qLev = Math.max(0, Math.min(QLEV.length - 1, l)); QUAL 
   try { const ff = Math.min(TIMES[state.time].ff, QUAL.view || 1e9); if (scene.fog.far > ff || Math.abs(scene.fog.far - Math.min(TIMES[state.time].ff, 1e9)) < 1 || scene.fog.far < ff) { scene.fog.far = ff; WU.fogF.value = ff; } } catch (e) {} }
 window.majhiQuality = l => l === undefined ? qLev : setQuality(l);
 let shF = 0, qAcc = 0, qN = 0, qWait = 8; // seconds of play to ignore (shader warm-up), then 3 s windows
-function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) return; if ((qWait -= raw) > 0) return; qAcc += raw; qN++;
+// while people models are being fetched and unpacked every machine stutters: that says nothing about how well it can draw. Counting starts 3 s after the last one (or 15 s after the last one started, if it never arrives)
+const qLoading = () => performance.now() - (window._castT || 0) < (window._castBusy > 0 ? 15000 : 3000);
+function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) return; if (qLoading()) { qAcc = qN = qGood = 0; return; } if ((qWait -= raw) > 0) return; qAcc += raw; qN++;
   if (qAcc >= 3) { const fps = qN / qAcc; qAcc = 0; qN = 0;
     if (fps < 50 && qLev < QLEV.length - 1) { qFail = Math.max(qFail, qLev); setQuality(qLev + 1); qWait = 4; qGood = 0; } // aim for a steady 60: 45-50 fps judders more than one step less detail shows
     else if (fps > 58.5 && qLev > qFail + 1) { if (++qGood >= 4) { qGood = 0; setQuality(qLev - 1); qWait = 4; } } // 12 smooth seconds: try one level up (once per level per session; a saved low level from an old slow build can recover)
@@ -1422,8 +1426,9 @@ function flow(x, z, tidePhase, t, peak) {
 const wake = createWake(THREE, scene); hideInOcc.push(wake.points);
 // the water's mirror renders the scene a second time; it was the biggest single cost on Shawon's Mac (18 -> 29 fps without it).
 // Draw only what a reflection needs: tree crowns and trunks near enough to see, not the floating plants, knees, roots, nets, rain, birds or spray
-{ const reflHide = [floatG, kneeM, nets, rainLines, flies, wake.points, ...mists, ...birds, ...rootMeshes, branchM].map(o => o && (o._ck || o)).filter(Boolean), ob = water.onBeforeRender.bind(water); let rf = 0;
-  water.onBeforeRender = (r, sc, cam, ...rest) => { if (qLev >= 1 && (rf++ & 1)) return; // below the top quality: refresh the mirror every second frame
+{ const reflHide = [floatG, kneeM, nets, rainLines, flies, wake.points, ...mists, ...birds, ...rootMeshes, branchM].map(o => o && (o._ck || o)).filter(Boolean), ob = water.onBeforeRender.bind(water), mP = new THREE.Vector3(1e9, 0, 0), mD = new THREE.Vector3(), mv = new THREE.Vector3(); let rf = 0;
+  water.onBeforeRender = (r, sc, cam, ...rest) => { cam.getWorldDirection(mv); const jump = mP.distanceToSquared(cam.position) > 1 || mv.dot(mD) < 0.97; // a cut to another camera: the last picture in the mirror belongs to another place
+    if (qLev >= 1 && (rf++ & 1) && !jump) return; mP.copy(cam.position); mD.copy(mv); // below the top quality: refresh the mirror every second frame
     const vis = reflHide.map(o => o.visible); reflHide.forEach(o => o.visible = false); const R2 = Math.pow(qLev >= 2 ? 110 : 170, 2), cx = cam.position.x, cz = cam.position.z, cv = [];
     for (const c of chunks) if (c.visible) { const dx = Math.max(0, Math.abs(c.userData.cx - cx) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - cz) - CH / 2); if (dx * dx + dz * dz > R2) { c.visible = false; cv.push(c); } }
     if (FOREST) FOREST.mirror(true); try { ob(r, sc, cam, ...rest); } finally { if (FOREST) FOREST.mirror(false); reflHide.forEach((o, i) => o.visible = vis[i]); for (const c of cv) c.visible = true; } }; }
@@ -1679,7 +1684,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
       const moonlit = mission && mission.lampOff && state.time === 'night' && !((mission.dawn || 0) > 0.5); lamp.color.set(moonlit ? '#8fabe6' : '#ffb35c');
       if (moonlit) { lamp.position.set(foot.x - Math.sin(foot.yaw) * 2.5, foot.y + 4.5, foot.z - Math.cos(foot.yaw) * 2.5); lamp.decay = 1; lamp.intensity = 9; }
       else lamp.intensity = (mission && mission.lampOff) || base <= 0 ? 0 : Math.min(8, base * 3.6 + 2.6) * (0.94 + 0.06 * Math.sin(t * 13) * Math.sin(t * 7.3)); }
-    { const n = state.time === 'night'; const k = n ? 1.4 : foot ? 1.45 : 2.05; uBank.sky.value = k + ((n ? 1 : 1.2) - k) * shadeK; grade.uniforms.toe.value = n ? 0.35 : 0.9; }
+    { const n = state.time === 'night'; const k = n ? 1.4 : foot ? 1.45 : 2.05; uBank.sky.value = k + ((n ? 1.15 : foot ? 1.2 : 2.3) - k) * shadeK; grade.uniforms.toe.value = n ? 0.35 : 0.9; }
     if (!boltK) hemi.intensity = hemi.userData.base * (foot && base > 0 ? 1.5 : 1) * (1 + shadeK * 1.2); if (FOREST) renderer.toneMappingExposure = timeExp * brightK * (1 + shadeK * 0.3);
     if (foot) {} else if (lamp.parent !== home.par) { home.par.add(lamp); lamp.color.set('#ffb35c'); lamp.position.copy(home.p); lamp.distance = home.d; lamp.decay = home.dc; lamp.intensity = (mission && mission.lampOff) ? 0 : base; } }
   pfm('mission'); stepPuffs(dt);

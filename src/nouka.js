@@ -1,4 +1,4 @@
-import { makeHurricane } from './lantern.js?v=172';
+import { makeHurricane } from './lantern.js?v=173';
 // The nouka: a Sundarbans plank boat as seen in the khals. Tarred black outside with a painted band and
 // bow eyes, raw plank inside, flat-ish bottom and flared sides with lapped strakes, a tall bow post (golui),
 // a woven bamboo chhoi with a blue tarp, a shaped haal (stern oar) lashed to a post, a hurricane lantern
@@ -23,10 +23,12 @@ export function buildNouka(THREE, { canvasTex, rng, vnoise }) {
     const w = wAt(s) - inset, sh = sheerAt(s), kl = keelAt(s) + inset;
     return [w * X, kl + (sh - kl) * Y];
   };
+  // the stem and stern sweep up and outward: toward the ends the keel draws back under the sheer (it used to stop in a flat upright edge)
+  const stemZ = (s, y) => { const e = Math.min(1, Math.max(0, (Math.abs(s) - 0.7) / 0.3)), k = 1 - Math.min(1, Math.max(0, (y - keelAt(s)) / (sheerAt(s) - keelAt(s)))); return s * L - Math.sign(s) * (s < 0 ? 0.75 : 0.5) * e * e * (3 - 2 * e) * Math.pow(k, 1.5); };
   const pos = [], uv = [], idx = [];
   for (let i = 0; i <= NS; i++) {
     const s = -1 + 2 * i / NS;
-    for (let j = 0; j <= NR * 2; j++) { const u = j / NR - 1, [x, y] = section(s, Math.abs(u)); pos.push(Math.sign(u) * x, y, s * L); uv.push(j / (NR * 2), i / NS); }
+    for (let j = 0; j <= NR * 2; j++) { const u = j / NR - 1, [x, y] = section(s, Math.abs(u)); pos.push(Math.sign(u) * x, y, stemZ(s, y)); uv.push(j / (NR * 2), i / NS); }
   }
   const R = NR * 2 + 1;
   for (let i = 0; i < NS; i++) for (let j = 0; j < NR * 2; j++) { const a = i * R + j, b = a + R; idx.push(a, b, a + 1, b, b + 1, a + 1); }
@@ -71,7 +73,7 @@ export function buildNouka(THREE, { canvasTex, rng, vnoise }) {
   for (const s of [-0.62, -0.05, 0.42]) { const th = new THREE.Mesh(new THREE.BoxGeometry(wAt(s) * 1.95, 0.05, 0.2), woodL); th.position.set(0, sheerAt(s) - 0.1, s * L); boat.add(th); }
   const plankM = lam({ color: '#7a5a3a' });
   for (let k = 0; k < 7; k++) { const pl = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.03, 1.1 + rng() * 0.6), plankM); pl.position.set(-0.36 + k * 0.12 + (rng() - 0.5) * 0.03, -0.24 + rng() * 0.02, -1.4 + (k % 3) * 1.4 + rng() * 0.3); pl.rotation.y = (rng() - 0.5) * 0.06; boat.add(pl); }
-  for (let k = 0; k < 11; k++) { const s = -0.8 + k * 0.16, pts = []; for (let j = -10; j <= 10; j++) { const [x, y] = section(s, Math.abs(j / 10), 0.03); pts.push(new THREE.Vector3(Math.sign(j) * x, y + 0.01, s * L)); } boat.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.026, 5), darkW)); }
+  for (let k = 0; k < 11; k++) { const s = -0.8 + k * 0.16, pts = []; for (let j = -10; j <= 10; j++) { const [x, y] = section(s, Math.abs(j / 10), 0.03); pts.push(new THREE.Vector3(Math.sign(j) * x, y + 0.01, stemZ(s, y))); } boat.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.026, 5), darkW)); }
 
   // chhoi: a woven bamboo arch, open at both ends, battens along it and a blue tarp over the back half
   const weave = canvasTex(256, (g, S) => { g.fillStyle = '#4e3a1e'; g.fillRect(0, 0, S, S); const n = 16, c = S / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = `hsl(${34 + rng() * 8},${40 + rng() * 14}%,${44 + rng() * 16}%)`; if ((i + j) % 2) g.fillRect(i * c + 1, j * c + 3, c - 2, c - 6); else g.fillRect(i * c + 3, j * c + 1, c - 6, c - 2); } for (let k = 0; k < 200; k++) { g.fillStyle = `rgba(30,22,10,${rng() * 0.25})`; g.fillRect(rng() * S, rng() * S, 3 + rng() * 12, 2 + rng() * 6); } });
@@ -104,7 +106,7 @@ export function buildNouka(THREE, { canvasTex, rng, vnoise }) {
   const kolshi = lathe([[0.01, 0], [0.12, 0.02], [0.17, 0.12], [0.15, 0.24], [0.06, 0.31], [0.05, 0.36], [0.08, 0.38]], clay); kolshi.position.set(-0.3, -0.24, 1.15); boat.add(kolshi);
   const chula = lathe([[0.14, 0], [0.16, 0.02], [0.15, 0.14], [0.11, 0.16], [0.1, 0.14]], lam({ color: '#8c6a50', side: THREE.DoubleSide })); chula.position.set(0.05, -0.24, 1.7); boat.add(chula);
   for (let k = 0; k < 7; k++) { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.7, 5).rotateX(Math.PI / 2), lam({ color: k % 2 ? '#6d5236' : '#85694a' })); f.position.set(-0.32 + (k % 4) * 0.045, -0.2 + Math.floor(k / 4) * 0.045, 1.85); f.rotation.y = (rng() - 0.5) * 0.2; boat.add(f); }
-  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.55, 18), new THREE.MeshStandardMaterial({ color: '#2a62c9', roughness: 0.5 })); drum.position.set(-0.05, 0.02, -2.15); boat.add(drum);
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.55, 18), new THREE.MeshStandardMaterial({ color: '#2a62c9', roughness: 0.5 })); drum.position.set(-0.05, 0.07, -1.95); boat.add(drum);
   const iron = new THREE.MeshStandardMaterial({ color: '#3b2b22', metalness: 0.5, roughness: 0.7 });
   { const an = new THREE.Group(); an.add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.45, 6), iron)); for (let k = 0; k < 4; k++) { const arm = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.015, 5, 10, Math.PI * 0.6), iron); arm.rotation.set(0, k * Math.PI / 2, Math.PI * 0.7); arm.position.y = -0.17; an.add(arm); }
     an.rotation.set(0, 0.4, Math.PI / 2 - 0.15); an.position.set(0.18, sheerAt(-0.8) - 0.05, -0.8 * L); boat.add(an); }
