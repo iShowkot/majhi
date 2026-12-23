@@ -1,12 +1,12 @@
-import { hangMan } from './hang.js?v=192';
-import { makeThaan } from './shrine.js?v=192';
-import { makeKantha } from './share.js?v=192';
-import { makeFire } from './fire.js?v=192';
-import { makeWoodWork } from './wood.js?v=192';
-import { makePatrol } from './patrol.js?v=192';
-import { makeBundle } from './jetty.js?v=192';
+import { hangMan } from './hang.js?v=193';
+import { makeThaan } from './shrine.js?v=193';
+import { makeKantha } from './share.js?v=193';
+import { makeFire } from './fire.js?v=193';
+import { makeWoodWork } from './wood.js?v=193';
+import { makePatrol } from './patrol.js?v=193';
+import { makeBundle } from './jetty.js?v=193';
 import { makeForestCamp, makeJeleCamp } from './camps.js?v=165';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=192';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=193';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -185,6 +185,7 @@ export function makeQuests(C) {
   const softBeam = m => { m.onBeforeCompile = s => { s.vertexShader = 'varying vec3 vBn, vBv; varying float vBl, vBy;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vBn = normalMatrix * normal; vBv = -mvPosition.xyz; vBl = uv.y; vBy = (modelMatrix * vec4(position, 1.0)).y;');
     s.fragmentShader = 'varying vec3 vBn, vBv; varying float vBl, vBy;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n { float e = abs(dot(normalize(vBn), normalize(vBv))); diffuseColor.a *= e * e * e * vBl * vBl * smoothstep(0.0, 1.6, vBy) * smoothstep(1.0, 0.96, vBl) * smoothstep(1.5, 9.0, length(vBv)); }'); }; m.customProgramCacheKey = () => 'beam'; return m; };
   // the guard's torch: a soft cone from our bow to the boat ahead (a mesh, not a light, so no shader has to recompile)
+  window.softBeam = softBeam; // also the pirates' searchlight in Mission 1 (journey.js)
   const torchG = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 40, 6, true).translate(0, -0.5, 0).rotateX(-Math.PI / 2), softBeam(new THREE.MeshBasicMaterial({ color: '#fff1c8', transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }))); torchG.visible = false; torchG.frustumCulled = false; scene.add(torchG);
   const torch = (on, tx, tz, B) => { torchG.visible = !!on; if (!on) return; const [wx, wz] = L(tx, tz), hx = B.x - Math.sin(B.psi) * 2.2, hz = B.z - Math.cos(B.psi) * 2.2, len = Math.hypot(wx - hx, wz - hz) + 2; torchG.position.set(hx, 1.5, hz); torchG.lookAt(wx, 0.7, wz); torchG.scale.set(len * 0.055, len * 0.055, len); };
   // Mission 3: the rope net on the bank (patrol.js) and the three deer that bolt before it

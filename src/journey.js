@@ -1,5 +1,5 @@
-import { makeHurricane } from './lantern.js?v=192';
-import { makeFire } from './fire.js?v=192';
+import { makeHurricane } from './lantern.js?v=193';
+import { makeFire } from './fire.js?v=193';
 // Mission 1 journey beats between the moual jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -285,12 +285,12 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     const fglow = glowSprite(3.4, 0.95, '#ff6a2a'); fglow.position.copy(flame.position); g.add(fglow);
     const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.2, 8), new THREE.MeshBasicMaterial({ color: '#ff9a6a' })); glass.position.set(0.3, 1.4, 1.0); g.add(glass);
     const light = new THREE.PointLight('#ff7a3a', 7, 45, 1.3); light.position.set(-0.6, 2.5, -3.2); g.add(light);
-    const beamM = new THREE.MeshBasicMaterial({ color: '#fff0c8', transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
-    const beam = new THREE.Group(), cone = new THREE.Mesh(new THREE.ConeGeometry(3.2, 34, 16, 1, true).translate(0, -17, 0).rotateX(Math.PI / 2 + 0.06), beamM); beam.add(cone); beam.position.set(0.4, 1.9, -3.6); g.add(beam); // sweeping searchlight
+    const beamM = (window.softBeam || (m => m))(new THREE.MeshBasicMaterial({ color: '#fff0c8', transparent: true, opacity: 0.17, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    const beam = new THREE.Group(), cone = new THREE.Mesh(new THREE.ConeGeometry(3.2, 34, 40, 6, true).translate(0, -17, 0).rotateX(Math.PI / 2 + 0.06), beamM); beam.add(cone); beam.position.set(0.4, 1.9, -3.6); g.add(beam); // sweeping searchlight
     const lampH = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.22, 10), steel); lampH.rotation.x = Math.PI / 2; beam.add(lampH);
     g.traverse(o => o.userData.noGround = true); g.position.y = -60; light.intensity = 0; scene.add(g);
     const anim = (dt, t, mode) => { const fl = 0.8 + 0.2 * Math.sin(t * 23) * Math.sin(t * 7.3); flame.scale.set(fl, 0.8 + 0.4 * fl, fl); fglow.material.opacity = 0.7 + 0.25 * fl; if (light.intensity > 0) light.intensity = 6 + 2 * fl;
-      beam.rotation.y = mode === 'caught' ? 0.6 : Math.sin(t * 0.55) * 1.1; beamM.opacity = mode === 'caught' ? 0.03 : 0.07; rags.forEach((r, k) => { r.rotation.y = Math.sin(t * 2.6 + k) * 0.5; r.rotation.x = 0.15 + Math.sin(t * 3.4 + k * 2) * 0.12; }); };
+      beam.rotation.y = mode === 'caught' ? 0.6 : Math.sin(t * 0.55) * 1.1; beamM.opacity = mode === 'caught' ? 0.05 : 0.17; rags.forEach((r, k) => { r.rotation.y = Math.sin(t * 2.6 + k) * 0.5; r.rotation.x = 0.15 + Math.sin(t * 3.4 + k * 2) * 0.12; }); };
     return { g, light, men, anim }; }
   if (!S.beats.pir || S.beats.pir === 1) pirG = buildPirates();
 
