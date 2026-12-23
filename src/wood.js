@@ -36,9 +36,9 @@ export function makeWoodWork(C) {
     get allHome() { return men.length && men.every(m => m.st === 'done'); },
     step(dt, S) { if (!built || !G.visible) return; const alarm = S.tiger;
       for (const m of men) { m.t += dt; if (m.dao) m.dao.visible = m.st === 'go' || m.st === 'chop'; else dao(m);
-        if (alarm && !['home', 'done', 'fear'].includes(m.st)) { m.was = m.st; to(m, 'fear'); clipOf(m, 'idle', 0.2); }
+        if (alarm && !['home', 'done', 'fear'].includes(m.st)) { m.was = m.st; to(m, 'fear'); clipOf(m, 'idle', 0.2); const eye = new V3(), n = m.k; m.f.userData.life = { mute: true, alone: true, focus: () => S.tiger ? eye.set(S.tiger.x, gY(S.tiger.x, S.tiger.z) + 0.7, S.tiger.z) : null, act: () => (m.sc = (m.sc || 0) + 1) === 1 ? 'shock' : n ? 'point' : 'calm' }; m.sc = 0; if (m.f.userData.real && m.f.userData.real.life) m.f.userData.real.life.next = 0.1 + n * 0.25; }
         if (m.st === 'fear') { if (alarm) { m.calm = 0; turn(m, Math.atan2(alarm.x - m.x, alarm.z - m.z), dt, 5); if (m.t < 1.6) { const dx = m.x - alarm.x, dz = m.z - alarm.z, d = Math.hypot(dx, dz) || 1; setAt(m, m.x + dx / d * dt * 0.5, m.z + dz / d * dt * 0.5); } }
-          else if ((m.calm += dt) > 1.2 + m.k * 0.4) { if (m.was === 'carry' || m.was === 'drop') { m.path = downPath(m); to(m, 'carry'); } else { m.path = [spotOf(m)]; to(m, 'go'); } }
+          else if ((m.calm += dt) > 1.2 + m.k * 0.4) { m.f.userData.life = null; if (m.was === 'carry' || m.was === 'drop') { m.path = downPath(m); to(m, 'carry'); } else { m.path = [spotOf(m)]; to(m, 'go'); } }
           continue; }
         if (m.st === 'go') { if (m.t < 0) continue; clipOf(m, 'walking'); if (walk(m, 1.25, dt)) to(m, 'chop'); }
         else if (m.st === 'chop') { const c = clumps[m.k]; if (c) turn(m, Math.atan2(c.position.x - m.x, c.position.z - m.z), dt); clipOf(m, 'charged'); const b = Math.floor((m.t + 0.6) / 2.1); if (b !== m.beat) { m.beat = b; if (m.t > 0.8) { sfx.burst && sfx.burst(sfx.brown, 'bandpass', 420 + m.k * 60, 1.2, 0.16, 0.12); sfx.rustle && sfx.rustle(0, 0.35); if (c) c.userData.shake = 1; } } if (m.t > 7.6 + m.k) { to(m, 'pick'); } }

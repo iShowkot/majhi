@@ -1,5 +1,5 @@
-import { makeHurricane } from './lantern.js?v=194';
-import { makeFire } from './fire.js?v=194';
+import { makeHurricane } from './lantern.js?v=196';
+import { makeFire } from './fire.js?v=196';
 // Mission 1 journey beats between the moual jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -276,7 +276,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     for (const [x, z, r] of [[0.85, -2.6, 0.5], [-0.85, -0.6, -0.4], [0.85, 2.0, 0.3]]) { const gun = new THREE.Group(), bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.1, 5), steel), st = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.35, 0.12), rib); bar.position.y = 0.55; st.position.y = -0.05; gun.add(bar, st); gun.position.set(x, 0.75, z); gun.rotation.set(0.25, 0, r); g.add(gun); } // rifles leaning on the gunwale
     for (const [x, z] of [[-0.82, -2.2], [0.8, 0.4]]) { const dao = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.62, 0.1), steel); dao.position.set(x, 0.95, z); dao.rotation.z = x > 0 ? -0.4 : 0.4; g.add(dao); } // ramdao blades
     const eng = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.6), rust); eng.position.set(0, 0.75, 4.0); const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.2, 5), rust); shaft.rotation.x = 1.15; shaft.position.set(0, 0.35, 4.9); g.add(eng, shaft); // smoky shallow engine
-    const men = [];
+    const men = []; g.userData.foe = true; // life.js: these men threaten, they do not greet
     for (const [px, pz] of [[0, -2.4], [-0.3, 0.2], [0.3, 2.8]]) { const f = new THREE.Group(); f.position.set(px, 0.42, pz); f.rotation.y = Math.PI; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 1.1, 8), cloth); b.position.y = 0.55; const hd = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), cloth); hd.position.y = 1.2; f.add(b, hd); g.add(f); men.push(f); }
     // Shawon's cast: Monir Joldossu at the bow, the young pirate at the stern (mission.js swaps the stand-ins when the models are parsed)
     window.missionCast && (window.missionCast(men[0], 'monir'), window.missionCast(men[1], 'crew3'), window.missionCast(men[2], 'pcrew')); // Dec 23: no stand-in among them
