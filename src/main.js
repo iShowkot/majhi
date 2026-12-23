@@ -56,6 +56,7 @@ import { makeHifi, loadHifiModels } from './hifi.js?v=219';
 import { makeBank, bedByte } from './bank.js?v=219'; import { makeLogs } from './logs.js?v=219'; import { makeFresh } from './fresh.js?v=219';
 import { makeEngine } from './engine.js?v=219';
 import { lateTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=219'; // the late afternoon look
+import { oilUniforms, oilWater, oilGround } from './oil.js?v=219';
 import { createShushuk } from './shushuk.js?v=219';
 import { createPirateBoat } from './pirateboat.js?v=219';
 goldenFog(THREE);
@@ -75,6 +76,7 @@ const TIMES = {
 };
 TIMES.late = lateTime;
 TIMES.clear = { ...TIMES.noon, top: '#3f7fc4', hor: '#cfe3ec', fog: '#bdd5df', fn: 90, ff: 560, mist: 0.015, sunI: 3.1, hemiI: 1.12, mirror: 0.62 }; // a washed, sunny forenoon on the wide river (Mission 15)
+TIMES.oilfog = { ...TIMES.fog, top: '#7f8c93', hor: '#b9bfbc', sun: [0.82, 0.2, 0.53], sunC: '#ecd3b6', sunI: 0.85, hemiS: '#c3cccd', hemiG: '#5c584e', hemiI: 1.15, fog: '#a8b0af', fn: 2, ff: 105, mist: 0.4, exp: 0.9, chop: 0.2, mirror: 0.85 }; // Mission 20: five in the morning in December, the sun not yet through
 TIMES.starry = { ...TIMES.night, top: '#050913', hor: '#1d2e50', sun: [-0.42, 0.62, 0.66], sunI: 1.75, hemiI: 1.7, fog: '#16243c', fn: 16, ff: 235, mist: 0.03, chop: 0.5, mirror: 0.95, rain: 0, exp: 1.22 }; // Mission 18: a clear night, the moon high behind the boat, stars low in the north (never chosen by itself)
 TIMES.storm = { ...lateTime, gold: 0, top: '#252d36', hor: '#59656c', sun: [-0.2, 0.55, -0.6], sunC: '#a3b1ba', sunI: 0.55, hemiS: '#8d9ba6', hemiG: '#44423c', hemiI: 1.35, fog: '#59656c', fn: 5, ff: 175, mist: 0.3, rays: 0, exp: 1.0, chop: 2.0, mirror: 0.42, rain: 1 }; // Mission 14: the sky the late sun turns into (never chosen by itself)
 let misted = false, state = {time:'dusk'}, cricketTimer = 2, posterMode = false, posterA = null;
@@ -226,6 +228,7 @@ const mudT = rptTex('tex/mud.jpg', 0, true, () => { uMud.value = mudT; }), litT 
 // until the photos arrive the ground uses their average colour (a missing picture reads as black, which showed as black banks in the first seconds)
 const avgT = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r * 255, g * 255, b * 255, 255]), 1, 1); t.needsUpdate = true; return t; }, uMud = { value: avgT(.302, .267, .217) }, uLit = { value: avgT(.395, .329, .201) };
 const uBank = { box: { value: new THREE.Vector3(1e9, 1e9, 0), w: 2 * TW + 60, h: GD }, tide: { value: 0 }, sky: { value: 1 } }; // sky: how much light the open sky throws on shaded ground; box: where the fine ground patch replaces this mesh; tide: the water level
+const OILU = window._oilU = oilUniforms(THREE); // Mission 20: oil on the river and on its banks
 const groundMat = fine => { const tMat = new THREE.MeshStandardMaterial({vertexColors:true, roughness:1, metalness:0, normalMap:mudN, normalScale:new THREE.Vector2(0.9, 0.9)});
 tMat.customProgramCacheKey = () => 'ground' + fine;
 tMat.onBeforeCompile = sh => { sh.uniforms.uBox = uBank.box; sh.uniforms.uTide = uBank.tide; sh.uniforms.uSky = uBank.sky;
@@ -239,7 +242,7 @@ tMat.onBeforeCompile = sh => { sh.uniforms.uBox = uBank.box; sh.uniforms.uTide =
       // the wet edge: mud just above the water is dark and slick, and the last few centimetres take the colour of the silty water, so the bank melts into the river instead of ending in a hard line
       + ' float up = vWp.y - uTide + (dn-.5)*.16, wetK = 1. - smoothstep(.02, .5, up), lapK = 1. - smoothstep(-.6, .02, up); diffuseColor.rgb *= mix(1., .62, wetK); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .185, .13), lapK*.75);')
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(.34, .95, smoothstep(.3, 1.3, vWp.y + (dn - .5)*.35)); roughnessFactor = mix(roughnessFactor, .36, wetK*.8); roughnessFactor = min(1., roughnessFactor + clamp(length(vViewPosition) / 70., 0., .35)); /* wet mud shines in sheets, not in single glittering pixels */')
-    .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse *= uSky;');
+    .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse *= uSky;'); oilGround(sh, OILU);
 }; return tMat; };
 const tMat = groundMat(false);
 // Dec 21 deep diagnosis: the ground was one 887K-triangle mesh, drawn whole in every pass. Now 10x10 tiles that share its vertices, so the camera frustum and the fog distance cull most of it.
@@ -295,12 +298,12 @@ const waterShader = {
   float al=clamp(max(thick,fr*.85)+lap*.12+min(dot(sunC,vec3(.33))*sp,1.),0.,1.);
   float f=smoothstep(fogN,fogF,length(cameraPosition-vW));gl_FragColor=vec4(mix(c,fogC,f),max(al,f));}`
 };
-starWater(waterShader, STARS()); goldenWater(waterShader); seaShader(waterShader, BEDN);
+starWater(waterShader, STARS()); goldenWater(waterShader); seaShader(waterShader, BEDN); oilWater(waterShader, OILU);
 // the old sheet over the rivers, and a much wider one from there to the horizon, so the sea has no edge
 const flatG = mergeGeometries([new THREE.PlaneGeometry(2 * TW + 60, 2 * TH + 60), new THREE.PlaneGeometry(4200, 2400).translate(0, -(TH + 30 + 1200), 0)]);
 const water = new Reflector(flatG, {textureWidth:512, textureHeight:512, clipBias:0.02, multisample:0 /* ripples hide the edges */, shader:waterShader});
 water.rotation.x = -Math.PI / 2; scene.add(water);
-const WU = water.material.uniforms; water.material.transparent = true; water.renderOrder = -1; // drawn after the ground and before every other see-through thing
+const WU = water.material.uniforms; Object.assign(WU, OILU); water.material.transparent = true; water.renderOrder = -1; // drawn after the ground and before every other see-through thing
 { const N = TSEG + 1, n2 = N * (ROWS + 1), d = new Uint8Array(n2), P = tGeo.attributes.position; for (let i = 0; i < n2; i++) d[i] = bedByte(P.getY(i)); const t = new THREE.DataTexture(d, N, ROWS + 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; WU.tBedF.value = WU.tBedN.value = t; }
 const SEA = makeSea(THREE, { water, flat: flatG, bedY: groundY, W: WU }); window.seaY = SEA.y; window._sea = SEA;
 
@@ -431,7 +434,7 @@ const SHOPS = (() => { const c = [], keep = [[395 - OX, 119 - OZ], [-227 - OX, 3
   for (let gz = 6; gz < MAP.N - 6; gz += 5) for (let gx = 6; gx < MAP.N - 6; gx += 5) { const x = gx * MAP.cell - MAP.half - OX, z = gz * MAP.cell - MAP.half - OZ, d = bankD(x, z); if (d > 1.0 && d < 2.6 && inTile(x, z) && Math.abs(x) < TW - 60 && Math.abs(z) < TH - 60) { const hw = MAP.hwAt(x + OX, z + OZ); if (hw > 14 && hw < 60) c.push([x, z]); } }
   const out = []; let seeds = [[SX, SZ]]; for (let k = 0; k < 3; k++) { let best = null, bd = -Infinity; for (const [x, z] of c) { if (keep.some(([a, b]) => Math.hypot(a - x, b - z) < 120)) continue; const dm = Math.min(...seeds.map(([a, b]) => Math.hypot(a - x, b - z)), ...out.map(o => Math.hypot(o.x - x, o.z - z))); const sc = k === 0 ? -Math.abs(dm - 260) : dm; if (sc > bd) { bd = sc; best = [x, z]; } } if (!best) break; const [nx, nz] = bankN(best[0], best[1]); out.push({ x: best[0], z: best[1], nx, nz }); } return out; })();
 // clearings at the fuel shops and the Mission 2-4 sites (bawali ghat, wood khal landing, forest camp, jele camp)
-const SITES = [[330, 126, 12], [300, -318, 9], [-540, 420, 16], [60, 850, 16], [23, 149, 10], [767, -157, 13], [307, 131, 9], [61, 346, 5], [700, -740, 8], [-752, 350, 8], [-665, 366, 13], [-94, 1160, 15] /* the landing of Mission 15 */, ...R16_CLEAR /* the crowd's places at the boat race (Mission 16) */]; // last three: the deer trap and the grazing deer (Mission 3);: the pirates' landing (Mission 7)
+const SITES = [[330, 126, 12], [300, -318, 9], [-540, 420, 16], [60, 850, 16], [23, 149, 10], [767, -157, 13], [307, 131, 9], [61, 346, 5], [700, -740, 8], [-752, 350, 8], [-665, 366, 13], [-94, 1160, 15] /* the landing of Mission 15 */, [-328, -200, 12] /* the landing of Mission 20 */, ...R16_CLEAR /* the crowd's places at the boat race (Mission 16) */]; // last three: the deer trap and the grazing deer (Mission 3);: the pirates' landing (Mission 7)
 const VILC = [[-716, 126, 15, 14], [-716, 140, 15, 12], [-716, 154, 15, 14], [-716, 126, 15, 30], [-716, 140, 15, 30], [-716, 154, 15, 30], [-716, 129, 13, 44], [-716, 144, 14, 46], [-868, 136, 8, 4]]; // the village of Mission 13 and the far bank where the tiger is set down
 const CLEAR = [...SHOPS.map(S => [S.x + S.nx * 4, S.z + S.nz * 4, 9]), ...SITES.map(([x, z, r]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 120 && bankD(px, pz) < 2; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; }), [395 - OX, 119 - OZ, 22], [-227 - OX, 305 - OZ, 18] /* Mission 1 jetty: wider so no tree stands behind or in front of a face in the opening talk */, ...(TOUCH ? VILC.map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; }) : []), [740 - OX, -752 - OZ, 17], [722 - OX, -746 - OZ, 8], [712 - OX, -743 - OZ, 6], /* Mission 7: the pirates' feast clearing and the path up from their landing */ ...(TIE ? [[TIE.x + TIE.nx * 5, TIE.z + TIE.nz * 5, 6.5]] : []),
   ...(FOOT0 ? Array.from({ length: Math.ceil((FOOT0.r + 4) / 3) }, (_, i) => { const r = 6 + i * 3, w = Math.sin(r * 0.35) * 1.2; return [TIE.x + TIE.nx * r - TIE.nz * w, TIE.z + TIE.nz * r + TIE.nx * w, r > FOOT0.r - 3 ? 5 : 3.2]; }) : [])];
@@ -1573,7 +1576,7 @@ function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document
 document.getElementById('again').addEventListener('click', () => leaveFor(() => { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); }));
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
 // Dec 21: mission select (pause menu) and "Next mission" on the result card. Missions 2-4 start at their own ghat (the world reloads centred there).
-const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'char', 'race', 'nishi', 'kana'];
+const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'char', 'race', 'nishi', 'kana', 'oil'];
 // Every mission starts on a freshly loaded page. The old page runs on until the browser lets go of it, so first the old mission is shut:
 // otherwise its next save wrote the old mission over the new one (Dec 23: Mission 1's goal and call in a daytime place). Then the picture goes dark, and only then the page reloads.
 function leaveFor(write) { if (leaving) return; leaving = true; if (mission) mission.leave(); try { write(); } catch (e) {}
@@ -1594,7 +1597,7 @@ const strokeS = createStroke(), hud = createHud(TUNE);
 const geoAt = (x, z) => MAP.geoAt(x + OX, z + OZ);
 let ebbNow = 0; // extra fall of the water asked for by a mission (Mission 2: the khal runs dry)
 function flow(x, z, tidePhase, t, peak) {
-  const ty = Math.cos(tidePhase), tide = 0.85 * Math.sin(tidePhase) - ebbNow, e = 2;
+  const ty = window._tideTy ?? Math.cos(tidePhase) /* Mission 20 has its own tide */, tide = 0.85 * Math.sin(tidePhase) - ebbNow, e = 2;
   let gx = geoAt(x + e, z) - geoAt(x - e, z), gz = geoAt(x, z + e) - geoAt(x, z - e); const gl = Math.hypot(gx, gz);
   const bd = bankD(x, z), prof = sstep(0, 6, -bd);
   const eddy = 0.12 * Math.sin(z * 0.11 + t * 0.3) * Math.sin(x * 0.4 + t * 0.21);
@@ -1629,7 +1632,7 @@ function stepPuffs(dt) { for (const p of puffs) { if (p.life <= 0) { p.sp.visibl
 // emergency engine: a small shallow-engine on the stern, two short runs per trip (Shift or the Engine button). Shawon (Dec 20): at least 3x rowing speed, ~12 m/s, and it must FEEL fast
 const ENG_T = 12, ENG_F = 4400, eng = { left: 2, t: 0 }; window.majhiEngineOn = () => eng.t > 0; window.majhiCans = (add = 0) => { if (add) { eng.left += add; engBtn(); } return eng.left; };
 function engBtn() { const b = document.getElementById('engBtn'); if (!b) return; b.textContent = eng.t > 0 ? 'Engine running' : 'Engine · Shift · ' + eng.left + ' left'; b.setAttribute('aria-pressed', eng.t > 0); b.disabled = eng.left <= 0 && eng.t <= 0; }
-function startEngine() { if (window._race || eng.t > 0 || eng.left <= 0 || posterMode || (mission && mission.hold)) return; eng.left--; eng.t = ENG_T; eng.kick = 1; Sound.engine(true); engBtn();
+function startEngine() { if (window._engCut && eng.t <= 0) { footMsg(window._engCut === 'quiet' ? 'No engine here: it frightens the shushuk' : 'The engine will not run in the oil. Row!'); return; } if (window._race || eng.t > 0 || eng.left <= 0 || posterMode || (mission && mission.hold)) return; eng.left--; eng.t = ENG_T; eng.kick = 1; Sound.engine(true); engBtn();
   // the start has to be felt: a pull-cord cough, a shove forward, the bow lifting, a short shudder
   if (Sound.on && Sound.ctx) { Sound.burst(Sound.white, 'lowpass', 300, 1.2, 0.16, 0.18); Sound.burst(Sound.white, 'lowpass', 220, 1.5, 0.2, 0.22, 0.28); Sound.burst(Sound.white, 'bandpass', 900, 2, 0.06, 0.12, 0.3); }
   B.vx -= Math.sin(B.psi) * 2.2; B.vz -= Math.cos(B.psi) * 2.2; shake += 0.1; }
@@ -1862,7 +1865,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   const W = flow(B.x, B.z, tidePh, t, TUNE.current);
   // the stroke still pulses, but most of the push is spread over the whole cycle so the boat (and the screen) no longer surges and stalls on every stroke
   const strokeF = strokeS.phase !== 'idle' ? (0.15 * so.shape + 0.85 * 0.332 * strokeS.dir * strokeS.q) : 0;
-  if (held && eng.t > 0) eng.t = 0.01;
+  if ((held || window._engCut) && eng.t > 0) eng.t = 0.01;
   if (eng.t > 0) { eng.t -= dt; if (eng.t <= 0) { eng.t = 0; Sound.engine(false); engBtn(); } }
   const engK = eng.t > 0 ? Math.min(1, (ENG_T - eng.t) / 1.2, eng.t / 0.8) : 0;
   { const ud = boat.userData; if (ud.engWheel && engK > 0) ud.engWheel.rotation.x += dt * 26 * engK; if (ud.engBulb) { ud.engBulb.visible = engK > 0; ud.engLight.intensity = engK > 0 ? 1.4 * (0.85 + 0.15 * Math.sin(t * 31)) : 0; } }
@@ -1890,7 +1893,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
         try { sessionStorage.setItem('majhi-tile', JSON.stringify({ox:nox, oz:noz, x:B.x + OX - nox, z:B.z + OZ - noz, psi:B.psi, vx:B.vx, vz:B.vz, t, snd:!!(Sound.ctx && Sound.on), auto:autoRow, time:state.time})); } catch (e) {}
         const f = document.getElementById('fade'); f.hidden = false; requestAnimationFrame(() => f.style.opacity = 1); setTimeout(() => location.reload(), 900); } } }
   if (Math.abs(B.x) > TW - 8 || B.z < 8 - TH || B.z > TS - 60) { B.x = Math.max(8 - TW, Math.min(TW - 8, B.x)); B.z = Math.max(8 - TH, Math.min(TS - 60, B.z)); B.vx *= 0.5; B.vz *= 0.5; }
-  if ((tideTimer -= dt) < 0) { tideTimer = 0.5; const rising = Math.cos(tidePh) > 0, lvl = tide > 0.45 ? 'high' : tide < -0.45 ? 'low' : 'mid'; document.getElementById('tide').textContent = `Tide ${lvl} · ${rising ? 'rising' : 'falling'}`; gsUpdate(tide); }
+  if ((tideTimer -= dt) < 0) { tideTimer = 0.5; const rising = (window._tideTy ?? Math.cos(tidePh)) > 0, lvl = tide > 0.45 ? 'high' : tide < -0.45 ? 'low' : 'mid'; document.getElementById('tide').textContent = `Tide ${lvl} · ${rising ? 'rising' : 'falling'}`; gsUpdate(tide); }
   if (mission && state.time === 'night' && (mission.mist || misted)) { const mk = mission.mist || 0, want = mk ? Math.min(mk > 1 ? mk : 85, QUAL.view || 1e9) : Math.min(TIMES.night.ff, QUAL.view || 1e9); // a misty night (Mission 10): the fog closes in so a lantern glows through it
     misted = Math.abs(scene.fog.far - want) > 0.5 || !!mk; scene.fog.far += (want - scene.fog.far) * Math.min(1, dt * (mk > 1 ? 1.1 : 0.6)); scene.fog.near = mk > 1 ? 1.5 : mk ? 3 : TIMES.night.fn; scene.fog.color.set(mk > 1 ? '#26344a' : mk ? '#2b3a50' : TIMES.night.fog); if (mk > 1 || skyU.fogK.value) { const fk = mk > 1 ? Math.max(0, Math.min(1, (115 - scene.fog.far) / 70)) : 0; skyU.fogK.value = fk > 0 || skyU.fogK.value > 0.01 ? skyU.fogK.value + (fk - skyU.fogK.value) * Math.min(1, dt) : 0; skyU.fogC.value.set(mk > 1 ? '#26344a' : TIMES.night.fog); } WU.fogF.value = scene.fog.far; WU.fogN.value = scene.fog.near; WU.fogC.value.copy(scene.fog.color); }
   if (mission && state.time === 'night') { const rk = mission.rain ?? 1; WU.rain.value = rk; rainLines.visible = rk > 0.03; rainLines.material.opacity = 0.14 * rk; rainGeo.setDrawRange(0, Math.floor(RN * 2 * Math.max(0.05, rk))); Sound.rain && Sound.rain(rk); }
@@ -2006,7 +2009,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
 
 // named places on the map (map coordinates). Dec 22 (Shawon): show the bazar and the ghats.
 const MAP_PLACES = [{ n: 'Modhu Bazar', k: 'bazar', x: 395, z: 119, big: 1 }, { n: 'Home jetty', k: 'ghat', x: -227, z: 305, big: 1 }, { n: 'Bawali ghat', k: 'ghat', x: 330, z: 126, nl: 1 },
-  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }, { n: 'Dublar Char', k: 'camp', x: -78, z: 1520 }, { n: 'Sinking char', k: 'ghat', x: -297, z: 1163 }, { n: 'Boat race start', k: 'ghat', x: 667, z: -196 }];
+  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }, { n: 'Dublar Char', k: 'camp', x: -78, z: 1520 }, { n: 'Sinking char', k: 'ghat', x: -297, z: 1163 }, { n: 'Boat race start', k: 'ghat', x: 667, z: -196 }, { n: 'Three Khals landing', k: 'ghat', x: -322, z: -198 }];
 const PLACE_INFO = {
   'Modhu Bazar': { bn: 'মধু বাজার', d: 'The honey market. Bepari buys your pots here.', q: ['kana'] },
   'Home jetty': { bn: 'বাড়ির জেটি', d: 'Where the Moual waits with his honey.', q: ['honey'] },
@@ -2018,7 +2021,8 @@ const PLACE_INFO = {
   'Jele camp': { bn: 'জেলে ক্যাম্প', d: 'The fishermen\u2019s camp by the big river.', q: ['block', 'lost', 'ransom', 'ghost', 'fever', 'nishi'] },
   'Dublar Char': { bn: 'দুবলার চর', d: 'The dried-fish camp on the open sea. Fishermen live here only in winter.', q: ['signal'] },
   'Sinking char': { bn: 'ডুবন্ত চর', d: 'A sandbank in the wide river. High water covers it twice a day.', q: ['char'] },
-  'Boat race start': { bn: 'নৌকা বাইচ', d: 'Where the long boats line up. The race ends at Modhu Bazar.', q: ['race'] } };
+  'Boat race start': { bn: 'নৌকা বাইচ', d: 'Where the long boats line up. The race ends at Modhu Bazar.', q: ['race'] },
+  'Three Khals landing': { bn: 'তিন খালের ঘাট', d: 'A fishermen\u2019s landing. Three khals leave the big river above it.', q: ['oil'] } };
 // minimap: a round, painterly chart centred on the boat (north up). Click or Enter shows the whole area.
 function setupMini() {
   const cv = document.getElementById('mini'); if (!cv) return; let S = 600; cv.width = cv.height = S;
