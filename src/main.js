@@ -21,6 +21,7 @@ import { turnedClips, turnedArms } from './share.js?v=219';
 import { makeForest } from './forest.js?v=219';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { K18_CLEAR } from './kana18.js?v=219';
+import { stampKali, kaliK, kaliOn } from './kalidaha.js?v=219';
 import { N17_CLEAR } from './nishi17.js?v=219';
 import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=219';
 import { createTouch, touchText, RING } from './touch.js?v=219';
@@ -38,7 +39,7 @@ import { createGuard } from './guard.js?v=219';
 const GUARD = createGuard(TOUCH), SAFE = GUARD.safe, TABLET = TOUCH && Math.min(screen.width, screen.height) >= 700;
 import { createStroke, stepStroke } from './stroke.js';
 import { loadMap } from './worldmap.js?v=219'; import { makeSea, seaShader } from './sea.js?v=219';
-const MAP = await loadMap('map/');
+const MAP = await loadMap('map/'); stampKali(MAP);
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js?v=219';
 import { createHud } from './hud.js?v=219';
@@ -101,11 +102,11 @@ const bedAt = (x, z) => MAP.bedAt(x + OX, z + OZ);
 const bankN = (x, z) => { const e = 1.2, gx = bankD(x + e, z) - bankD(x - e, z), gz = bankD(x, z + e) - bankD(x, z - e), l = Math.hypot(gx, gz) || 1; return [gx / l, gz / l]; };
 const inTile = (x, z) => Math.abs(x) < TW - 5 && z > 5 - TH && z < TS - 5, inOld = (x, z) => Math.abs(x) < TW - 5 && Math.abs(z) < TH - 5; // inOld: the square map of before; what is planted by the shared dice stays inside it, so nothing old moves
 // beaches: the sandy strip of Dublar Char between the sea and its creek, and the sandbank in the river's mouth. A long flat slope of sand instead of a mud step, and no trees
-const beachK = (x, z) => { if (z < 1100) return 0; const c = sstep(34, 26, Math.hypot(x + 300, (z - 1165) / 1.9)); if (z < 1420) return c; const w = -74 + (z - 1450) * 0.42; return sstep(1428, 1446, z) * sstep(1672, 1640, z) * sstep(w - 60, w - 40, x) * sstep(w + 48, w + 34, x); };
+const beachK = (x, z) => { if (z < 1100) return 0; if (kaliOn) { const k = kaliK(x + OX, z + OZ); if (k > 0) return k; } const c = sstep(34, 26, Math.hypot(x + 300, (z - 1165) / 1.9)); if (z < 1420) return c; const w = -74 + (z - 1450) * 0.42; return sstep(1428, 1446, z) * sstep(1672, 1640, z) * sstep(w - 60, w - 40, x) * sstep(w + 48, w + 34, x); };
 const height = (x, z) => {
   const d = bankD(x, z), bk = z > 1100 ? beachK(x, z) : 0;
   if (d < 0) return Math.max(-bedAt(x, z) - 0.3, -0.95 + d * (0.3 - 0.16 * bk));
-  if (bk > 0) { const y = -0.95 + sstep(0, 2.4, d) * 2.35, b = -0.95 + (1 - Math.pow(1 - Math.min(1, d / 16), 1.7)) * 2.02 + (vnoise(x * 0.16, z * 0.16) - 0.5) * 0.16 * sstep(3, 9, d); return y + (b - y) * bk; }
+  if (bk > 0) { const y = -0.95 + sstep(0, 2.4, d) * 2.35, b = -0.95 + (1 - Math.pow(1 - Math.min(1, d / 16), 1.7)) * (kaliOn && x + OX > 480 && z + OZ > 1690 ? 1.0 : 2.02) /* the banks of কালীদহ stay lower */ + (vnoise(x * 0.16, z * 0.16) - 0.5) * 0.16 * sstep(3, 9, d); return y + (b - y) * bk; }
   if (!inTile(x, z)) return -0.95 + sstep(0, 2.4, d) * 2.35 + sstep(5, 22, d) * 6.5 + (vnoise(x * 0.06, z * 0.06) - 0.5) * 2.5 * sstep(5, 22, d); // distant forest mass beyond the planted tile
   return -0.95 + sstep(0, 2.4, d) * 2.35 + (vnoise(x * 0.4, z * 0.4) - 0.5) * 0.25 * sstep(0, 1.5, d) + sstep(4, 30, d) * 0.4 + (vnoise(x * 0.05, z * 0.05) - 0.5) * 1.2 * sstep(2, 10, d);
 };
@@ -1573,7 +1574,7 @@ function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document
 document.getElementById('again').addEventListener('click', () => leaveFor(() => { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); }));
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
 // Dec 21: mission select (pause menu) and "Next mission" on the result card. Missions 2-4 start at their own ghat (the world reloads centred there).
-const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'char', 'race', 'nishi', 'kana'];
+const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'char', 'race', 'nishi', 'kana', 'dinga'];
 // Every mission starts on a freshly loaded page. The old page runs on until the browser lets go of it, so first the old mission is shut:
 // otherwise its next save wrote the old mission over the new one (Dec 23: Mission 1's goal and call in a daytime place). Then the picture goes dark, and only then the page reloads.
 function leaveFor(write) { if (leaving) return; leaving = true; if (mission) mission.leave(); try { write(); } catch (e) {}
@@ -2006,7 +2007,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
 
 // named places on the map (map coordinates). Dec 22 (Shawon): show the bazar and the ghats.
 const MAP_PLACES = [{ n: 'Modhu Bazar', k: 'bazar', x: 395, z: 119, big: 1 }, { n: 'Home jetty', k: 'ghat', x: -227, z: 305, big: 1 }, { n: 'Bawali ghat', k: 'ghat', x: 330, z: 126, nl: 1 },
-  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }, { n: 'Dublar Char', k: 'camp', x: -78, z: 1520 }, { n: 'Sinking char', k: 'ghat', x: -297, z: 1163 }, { n: 'Boat race start', k: 'ghat', x: 667, z: -196 }];
+  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }, { n: 'Dublar Char', k: 'camp', x: -78, z: 1520 }, { n: 'Sinking char', k: 'ghat', x: -297, z: 1163 }, { n: 'Boat race start', k: 'ghat', x: 667, z: -196 }, { n: 'Kalidaha ghat', k: 'ghat', x: 600, z: 1574 }];
 const PLACE_INFO = {
   'Modhu Bazar': { bn: 'মধু বাজার', d: 'The honey market. Bepari buys your pots here.', q: ['kana'] },
   'Home jetty': { bn: 'বাড়ির জেটি', d: 'Where the Moual waits with his honey.', q: ['honey'] },
@@ -2018,7 +2019,8 @@ const PLACE_INFO = {
   'Jele camp': { bn: 'জেলে ক্যাম্প', d: 'The fishermen\u2019s camp by the big river.', q: ['block', 'lost', 'ransom', 'ghost', 'fever', 'nishi'] },
   'Dublar Char': { bn: 'দুবলার চর', d: 'The dried-fish camp on the open sea. Fishermen live here only in winter.', q: ['signal'] },
   'Sinking char': { bn: 'ডুবন্ত চর', d: 'A sandbank in the wide river. High water covers it twice a day.', q: ['char'] },
-  'Boat race start': { bn: 'নৌকা বাইচ', d: 'Where the long boats line up. The race ends at Modhu Bazar.', q: ['race'] } };
+  'Boat race start': { bn: 'নৌকা বাইচ', d: 'Where the long boats line up. The race ends at Modhu Bazar.', q: ['race'] },
+  'Kalidaha ghat': { bn: 'কালীদহের ঘাট', d: 'The last ghat before the open water. Old boatmen say seven ships lie out there.', q: ['dinga'] } };
 // minimap: a round, painterly chart centred on the boat (north up). Click or Enter shows the whole area.
 function setupMini() {
   const cv = document.getElementById('mini'); if (!cv) return; let S = 600; cv.width = cv.height = S;

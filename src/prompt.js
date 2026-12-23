@@ -38,6 +38,9 @@ const HOLD = {
   Fold: ['to fold the map away. It is wrong tonight'],
   Fare: ['to ask him for the fare'],
   Rice: ['to throw the puffed rice on the river, and see where the tide takes it'],
+  Sound: ['to lower the pole and feel what lies on the bottom', 1],
+  'Hold him': ['to hold back his staff. The snake must not be struck', 1],
+  Lotus: ['to lift the lotus from the water', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
@@ -81,6 +84,11 @@ const ASK = {
   treeD: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to go round the fallen tree', hi: 1 },
   beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
   stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
+  // Mission 25: the merchant's ships
+  bell25: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and listen. The ship’s bell still rings under the water', on: 1 },
+  'Snake crossing': { k: '✋', how: 'Stand still', t: 'Hands off the stick', why: 'and let the snake cross. It strikes only at moving feet', hi: 1 },
+  tide25: { k: 'Shift', how: 'Hold W and Shift', t: 'Push the stick all the way', why: 'to run to the boat before the tide covers the sand', hi: 1 },
+  'A ship is rising': { k: 'W', how: 'Row clear of the bubbles', t: 'Row clear of the bubbles', why: 'a ship comes up where the water boils', hi: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
