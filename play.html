@@ -476,6 +476,8 @@ body.touch #menu [data-tab=keys],body.touch #mNotes{display:none}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>/* one file that fails to arrive (GitHub answered 503 once, Dec 23) would leave the loading screen up for ever: try again by itself, three times at most */
 function majhiRetry() { let n = 0; try { n = +(sessionStorage.getItem('majhi-retry') || 0); if (n >= 3) return; sessionStorage.setItem('majhi-retry', n + 1); } catch (e) { return; } setTimeout(() => location.reload(), 1500 * (n + 1)); }</script>
+<script>/* Android offers the install early; src/install.js picks it up */ addEventListener('beforeinstallprompt', e => { e.preventDefault(); window._bip = e; });</script>
+<script type="module" src="src/install.js?v=184"></script>
 <script type="module" src="src/main.js?v=184" onerror="majhiRetry()" onload="try { sessionStorage.removeItem('majhi-retry'); } catch (e) {}"></script>
 </body>
 </html>
