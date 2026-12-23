@@ -43,6 +43,7 @@ import { createScore } from './score.js?v=216';
 import { R16_CLEAR } from './race16.js?v=216';
 import { createMission } from './mission.js?v=216';
 import { createBirds } from './birds.js?v=216';
+import { createShushuk } from './shushuk.js?v=216';
 import { makeMeadows, makeUnder } from './meadow.js?v=216';
 import { makeHurricane } from './lantern.js?v=216';
 import { createPlaytest } from './playtest.js?v=216';
@@ -928,6 +929,9 @@ const flies = new THREE.Points(flyGeo, flyMat); flies.frustumCulled = false; sce
 // birds (birds.js): egret flocks crossing the river, egrets on the mud that lift off near the boat, bats at night
 const birds = [];
 const birdSys = createBirds({ THREE, scene, bankD, bankN, height, inTile });
+// the shushuk (river dolphin, shushuk.js); its model comes a little after the start. journey.js calls it up
+const shushuk = createShushuk({ THREE, scene, bankD, clone: o => skClone(o), sfx: { splash: k => Sound.splash(k), blow: k => Sound.blow(k) }, load: done => setTimeout(() => fetch('shushuk.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', done, e => console.warn('shushuk model', e)); }).catch(e => console.warn('shushuk model', e)), 5000) });
+window._shushuk = shushuk;
 
 // boat: plank nouka with upswept bow, woven chhoi; placeholder majhi until the real model
 const boat = new THREE.Group();
@@ -1252,6 +1256,7 @@ const Sound = {
   bell(k = 1) { if (!this.on || held()) return; this.duck(0.5, 3); const ctx = this.ctx, t = ctx.currentTime; [[392, 1], [784.6, 0.35], [1053, 0.25], [1567, 0.12]].forEach(([f, a]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * (0.995 + Math.random() * 0.01); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05 * a * k, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0003, t + 4.5); o.connect(g).connect(this.master); o.start(t); o.stop(t + 4.6); }); },
   coin(k = 1) { if (!this.on || held()) return; const ctx = this.ctx, t = ctx.currentTime; [2600, 3900, 5200].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f + Math.random() * 200; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03 * k / (i + 1), t + 0.002); g.gain.exponentialRampToValueAtTime(0.0002, t + 0.35); o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.4); }); },
   rustle(pan = 0, k = 1) { if (!this.on) return; const ctx = this.ctx, t = ctx.currentTime; for (let i = 0; i < 3 + Math.floor(Math.random() * 3); i++) { const s = ctx.createBufferSource(); s.buffer = this.white; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400 + Math.random() * 1800; f.Q.value = 0.8; const g = ctx.createGain(), p = ctx.createStereoPanner(), t0 = t + i * (0.08 + Math.random() * 0.12); p.pan.value = Math.max(-1, Math.min(1, pan)); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.05 * k, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18); s.connect(f).connect(g).connect(p).connect(this.master); s.start(t0, Math.random() * 3, 0.2); } },
+  blow(k = 1) { if (!this.on) return; this.burst(this.white, 'bandpass', 900 / k, 0.8, 0.07, 0.26); this.burst(this.white, 'bandpass', 1500 / k, 1.2, 0.035, 0.2, 0.3); }, // the shushuk's breath: a short puff out, a shorter one in
   hiss(k = 1) { if (!this.on) return; this.duck(0.4 * k, 1.2); this.burst(this.white, 'bandpass', 2600, 1.1, 0.11 * k, 1.0); this.burst(this.white, 'highpass', 5200, 0.7, 0.05 * k, 0.7, 0.08); }, // crocodile hiss
   bellow(k = 1) { if (!this.on) return; this.duck(0.55 * k, 2); const ctx = this.ctx, t = ctx.currentTime, o = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(), l = ctx.createBiquadFilter(), g = ctx.createGain(); // a low, throbbing croc growl
     o.type = 'sawtooth'; o.frequency.setValueAtTime(52, t); o.frequency.linearRampToValueAtTime(39, t + 1.1); m.frequency.value = 11; mg.gain.value = 0.5; l.type = 'lowpass'; l.frequency.value = 210; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.32 * k, t + 0.12); g.gain.setTargetAtTime(0, t + 0.85, 0.22);
@@ -1937,6 +1942,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   pfm('hud+floats'); MEAD.update(dt, t, foot ? foot.x : B.x, foot ? foot.z : B.z);
   shopTick(dt); castCull(); pfm('meadow+shops');
   birdSys.update(dt, t, B, state.time === 'night' && !((mission && mission.dawn || 0) > 0.6), tide);
+  shushuk.update(dt, tide);
   pfm('birds'); if (!Sound.hushed && (birdTimer -= dt * (Sound.birdRate ?? 0.4) * (Sound.placeK || 1)) < 0) { birdTimer = 1 + Math.random() * 2.5; Sound.bird(); }
   if (Sound.cricketRate && !Sound.hushed && (cricketTimer -= dt * Sound.cricketRate * (Sound.placeK || 1)) < 0) { cricketTimer = 1.5 + Math.random() * 3; Sound.cricket(); }
   yawOff = wrapA(yawOff); if (!drag && !(TOUCH && (foot || boatRef))) yawOff *= 1 - 0.35 * dt; // by touch on foot the view stays where the thumb left it
