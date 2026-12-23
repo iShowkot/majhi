@@ -12,7 +12,7 @@ const HOLD = {
   Load: ['to load the golpata onto the boat', 1],
   Pull: ['to pull the rope and free the deer', 1],
   Torch: ['to shine the torch, so the guard can read their number'],
-  'Lie low': ['to lie low, so the pirates don’t see you'],
+  'Lie low': ['to lie low, so they don’t see you'],
   Call: ['to call Kashem’s name and hear where he is'],
   Rope: ['to throw Kashem the rope and pull him in', 1],
   Lamp: ['to light a clay lamp for Bonbibi'],
@@ -38,6 +38,9 @@ const HOLD = {
   Fold: ['to fold the map away. It is wrong tonight'],
   Fare: ['to ask him for the fare'],
   Rice: ['to throw the puffed rice on the river, and see where the tide takes it'],
+  Tune: ['to turn the dial. Let go, and it turns back', 1],
+  Hide: ['to lay a mine in the boat and cover it with fish', 1],
+  'Pull him in': ['to pull him over the side', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
@@ -45,6 +48,7 @@ const ASK = {
   'Shout!': { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to scare the tiger off', hi: 1 },
   Speak: { k: 'H', how: 'Face the men, press H', t: 'Face the men, tap Shout', why: 'to send them back behind the line', hi: 1 },
   Warn: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to shout the storm warning to them', hi: 1 },
+  row27: { k: 'W', how: 'Row: press W', t: 'Row: push the stick', why: 'to get away from the gunboat', hi: 1 },
   // Mission 17: the calls in the night
   Answer: { k: 'H', how: 'Third call: press H', t: 'Third call: tap Shout', why: 'to answer. The living call three times', on: 1 },
   Sing: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to ask them both to sing his song', on: 1 },
