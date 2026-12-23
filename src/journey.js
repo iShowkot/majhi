@@ -8,7 +8,7 @@ const T_POOL = [850, 790]; // Shawon (Dec 20): a crocodile pool, many crocs surf
 const T_TIGER = [1440, 1230], T_STORM = [1150, 980], T_CROC = 880, T_PIRATE = 760, T_SHRINE = 1730, T_FLIES = 250; // the firefly reach starts only after the pirates are gone // the jetty is ~1180 m by water from the bazar; the boat starts ~1110 after the opening
 const SAY = { // no narration: the majhi only mutters a word or two (an empty line means nothing is said; picture and sound carry it)
   hush: ['', ''], eyes: ['চুপ…', 'Hush…'], roar: ['আল্লাহ! হাঁড়ি গেল!', 'A pot is gone!'], miss: ['ইয়া আল্লাহ…', 'Ya Allah…'], close: ['', ''],
-  tigerGone: ['মা বনবিবি…', 'Ma Bonbibi…'], tigerLeft: ['', ''], shrine: ['মা, পথ দেখাও।', 'Ma, show the way.'], shrineSeen: ['', ''], fish: ['', ''], flies: ['', ''],
+  tigerGone: ['বনবিবি…', 'Bonbibi…'], tigerLeft: ['', ''], shrine: ['বনবিবি, পথ দেখাও।', 'Bonbibi, show the way.'], shrineSeen: ['', ''], fish: ['', ''], flies: ['', ''],
   storm: ['ঝড়!', 'Squall!'], stormEnd: ['', ''], log: ['কুমির!', 'Crocodile!'], crocHit: ['হাঁড়ি ফাটল!', 'A pot cracked!'], crocGone: ['', ''],
   pirates: ['জলদস্যু… বাতি নেভাও।', 'Pirates… douse the lantern.'], seen: ['দেখে ফেলেছে! ইঞ্জিন চালাও!', 'They saw us! Start the engine!'], robbed: ['সব নিয়ে গেল…', 'They took it…'], passed: ['', ''], lost: ['', '']
 };
