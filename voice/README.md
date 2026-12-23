@@ -2,7 +2,7 @@
 
 Dec 22: all character voices are made with ElevenLabs (free plan, model Eleven v4, Bengali voices from the ElevenLabs voice library). The free plan is non-commercial, so the game credits ElevenLabs. Files are trimmed and loudness-matched (ffmpeg loudnorm I=-18); the far-away `call` is filtered with a river echo (I=-24). Raw downloads: `elevenlabs-raw/`. The older MMS placeholder voices are kept in `old-mms/`, the Gemini tries in `gemini/`.
 
-Cast: Majhi = Razzak (Casual) · Moual = Dipankar (Natural, Calm Conversations) · helper without glasses = Mahmudul Hasan (Narration) · Rafiq = Rayhan (Engaging & Excitement) · Bepari = Hasan (Warm Bangla Storyteller) · Monir Joldossu = Deb (Dark Suspense Bengali Narrator, with fierce delivery tags) · joldossu = Nawwab · jele elder = Kupjoler Manush · bawali = Morsalin · forest guard and crab catcher = Binod · grandfather = Antorjoyi · jele and Jamal = Subhajit · Kashem = Dhrubo · bride = Swati S. · mother (Mission 12) = Mahika M (Natural Bengali Conversation) · sick girl = Swati S (Young Sweet) · doctor = Morsalin
+Cast: Majhi = Razzak (Casual) · Moual = Dipankar (Natural, Calm Conversations) · helper without glasses = Mahmudul Hasan (Narration) · Rafiq = Rayhan (Engaging & Excitement) · Bepari = Hasan (Warm Bangla Storyteller) · Monir Joldossu = Deb (Dark Suspense Bengali Narrator, with fierce delivery tags) · joldossu = Nawwab · jele elder = Kupjoler Manush · bawali = Morsalin · forest guard and crab catcher = Binod · grandfather = Habib (Mellow and Grounded, with "[frail old man]") · jele and Jamal = Subhajit · Kashem = Dhrubo · bride = Swati S. · mother (Mission 12) = Mahika M (Natural Bengali Conversation) · sick girl = Swati S (Young Sweet) · doctor = Morsalin
 
 To replace with real recordings, save a file with the same name (mp3) here. The game plays whatever is at voice/<id>.mp3 when that line comes up.
 
@@ -54,9 +54,9 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_l6 | Jele elder | কাশেম! বাঁইচা আছস! মাঝি, তোমার ঋণ শোধ হইবো না। |
 | q_o1 | Grandfather | মাঝি, বনবিবির থানে সিন্নি দিতে যামু। নাতির জন্য মানত। |
 | q_o2 | Majhi | উঠেন সবাই। সন্ধ্যার আগে পৌঁছামু। |
-| q_o3 | Grandfather | মা বনবিবি, জঙ্গলের সবারে রক্ষা কইরো। |
-| q_o4 | Majhi | মা বনবিবি… |
-| q_o5 | Grandfather | মা খুশি হইছেন। চলো, বাড়ি যাই। |
+| q_o3 | Grandfather | বনবিবি, জঙ্গলের সবারে রক্ষা কইরো। |
+| q_o4 | Majhi | বনবিবি… |
+| q_o5 | Grandfather | বনবিবি খুশি হইছেন। চলো, বাড়ি যাই। |
 | q_r1 | Jele elder | মাঝি, মনির জলদস্যু আমার পোলা জামালরে ধইরা নিছে। পাঁচ হাজার টাকা চায়। |
 | q_r2 | Majhi | টাকা দেন চাচা, আমি নিয়া যাই। |
 | q_r3 | Jele elder | হারিকেন জ্বালায় গেলে ওরা বুঝবো টাকা আনছো। নিভায় গেলে… আল্লাহ জানে। |

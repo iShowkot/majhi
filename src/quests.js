@@ -1,13 +1,13 @@
-import { hangMan } from './hang.js?v=199';
-import { makeThaan } from './shrine.js?v=199';
-import { makeKantha } from './share.js?v=199';
-import { makeFire } from './fire.js?v=199';
-import { makeWoodWork } from './wood.js?v=199';
-import { makePatrol } from './patrol.js?v=199';
-import { makeBundle } from './jetty.js?v=199';
+import { hangMan } from './hang.js?v=200';
+import { makeThaan } from './shrine.js?v=200';
+import { makeKantha } from './share.js?v=200';
+import { makeFire } from './fire.js?v=200';
+import { makeWoodWork } from './wood.js?v=200';
+import { makePatrol } from './patrol.js?v=200';
+import { makeBundle } from './jetty.js?v=200';
 import { makeForestCamp, makeJeleCamp } from './camps.js?v=165';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=199';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=199';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=200';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=200';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -53,9 +53,9 @@ const LN = { ...T13_LN,
   l6: ['q_l6', 'Jele elder', 'কাশেম! বাঁইচা আছস! মাঝি, তোমার ঋণ শোধ হইবো না।', 'Kashem! You\u2019re alive! Majhi, we can never repay you.'],
   o1: ['q_o1', 'Grandfather', 'মাঝি, বনবিবির থানে সিন্নি দিতে যামু। নাতির জন্য মানত।', 'Majhi, we\u2019re taking an offering to Bonbibi\u2019s shrine. A vow for my grandson.'],
   o2: ['q_o2', 'Majhi', 'উঠেন সবাই। সন্ধ্যার আগে পৌঁছামু।', 'Everyone in. We\u2019ll be there by nightfall.'],
-  o3: ['q_o3', 'Grandfather', 'মা বনবিবি, জঙ্গলের সবারে রক্ষা কইরো।', 'Mother Bonbibi, keep everyone in the forest safe.'],
-  o4: ['q_o4', 'Majhi', 'মা বনবিবি…', 'Mother Bonbibi…'],
-  o5: ['q_o5', 'Grandfather', 'মা খুশি হইছেন। চলো, বাড়ি যাই।', 'Mother is pleased. Come, let\u2019s go home.'],
+  o3: ['q_o3', 'Grandfather', 'বনবিবি, জঙ্গলের সবারে রক্ষা কইরো।', 'Bonbibi, keep everyone in the forest safe.'],
+  o4: ['q_o4', 'Majhi', 'বনবিবি…', 'Bonbibi…'],
+  o5: ['q_o5', 'Grandfather', 'বনবিবি খুশি হইছেন। চলো, বাড়ি যাই।', 'Bonbibi is pleased. Come, let\u2019s go home.'],
   r1: ['q_r1', 'Jele elder', 'মাঝি, মনির জলদস্যু আমার পোলা জামালরে ধইরা নিছে। পাঁচ হাজার টাকা চায়।', 'Majhi, Monir Joldossu has taken my son Jamal. He wants five thousand taka.'],
   r2: ['q_r2', 'Majhi', 'টাকা দেন চাচা, আমি নিয়া যাই।', 'Give me the money, chacha. I\u2019ll take it.'],
   r3: ['q_r3', 'Jele elder', 'হারিকেন জ্বালায় গেলে ওরা বুঝবো টাকা আনছো। নিভায় গেলে… আল্লাহ জানে।', 'Go with the lantern lit and they\u2019ll know you bring money. Go dark… God knows.'],
@@ -565,6 +565,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       if (q.step === 1 && !busy) { const dT = Math.hypot(mx - P.thaan[0], mz - P.thaan[1]); q.dy = q.dy || 0; if (dT < 90 && q.dy < 3) { const k = hold('lp', 'Lamp', 1.6); window._holdN = q.dy + '/3'; if (k >= 1) { q.lp = 0; floatLamp(q.dy++, B); sfx.coin && sfx.coin(0.35); save(); }
           ui.objective('Set three lamps on the water for Bonbibi', q.dy + ' of 3 \u00b7 ' + (k > 0.02 ? 'lighting ' + Math.round(k * 100) + '%' : press('Lamp', 'light one')) + ' \u00b7 the thaan is ' + Math.round(dT) + ' m on', null); } }
       for (const D of diyas) if (D.g.visible) { D.g.position.x += Math.sin(env.t * 0.2 + D.ph) * 0.03 * dt; D.g.position.y = (env.tide || 0) + 0.03 + Math.sin(env.t * 1.4 + D.ph) * 0.02; D.gl.s.material.opacity = 0.8 + 0.12 * Math.sin(env.t * 9 + D.ph * 3); }
+      bbFlies.tick(dt);
       if (bonbibi.g && bonbibi.op > 0) { bonbibi.lg.material.opacity = bonbibi.op * (0.85 + 0.15 * Math.sin(env.t * 9)); if (bonbibi.fx && bonbibi.div > 0) bonbibi.fx.tick(dt, env.t); if (bonbibi.R && bonbibi.R.mix) bonbibi.R.mix.update(dt); /* her idle and walk play (she is not in the mission's cast list) */ if (bonbibi.R && bonbibi.R.g) bonbibi.R.g.position.y = bonbibi.lift + Math.sin(env.t * 1.3) * 0.04 * bonbibi.div; const dr = bonbibi.deer; if (dr) { dr.pose(bonbibi.walk ? 'walk' : 'look', dt, 0.9); dr.glow(); } bbGround(); }
     } else if (q.id === 'ransom') {
       if (q.step === 0) moorAt(sFish, 'Go to the jele camp: Monir has taken a fisherman', P.fish, () => scene2(sFish, [[LN.r1, 0], [LN.r2], [LN.r3, 0]], () => { go(1); setupRansom(); }));
@@ -774,32 +775,42 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   const bbPath = (a, b, u) => { const g = bonbibi.g, e = u * u * (3 - 2 * u) * 0.35 + u * 0.65; g.position.set(a[0] + (b[0] - a[0]) * e, g.position.y, a[1] + (b[1] - a[1]) * e); const want = Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI; let da = want - g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); g.rotation.y += da * Math.min(1, 0.12 + u * 2); };
   const bbAnim = k => { const R = bonbibi.R; if (R && R.play) R.play(k, 0.5); bonbibi.walk = k === 'walking' ? 1 : 0; };
   const setBb = o => { bonbibi.op = o; for (const m of bonbibi.mats) m.opacity = o; bonbibi.aura.material.opacity = o * 0.5; bonbibi.lg.material.opacity = o; bonbibi.g.visible = o > 0.005; };
-  const bbGround = () => { const g = bonbibi.g; if (!g || !g.parent) return; const w = g.parent.localToWorld(new THREE.Vector3(g.position.x, 0, g.position.z)); g.position.y += (gY(w.x, w.z) - w.y - g.position.y) * 0.2; };
+  const bbGround = (k = 0.2) => { const g = bonbibi.g; if (!g || !g.parent) return; const w = g.parent.localToWorld(new THREE.Vector3(g.position.x, 0, g.position.z)); g.position.y += (gY(w.x, w.z) - w.y - g.position.y) * k; };
+  // Dec 23 (Shawon: "fade away as firefly inside the forest"): she and her deer come apart into fireflies that drift on between the trees, blink, and go out one by one
+  const bbFlies = (() => { const N = 190, LIFE = 15, G = new THREE.BufferGeometry(), pos = new Float32Array(N * 3), col = new Float32Array(N * 3), D = []; let P = null, t = -1;
+    G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const start = side => { const g = bonbibi.g; if (!g || !g.parent) return; if (!P) { P = new THREE.Points(G, new THREE.PointsMaterial({ map: C.glowTex || null, size: 0.4, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, sizeAttenuation: true })); P.frustumCulled = false; P.userData.noGround = true; }
+      g.parent.add(P); g.updateMatrixWorld(true); D.length = 0; t = 0; P.visible = true;
+      for (let i = 0; i < N; i++) { const deer = i % 4 === 0, a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * (deer ? 0.32 : 0.27), p = g.parent.worldToLocal(g.localToWorld(new THREE.Vector3((deer ? 1.1 : 0) + Math.cos(a) * r, deer ? 0.35 + Math.random() * 0.8 : 0.1 + Math.random() * 1.6, (deer ? 0.1 : 0) + Math.sin(a) * r * (deer ? 1.7 : 1))));
+        const far = 1.5 + Math.random() * 8; D.push({ p, dx: side * far + (Math.random() - 0.5) * (2 + far * 0.8), dy: 0.2 + Math.random() * 2.6, dz: far, d: Math.random() * 1.8, s: 5 + Math.random() * 5, ph: Math.random() * 6.283, f: 1.6 + Math.random() * 2.2, end: LIFE - 5 + Math.random() * 5 }); } };
+    const tick = dt => { if (t < 0) return; t += dt; if (t > LIFE) return stop(); for (let i = 0; i < N; i++) { const q = D[i], u = Math.max(0, Math.min(1, (t - q.d) / q.s)), e = 1 - (1 - u) * (1 - u), w = Math.min(1, u * 3), k = i * 3;
+        pos[k] = q.p.x + q.dx * e + Math.sin(t * 0.9 + q.ph) * 0.28 * w; pos[k + 1] = q.p.y + q.dy * e + Math.sin(t * 1.3 + q.ph * 2) * 0.2 * w; pos[k + 2] = q.p.z + q.dz * e + Math.cos(t * 0.7 + q.ph) * 0.28 * w;
+        const on = Math.min(1, t * 1.6) * Math.max(0, Math.min(1, (q.end - t) / 1.2)), b = on * (1 - w * 0.7 * (0.5 + 0.5 * Math.sin(t * q.f + q.ph))) * 3.2; col[k] = b * (1 - 0.2 * w); col[k + 1] = b * 0.95; col[k + 2] = b * (0.5 - 0.3 * w); } // gold as she is, then the yellow-green of real fireflies
+      G.attributes.position.needsUpdate = G.attributes.color.needsUpdate = true; };
+    const stop = () => { t = -1; if (P) P.visible = false; };
+    return { start, tick, stop, get t() { return t; } }; })();
   function shrineScene(fin) { const st = sThaan, len = st.len, s = getMoor() ? getMoor().side : 1; faceBoat(st.fs, st.g); const gp = st.fs[0];
     // the pilgrims turn to face the shrine while they pray
     // they leave the jetty and gather at the shrine's other side: the two women kneel down, grandfather stands with them
     const pos0 = st.fs.map(f => [f.position.x, f.position.y, f.position.z]), toShrine = () => st.fs.forEach((f, k) => { const p = [[1.7, 4.7], [2.95, 5.35], [3.6, 5.75]][k]; f.position.set(p[0] * s, 0, p[1]); st.g.updateMatrixWorld(true); const w = st.g.localToWorld(new V3(f.position.x, 0, f.position.z)); f.position.y = gY(w.x, w.z) - w.y; f.rotation.y = Math.atan2(0 - f.position.x, 8.0 - f.position.z); f.userData.pray = () => st.g.localToWorld(prayAt.set(0, 1.5, 8)); /* palms together, eyes on the shrine */ const R = f.userData.real; if (k && R && R.sit) R.sit(); });
     const bbAt = () => bonbibi.g.getWorldPosition(new V3()).add(_up);
-    // camera spots in front of her: dist ahead along the way she faces, at height h, a little to the side
-    const bbFw = () => { const q = bonbibi.g.getWorldQuaternion(new THREE.Quaternion()), f = new V3(0, 0, -1).applyQuaternion(q); f.y = 0; return f.normalize(); };
-    const bbCam = (dist, h, side) => () => { const p = bonbibi.g.getWorldPosition(new V3()), f = bbFw(); return p.add(f.clone().multiplyScalar(dist)).add(new V3(-f.z, 0, f.x).multiplyScalar(side * dist)).add(new V3(0, h, 0)); };
-    // a camera spot fixed by her shrine place: dist toward the boat from where she stood, a little to the side (for watching her walk away)
-    const bbHome = (dist, h, side) => () => { const [fx, fz] = bbDir(), hm = bonbibi.home, L = new V3(hm.x + fx * dist - fz * side * dist, h + 0.5, hm.z + fz * dist + fx * side * dist); return bonbibi.g.parent.localToWorld(L); };
+    // the eye stands on the open ground beside the path, on the pilgrims' side: z inland, x a little toward the shrine
+    const bbView = (z, x) => () => { const w = st.g.localToWorld(new V3(-s * (3.3 - x), 0, z)); w.y = Math.max(w.y + 1.75, gY(w.x, w.z) + 1.5); return w; };
     const bbPt = h => () => bonbibi.g.getWorldPosition(new V3()).add(new V3(0, h + (bonbibi.lift || 0), 0));
     const shots = [{ dur: 4.4, cam: [[s * 6.5, 3.0, -len - 3.5], [s * 3.6, 2.7, -len + 0.4]], at: [[0, 2.7, 6.4]], act: () => st.fs.forEach((f, k) => { const R = f.userData.real; if (k && R && R.sit && !R.sitQ) R.sit(); }), start: () => { sfx.scene && sfx.scene('calm'); toShrine(); } },
       faceShot(gp, LN.o3, 4.2), { dur: 2.6, cam: [[-s * 0.8, 2.95, 1.9], [-s * 0.45, 2.9, 3.3]], at: [[0, 2.8, 6.6]], start: toShrine },
-      // she appears: the light comes down first, then she forms inside it and rises a hand's breadth off the ground
-      // she comes walking out of the forest with the deer, inside the light, and stops facing the boat
-      { dur: 6.4, cam: [bbCam(5.2, 1.1, 0.45), bbCam(3.6, 1.0, 0.3)], at: [bbPt(1.0), bbPt(1.2)], start: () => { if (!bonbibi.g || (!bonbibi.R && window.castClone && window.castClone('bonbibi'))) { if (bonbibi.g) bonbibi.g.removeFromParent(); makeBb(); }
-          bonbibi.home = new V3(-s * 1.9, 0.5, 5.3); const [fx, fz] = bbDir(), sx = -fz * s, sz = fx * s; bonbibi.from = [bonbibi.home.x - fx * 3.2 - sx * 2.2, bonbibi.home.z - fz * 3.2 - sz * 2.2]; bonbibi.to = [bonbibi.home.x, bonbibi.home.z];
-          bonbibi.g.position.set(bonbibi.from[0], 0.5, bonbibi.from[1]); bonbibi.g.rotation.y = Math.atan2(bonbibi.to[0] - bonbibi.from[0], bonbibi.to[1] - bonbibi.from[1]) + Math.PI; bonbibi.lift = 0; bbAnim('walking'); sfx.scene && sfx.scene('wonder'); sfx.bell && sfx.bell(0.8); },
+      // Dec 23 (Shawon: "won't come that close, will come a little closer and then a few moments later will go distance and fade away as firefly inside the forest"):
+      // she forms among the trees behind the clearing and walks only to its far edge; the eye stays on the pilgrims' side the whole time
+      { dur: 6.6, cam: [bbView(2.0, 0.6), bbView(2.6, 0.4)], at: [bbPt(1.0), bbPt(1.05)], start: () => { if (!bonbibi.g || (!bonbibi.R && window.castClone && window.castClone('bonbibi'))) { if (bonbibi.g) bonbibi.g.removeFromParent(); makeBb(); }
+          const h = bonbibi.home = new V3(-s * 4.4, 0.5, 11.2); bonbibi.from = [h.x - s * 1.4, h.z + 4.3]; bonbibi.to = [h.x, h.z];
+          const g = bonbibi.g; g.position.set(bonbibi.from[0], 0.5, bonbibi.from[1]); bbGround(1); g.rotation.y = Math.atan2(bonbibi.to[0] - bonbibi.from[0], bonbibi.to[1] - bonbibi.from[1]) + Math.PI; bonbibi.lift = 0; bbFlies.stop(); bbAnim('walking'); sfx.scene && sfx.scene('wonder'); sfx.bell && sfx.bell(0.8); },
         act: u => { setDiv(Math.min(1, u * 1.6)); setBb(Math.max(0, Math.min(1, u * 2.4))); const w = Math.min(1, u / 0.82); bbPath(bonbibi.from, bonbibi.to, w); if (u > 0.82 && bonbibi.walk) bbAnim('idle'); if (u > 0.82) { const g = bonbibi.g, r0 = g.rotation.y; bbFaceBoat(); const want = g.rotation.y; let da = want - r0; da = Math.atan2(Math.sin(da), Math.cos(da)); g.rotation.y = r0 + da * 0.08; } } },
-      // the divine shot, 7.5 s: fully seen, the camera low and slowly closing from her whole figure to her face
-      { dur: 7.5, cam: [bbCam(4.8, 0.55, 0.42), bbCam(2.2, 1.25, 0.12)], at: [bbPt(0.95), bbPt(1.5)], start: () => { setBb(1); bbAnim('idle'); bbFaceBoat(); setTimeout(() => sfx.bell && sfx.bell(1), 400); setTimeout(() => sfx.bell && sfx.bell(0.7), 3200); }, act: u => { setDiv(1); setBb(1); bonbibi.lift = 0.12 * Math.min(1, u * 1.5); } },
+      // she stands there for a few moments, whole and far off, in her light; the eye only leans in a little
+      { dur: 6.5, cam: [bbView(3.4, 0.2), bbView(4.4, 0)], at: [bbPt(0.95), bbPt(1.05)], start: () => { setBb(1); bbAnim('idle'); bbFaceBoat(); setTimeout(() => sfx.bell && sfx.bell(1), 400); setTimeout(() => sfx.bell && sfx.bell(0.7), 3200); }, act: u => { setDiv(1); setBb(1); bonbibi.lift = 0.12 * Math.min(1, u * 1.5); } },
       majhiShot(LN.o4, 3.0, bbAt),
-      // she turns and walks back into the forest with the deer; the light lifts and she fades into the trees
-      { dur: 6.5, cam: [bbHome(2.6, 1.5, 0.5), bbHome(3.2, 1.7, 0.6)], at: [bbPt(1.1)], start: () => { const [fx, fz] = bbDir(), sx = -fz * s, sz = fx * s, h = bonbibi.home; bonbibi.from = [bonbibi.g.position.x, bonbibi.g.position.z]; bonbibi.to = [h.x - fx * 4.2 - sx * 2.6, h.z - fz * 4.2 - sz * 2.6]; bbAnim('walking'); },
-        act: u => { bonbibi.lift = 0.12 * Math.max(0, 1 - u * 5); bbPath(bonbibi.from, bonbibi.to, Math.min(1, u * 1.05)); setBb(1 - Math.max(0, Math.min(1, (u - 0.4) / 0.5))); setDiv(Math.max(0, 1 - u * 1.2)); } },
+      // she turns and walks away between the trees; on the way she and the deer come apart into fireflies, which drift on into the forest
+      { dur: 9.5, cam: [bbView(3.0, 0.3), bbView(3.8, 0.1)], at: [bbPt(1.1), () => st.g.localToWorld(new V3(-s * 6.2, 1.9, 17))], start: () => { const h = bonbibi.home; bonbibi.from = [bonbibi.g.position.x, bonbibi.g.position.z]; bonbibi.to = [h.x - s * 1.7, h.z + 5.4]; bonbibi.gone = false; bbAnim('walking'); },
+        act: u => { bonbibi.lift = 0.12 * Math.max(0, 1 - u * 6); bbPath(bonbibi.from, bonbibi.to, Math.min(1, u * 1.5)); if (u > 0.42 && !bonbibi.gone) { bonbibi.gone = true; bbFlies.start(-s * 0.35); sfx.bell && sfx.bell(0.5); } setBb(1 - Math.max(0, Math.min(1, (u - 0.42) / 0.2))); setDiv(Math.max(0, 1 - Math.max(0, u - 0.2) * 2.6)); } },
       faceShot(gp, LN.o5, 3.8)];
     runScene(shots, st.j.g, () => { st.fs.forEach((f, k) => { f.position.set(...pos0[k]); f.userData.pray = null; const R = f.userData.real; if (R && R.stand) R.stand(); }); setBb(0); setDiv(0); bonbibi.lift = 0; bbAnim('idle'); const m = getMoor(); if (m && !m.release) m.release = true; fin(); }); }
   const _up = new THREE.Vector3(0, 1.1, 0), prayAt = new THREE.Vector3();
