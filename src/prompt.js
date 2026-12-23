@@ -34,6 +34,10 @@ const HOLD = {
   Tie: ['to tie a strip of gamcha to the tree', 1],
   Lift: ['to light the lantern and lift it'],
   'Take his hand': ['to take this man home'],
+  Duck: ['to duck under the branch'],
+  Fold: ['to fold the map away. It is wrong tonight'],
+  Fare: ['to ask him for the fare'],
+  Rice: ['to throw the puffed rice on the river, and see where the tide takes it'],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
@@ -75,6 +79,7 @@ const ASK = {
   windW: { k: 'W', how: 'Keep rowing: hold W', t: 'Keep the stick pushed', why: 'to hold the boat against the wind', hi: 1 },
   treeA: { k: 'A', how: 'Steer left: hold A', t: 'Push the stick left', why: 'to go round the fallen tree', hi: 1 },
   treeD: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to go round the fallen tree', hi: 1 },
+  stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
