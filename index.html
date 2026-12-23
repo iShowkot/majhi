@@ -369,6 +369,7 @@ body.touch #hud .bilge .lab{display:none}body.touch.bilgeOn .hint{bottom:calc(76
 
 /* Dec 22 (Shawon): menu tabs: Missions / Sound (on-off + sliders) / Controls each get the right-hand panel */
 /* Dec 22: the pause menu in the gameplay HUD's own chalk and paint (Shawon: "brush stroke style sliders", titles like the gameplay HUD, mission list B = painted tiles) */
+body.paused>:not(#menu),body.paused>:not(#menu) *{animation-play-state:paused!important}
 #menu{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:auto;background:radial-gradient(ellipse at 55% 45%,rgba(8,6,4,.88),rgba(8,6,4,.6));backdrop-filter:blur(4px);color:var(--chalk);--crk:url(brand/crack.svg)}#menu[hidden],#menu .pane[hidden]{display:none}
 #menu .card{box-sizing:border-box;width:min(1180px,94vw);height:min(92vh,880px);display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(24px,4vw,60px)}
 #menu .side{display:flex;flex-direction:column;align-items:flex-start}

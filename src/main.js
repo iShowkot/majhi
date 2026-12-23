@@ -49,6 +49,7 @@ import { lateTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } f
 goldenFog(THREE);
 import { makeJetty } from './jetty.js?v=210';
 import { makeBigMap } from './bigmap.js?v=210';
+import { makeHold, held } from './hush.js?v=210';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -1178,7 +1179,7 @@ goldenGrade(GradeShader); const grade = new ShaderPass(GradeShader); composer.ad
 const Sound = {
   on:false, ctx:null,
   start() {
-    if (this.ctx) { this.ctx.resume(); this.set(true); return; }
+    if (this.ctx) { if (!held()) this.ctx.resume(); this.set(true); return; }
     const ctx = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
     const master = this.master = ctx.createGain(); master.gain.value = 0.0; master.connect(ctx.destination); this.loadSamples();
     const len = ctx.sampleRate * 4, mk = brown => { const b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; } return b; };
@@ -1240,6 +1241,8 @@ const Sound = {
     this.cheerG.gain.setTargetAtTime(this.on ? k * k * 0.16 : 0, ctx.currentTime, 0.5); }, // the crowd at the boat race: many voices, no words
   bell(k = 1) { if (!this.on) return; this.duck(0.5, 3); const ctx = this.ctx, t = ctx.currentTime; [[392, 1], [784.6, 0.35], [1053, 0.25], [1567, 0.12]].forEach(([f, a]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * (0.995 + Math.random() * 0.01); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05 * a * k, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0003, t + 4.5); o.connect(g).connect(this.master); o.start(t); o.stop(t + 4.6); }); },
   coin(k = 1) { if (!this.on) return; const ctx = this.ctx, t = ctx.currentTime; [2600, 3900, 5200].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f + Math.random() * 200; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03 * k / (i + 1), t + 0.002); g.gain.exponentialRampToValueAtTime(0.0002, t + 0.35); o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.4); }); },
+  bell(k = 1) { if (!this.on || held()) return; this.duck(0.5, 3); const ctx = this.ctx, t = ctx.currentTime; [[392, 1], [784.6, 0.35], [1053, 0.25], [1567, 0.12]].forEach(([f, a]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * (0.995 + Math.random() * 0.01); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05 * a * k, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0003, t + 4.5); o.connect(g).connect(this.master); o.start(t); o.stop(t + 4.6); }); },
+  coin(k = 1) { if (!this.on || held()) return; const ctx = this.ctx, t = ctx.currentTime; [2600, 3900, 5200].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f + Math.random() * 200; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03 * k / (i + 1), t + 0.002); g.gain.exponentialRampToValueAtTime(0.0002, t + 0.35); o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.4); }); },
   rustle(pan = 0, k = 1) { if (!this.on) return; const ctx = this.ctx, t = ctx.currentTime; for (let i = 0; i < 3 + Math.floor(Math.random() * 3); i++) { const s = ctx.createBufferSource(); s.buffer = this.white; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400 + Math.random() * 1800; f.Q.value = 0.8; const g = ctx.createGain(), p = ctx.createStereoPanner(), t0 = t + i * (0.08 + Math.random() * 0.12); p.pan.value = Math.max(-1, Math.min(1, pan)); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.05 * k, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18); s.connect(f).connect(g).connect(p).connect(this.master); s.start(t0, Math.random() * 3, 0.2); } },
   hiss(k = 1) { if (!this.on) return; this.duck(0.4 * k, 1.2); this.burst(this.white, 'bandpass', 2600, 1.1, 0.11 * k, 1.0); this.burst(this.white, 'highpass', 5200, 0.7, 0.05 * k, 0.7, 0.08); }, // crocodile hiss
   bellow(k = 1) { if (!this.on) return; this.duck(0.55 * k, 2); const ctx = this.ctx, t = ctx.currentTime, o = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(), l = ctx.createBiquadFilter(), g = ctx.createGain(); // a low, throbbing croc growl
@@ -1287,14 +1290,17 @@ const Sound = {
   // UI sounds (Dec 21): a plucked dotara-like string (Karplus-Strong, made once) for hovering the Play button, a lower pluck and a soft splash for pressing it
   pluckBuf(f) { const ctx = this.ctx, sr = ctx.sampleRate, n = Math.floor(sr * 1.4), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), P = Math.round(sr / f); const ring = new Float32Array(P); for (let i = 0; i < P; i++) ring[i] = Math.random() * 2 - 1;
     let k = 0; for (let i = 0; i < n; i++) { const a = ring[k], c = ring[(k + 1) % P]; d[i] = a; ring[k] = 0.4985 * (a + c); k = (k + 1) % P; } return b; },
-  ui(kind) { if (!this.ctx || !this.on || this.ctx.state !== 'running') return; const ctx = this.ctx, t = ctx.currentTime; this.plk = this.plk || { hover: this.pluckBuf(587.3), go: this.pluckBuf(293.7), go2: this.pluckBuf(440) };
+  ui(kind) { if (!this.ctx || !this.on || held() || this.ctx.state !== 'running') return; const ctx = this.ctx, t = ctx.currentTime; this.plk = this.plk || { hover: this.pluckBuf(587.3), go: this.pluckBuf(293.7), go2: this.pluckBuf(440) };
     const hit = (buf, at, amp, pan = 0) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner(); s.buffer = buf; f.type = 'lowpass'; f.frequency.value = 3200; g.gain.value = amp; p.pan.value = pan; s.connect(f).connect(g).connect(p).connect(this.master); s.start(at); };
     if (kind === 'hover') { if (t - (this.lastHover || 0) < 0.12) return; this.lastHover = t; hit(this.plk.hover, t, 0.22, 0.1); }
     else if (kind === 'go') { hit(this.plk.go, t, 0.32, -0.1); hit(this.plk.go2, t + 0.11, 0.2, 0.15); this.burst && this.white && this.burst(this.white, 'bandpass', 700, 0.8, 0.05, 0.5, 0.05); } },
 };
 // sound from the very start (Dec 21): try at once; browsers usually hold audio until the first click or key, so it starts then (the loader and title keep listening)
 window.majhiSound = Sound;
-if (!shot) { try { Sound.start(); } catch (e) {} const wake = async () => { try { Sound.start(); if (Sound.ctx) await Sound.ctx.resume(); Sound.music && Sound.music.kick && Sound.music.kick(); } catch (e) {} if (Sound.ctx && Sound.ctx.state === 'running') { removeEventListener('pointerdown', wake, true); removeEventListener('keydown', wake, true); } };
+// everything that sounds stops with the pause menu, and when the tab or the phone's screen is put away (src/hush.js)
+const holdSound = makeHold(() => Sound.ctx, go => { const back = () => { for (const ev of ['pointerdown', 'touchend', 'keydown']) removeEventListener(ev, back, true); if (!held()) { Sound.ctx.resume().catch(() => {}); go(); } }; for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, back, true); });
+const holdAway = () => holdSound('away', document.hidden); document.addEventListener('visibilitychange', holdAway); holdAway();
+if (!shot) { try { Sound.start(); } catch (e) {} const wake = async () => { if (held()) return; try { Sound.start(); if (Sound.ctx) await Sound.ctx.resume(); Sound.music && Sound.music.kick && Sound.music.kick(); } catch (e) {} if (Sound.ctx && Sound.ctx.state === 'running') { removeEventListener('pointerdown', wake, true); removeEventListener('keydown', wake, true); } };
   addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
   for (const id of ['go']) { const el = document.getElementById(id); if (el) { el.addEventListener('pointerenter', () => Sound.ui('hover')); el.addEventListener('focus', () => Sound.ui('hover')); } } }
 
@@ -1376,7 +1382,7 @@ function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) { qProbe = 0
 let qFail = -1, qGood = 0, qDrop = null, qHold = 0, qBad = 0;
 
 const keys = {};
-addEventListener('keydown', e => { if (e.key.toLowerCase() === 'l' && !e.repeat) toggleLamp(); if (e.key === 'Shift' && !e.repeat && !foot) startEngine(); if (e.key.toLowerCase() === 'f' && !e.repeat) stepAshore(); if (e.key.toLowerCase() === 'b' && !e.repeat) buyFuel(); if (e.key.toLowerCase() === 'h' && !e.repeat && mission && mission.shout) mission.shout(); keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keydown', e => { if (paused) return; if (e.key.toLowerCase() === 'l' && !e.repeat) toggleLamp(); if (e.key === 'Shift' && !e.repeat && !foot) startEngine(); if (e.key.toLowerCase() === 'f' && !e.repeat) stepAshore(); if (e.key.toLowerCase() === 'b' && !e.repeat) buyFuel(); if (e.key.toLowerCase() === 'h' && !e.repeat && mission && mission.shout) mission.shout(); keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 const freeKeys = () => { for (const k in keys) if (k !== 'grab') keys[k] = false; if (touchUI) touchUI.release(); }; // nothing may stay pressed when the game loses the player's hands
 addEventListener('blur', freeKeys); document.addEventListener('visibilitychange', () => { if (document.hidden) { freeKeys(); drag = null; } });
@@ -1455,7 +1461,7 @@ document.getElementById('skip').addEventListener('click', e => { e.stopPropagati
 // Dec 20 (Shawon): the top bar is a test tool, not the game. It hides unless dev mode is on (` key or #dev in the address).
 const setDev = on => { document.body.classList.toggle('dev', on); try { localStorage.setItem('majhi-dev', on ? '1' : ''); } catch (e) {} };
 setDev(location.hash.includes('dev') || (() => { try { return !!localStorage.getItem('majhi-dev'); } catch (e) { return false; } })());
-let paused = false; const menu = document.getElementById('menu');
+let paused = false, mapHeld = false; const menu = document.getElementById('menu');
 const menuLabels = () => { const sOn = /on/i.test(document.getElementById('snd').textContent), mOn = /on/i.test(document.getElementById('mus').textContent);
   for (const [b, r, n, on, k] of [['mSnd', 'vSnd', 'vSndN', sOn, 's'], ['mMus', 'vMus', 'vMusN', mOn, 'm']]) { const B = document.getElementById(b), R = document.getElementById(r), N = document.getElementById(n); if (!B || !R) continue;
     B.textContent = on ? 'On' : 'Off'; B.classList.toggle('off', !on); B.setAttribute('aria-pressed', on); const v = Math.round((Sound.uvol[k] ?? 1) * 100); R.value = v; R.parentNode.style.setProperty('--p', v + '%'); R.disabled = !on; if (N) N.textContent = v; }
@@ -1489,7 +1495,7 @@ const menuMarks = () => { const D = doneSet(), cur = mission && mission.quest ? 
   document.querySelectorAll('#menu .ms [data-q]').forEach(b => { const d = D.has(b.dataset.q); if (d) n++; b.classList.toggle('done', d); b.classList.toggle('cur', b.dataset.q === cur); b.classList.toggle('tried', !d && b.dataset.q !== cur && triedSet().has(b.dataset.q)); });
   misPath(cur);
   const el = document.getElementById('mDone'); if (el) el.textContent = n + ' of ' + MISSIONS.length + ' done'; };
-function setPaused(on) { if (on && (posterMode || document.body.classList.contains('cine'))) return; paused = on; menu.hidden = !on; if (on) { freeKeys(); menuLabels(); menuMarks(); document.getElementById('mResume').focus({ focusVisible: false }); } }
+function setPaused(on) { if (on && (posterMode || document.body.classList.contains('cine'))) return; paused = on; mapHeld = false; menu.hidden = !on; document.body.classList.toggle('paused', on); holdSound('menu', on); if (on) { freeKeys(); menuLabels(); menuMarks(); document.getElementById('mResume').focus({ focusVisible: false }); } }
 document.getElementById('mResume').addEventListener('click', () => setPaused(false));
 { // Exit: back to the title screen. During a mission it asks once more, because the mission starts over.
   const x = document.getElementById('mExit'), lb = x.querySelector('span'); let t = 0;
@@ -1497,7 +1503,7 @@ document.getElementById('mResume').addEventListener('click', () => setPaused(fal
   x.addEventListener('click', () => { const on = !!mission && ['pickup', 'carry', 'arrive', 'quest'].includes(mission.stage); if (on && !x.classList.contains('sure')) { x.classList.add('sure'); lb.textContent = 'Leave mission?'; t = setTimeout(calm, 4000); return; }
     try { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); } catch (e) {} if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); location.reload(); });
   x.addEventListener('blur', calm); }
-document.getElementById('mMap') && document.getElementById('mMap').addEventListener('click', () => { setPaused(false); setTimeout(() => { if (window._mapToggle && !window._mapWide()) window._mapToggle(); }, 50); });
+document.getElementById('mMap') && document.getElementById('mMap').addEventListener('click', () => { if (!window._mapToggle || window._mapWide()) return; menu.hidden = true; document.body.classList.remove('paused'); mapHeld = true; window._mapToggle(); }); // the map opened from here keeps the game paused; closing it comes back to the menu
 document.getElementById('mSnd').addEventListener('click', () => { document.getElementById('snd').click(); menuLabels(); });
 document.getElementById('mMus').addEventListener('click', () => { document.getElementById('mus').click(); menuLabels(); });
 document.getElementById('mNotes').addEventListener('click', () => { setPaused(false); const b = document.querySelector('#pt .all'); b && b.click(); });
@@ -1995,7 +2001,7 @@ function setupMini() {
   const c = cv.getContext('2d'), trail = []; let wide = false, trailT = 0, mWay = null;
   const BIG = [...MAP_PLACES.map(p => ({ ...p, ...PLACE_INFO[p.n] })), ...SHOPS.map((S, i) => ({ n: 'Oil shop ' + (i + 1), k: 'oil', x: S.tip.x + OX, z: S.tip.z + OZ, bn: 'তেলের দোকান', d: 'Tie up slowly and press B (tap Buy oil on a phone) to fill a can.' }))];
   const mTitle = q => { const b = document.querySelector(`#menu .ms [data-q="${q}"]`); return b && { n: b.querySelector('b').textContent, t: b.querySelector('.t').textContent, done: doneSet().has(q) }; };
-  const big = makeBigMap({ MAP, places: BIG, touch: TOUCH, meadow: (x, z) => meadowK(x - OX, z - OZ), get: () => { const ft = window._foot && foot, psi = ft ? foot.yaw : B.psi, h = a => Math.atan2(-Math.cos(a), -Math.sin(a)), tg = mission && mission.target();
+  const big = makeBigMap({ onClose: () => { if (mapHeld) setPaused(true); }, MAP, places: BIG, touch: TOUCH, meadow: (x, z) => meadowK(x - OX, z - OZ), get: () => { const ft = window._foot && foot, psi = ft ? foot.yaw : B.psi, h = a => Math.atan2(-Math.cos(a), -Math.sin(a)), tg = mission && mission.target();
     return { x: (ft ? foot.x : B.x) + OX, z: (ft ? foot.z : B.z) + OZ, a: h(psi), boat: { x: B.x + OX, z: B.z + OZ, a: h(B.psi) }, target: tg || null, objective: tg ? (document.querySelector('#obj b') || {}).textContent || '' : '', time: state.time, dawn: mission && mission.dawn || 0, lamp: !(mission && mission.lampOff), trail, title: mTitle }; } });
   window._big = big; const toggle = () => { if (!document.body.classList.contains('poster') && !document.body.classList.contains('cine') || big.open) { freeKeys(); big.toggle(); } };
   cv.addEventListener('click', toggle); window._mapToggle = toggle; window._mapWide = () => big.open; cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }); /* M, Esc and the close button live in bigmap.js */
@@ -2061,7 +2067,7 @@ function setupMini() {
     if (wide) { c.font = '600 34px Barlow Condensed, sans-serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = 'rgba(14,10,7,.8)'; c.fillStyle = '#f3ece0'; c.strokeText('N', S / 2, 46); c.fillText('N', S / 2, 46); c.beginPath(); c.moveTo(S / 2, 62); c.lineTo(S / 2 - 10, 78); c.lineTo(S / 2 + 10, 78); c.closePath(); c.fill(); }
     // ring, ticks and N come from the chalk overlay (#miniRing)
   };
-  draw(); setInterval(() => { if (!big.open) draw(); }, 100);
+  draw(); setInterval(() => { if (!big.open && !paused) draw(); }, 100);
 }
 function start() {
   try { Object.assign(state, shot ? {} : JSON.parse(localStorage.getItem('majhi-v2') || '{}')); } catch (e) {}
