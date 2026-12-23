@@ -8,7 +8,7 @@ export function mergeStatic(THREE, mergeGeometries, root, { skip = [] } = {}) {
   const plain = m => !m.map && !m.normalMap && !m.roughnessMap && !m.vertexColors && !Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') && (m.isMeshLambertMaterial || (m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial));
   const glows = m => m.emissiveMap || (m.emissive && m.emissiveIntensity > 0 && m.emissive.getHex() !== 0);
   (function walk(o) {
-    if (no.has(o) || !o.visible) return;
+    if (no.has(o) || !o.visible || o.isLOD) return;
     if (o !== root && o.name) return;
     for (const c of o.children) walk(c);
     if (!o.isMesh || o === root || o.isInstancedMesh || o.isSkinnedMesh || o.children.length || Array.isArray(o.material) || Object.prototype.hasOwnProperty.call(o, 'onBeforeRender')) return;

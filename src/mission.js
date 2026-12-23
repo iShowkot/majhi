@@ -4,13 +4,15 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=181';
-import { makeBazar, STALLS } from './bazar.js?v=181';
-import { makeJetty } from './jetty.js?v=181';
-import { createJourney } from './journey.js?v=181';
-import { makeHurricane } from './lantern.js?v=181';
-import { makeMashal, mashalsLit } from './fire.js?v=181';
-import { makeQuests, QUESTS } from './quests.js?v=181';
+import { makeKantha } from './share.js?v=182';
+import { makeBazar, STALLS } from './bazar.js?v=182';
+import { makeJetty } from './jetty.js?v=182';
+import { createJourney } from './journey.js?v=182';
+import { makeHurricane } from './lantern.js?v=182';
+import { mergeStatic } from './merge.js?v=182';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { makeMashal, mashalsLit } from './fire.js?v=182';
+import { makeQuests, QUESTS } from './quests.js?v=182';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -233,9 +235,9 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       const fm = new THREE.MeshStandardMaterial({ color: '#b9c3c8', metalness: 0.55, roughness: 0.3 });
       for (let k = 0; k < 9; k++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 5), fm); f.scale.set(1, 0.45, 3.2); f.position.set(3.9 + (Math.random() - 0.5) * 0.5, 0.1, 1.6 + (Math.random() - 0.5) * 0.4); f.rotation.y = Math.random() * 6.28; g.add(f); } }
     // people waiting on the ghat at dawn: they wave you in
-    // the free community people, spread so that neighbours differ; a repeated body wears other colours. Phones keep a few of them, the rest stay simple figures
-    const FEW = matchMedia('(pointer:coarse)').matches, MEN = ['villager', 'fruitman', 'batik', 'farmer', 'nana'], WOMEN = ['mom', 'sareew', 'nani'], used = {}; let few = 0;
-    const person = (f, w, sit) => { if (FEW && few++ > 7) return; const L = w ? WOMEN : MEN, i = used[w] = (used[w] ?? -1) + 1, n = L[i % L.length], t = Math.floor(i / L.length); castWant.push([f, n, sit || 0, [0, 2.1, -1.7, 3.0, 1.1][(t + (n === 'mom' ? 1 : 0)) % 5]]); }; // the mother of Mission 12 has this body in its own red: here it always wears another colour
+    // the free community people, spread so that neighbours differ; a repeated body wears other colours. Phones too since Dec 23: a real body is one order to the graphics card, a simple figure ten
+    const MEN = ['villager', 'fruitman', 'batik', 'farmer', 'nana'], WOMEN = ['mom', 'sareew', 'nani'], used = {};
+    const person = (f, w, sit) => { const L = w ? WOMEN : MEN, i = used[w] = (used[w] ?? -1) + 1, n = L[i % L.length], t = Math.floor(i / L.length); castWant.push([f, n, sit || 0, [0, 2.1, -1.7, 3.0, 1.1][(t + (n === 'mom' ? 1 : 0)) % 5]]); }; // the mother of Mission 12 has this body in its own red: here it always wears another colour
     const crowd = []; [['#6e2f34', '#d9cdb4', '#c0392b'], ['#3f6b45', '#7a4e33', null], ['#2e4a6e', '#e8e0cc', null], ['#8a5a2e', '#c56a6a', '#e8e0cc'], ['#5a4a6e', '#d9772f', null], ['#6b4a2e', '#ece6d6', '#3f6b45']].forEach((c, k) => { const f = k % 2 ? woman(c[0], c[1], k === 3, 0.9 + Math.random() * 0.08) : figure(c[0], c[1], c[2], 0.9 + Math.random() * 0.15); f.position.set(-4 + k * 1.6 + (Math.random() - 0.5) * 0.6, 0, -0.45 - (k % 2) * 0.45); f.rotation.y = Math.PI + (Math.random() - 0.5) * 0.6; g.add(f); crowd.push(f); person(f, k % 2); });
     // a busy morning ghat: shoppers walking between the stalls, people gossiping in twos and threes, sellers squatting by their goods,
     // children running about, a tea stall with a smoking chula, a goat, and a few boats tied up along the bank
@@ -248,7 +250,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       const mat = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.02, 0.7), lam({ color: '#a08452' })); mat.position.set(6.6, 0.01, 2.4); g.add(mat);
       for (let k = 0; k < 7; k++) { const h = new THREE.Mesh(new THREE.SphereGeometry(rnd(0.06, 0.1), 7, 5), lam({ color: k % 2 ? '#4f7a2a' : '#6d9a35' })); h.scale.y = 0.6; h.position.set(6.6 + rnd(-0.4, 0.4), 0.05, 2.4 + rnd(-0.25, 0.25)); g.add(h); } }
     for (let k = 0; k < 4; k++) { const c = pick(k + 6), f = figure(c[0], c[1], c[2], 0.95); f.scale.y = 0.62; f.position.set((k - 1.5) * 3.2 + rnd(-0.4, 0.4), 0, 3 + (k % 2) * 1.2 - 1.3); f.rotation.y = Math.PI; g.add(f); person(f, 0, 1); talkers.push({ f, ph: Math.random() * 20, k: 0.3 }); } // sellers squatting in front of their stalls
-    const kids = []; for (let k = 0; k < 3; k++) { const c = pick(k + 1), f = figure(c[0], c[1], null, 0.6); f.position.set(rnd(-5, 5), 0, rnd(0.5, 2)); g.add(f); if (!FEW) castWant.push([f, 'kid', 0, [0, 1.6, -2.2][k]]); kids.push({ f, a: Math.random() * 6.28, cx: rnd(-4, 4), cz: rnd(0.8, 2), r: rnd(1, 2.2), sp: rnd(1.4, 2.2) }); }
+    const kids = []; for (let k = 0; k < 3; k++) { const c = pick(k + 1), f = figure(c[0], c[1], null, 0.6); f.position.set(rnd(-5, 5), 0, rnd(0.5, 2)); g.add(f); castWant.push([f, 'kid', 0, [0, 1.6, -2.2][k]]); kids.push({ f, a: Math.random() * 6.28, cx: rnd(-4, 4), cz: rnd(0.8, 2), r: rnd(1, 2.2), sp: rnd(1.4, 2.2) }); }
     // tea stall: bench, kettle on a clay chula, and smoke
     const tea = new THREE.Group(); tea.position.set(-10.5, 0, 2.8); g.add(tea);
     { const bench = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.4), plank); bench.position.set(0, 0.45, -0.9); tea.add(bench); for (const bx of [-0.8, 0.8]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.3), plank); lg.position.set(bx, 0.22, -0.9); tea.add(lg); }
@@ -269,7 +271,9 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     // everyone and everything stands on the drawn ground, which rises and falls a little behind the ghat
     const lp = new THREE.Vector3(), lift = (o) => { const D = window.majhiDebug; if (!D || !D.groundY || (o.position.z < -0.5 && Math.abs(o.position.x) < 1.15)) return 0; lp.set(o.position.x, 0, o.position.z); g.localToWorld(lp); return Math.max(D.groundY(lp.x, lp.z), D.fineH(lp.x, lp.z), window.deckY ? window.deckY(lp.x, lp.z) ?? -9 : -9) - lp.y; }; let settled = false;
     function lifeStep(dt, t, tide) {
-      if (!settled && window.majhiDebug) { settled = true; const at = { position: new THREE.Vector3() }, sh = makeBazar(THREE, { gAt: (x, z) => { at.position.set(x, 0, z); return lift(at); } }).g; for (const [x, z] of STALLS) for (const o of [-0.8, 0.8]) { lp.set(x + o, 0, z - 0.1); g.localToWorld(lp); window._solids && window._solids(lp.x, lp.z, 0.95); } for (const c of g.children) if (c.position.y < 0.5 && !c.isSprite) c.position.y += lift(c); g.add(sh); }
+      if (!settled && window.majhiDebug) { settled = true; const at = { position: new THREE.Vector3() }, sh = makeBazar(THREE, { gAt: (x, z) => { at.position.set(x, 0, z); return lift(at); } }).g; for (const [x, z] of STALLS) for (const o of [-0.8, 0.8]) { lp.set(x + o, 0, z - 0.1); g.localToWorld(lp); window._solids && window._solids(lp.x, lp.z, 0.95); } for (const c of g.children) if (c.position.y < 0.5 && !c.isSprite) c.position.y += lift(c);
+        { const skip = [goat, ...flick.map(q => q.f), ...poles.flatMap(L => L.o)]; g.traverse(q => { if (q.userData.armR) skip.push(q); }); (window._merged || (window._merged = [])).push(mergeStatic(THREE, mergeGeometries, g, { skip })); } // the goods, benches and bulbs never move
+        g.add(sh); }
       for (const W of walkers) { const f = W.f, R = f.userData.real; if (W.wait > 0) { W.wait -= dt; f.userData.armL.rotation.x = f.userData.armR.rotation.x = 0; R && R.play('idle', 0.5); continue; }
         if (R) { R.play('walking', 0.4); W.sp = 1.05; } // the walking clip moves about 1 m/s
         f.position.x += W.dir * W.sp * dt; if (f.position.x > W.x1 || f.position.x < W.x0) { W.dir *= -1; W.wait = rnd(0.5, 4); } f.rotation.y = (W.dir > 0 ? -Math.PI / 2 : Math.PI / 2) * (R ? -1 : 1);
