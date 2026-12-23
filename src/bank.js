@@ -4,7 +4,7 @@
 const h2 = (x, y, s) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 export const bedByte = y => Math.max(0, Math.min(255, Math.round((y + 3) / 5 * 255))); // -3 m .. +2 m
-export function makeBank(THREE, { material, fineH, groundY, colorAt, bankD, inTile, ox, oz, uBox, canvasTex, uTime, clear, meadowK, floor = true, uBed }) {
+export function makeBank(THREE, { material, fineH, groundY, colorAt, bankD, inTile, ox, oz, uBox, canvasTex, uTime, clear, meadowK, floor = true, uBed, sand }) {
   const N = 180, ST = 0.6, HALF = N * ST / 2, SNAP = ST * 10, V = N + 1, group = new THREE.Group();
   const mk = () => { const g = new THREE.BufferGeometry(); for (const [n, s] of [['position', 3], ['normal', 3], ['color', 3], ['uv', 2]]) { const a = new THREE.BufferAttribute(new Float32Array(V * V * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); }
     const I = new Uint32Array(N * N * 6); let k = 0; for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) { const a = z * V + x, b = a + V, c = b + 1, d = a + 1; I[k++] = a; I[k++] = b; I[k++] = d; I[k++] = b; I[k++] = c; I[k++] = d; }
@@ -35,7 +35,7 @@ export function makeBank(THREE, { material, fineH, groundY, colorAt, bankD, inTi
   let fx = 1e9, fz = 1e9, fj = null;
   const floorStep = (px, pz, all) => { if (!F) return; if (!fj && Math.hypot(px - fx, pz - fz) > 5) { fx = px; fz = pz; const R = 40, C = 0.5, i0 = Math.floor((px + ox - R) / C), k0 = Math.floor((pz + oz - R) / C); fj = { R, C, i0, k: k0, i1: i0 + 2 * R / C, k1: k0 + 2 * R / C, g: [], l: [] }; }
     if (!fj) return; const j = fj;
-    for (let n = 0; (all || n < S) && j.k < j.k1; n++, j.k++) for (let i = j.i0; i < j.i1; i++) { const x = (i + h2(i, j.k, 1)) * j.C - ox, z = (j.k + h2(i, j.k, 2)) * j.C - oz, rr = Math.hypot(x - fx, z - fz); if (rr > j.R || !inTile(x, z)) continue; const d = bankD(x, z); if (d < 1.0) continue; const u = h2(i, j.k, 3), thin = Math.min(1, (j.R - rr) / 14);
+    for (let n = 0; (all || n < S) && j.k < j.k1; n++, j.k++) for (let i = j.i0; i < j.i1; i++) { const x = (i + h2(i, j.k, 1)) * j.C - ox, z = (j.k + h2(i, j.k, 2)) * j.C - oz, rr = Math.hypot(x - fx, z - fz); if (rr > j.R || !inTile(x, z)) continue; const d = bankD(x, z); if (d < 1.0 || (sand && sand(x, z))) continue; const u = h2(i, j.k, 3), thin = Math.min(1, (j.R - rr) / 14);
       const pt = Math.sin((x + ox) * 0.11 + (z + oz) * 0.07) + Math.sin((x + ox) * 0.05 - (z + oz) * 0.13 + 2) + Math.sin((x + ox) * 0.23 + (z + oz) * 0.19 + 5) * 0.5, edge = Math.max(0, 1 - Math.abs(d - 2.9) / 2.1), path = clear(x, z), dg = Math.max(edge * (0.45 + 0.25 * pt), Math.min(0.55, Math.max(0, pt * 0.35 - 0.1))) * (path ? 0.2 : 1) * (meadowK(x, z) > 0.3 ? 0 : 1);
       if (u < dg * thin) j.g.push([x, z, i, j.k, edge, path]); else if (d > 1.6 && u > 1 - 0.75 * Math.min(1, d / 7) * (path ? 0.4 : 1) * Math.min(1, Math.max(0, (28 - rr) / 10))) j.l.push([x, z, i, j.k]); }
     if (j.k < j.k1) return; const { D, lay } = F, part = all ? 1e9 : 450; let n = j.gn || 0; // laid a few hundred a frame into the spare buffers, shown when all are down
