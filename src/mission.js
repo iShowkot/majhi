@@ -4,15 +4,15 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=184';
-import { makeBazar, STALLS } from './bazar.js?v=184';
-import { makeJetty } from './jetty.js?v=184';
-import { createJourney } from './journey.js?v=184';
-import { makeHurricane } from './lantern.js?v=184';
-import { mergeStatic } from './merge.js?v=184';
+import { makeKantha } from './share.js?v=185';
+import { makeBazar, STALLS } from './bazar.js?v=185';
+import { makeJetty } from './jetty.js?v=185';
+import { createJourney } from './journey.js?v=185';
+import { makeHurricane } from './lantern.js?v=185';
+import { mergeStatic } from './merge.js?v=185';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=184';
-import { makeQuests, QUESTS } from './quests.js?v=184';
+import { makeMashal, mashalsLit } from './fire.js?v=185';
+import { makeQuests, QUESTS } from './quests.js?v=185';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
