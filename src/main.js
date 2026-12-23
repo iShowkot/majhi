@@ -11,13 +11,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; // the models are meshopt-packed (gltfpack -cc): about half the download
 const gltfLoader = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-import { makeDeerRig } from './deer.js?v=196';
-import { turnedClips } from './share.js?v=196';
-import { makeForest } from './forest.js?v=196';
+import { makeDeerRig } from './deer.js?v=199';
+import { turnedClips } from './share.js?v=199';
+import { makeForest } from './forest.js?v=199';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=196';
-import { createTouch, touchText, RING } from './touch.js?v=196';
-import { createPrompt } from './prompt.js?v=196';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=199';
+import { createTouch, touchText, RING } from './touch.js?v=199';
+import { createPrompt } from './prompt.js?v=199';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -26,25 +26,25 @@ const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return 
 const NEWF = !/[?&]forest=0/.test(location.search) && (!TOUCH || /[?&]forest=1/.test(location.search)), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=196';
+import { loadMap } from './worldmap.js?v=199';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=196';
-import { buildNouka } from './nouka.js?v=196';
-import { mergeStatic } from './merge.js?v=196';
-import { createScore } from './score.js?v=196';
-import { createMission } from './mission.js?v=196';
-import { createBirds } from './birds.js?v=196';
-import { makeMeadows, makeUnder } from './meadow.js?v=196';
-import { makeHurricane } from './lantern.js?v=196';
-import { createPlaytest } from './playtest.js?v=196';
-import { makeFloats } from './flora.js?v=196';
-import { makeHifi, loadHifiModels } from './hifi.js?v=196';
-import { makeBank, bedByte } from './bank.js?v=196'; import { makeLogs } from './logs.js?v=196'; import { makeFresh } from './fresh.js?v=196';
-import { makeEngine } from './engine.js?v=196';
-import { makeJetty } from './jetty.js?v=196';
-import { makeBigMap } from './bigmap.js?v=196';
+import { createHud } from './hud.js?v=199';
+import { buildNouka } from './nouka.js?v=199';
+import { mergeStatic } from './merge.js?v=199';
+import { createScore } from './score.js?v=199';
+import { createMission } from './mission.js?v=199';
+import { createBirds } from './birds.js?v=199';
+import { makeMeadows, makeUnder } from './meadow.js?v=199';
+import { makeHurricane } from './lantern.js?v=199';
+import { createPlaytest } from './playtest.js?v=199';
+import { makeFloats } from './flora.js?v=199';
+import { makeHifi, loadHifiModels } from './hifi.js?v=199';
+import { makeBank, bedByte } from './bank.js?v=199'; import { makeLogs } from './logs.js?v=199'; import { makeFresh } from './fresh.js?v=199';
+import { makeEngine } from './engine.js?v=199';
+import { makeJetty } from './jetty.js?v=199';
+import { makeBigMap } from './bigmap.js?v=199';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -805,7 +805,7 @@ scene.add(...makeUnder(THREE, { pts: under.map(p => CLEAR2.some(c => Math.hypot(
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=196' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=199' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -989,11 +989,11 @@ const boat = new THREE.Group();
   // person at about 3,000 triangles (gltfpack -si 0.1), without pictures or clips: its geometry is put on the full model's own mesh and skeleton beyond ~35 m (castCull).
   const LOD_N = new Set(['batik', 'bawali', 'bepari', 'boatman', 'bonbibi', 'bride', 'captive1', 'captive2', 'chairman', 'crab', 'crew1', 'crew2', 'crew3', 'dancer', 'doctor', 'elder', 'farmer', 'fishseller', 'fruitman', 'gbeard', 'gbrown', 'ggrey', 'gjeans', 'gshawl', 'gvest', 'guard', 'jamal', 'kashem', 'kid', 'mom', 'monir', 'nana', 'nani', 'pcrew', 'sardar', 'sareew', 'villager', 'wood1', 'wood2']), castLod = window._castLod = new Map();
   const LIGHT = !/[?&]light=0/.test(location.search); // far-away people use lighter models (Shawon, Dec 23: "Good to go"); ?light=0 shows the full ones everywhere
-  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=196').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=199').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(L => { const F = [], Lm = []; G.scene.traverse(o => { if (o.isSkinnedMesh) F.push(o); }); L.scene.traverse(o => { if (o.isSkinnedMesh) Lm.push(o); });
       F.forEach((f, k) => { const l = Lm.find(x => x.material.name === f.material.name) || Lm[k]; if (!l) return; const g = l.geometry, si = g.attributes.skinIndex, map = l.skeleton.bones.map(b => f.skeleton.bones.findIndex(x => x.name === b.name)); if (map.some(i => i < 0)) return;
         const arr = new Uint16Array(si.count * 4); for (let i = 0; i < arr.length; i++) arr[i] = map[si.array[i]]; g.setAttribute('skinIndex', new THREE.BufferAttribute(arr, 4)); g.boundingSphere = f.geometry.boundingSphere; g.boundingBox = f.geometry.boundingBox; castLod.set(f.geometry, g); }); }).catch(e => console.warn('cast lod ' + n, e)); };
-  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = fetch('cast/' + n + '.txt?v=196').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = fetch('cast/' + n + '.txt?v=199').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; castLodLoad(n, g); setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)).then(castDone));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
@@ -1302,13 +1302,19 @@ window.majhiQuality = l => l === undefined ? qLev : setQuality(l);
 let shF = 0, qAcc = 0, qN = 0, qWait = 8; // seconds of play to ignore (shader warm-up), then 3 s windows
 // while people models are being fetched and unpacked every machine stutters: that says nothing about how well it can draw. Counting starts 3 s after the last one (or 15 s after the last one started, if it never arrives)
 const qLoading = () => performance.now() - (window._castT || 0) < (window._castBusy > 0 ? 15000 : 3000);
-function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) return; if (qLoading()) { qAcc = qN = qGood = 0; return; } if ((qWait -= raw) > 0) return; qAcc += raw; qN++;
-  if (qAcc >= 3) { const fps = qN / qAcc; qAcc = 0; qN = 0; qHold -= 3;
+// Dec 23 (a player's MacBook ran hot and lagged). Measured on a MacBook Air M2: the graphics chip works 28% at the lowest level, 43% and 70% at the next two and flat out at the top
+// (46 fps), and after half a minute flat out the laptop slows its own chip down (45 -> 25 fps). So a level is only tried when there is room for it: for a second and a half the
+// same picture is drawn twice a frame (nothing to see). Only where that still runs smoothly, so the level in use takes less than half the chip, does the game step up.
+let qProbe = 0, qpAcc = 0, qpN = 0, qK = 1; // qK: the pace the game is held at, against 60 (120 Hz screens, the cool setting)
+function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) { qProbe = 0; return; } if (qLoading()) { qAcc = qN = qGood = qProbe = 0; return; }
+  if (qProbe) { if (++qProbe < 12) return; qpAcc += raw; qpN++; if (qpAcc < 1.5) return; const f = qpN / qpAcc * qK; qProbe = 0; qAcc = qN = qGood = 0; qWait = 4; if (f > 57) setQuality(qLev - 1); else qFail = qLev - 1; return; }
+  if ((qWait -= raw) > 0) return; qAcc += raw; qN++;
+  if (qAcc >= 3) { const fps = qN / qAcc * qK; qAcc = 0; qN = 0; qHold -= 3;
     // a step down has to pay: where it brings less than an eighth more frames (the iMac: 50 fps at High, 40-59 at the lowest), the better picture comes back and stays. Under 40 fps it keeps stepping down: at dusk by the bank the iMac made 25 at High, 28 a step lower, 40 at the lowest
     if (qDrop) { const D = qDrop; qDrop = null; if (D.fps >= 40 && fps < 55 && fps < D.fps * 1.125) { setQuality(D.lev); qFail = Math.max(-1, D.lev - 1); qWait = 4; qGood = 0; qHold = 180; return; } }
     qBad = fps < 48 ? qBad + 1 : 0; // one short dip (a model arriving, a cut) is no reason for a softer picture: two slow windows in a row, or one under 40
     if (fps < 48 && (qBad > 1 || fps < 40) && qHold <= 0 && qLev < QLEV.length - 1) { qFail = Math.max(qFail, qLev); qDrop = { lev: qLev, fps }; setQuality(qLev + 1); qWait = 4; qGood = qBad = 0; } // aim for a steady 60: below 48 it judders more than one step less detail shows
-    else if (fps > 58.5 && qLev > qFail + 1) { if (++qGood >= 4) { qGood = 0; setQuality(qLev - 1); qWait = 4; } } // 12 smooth seconds: try one level up (once per level per session; a saved low level from an old slow build can recover)
+    else if (fps > 58.5 && qLev > qFail + 1) { if (++qGood >= 4) { qGood = 0; qProbe = 1; qpAcc = qpN = 0; } } // 12 smooth seconds: see whether there is room for one level up (once per level per session; a saved low level from an old slow build can recover)
     else qGood = 0; } }
 let qFail = -1, qGood = 0, qDrop = null, qHold = 0, qBad = 0;
 
@@ -1395,7 +1401,9 @@ setDev(location.hash.includes('dev') || (() => { try { return !!localStorage.get
 let paused = false; const menu = document.getElementById('menu');
 const menuLabels = () => { const sOn = /on/i.test(document.getElementById('snd').textContent), mOn = /on/i.test(document.getElementById('mus').textContent);
   for (const [b, r, n, on, k] of [['mSnd', 'vSnd', 'vSndN', sOn, 's'], ['mMus', 'vMus', 'vMusN', mOn, 'm']]) { const B = document.getElementById(b), R = document.getElementById(r), N = document.getElementById(n); if (!B || !R) continue;
-    B.textContent = on ? 'On' : 'Off'; B.classList.toggle('off', !on); B.setAttribute('aria-pressed', on); const v = Math.round((Sound.uvol[k] ?? 1) * 100); R.value = v; R.parentNode.style.setProperty('--p', v + '%'); R.disabled = !on; if (N) N.textContent = v; } };
+    B.textContent = on ? 'On' : 'Off'; B.classList.toggle('off', !on); B.setAttribute('aria-pressed', on); const v = Math.round((Sound.uvol[k] ?? 1) * 100); R.value = v; R.parentNode.style.setProperty('--p', v + '%'); R.disabled = !on; if (N) N.textContent = v; }
+  const C = document.getElementById('mCool'); if (C) { const on = window.majhiCool(); C.textContent = on ? 'On' : 'Off'; C.classList.toggle('off', !on); C.setAttribute('aria-pressed', on); } };
+{ const C = document.getElementById('mCool'); if (C) C.addEventListener('click', () => { window.majhiCool(!window.majhiCool()); menuLabels(); }); }
 document.querySelectorAll('#menu [data-tab]').forEach(t => t.addEventListener('click', () => { document.querySelectorAll('#menu [data-tab]').forEach(x => { x.classList.toggle('sel', x === t); x.setAttribute('aria-selected', x === t); }); document.querySelectorAll('#menu .pane').forEach(p => p.hidden = p.dataset.p !== t.dataset.tab); if (t.dataset.tab === 'mis') menuMarks(); }));
 for (const [r, k] of [['vSnd', 's'], ['vMus', 'm']]) { const R = document.getElementById(r); if (R) R.addEventListener('input', () => { const v = R.value / 100; Sound.setVol(k, v); R.parentNode.style.setProperty('--p', R.value + '%'); const N = document.getElementById(r + 'N'); if (N) N.textContent = R.value; }); }
 { const R = document.getElementById('vBri'), N = document.getElementById('vBriN'), B = document.getElementById('mBri'); if (R) { const show = () => { const v = window.majhiBright(); R.value = v; N.textContent = v; R.parentNode.style.setProperty('--p', (v - 60) / 1.2 + '%'); }; show(); R.addEventListener('input', () => { window.majhiBright(+R.value); show(); }); B.addEventListener('click', () => { window.majhiBright(100); show(); }); } }
@@ -1619,7 +1627,21 @@ function poseMajhi(dt, t, oar) {
   ik2(R.LeftArm, R.LeftForeArm, R.LeftHand, mL, mP);
 }
 const FRESH = /[?&]fresh=0/.test(location.search) ? null : makeFresh(THREE, scene, { keep: [boat, sky, water, floatG, terrain, ...(FOREST ? [FOREST.group, LOGS.group] : []), ...(bankPatch ? [bankPatch.group] : [])], far: () => camera.far }); window._fresh = FRESH;
-function loop() { const raw = clock.getDelta(); PT && PT.tick(raw); qWatch(raw); if (paused) return; const sub = raw > 0.05 ? Math.min(3, Math.ceil(raw / 0.05)) : 1; stepDt = Math.min(raw, 0.15) / sub; // below 20 fps the world still moves at real speed (it used to slow down)
+// ---------- pace (Dec 23, a player's MacBook ran hot) ----------
+// The browser calls the loop once for every refresh of the screen: 120 times a second on a MacBook Pro and on many phones, where the game then drew twice the frames anyone asked for,
+// at twice the heat. The game now draws 60 a second wherever the screen refreshes faster (every second refresh at 120 Hz, so the pace stays even), and 30 where nobody is playing:
+// the title screen left alone, or a window that is not in front. "Cool running" in the settings holds 30 all the time, for a laptop on battery or on a lap.
+let cool = (() => { try { return localStorage.getItem('majhi-cool') === '1'; } catch (e) { return false; } })(), paceHz = 60, paceN = 1, paceI = 0, paceLast = 0, paceK = 0, paceDrawn = 0, awayT = 0, handsT = performance.now(); const paceGap = new Float32Array(60), PACE = !/[?&]pace=0/.test(location.search); // ?pace=0: every refresh is drawn (for measuring)
+for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { handsT = performance.now(); }, { passive: true, capture: true });
+window.majhiCool = v => { if (v !== undefined) { cool = !!v; try { localStorage.setItem('majhi-cool', cool ? '1' : '0'); } catch (e) {} } return cool; };
+function pace(now) { // true: draw on this refresh of the screen
+  if (paceLast) { const d = now - paceLast; if (d > 2 && d < 60) { paceGap[paceK++ % 60] = d; if (paceK % 30 === 0 && paceK >= 60) { const g = Array.from(paceGap).sort((a, b) => a - b); paceHz = Math.max(paceHz, Math.min(360, 1000 / g[6])); } } } paceLast = now; // the shortest gaps between two calls are the screen's own beat. It only ever counts up from 60: a game that draws slowly must not pass for a slow screen
+  if (document.hasFocus()) awayT = now; const idle = posterMode ? now - handsT > 20000 : now - awayT > 5000 && !document.body.classList.contains('cine'), want = cool || idle ? 30 : 60;
+  const was = paceN; paceN = PACE ? Math.max(1, Math.floor(paceHz / want + (want < 45 ? 0.5 : 0.3))) : 1; if (paceN !== was) { qAcc = qN = qGood = qBad = qProbe = 0; qDrop = null; qWait = Math.max(qWait, 1.5); } // a change of pace is no news about the machine: the count starts again
+  qK = 60 * paceN / paceHz; if (qK > 0.9 && qK < 1.12) qK = 1;
+  if (++paceI < paceN && now - paceDrawn < 1000 / want - 3) return false; paceI = 0; paceDrawn = now; return true; } // a machine that draws slower than the pace anyway never skips
+window._pace = () => ({ hz: +paceHz.toFixed(1), every: paceN, cool, probe: qProbe });
+function loop(time) { if (!pace(time || performance.now())) return; const raw = clock.getDelta(); PT && PT.tick(raw); qWatch(raw); if (paused) return; const sub = raw > 0.05 ? Math.min(3, Math.ceil(raw / 0.05)) : 1; stepDt = Math.min(raw, 0.15) / sub; // below 20 fps the world still moves at real speed (it used to slow down)
   const n = FAST * sub; for (let i = 0; i < n; i++) { noDraw = i < n - 1; step(); } }
 // ---------- on foot (Dec 20, Shawon: "the land can be explorable by the Majhi, the land, the Modhubajar as well") ----------
 // Dec 22 (Shawon: the majhi sank through the jetty): the height of a jetty deck at (x,z), or null when there is none; each deck is a box in its jetty's own space
@@ -1765,7 +1787,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
     misted = Math.abs(scene.fog.far - want) > 0.5 || !!mk; scene.fog.far += (want - scene.fog.far) * Math.min(1, dt * 0.6); scene.fog.near = mk ? 3 : TIMES.night.fn; scene.fog.color.set(mk ? '#2b3a50' : TIMES.night.fog); WU.fogF.value = scene.fog.far; WU.fogN.value = scene.fog.near; WU.fogC.value.copy(scene.fog.color); }
   if (mission && state.time === 'night') { const rk = mission.rain ?? 1; WU.rain.value = rk; rainLines.visible = rk > 0.03; rainLines.material.opacity = 0.14 * rk; rainGeo.setDrawRange(0, Math.floor(RN * 2 * Math.max(0.05, rk))); Sound.rain && Sound.rain(rk); }
   Sound.mixStep && Sound.mixStep(dt);
-  if (rainLines.visible) { const cp = camera.position; for (let i = 0; i < RN; i++) { const sd = rainSeed[i], y = ((sd[1] - t * 24) % 30 + 30) % 30 - 2, x = cp.x + sd[0] - y * 0.12, z = cp.z + sd[2]; rainPos.set([x, y, z, x + 0.1, y + 0.8, z], i * 6); } rainGeo.attributes.position.needsUpdate = true; }
+  if (rainLines.visible) { const cp = camera.position, gw = window._gale || [0, 0], gx = gw[0] * 0.55, gz = gw[1] * 0.55; /* a gust drives the rain slantwise */ for (let i = 0; i < RN; i++) { const sd = rainSeed[i], y = ((sd[1] - t * 24) % 30 + 30) % 30 - 2, x = cp.x + sd[0] - y * (0.12 + gx), z = cp.z + sd[2] - y * gz; rainPos.set([x, y, z, x - (gx ? gx * 0.8 : -0.1), y + 0.8, z - gz * 0.8], i * 6); } rainGeo.attributes.position.needsUpdate = true; }
   water.position.y = tide; uBank.tide.value = tide; floatG.position.y = tide;
   if (mission && (mission.dawn || 0) !== dawnK && state.time === 'night') { const k = mission.dawn || 0; if (Math.abs(k - dawnK) > 0.01 || k === 0 || k === 1) { dawnK = k; applyTime('night', k > 0 ? blendTimes('night', 'dawn', k) : null); Sound.dawn && Sound.dawn(k); } }
   if (boltK > 0.002) { boltK *= Math.exp(-dt * 5); hemi.intensity = TIMES[state.time].hemiI + boltK * 3.2 * (0.6 + 0.4 * Math.sin(t * 70)); } else if (boltK) { boltK = 0; hemi.intensity = TIMES[state.time].hemiI; }
@@ -1865,7 +1887,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   rays.uniforms.strength.value = TIMES[state.time].rays * Math.pow(facing, 2) * (tmp.z < 1 ? onScreen : 0) * (document.body.classList.contains('cine') ? 0.4 : 1); // softer in close-ups: a face against the sun must not wash out
   pfm('occlusion'); shF = (shF + 1) & 1023; renderer.shadowMap.needsUpdate = (shF & 1) === 0; // the shadows are redrawn every second frame
   grade.uniforms.time.value = t;
-  warmPre(); frameNo = ++frameCount; try { drawMirror(renderer, scene, camera); composer.render(dt); } finally { frameNo = 0; if (FRESH) FRESH.end(); } pfm('render'); warmPost(); PT && PT.afterDraw(); pfm('after');
+  warmPre(); frameNo = ++frameCount; try { drawMirror(renderer, scene, camera); composer.render(dt); if (qProbe) composer.render(0); } finally { frameNo = 0; if (FRESH) FRESH.end(); } pfm('render'); warmPost(); PT && PT.afterDraw(); pfm('after');
 }
 
 // named places on the map (map coordinates). Dec 22 (Shawon): show the bazar and the ghats.
@@ -1895,6 +1917,8 @@ function setupMini() {
     im.data[k] = r; im.data[k + 1] = gg; im.data[k + 2] = bb; im.data[k + 3] = 255;
   }
   g.putImageData(im, 0, 0);
+  // a tree the storm brought down (Mission 12): the way on the small map swings out round its crown
+  const roundBlock = w => { const K = window._block; if (!K || !w) return w; return { ...w, p: w.p.map(([x, z], i) => { const u = (x - K.x) * K.dx + (z - K.z) * K.dz, v = Math.abs((z - K.z) * K.dx - (x - K.x) * K.dz), want = (K.len + 6) * Math.min(1, (34 - v) / 20); return !i || v > 34 || u < -6 || u > want ? [x, z] : [x + K.dx * (want - u), z + K.dz * (want - u)]; }) }; };
   const c = cv.getContext('2d'), trail = []; let wide = false, trailT = 0, mWay = null;
   const BIG = [...MAP_PLACES.map(p => ({ ...p, ...PLACE_INFO[p.n] })), ...SHOPS.map((S, i) => ({ n: 'Oil shop ' + (i + 1), k: 'oil', x: S.tip.x + OX, z: S.tip.z + OZ, bn: 'তেলের দোকান', d: 'Tie up slowly and press B (tap Buy oil on a phone) to fill a can.' }))];
   const mTitle = q => { const b = document.querySelector(`#menu .ms [data-q="${q}"]`); return b && { n: b.querySelector('b').textContent, t: b.querySelector('.t').textContent, done: doneSet().has(q) }; };
@@ -1928,7 +1952,7 @@ function setupMini() {
     { // Dec 23 (Shawon: "there are no to go trail"): the way ahead by water to the next stop, painted like on the big map; the way already rowed stays a faint dotted line
       const tg = mission && mission.target(), wx = B.x + OX, wz = B.z + OZ; if (!tg) mWay = null;
       else if (ft && Math.hypot(tg[0] - bx, tg[1] - bz) < 160) mWay = { t: [tg[0], tg[1]], x: -1e9, z: -1e9, at: 0, foot: 1, w: { p: [[bx, bz], [tg[0], tg[1]]] } }; // on foot it is a straight line to the spot, not a way by water
-      else if (!mWay || mWay.foot || Math.hypot(mWay.t[0] - tg[0], mWay.t[1] - tg[1]) > 12 || (performance.now() - mWay.at > 1500 && Math.hypot(mWay.x - wx, mWay.z - wz) > 8)) mWay = { t: [tg[0], tg[1]], x: wx, z: wz, at: performance.now(), w: big.wayTo(wx, wz, tg[0], tg[1]) };
+      else if (!mWay || mWay.foot || Math.hypot(mWay.t[0] - tg[0], mWay.t[1] - tg[1]) > 12 || (performance.now() - mWay.at > 1500 && Math.hypot(mWay.x - wx, mWay.z - wz) > 8)) mWay = { t: [tg[0], tg[1]], x: wx, z: wz, at: performance.now(), w: roundBlock(big.wayTo(wx, wz, tg[0], tg[1])) };
       if (mWay && mWay.w) { c.lineCap = 'butt'; c.lineJoin = 'round'; c.beginPath(); mWay.w.p.forEach(([x, z], i) => { const [u, v] = i ? P(x, z) : mWay.foot ? P(bx, bz) : P(wx, wz); i ? c.lineTo(u, v) : c.moveTo(u, v); }); c.strokeStyle = 'rgba(18,15,12,.72)'; c.lineWidth = 17; c.stroke(); c.strokeStyle = '#e2643a'; c.lineWidth = 10; c.setLineDash([26, 9]); c.lineDashOffset = -performance.now() / 30; c.stroke(); c.setLineDash([]); } }
     if (trail.length > 1) { c.strokeStyle = 'rgba(255,236,200,.4)'; c.lineWidth = wide ? 3 : 4; c.setLineDash([2, 10]); c.lineCap = 'round'; c.beginPath(); trail.forEach(([x, z], i) => { const [u, v] = P(x, z); i ? c.lineTo(u, v) : c.moveTo(u, v); }); const [u, v] = P(bx, bz); c.lineTo(u, v); c.stroke(); c.setLineDash([]); }
     const tg = mission && mission.target(); if (tg) { let [u, v] = P(tg[0], tg[1]); const dx = u - S / 2, dy = v - S / 2, dd = Math.hypot(dx, dy), R = S / 2 - 34; const off = !wide && dd > R; if (off) { u = S / 2 + dx / dd * R; v = S / 2 + dy / dd * R; }
