@@ -40,8 +40,24 @@ export function makeMeadows(THREE, { meadows, meadowK, groundY, rng }) {
     const tail = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.16, 5), fur); tail.position.set(0, 0.86, 0.52); tail.rotation.x = 2.6; D.add(tail);
     D.traverse(o => { if (o.isMesh) o.castShadow = true; }); D.scale.setScalar(stag ? 1.08 : 0.92); return { g: D, neck, head, legs, tail }; };
   for (const m of meadows) { const n = 4 + Math.floor(rng() * 4); for (let k = 0; k < n; k++) { const R = makeDeer(k === 0); const a = rng() * 6.28, r = rng() * m.r * 0.5;
-    const x = m.x + Math.cos(a) * r, z = m.z + Math.sin(a) * r; R.g.position.set(x, groundY(x, z), z); R.g.rotation.y = rng() * 6.28; herd.add(R.g);
+    const x = m.x + Math.cos(a) * r, z = m.z + Math.sin(a) * r; R.g.position.set(x, groundY(x, z), z); R.g.rotation.y = rng() * 6.28;
     deer.push(Object.assign(R, { m, x, z, yaw: R.g.rotation.y, mode: 'graze', t: rng() * 6, tx: x, tz: z, spd: 0, ph: rng() * 6 })); } }
+  // Dec 23 diagnosis: a herd was 16-20 small meshes per deer (504 on the map, ~68 draws in view and again in the mirror and the shadow map).
+  // Now each deer keeps its little skeleton of groups for the animation, off the scene, and the parts of ALL deer are drawn as six instanced meshes.
+  // One material: plain parts read the pale band of the coat picture and carry their colour in the vertices.
+  const one = new THREE.MeshLambertMaterial({ map: coatT, vertexColors: true }), BAND = new THREE.Color('#e9dcc0'), _m = new THREE.Matrix4();
+  const bake = (root, meshes) => { root.updateWorldMatrix(true, true); const inv = root.matrixWorld.clone().invert(), pos = [], nor = [], uv = [], col = [], idx = []; let o = 0;
+    for (const m of meshes) { const g = m.geometry.clone().applyMatrix4(_m.multiplyMatrices(inv, m.matrixWorld)), P = g.attributes.position, N = g.attributes.normal, T = g.attributes.uv, f = m.material === fur, c = f ? null : m.material.color;
+      for (let i = 0; i < P.count; i++) { pos.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(N.getX(i), N.getY(i), N.getZ(i)); if (f) { uv.push(T.getX(i), T.getY(i)); col.push(1, 1, 1); } else { uv.push(0.5, 0.078); col.push(c.r / BAND.r, c.g / BAND.g, c.b / BAND.b); } }
+      for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i) + o); o += P.count; g.dispose(); }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.setIndex(idx); return G; };
+  const kids = o => o.children.filter(c => c.isMesh), tpl = makeDeer(false), tplS = makeDeer(true), nD = deer.length;
+  const inst = (geo, n) => { const im = new THREE.InstancedMesh(geo, one, Math.max(1, n)); im.count = 0; im.castShadow = true; im.frustumCulled = false; herd.add(im); return im; };
+  const IM = { torso: inst(bake(tpl.g, kids(tpl.g).filter(c => c !== tpl.tail)), nD), tail: inst(bake(tpl.tail, [tpl.tail]), nD), neck: inst(bake(tpl.neck, kids(tpl.neck)), nD), head: inst(bake(tpl.head, kids(tpl.head)), nD), headS: inst(bake(tplS.head, kids(tplS.head)), nD), leg: inst(bake(tpl.legs[0], kids(tpl.legs[0])), nD * 4) };
+  for (const D of deer) D.stag = D.head.children.length > 4;
+  const drawHerd = (px, pz) => { const n = { torso: 0, tail: 0, neck: 0, head: 0, headS: 0, leg: 0 }, put = (k, o) => IM[k].setMatrixAt(n[k]++, o.matrixWorld);
+    for (const D of deer) { const dx = D.x - px, dz = D.z - pz; if (dx * dx + dz * dz > 400 * 400) continue; D.g.updateMatrixWorld(true); put('torso', D.g); put('tail', D.tail); put('neck', D.neck); put(D.stag ? 'headS' : 'head', D.head); for (const L of D.legs) put('leg', L); }
+    for (const k in IM) { IM[k].count = n[k]; IM[k].instanceMatrix.needsUpdate = true; } };
   function update(dt, t, px, pz) { U.t.value = t;
     for (const D of deer) { const dx = D.x - px, dz = D.z - pz, near = dx * dx + dz * dz < 18 * 18;
       if (near && D.mode !== 'flee') { D.mode = 'flee'; D.t = 4 + Math.random() * 2; const a = Math.atan2(dx, dz) + (Math.random() - 0.5) * 0.8; D.tx = D.x + Math.sin(a) * 30; D.tz = D.z + Math.cos(a) * 30; }
@@ -56,8 +72,8 @@ export function makeMeadows(THREE, { meadows, meadowK, groundY, rng }) {
       D.neck.rotation.x += ((graze ? 1.25 + Math.sin(t * 2 + D.ph) * 0.08 : look ? -0.15 : 0.3) - D.neck.rotation.x) * Math.min(1, dt * 3);
       D.head.rotation.y = look ? Math.sin(t * 0.7 + D.ph) * 0.5 : 0; D.tail.rotation.z = Math.sin(t * 6 + D.ph) * (D.mode === 'flee' ? 0.6 : 0.15);
       const gait = D.spd > 3 ? 9 : 5.5, sw = D.spd > 0.1 ? Math.min(1, D.spd / 1.5) * (D.spd > 3 ? 0.9 : 0.4) : 0;
-      D.legs.forEach((L, i) => { L.rotation.x = Math.sin(t * gait + D.ph + (i === 0 || i === 3 ? 0 : Math.PI)) * sw; }); } }
-  return { grass, herd, update, makeDeer };
+      D.legs.forEach((L, i) => { L.rotation.x = Math.sin(t * gait + D.ph + (i === 0 || i === 3 ? 0 : Math.PI)) * sw; }); }  drawHerd(px, pz); }
+  window._deer = deer; return { grass, herd, update, makeDeer };
 }
 function mergeGeo(THREE, gs) { const pos = [], uv = [], nor = [], idx = []; let o = 0; for (const g of gs) { const p = g.attributes.position, u = g.attributes.uv, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); uv.push(u.getX(i), u.getY(i)); nor.push(0, 1, 0); } for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i) + o); o += p.count; }
   const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); m.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); m.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); m.setIndex(idx); return m; }

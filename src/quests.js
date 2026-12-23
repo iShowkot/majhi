@@ -1,11 +1,11 @@
-import { makeThaan } from './shrine.js?v=178';
-import { makeKantha } from './share.js?v=178';
-import { makeFire } from './fire.js?v=178';
-import { makeWoodWork } from './wood.js?v=178';
-import { makePatrol } from './patrol.js?v=178';
-import { makeBundle } from './jetty.js?v=178';
+import { makeThaan } from './shrine.js?v=179';
+import { makeKantha } from './share.js?v=179';
+import { makeFire } from './fire.js?v=179';
+import { makeWoodWork } from './wood.js?v=179';
+import { makePatrol } from './patrol.js?v=179';
+import { makeBundle } from './jetty.js?v=179';
 import { makeForestCamp, makeJeleCamp } from './camps.js?v=165';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=178';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=179';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
