@@ -1,12 +1,13 @@
-import { hangMan } from './hang.js?v=196';
-import { makeThaan } from './shrine.js?v=196';
-import { makeKantha } from './share.js?v=196';
-import { makeFire } from './fire.js?v=196';
-import { makeWoodWork } from './wood.js?v=196';
-import { makePatrol } from './patrol.js?v=196';
-import { makeBundle } from './jetty.js?v=196';
+import { hangMan } from './hang.js?v=197';
+import { makeThaan } from './shrine.js?v=197';
+import { makeKantha } from './share.js?v=197';
+import { makeFire } from './fire.js?v=197';
+import { makeWoodWork } from './wood.js?v=197';
+import { makePatrol } from './patrol.js?v=197';
+import { makeBundle } from './jetty.js?v=197';
 import { makeForestCamp, makeJeleCamp } from './camps.js?v=165';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=196';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=197';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=197';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -137,6 +138,7 @@ const SAY = { // in-play lines (subtitles only)
   mcalm: ['ভয় নাই মা। ওই যে, বাজারের বাতি দেখা যায়।', 'Don’t be afraid, little one. Look, there are the bazar lights.', 'Majhi'],
   pgrowl: ['গরর্‌র্‌র্…', 'Grrrrr…', 'Tiger']
 };
+Object.assign(SAY, FEVER_SAY); // Mission 12: what they say on the way
 for (const k in SAY) if (k !== 'pgrowl') SAY[k][3] = 's_' + k; // Dec 22: in-play lines are voiced too (voice/s_<key>.mp3)
 const EXIT = 190; // seconds until the khal is dry (Mission 2)
 export function makeQuests(C) {
@@ -455,10 +457,11 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   function start(id) { T13.reset(); mom.visible = kid.visible = false; ghost.g.visible = false; ghost.route = null; lair.g.visible = false; lair.fs.forEach(f => f.visible = true); pug.g.visible = false; pug.back.forEach(p => p.removeFromParent()); pug.back.length = 0; if (pTiger) pTiger.g.visible = false; dak.forEach(d => d.g.visible = false); clueG.forEach(g => g.visible = false); sKash.g.visible = false; traps.forEach(T => { T.g.visible = false; T.got = false; }); resetFeast(); bride.visible = false; sBaw.fs[1].visible = true; S.stage = 'quest'; S.q = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }; S.t = 0; save(); showCargo(); }
   function jumpFor(id) { const st = id === 'wood' || id === 'crab' || id === 'feast' ? sBaw : id === 'guard' || id === 'pugs' ? sCamp : id === 'shrine' ? sPilg : id === 'tigervil' ? T13.sVil : sFish; st.j.g.updateMatrixWorld(true); const tip = st.j.g.localToWorld(new V3(0, 0, -st.len - 9)), at = st.j.g.localToWorld(new V3(0, 0, -st.len));
     return { mx: tip.x + OX, mz: tip.z + OZ, psi: Math.atan2(-(at.x - tip.x), -(at.z - tip.z)), state: { stage: 'quest', pots: 0, cracked: 0, t: 0, q: { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 } }, time: QUESTS[id].time }; }
-  let tgt = null, lastSay = 0, stormUp = false; // stormUp: Mission 12's storm sound, switched on again after a map reload
+  const FN = makeFeverNight({ THREE, scene, glowTex: C.glowTex, SAY, sayNow: (l, d) => sayNow(l, d), vdur: id => C.vdur ? C.vdur(id) : 0, ui, sfx, bankD, OX, OZ, gY, save, keep: [[-227, 305], ...Object.values(P).filter(p => Array.isArray(p) && typeof p[0] === 'number')], routeStep: (mx, mz) => stepOn(field(P.bazar), mx, mz) }); // Mission 12's rough journey
+  let tgt = null, lastSay = 0, crossing = false, stormUp = false; // stormUp: Mission 12's storm sound, switched on again after a map reload
   function target() { return tgt; }
   function nearMoor(st, mx, mz, B) { const tip = st.j.g.localToWorld(new V3(0, 0, -st.len)); return Math.hypot(B.x - tip.x, B.z - tip.z) < 26; }
-  function update(dt, B, spd, env, res) { const q = S.q; if (!q) return; q.t += dt; S.t += dt; kick(QUESTS[q.id].title); showCargo(); lookQ = null; ebb = 0; if (!(q.id === 'wood' && q.step === 3)) gauge(-1); if (sCampFlag) sCampFlag.rotation.y = Math.sin(env.t * 2) * 0.2;
+  function update(dt, B, spd, env, res) { const q = S.q; crossing = false; if (!q) return; q.t += dt; S.t += dt; kick(QUESTS[q.id].title); showCargo(); lookQ = null; ebb = 0; if (!(q.id === 'fever' && q.step === 1)) FN.idle(); if (!(q.id === 'wood' && q.step === 3)) gauge(-1); if (sCampFlag) sCampFlag.rotation.y = Math.sin(env.t * 2) * 0.2;
     if (lineT > 0 && (lineT -= dt) <= 0) ui.subtitle(null);
     const mx = B.x + OX, mz = B.z + OZ, busy = isScene() || getMoor();
     { const m = getMoor(); window._qdbg = { scn: isScene(), moor: m ? { rel: m.release, rt: m.rt, ph: m.phase, tied: m.tied } : null, step: q.step, t: q.t }; }
@@ -711,25 +714,23 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       const touch = document.body.classList.contains('touch');
       if (q.step === 0) { mom.visible = kid.visible = true; const st = { j: sFish.j, g: sFish.g, len: sFish.len, fs: [mom, sFish.fs[0], kid] };
         moorAt(sFish, 'Someone is calling for help at the jele camp', P.fish, () => scene2(st, [[LN.m1, 0], [LN.m2, 1], [LN.m3], [LN.m4, 0]], () => { mom.visible = kid.visible = false; q.fv = 0.35; q.gu = 16; go(1); })); }
-      else if (q.step === 1) { if (q.fv == null) { q.fv = 0.35; q.gu = 16; } if (!q.d0) q.d0 = field(P.bazar)(mx, mz) || 2000; const left = field(P.bazar)(mx, mz) ?? 1e9;
+      else if (q.step === 1) { if (q.fv == null) { q.fv = 0.35; q.gu = 16; } if (!q.d0) q.d0 = field(P.bazar)(mx, mz) || 2000; const left = field(P.bazar)(mx, mz) ?? 1e9; let ev = null; crossing = !busy;
         if (!busy) {
           if (!stormUp) { stormUp = true; sfx.storm && sfx.storm(true); sfx.scene && sfx.scene('storm'); }
           const dark = res.lampOff(); q.fv += dt * (dark ? 0.012 : 0.0055);
           // hold E (touch: Cloth): wet the cloth and lay it on her forehead. The oars rest while you do it, so the boat slows
           window._handsWant = 'Cloth'; window._holdLv = { v: q.fv, txt: (37 + q.fv * 5).toFixed(1) + '\u00b0', hi: q.fv > 0.68 }; feverInBoat.cloth.visible = !!window._hands || q.fv < 0.5;
-          if (window._hands) { q.fv = Math.max(0.1, q.fv - dt * 0.075); const k = Math.max(0, 1 - dt * 0.7); B.vx *= k; B.vz *= k; if ((q.ws = (q.ws || 0) - dt) <= 0) { q.ws = 0.9; sfx.splash && sfx.splash(0.16); } if (q.fv < 0.3 && q.hot) { q.hot = 0; sayNow(SAY.mcool, 3); } }
-          else if (q.fv > 0.68 && !q.hot) { q.hot = 1; sayNow(SAY.mhot, 3.5); }
-          // gusts: a warning, then lightning, a shove from the side and the lantern blown out (L lights it again)
-          q.gu -= dt; if (q.gu < 3 && !q.gw) { q.gw = 1; sayNow(SAY.mgust, 2.6); }
-          if (q.gu <= 0) { q.gw = 0; q.gu = 26 + Math.random() * 16; q.gp = 2.4; q.gs = Math.random() < 0.5 ? -1 : 1; ui.bolt && ui.bolt(); sfx.thunder && sfx.thunder(1.4); q.fv += 0.04; if (!dark) { res.setLamp(true); q.lm = 2.6; } save(); }
-          if (q.gp > 0) { q.gp -= dt; const a = B.psi + Math.PI / 2 * q.gs; B.vx += Math.sin(a) * 1.1 * dt; B.vz += Math.cos(a) * 1.1 * dt; }
-          { const uf = -(B.vx * Math.sin(B.psi) + B.vz * Math.cos(B.psi)); if (uf > 1.5 && !window._hands) { B.vx -= Math.sin(B.psi) * 1.3 * dt; B.vz -= Math.cos(B.psi) * 1.3 * dt; } } // the gale is behind the boat: 2.7 km goes by faster than on a calm night
-          if (q.lm > 0 && (q.lm -= dt) <= 0 && res.lampOff()) sayNow(SAY.mlamp, 3.2);
-          if (!q.half && left < q.d0 * 0.45) { q.half = 1; save(); sayNow(SAY.mchild, 2.6); q.calm = 3.4; } if (q.calm > 0 && (q.calm -= dt) <= 0) sayNow(SAY.mcalm, 4);
+          if (window._hands) { q.fv = Math.max(0.1, q.fv - dt * 0.075); const k = Math.max(0, 1 - dt * 0.7); B.vx *= k; B.vz *= k; if ((q.ws = (q.ws || 0) - dt) <= 0) { q.ws = 0.9; sfx.splash && sfx.splash(0.16); } if (q.fv < 0.3 && q.hot) { q.hot = 0; FN.tell(q, 'cool', 3); } }
+          else if (q.fv > 0.68 && !q.hot && !FN.talking) { q.hot = 1; FN.tell(q, 'hot', 3.5); }
+          // the rough journey: gusts that shove, spin or hold the boat (each blows the lantern out, L lights it again), crocodiles, fallen trees and the talk
+          ev = FN.step(dt, { q, B, spd, env, res, left, dark }); if (FN.look) lookQ = FN.look; { const sc = ev.danger ? 'danger' : 'storm'; if (q.sc !== sc) { q.sc = sc; sfx.scene && sfx.scene(sc); } }
+          { const uf = -(B.vx * Math.sin(B.psi) + B.vz * Math.cos(B.psi)); if (uf > 1.5 && !window._hands && !ev.head) { B.vx -= Math.sin(B.psi) * 1.3 * dt; B.vz -= Math.cos(B.psi) * 1.3 * dt; } } // the gale is behind the boat: 2.7 km goes by faster than on a calm night
+          if (q.lm > 0 && (q.lm -= dt) <= 0 && res.lampOff()) FN.tell(q, 'lamp', 3.2);
+          if (!q.half && left < q.d0 * 0.45) { q.half = 1; save(); FN.line('mchild', 2.6); q.calm = 3.4; } if (q.calm > 0 && (q.calm -= dt) <= 0) FN.line('mcalm', 4);
           if ((q.sv = (q.sv || 0) - dt) <= 0) { q.sv = 4; save(); } }
-        if (res.lampOff() && q.fv < 0.68) ask('lampon'); const hot = q.fv > 0.68, tip = res.lampOff() ? 'light the lantern (' + (touch ? 'Lantern' : 'L') + ')' : (touch ? 'hold Cloth' : 'hold E') + (hot ? ': the wet cloth, now!' : ' to cool her');
+        if (ev && ev.ask) ask(ev.ask); else if (res.lampOff() && q.fv < 0.68) ask('lampon'); const hot = q.fv > 0.68, tip = res.lampOff() ? 'light the lantern (' + (touch ? 'Lantern' : 'L') + ')' : (touch ? 'hold Cloth' : 'hold E') + (hot ? ': the wet cloth, now!' : ' to cool her');
         moorAt({ j: C.bazarJ(), len: 6, fs: [] }, 'Get the girl to the doctor at Modhu Bazar', P.bazar, () => { stormUp = false; sfx.storm && sfx.storm(false); go(2); C.doctorScene([LN.m5, LN.m6, LN.m7], () => res.pass(q.pay, 'The girl reached the doctor in time', 'Her fever broke before dawn. The jele camp will not forget this night.')); });
-        if (!busy) { ui.objective('Get the girl to the doctor at Modhu Bazar', 'Fever ' + (37 + q.fv * 5).toFixed(1) + ' °C · ' + tip + ' · ' + distTxt(field(P.bazar), mx, mz, P.bazar), null);
+        if (!busy) { ui.objective(ev && ev.croc ? 'A crocodile! Strike the water with the oar!' : ev && ev.tree ? 'A fallen tree blocks the way: go round it on the ' + ev.tree : 'Get the girl to the doctor at Modhu Bazar', 'Fever ' + (37 + q.fv * 5).toFixed(1) + ' °C · ' + tip + ' · ' + distTxt(field(P.bazar), mx, mz, P.bazar), null);
           if (q.fv >= 1) { stormUp = false; sfx.storm && sfx.storm(false); go(9); return res.fail('The fever rose too high', 'You had to turn back to the camp. Rest the oars now and then to cool her with the wet cloth, and keep the lantern lit.'); } } }
     }
   }
@@ -890,7 +891,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   // the two camps are built the first time the boat comes near (camps.js), on the ground that is really drawn there
   const camps = [[sCamp, makeForestCamp], [sFish, makeJeleCamp]].map(([s, make]) => ({ s, make, g: null, at: s.g.getWorldPosition(new THREE.Vector3()) }));
   function campsNear(B) { const D = window.majhiDebug; if (!D || !D.fineH) return; for (const c of camps) { const d = Math.hypot(B.x - c.at.x, B.z - c.at.z); if (!c.g && d < 260) { const v = new THREE.Vector3(); c.g = c.make(THREE, { gAt: (x, z) => { v.set(x, 0, z); c.s.g.localToWorld(v); return Math.max(D.groundY(v.x, v.z), D.fineH(v.x, v.z)) - c.at.y; } }).g; c.s.g.add(c.g); } if (c.g) c.g.visible = d < 300; } }
-  function world(B, env) { if (hulls.length) hullTick(); campsNear(B); const d = T13.near(B); if (d < 280) { T13.build(); if (!(S.stage === 'quest' && S.q && S.q.id === 'tigervil')) { T13.tick(env.t); window._solids = T13.solid; window._camIn = T13.camIn; } } if (T13.V) T13.V.g.visible = d < 300; }
+  function world(B, env) { if (S.stage !== 'quest' || !crossing) FN.idle(); if (hulls.length) hullTick(); campsNear(B); const d = T13.near(B); if (d < 280) { T13.build(); if (!(S.stage === 'quest' && S.q && S.q.id === 'tigervil')) { T13.tick(env.t); window._solids = T13.solid; window._camIn = T13.camIn; } } if (T13.V) T13.V.g.visible = d < 300; }
   function shout() { const q = S.q; if (q && q.id === 'tigervil') return T13.shout(); if (!q || q.id !== 'wood' || q.step !== 2) return; sayNow(SAY.shout, 2.2); if (q.tg === 1) { q.tg = 2; setTimeout(() => sayNow(SAY.gone, 3.5), 2300); } }
-  return { _camps: camps.map(c => c.s.g), get look() { return lookQ; }, get ebb() { return S.q ? ebb : 0; }, start, jumpFor, update, world, bump: vn => T13.bump(vn), get canShout() { return T13.canShout; }, get T13() { return T13; }, target, field, showCargo, shout, places: P, traps, _dbg: { hulls, place, dak, poach, party: p => partyScene(p), caught: () => feastCaught({ setAlarm() {}, fail() {} }, 'fire'), hangUp, snareAt: trapM, get PW() { return PW; }, get herd() { return herd; }, torchG, diyas, setupBlock, setupRansom, FE, feastShow, resetFeast, makeBb, setDiv, bbFaceBoat, bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z), ghost, lair, pug, pT: () => pTiger } };
+  return { _camps: camps.map(c => c.s.g), get look() { return lookQ; }, get ebb() { return S.q ? ebb : 0; }, start, jumpFor, update, world, bump: vn => T13.bump(vn), get canShout() { return T13.canShout; }, get T13() { return T13; }, target, field, showCargo, shout, stroke: () => FN.stroke(), get FN() { return FN; }, places: P, traps, _dbg: { hulls, place, dak, poach, party: p => partyScene(p), caught: () => feastCaught({ setAlarm() {}, fail() {} }, 'fire'), hangUp, snareAt: trapM, get PW() { return PW; }, get herd() { return herd; }, torchG, diyas, setupBlock, setupRansom, FE, feastShow, resetFeast, makeBb, setDiv, bbFaceBoat, bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z), ghost, lair, pug, pT: () => pTiger } };
 }
