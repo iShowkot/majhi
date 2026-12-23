@@ -11,12 +11,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; // the models are meshopt-packed (gltfpack -cc): about half the download
 const gltfLoader = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-import { makeDeerRig } from './deer.js?v=194';
-import { turnedClips } from './share.js?v=194';
-import { makeForest } from './forest.js?v=194';
+import { makeDeerRig } from './deer.js?v=196';
+import { turnedClips } from './share.js?v=196';
+import { makeForest } from './forest.js?v=196';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=194';
-import { createTouch, touchText, RING } from './touch.js?v=194';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=196';
+import { createTouch, touchText, RING } from './touch.js?v=196';
+import { createPrompt } from './prompt.js?v=196';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -25,25 +26,25 @@ const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return 
 const NEWF = !/[?&]forest=0/.test(location.search) && (!TOUCH || /[?&]forest=1/.test(location.search)), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=194';
+import { loadMap } from './worldmap.js?v=196';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=194';
-import { buildNouka } from './nouka.js?v=194';
-import { mergeStatic } from './merge.js?v=194';
-import { createScore } from './score.js?v=194';
-import { createMission } from './mission.js?v=194';
-import { createBirds } from './birds.js?v=194';
-import { makeMeadows, makeUnder } from './meadow.js?v=194';
-import { makeHurricane } from './lantern.js?v=194';
-import { createPlaytest } from './playtest.js?v=194';
-import { makeFloats } from './flora.js?v=194';
-import { makeHifi, loadHifiModels } from './hifi.js?v=194';
-import { makeBank, bedByte } from './bank.js?v=194'; import { makeLogs } from './logs.js?v=194'; import { makeFresh } from './fresh.js?v=194';
-import { makeEngine } from './engine.js?v=194';
-import { makeJetty } from './jetty.js?v=194';
-import { makeBigMap } from './bigmap.js?v=194';
+import { createHud } from './hud.js?v=196';
+import { buildNouka } from './nouka.js?v=196';
+import { mergeStatic } from './merge.js?v=196';
+import { createScore } from './score.js?v=196';
+import { createMission } from './mission.js?v=196';
+import { createBirds } from './birds.js?v=196';
+import { makeMeadows, makeUnder } from './meadow.js?v=196';
+import { makeHurricane } from './lantern.js?v=196';
+import { createPlaytest } from './playtest.js?v=196';
+import { makeFloats } from './flora.js?v=196';
+import { makeHifi, loadHifiModels } from './hifi.js?v=196';
+import { makeBank, bedByte } from './bank.js?v=196'; import { makeLogs } from './logs.js?v=196'; import { makeFresh } from './fresh.js?v=196';
+import { makeEngine } from './engine.js?v=196';
+import { makeJetty } from './jetty.js?v=196';
+import { makeBigMap } from './bigmap.js?v=196';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -804,7 +805,7 @@ scene.add(...makeUnder(THREE, { pts: under.map(p => CLEAR2.some(c => Math.hypot(
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=194' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=196' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -988,11 +989,11 @@ const boat = new THREE.Group();
   // person at about 3,000 triangles (gltfpack -si 0.1), without pictures or clips: its geometry is put on the full model's own mesh and skeleton beyond ~35 m (castCull).
   const LOD_N = new Set(['batik', 'bawali', 'bepari', 'boatman', 'bonbibi', 'bride', 'captive1', 'captive2', 'chairman', 'crab', 'crew1', 'crew2', 'crew3', 'dancer', 'doctor', 'elder', 'farmer', 'fishseller', 'fruitman', 'gbeard', 'gbrown', 'ggrey', 'gjeans', 'gshawl', 'gvest', 'guard', 'jamal', 'kashem', 'kid', 'mom', 'monir', 'nana', 'nani', 'pcrew', 'sardar', 'sareew', 'villager', 'wood1', 'wood2']), castLod = window._castLod = new Map();
   const LIGHT = !/[?&]light=0/.test(location.search); // far-away people use lighter models (Shawon, Dec 23: "Good to go"); ?light=0 shows the full ones everywhere
-  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=194').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=196').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(L => { const F = [], Lm = []; G.scene.traverse(o => { if (o.isSkinnedMesh) F.push(o); }); L.scene.traverse(o => { if (o.isSkinnedMesh) Lm.push(o); });
       F.forEach((f, k) => { const l = Lm.find(x => x.material.name === f.material.name) || Lm[k]; if (!l) return; const g = l.geometry, si = g.attributes.skinIndex, map = l.skeleton.bones.map(b => f.skeleton.bones.findIndex(x => x.name === b.name)); if (map.some(i => i < 0)) return;
         const arr = new Uint16Array(si.count * 4); for (let i = 0; i < arr.length; i++) arr[i] = map[si.array[i]]; g.setAttribute('skinIndex', new THREE.BufferAttribute(arr, 4)); g.boundingSphere = f.geometry.boundingSphere; g.boundingBox = f.geometry.boundingBox; castLod.set(f.geometry, g); }); }).catch(e => console.warn('cast lod ' + n, e)); };
-  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = fetch('cast/' + n + '.txt?v=194').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = fetch('cast/' + n + '.txt?v=196').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; castLodLoad(n, g); setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)).then(castDone));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
@@ -1022,15 +1023,16 @@ const boat = new THREE.Group();
     const mix = new THREE.AnimationMixer(g), A = {};
     for (const c of src.animations) { const k = c.name.toLowerCase().replace(/^dog_/, ''), a = mix.clipAction(c); A[k.split('_')[0]] = a; A[k] = a; } // goat: dog_walk -> walk, dog_dog_over -> dog (its idle); full names too (funnydancing_01, sitting_clap, sneaky_walk)
     const R = { g, mix, A, bn, arms: null, head: bn.Head || g, cur: null, far: false, meshes: [] }; g.traverse(o => { if (o.isMesh) R.meshes.push(o); }); (window._castAll || (window._castAll = [])).push(R);
-    R.play = (k, fade = 0.4) => { const a = A[k]; if (!a || R.cur === a) return; a.reset().setEffectiveWeight(1).play(); if (R.cur) R.cur.crossFadeTo(a, fade, false); R.cur = a; };
-    R.play(A.idle ? 'idle' : 'dog', 0); if (R.cur) R.cur.time = Math.random() * 5;
+    const raw = (k, fade = 0.4) => { const a = A[k]; if (!a || R.cur === a) return; a.reset().setEffectiveWeight(1).play(); if (k === 'idle' || k === 'talk') { a.time = Math.random() * a.getClip().duration; a.timeScale = 0.88 + Math.random() * 0.24; } /* nobody moves in step with his neighbour */ if (R.cur) R.cur.crossFadeTo(a, fade, false); R.cur = a; };
+    R.play = (k, fade) => { R.asked = k; raw(R.chat && k === 'idle' ? 'talk' : k, fade); }; R.redo = () => { if (R.asked === 'idle' || !R.asked) raw(R.chat ? 'talk' : 'idle', 0.6); }; // R.chat: life.js gives him the word in a chat
+    R.play(A.idle ? 'idle' : 'dog', 0);
     // sitting on the boat's floor with the knees up: legs and arms are aimed bone by bone (absolute, so the running idle clip never piles up on it)
     R.sit = (bench) => { if (R.sitQ) return; g.updateMatrixWorld(true); const inv = g.getWorldQuaternion(new THREE.Quaternion()).invert(), P = (b) => g.worldToLocal(b.getWorldPosition(new THREE.Vector3())), hip = P(bn.Hips).y, Q = [];
       const aim = (a, b, dir) => { if (!bn[a] || !bn[b]) return; const f = P(bn[b]).sub(P(bn[a])).normalize(), r = new THREE.Quaternion().setFromUnitVectors(f, new THREE.Vector3(...dir).normalize()), gq = inv.clone().multiply(bn[a].getWorldQuaternion(new THREE.Quaternion())), pq = inv.clone().multiply(bn[a].parent.getWorldQuaternion(new THREE.Quaternion())); bn[a].quaternion.copy(pq.invert().multiply(r.multiply(gq))); g.updateMatrixWorld(true); Q.push([bn[a], bn[a].quaternion.clone()]); };
       for (const [s, x] of [['Left', 1], ['Right', -1]]) { if (bench) { aim(s + 'UpLeg', s + 'Leg', [x * 0.16, -0.05, 1]); aim(s + 'Leg', s + 'Foot', [0, -1, 0.06]); } else { aim(s + 'UpLeg', s + 'Leg', [x * 0.3, 0.42, 0.86]); aim(s + 'Leg', s + 'Foot', [-x * 0.12, -0.97, 0.22]); } aim(s + 'Foot', s + 'ToeBase', [x * 0.15, -0.25, 1]); aim(s + 'Arm', s + 'ForeArm', [x * 0.28, -0.72, 0.62]); aim(s + 'ForeArm', s + 'Hand', [-x * 0.45, 0.12, 0.88]); }
-      R.sitQ = Q; R.sitY = hip - (bench ? 0.55 : 0.13); g.position.y -= R.sitY; }; R.stand = () => { if (!R.sitQ) return; R.sitQ = null; g.position.y += R.sitY; };
+      R.sitQ = Q; R.sitY = hip * g.scale.y - (bench ? 0.55 : 0.13); /* hip is in the model's own size: women and elders are scaled down and used to sink through the floor */ g.position.y -= R.sitY; }; R.stand = () => { if (!R.sitQ) return; R.sitQ = null; g.position.y += R.sitY; };
     { const up = mix.update.bind(mix); const _f = new THREE.Vector3(), _d = new THREE.Vector3(), _r = new THREE.Quaternion(), _w = new THREE.Quaternion(), _p2 = new THREE.Quaternion(), _i = new THREE.Quaternion();
-      mix.update = dt => { up(dt); if (R.sitQ) for (const [b, q] of R.sitQ) b.quaternion.copy(q);
+      mix.update = dt => { const LF = R.life && window._life; if (LF) LF.undo(R); up(dt); if (R.sitQ) for (const [b, q] of R.sitQ) b.quaternion.copy(q); if (LF) LF.pose(R, dt);
         if (R.arms) { g.updateWorldMatrix(true, false); g.getWorldQuaternion(_i); for (const [a, b, dir] of R.arms) { const A1 = bn[a], B1 = bn[b]; if (!A1 || !B1) continue; A1.updateWorldMatrix(true, true); _f.setFromMatrixPosition(B1.matrixWorld).sub(_d.setFromMatrixPosition(A1.matrixWorld)).normalize(); _d.set(...dir).normalize().applyQuaternion(_i); _r.setFromUnitVectors(_f, _d); A1.getWorldQuaternion(_w); A1.parent.getWorldQuaternion(_p2); A1.quaternion.copy(_p2.invert().multiply(_r.multiply(_w))); A1.updateWorldMatrix(false, true); } } // arms held up: a stick, a gun, a pole on the shoulder
         return mix; }; }
     if (n === 'boatman') addGlasses(g, R.head); // his photo has clear glasses; the 3D model lost them
@@ -1323,11 +1325,11 @@ function touchOn() { TOUCH = true; if (touchUI) return;
   touchUI = createTouch({ keys, actions: { lamp: () => toggleLamp(), engine: () => { if (!foot) startEngine(); }, foot: () => stepAshore(), buy: () => buyFuel(), shout: () => mission && mission.shout && mission.shout(), pause: () => { if (document.body.classList.contains('cine') && mission) mission.skip(); else setPaused(!paused); } } });
   const h = document.getElementById('hint'); if (h) h.innerHTML = 'Left thumb: push the stick where you want to go · drag anywhere to look'; }
 // Dec 23 (Shawon: the rope's percentage at the top was barely noticeable): every hold that has an end fills a ring with its percentage, round the
-// button on a phone, above the speed on a computer. Missions set window._handsWant and window._holdP (0..1) each frame while a hold is offered.
-const holdUI = { label: '', p: 0, done: 0, el: null, wel: null, wt: 0 };
+// button on a phone, in the instruction (prompt.js) on a computer. Missions set window._handsWant and window._holdP (0..1) each frame while a hold is offered.
+const holdUI = { label: '', p: 0, done: 0, wel: null, wt: 0 }; let PROMPT = null;
 const ringEl = (id, html) => { const e = document.createElement('div'); e.id = id; e.innerHTML = html; document.body.appendChild(e); return e; };
 const put = (e, s) => { if (e.textContent !== s) e.textContent = s; };
-// what to draw now: { hold, shout, engine } for the phone's buttons; on a computer the same goes into #holdRing. #watch (by the map) serves both
+// what to draw now: { hold, shout, engine } for the phone's buttons; prompt.js says what to press. #watch (by the map) serves both
 function holdTick(want) { const h = holdUI, W = window, cut = !!(posterMode || (mission && (mission.hold || mission.cam))), p = cut ? null : W._holdP, n = W._holdN || '', w = cut ? null : W._watch;
   let lv = cut || foot ? null : W._holdLv, sh = cut ? null : W._shoutP; if (!lv && !cut && !foot && mission && mission.bilge > 0.1) lv = { v: mission.bilge, txt: Math.round(mission.bilge * 100) + '%', hi: mission.bilge > 0.7 };
   W._holdP = W._holdLv = W._shoutP = W._watch = null; W._holdN = '';
@@ -1336,8 +1338,10 @@ function holdTick(want) { const h = holdUI, W = window, cut = !!(posterMode || (
   const full = simT < h.done, fin = full || (!!h.label && !foot), hold = fin ? { v: full ? 1 : h.p, txt: full || h.p > 0.02 ? Math.round((full ? 1 : h.p) * 100) + '%' : n, full } : lv ? { v: lv.v, txt: lv.txt, hi: lv.hi, lv: true } : null;
   if (w || h.wel) { if (!h.wel) h.wel = ringEl('watch', '<span></span><div>' + RING + '<b></b></div>'); const e = h.wel; if (w) h.wt = simT + 0.25; const on = simT < h.wt && !cut; e.classList.toggle('on', on);
     if (w) { e.classList.toggle('hi', !!w.hi); e.style.setProperty('--p', Math.max(0, Math.min(1, w.p)).toFixed(3)); put(e.firstChild, w.label); put(e.querySelector('b'), w.txt || ''); } }
-  if (!TOUCH) { const held = keys.e, a = sh && sh.near !== false ? { v: sh.p, txt: 'H', lab: sh.label + (sh.txt ? ' \u00b7 ' + sh.txt : ''), hi: sh.hi } : hold && !hold.lv ? { ...hold, txt: hold.v > 0.02 ? hold.txt : 'E', lab: (hold.v > 0.02 ? '' : 'Hold \u00b7 ') + (h.label || h.last || '') + (n ? ' \u00b7 ' + n : '') } : hold && want && (held || hold.hi) ? { ...hold, lab: (held ? '' : 'Hold E \u00b7 ') + want } : null;
-    if (a || h.el) { if (!h.el) h.el = ringEl('holdRing', RING + '<b></b><span></span>'); const e = h.el; e.classList.toggle('on', !!a); if (a) { e.classList.toggle('full', !!a.full); e.classList.toggle('hi', !!a.hi); e.style.setProperty('--p', Math.max(0, Math.min(1, a.v)).toFixed(3)); put(e.querySelector('b'), a.txt); put(e.querySelector('span'), a.lab); } } }
+  const al = mission && mission.alarm, eng1 = eng.left > 0 && eng.t <= 0, ask = sh && sh.near !== false ? sh.label : w && w.label !== 'Lose them' && !(w.label === 'Get closer' && !eng1) ? w.label : W._ask === 'ashore' && (foot || boatSpeed(B) > 1.3) ? '' : W._ask; W._ask = '';
+  if (!PROMPT) PROMPT = createPrompt({ touch: () => TOUCH });
+  PROMPT(stepDt, { quest: mission && mission.quest, want: foot ? '' : full ? h.last : want || (lv ? 'Bail' : ''), held: !!(keys.e || keys.bail), ring: sh ? { v: sh.p, hi: sh.hi } : hold, ask, first: !!sh, count: sh ? sh.txt : hold && !lv ? n : '',
+    off: cut || (!sh && al && ((al.lamp && ask !== 'Lantern out!') || (al.eng && eng1))) }); // the red pirate alarm says what to press by itself
   if (want) h.last = want;
   return { hold, shout: sh && { v: sh.p, txt: sh.txt || '', hi: sh.hi }, engine: eng.t > 0 ? eng.t / ENG_T : 0 }; }
 function touchTick() { const hw = window._handsWant, ho = holdTick(hw); window._handsWant = ''; if (!touchUI) return; touchUI.rings(ho); window._handsWant0 = hw || (ho.hold && ho.hold.full ? holdUI.last : ''); const al = mission && mission.alarm, busy = posterMode || (mission && (mission.hold || mission.cam || mission.pilot));
@@ -1575,11 +1579,11 @@ function ik2(A, B, C, target, pole) {
 function turnBone(bone, axisW, ang) { _q.setFromAxisAngle(axisW, ang); bone.getWorldQuaternion(_q2); _q2.premultiply(_q); bone.parent.getWorldQuaternion(_q3); bone.quaternion.copy(_q3.invert().multiply(_q2)); bone.updateMatrixWorld(true); }
 const L2W = (x, y, z, out) => boat.localToWorld(out.set(x, y, z));
 function poseMajhi(dt, t, oar) {
-  const ud = boat.userData, R = ud.rig, rowing = strokeS.phase !== 'idle' && !(eng && eng.t > 0);
+  const ud = boat.userData, R = ud.rig, rowing = window._rowing = strokeS.phase !== 'idle' && !(eng && eng.t > 0);
   ud.rowW = (ud.rowW || 0) + ((rowing ? 1 : 0) - (ud.rowW || 0)) * Math.min(1, dt * 2.2); const rw = ud.rowW;
   for (const [b, q] of ud.bind) b.quaternion.copy(q);
   let ww = 0; if (ud.waveA && ud.waveT > 0) { ud.waveT -= dt; ww = Math.max(0, Math.min(1, (ud.waveDur - ud.waveT) / 0.5, ud.waveT / 0.7)); ud.waveA.setEffectiveWeight(ww); if (ud.waveT <= 0) { ud.waveA.stop(); ww = 0; } }
-  ud.mixer.update(dt); const wq = ww > 0 ? [R.RightArm, R.RightForeArm, R.RightHand, R.RightShoulder].map(b => b.quaternion.clone()) : null;
+  ud.mixer.update(dt);
   for (const n of ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot']) { const e = ud.bind.find(x => x[0] === R[n]); if (e) R[n].quaternion.copy(e[1]); }
   boat.updateMatrixWorld(true);
   // stroke: a slow, round loop of the grip in front of his right hip (u = 0 reach forward, 0.5 pulled in)
@@ -1590,22 +1594,27 @@ function poseMajhi(dt, t, oar) {
   boat.worldToLocal(_e.copy(mH)); _b.copy(mF); boat.worldToLocal(_b); _d.subVectors(_b, _e).normalize(); oar.position.copy(_e).addScaledVector(_d, -0.1); oar.quaternion.setFromUnitVectors(downV, _d);
   feather += ((rowing && strokeS.phase === 'recover' ? 1.0 : 0) - feather) * Math.min(1, dt * 5); oar.rotateY(feather); oar.scale.y = 0.85;
   // body: sits upright with a small forward lean that follows the reach; breathing; head looks ahead and drifts
+  { const LF = window._life, T = LF && LF.majhiLook; let y = 0, p = 0; if (T) { R.Head.getWorldPosition(_c); boat.worldToLocal(_c); boat.worldToLocal(_b.copy(T)); const dx = _b.x - _c.x, dy = _b.y - _c.y, dz = _b.z - _c.z; y = Math.atan2(-dx, -dz); p = Math.atan2(dy, Math.hypot(dx, dz)); if (Math.abs(y) > 2.2) y = p = 0; } y = Math.max(-1.05, Math.min(1.05, y)); p = Math.max(-0.35, Math.min(0.3, p));
+    const k = Math.min(1, dt * 3.6); ud.lookY = (ud.lookY || 0) + (y - (ud.lookY || 0)) * k; ud.lookP = (ud.lookP || 0) + (p - (ud.lookP || 0)) * k; ud.lookW = (ud.lookW || 0) + ((T ? 1 : 0) - (ud.lookW || 0)) * k; ud.talkW = (ud.talkW || 0) + ((LF && LF.majhiTalks && rw < 0.3 ? 1 : 0) - (ud.talkW || 0)) * Math.min(1, dt * 2.6); }
   L2W(1, 0, 0, mAx).sub(boat.getWorldPosition(_c)).normalize();
   const breathe = Math.sin(t * 1.6) * 0.012, lean = -0.1 - 0.07 * Math.cos(u) * rw + breathe;
   turnBone(R.Spine, mAx, lean * 0.6); turnBone(R.Spine1, mAx, lean * 0.4);
   if (R.Neck) turnBone(R.Neck, mAx, -lean * 0.7);
-  if (R.Head) { L2W(0, 1, 0, _e).sub(boat.getWorldPosition(_c)).normalize(); turnBone(R.Head, _e.clone(), Math.sin(t * 0.21) * 0.18 * (1 - rw * 0.6) + Math.sin(t * 0.53) * 0.04); }
+  if (R.Head) { L2W(0, 1, 0, _e).sub(boat.getWorldPosition(_c)).normalize(); turnBone(R.Head, _e.clone(), (Math.sin(t * 0.21) * 0.18 * (1 - rw * 0.6) + Math.sin(t * 0.53) * 0.04) * (1 - ud.lookW));
+    // he looks at whoever talks to him (life.js); _e is still the boat's up
+    if (Math.abs(ud.lookY) > 1e-3) { const up2 = _e.clone(); if (R.Spine2) turnBone(R.Spine2, up2, ud.lookY * 0.2); if (R.Neck) turnBone(R.Neck, up2, ud.lookY * 0.3); turnBone(R.Head, up2, ud.lookY * 0.5); turnBone(R.Head, mAx, ud.lookP); } }
   // legs: knees up, feet flat on the floorboards ahead of the plank
   for (const [sd, U, Lg, F] of [[1, R.RightUpLeg, R.RightLeg, R.RightFoot], [-1, R.LeftUpLeg, R.LeftLeg, R.LeftFoot]]) {
     U.getWorldPosition(_c); L2W(sd * 0.17, ud.floorY + 0.09, 2.5 - 0.5, mT); mP.copy(_c); L2W(sd * 0.25, 1.2, 1.2, _e); mP.add(_e.sub(boat.getWorldPosition(_b)));
     ik2(U, Lg, F, mT, mP); }
   // arms: right hand on the grip, left hand further down the loom; elbows down and out
   R.RightArm.getWorldPosition(_c); L2W(0.6, -0.5, 0.4, _e); mP.copy(_c).add(_e.sub(boat.getWorldPosition(_b)));
+  if (ww > 0) { L2W(0.52 + Math.sin(t * 8) * 0.08, sY + 0.76, 2.3, _e); mH.lerp(_e, ww); } // the hello: his hand goes up beside him (the clip's own wave swung across his face)
   ik2(R.RightArm, R.RightForeArm, R.RightHand, mH, mP);
-  if (wq) { [R.RightArm, R.RightForeArm, R.RightHand, R.RightShoulder].forEach((b, i) => b.quaternion.slerp(wq[i], ww)); R.RightShoulder.updateMatrixWorld(true); }
   // Dec 20 (Shawon: the hand looked broken): the haal's loom runs back to the stern post behind him, so the left hand on the loom twisted behind his back.
   // Now the left hand rests on his left thigh just behind the knee, like a boatman steering one-handed.
   R.LeftLeg.updateWorldMatrix(true, false); R.LeftLeg.getWorldPosition(mL); R.LeftUpLeg.getWorldPosition(_c); mL.lerp(_c, 0.32); mL.y += 0.07;
+  if (ud.talkW > 0.01) { L2W(-0.46 + Math.sin(t * 2.3) * 0.05, sY + 0.25 + Math.sin(t * 3.7) * 0.05, 2.16 + Math.sin(t * 2.9) * 0.05, _e); mL.lerp(_e, ud.talkW * (0.75 + 0.25 * Math.sin(t * 0.9))); } // he talks with his free hand
   R.LeftArm.getWorldPosition(_c); L2W(-0.45, -0.6, 0.1, _e); mP.copy(_c).add(_e.sub(boat.getWorldPosition(_b)));
   ik2(R.LeftArm, R.LeftForeArm, R.LeftHand, mL, mP);
 }
@@ -1664,7 +1673,7 @@ function footStep(dt) { const k = keys, aim = window._aim && TOUCH, st = aim ? n
   const sp = Math.abs(foot.spd), wr = Math.min(1, Math.max(0, (sp - 1.6) / 1.4)), ww = Math.min(1, sp / 1.2) * (1 - wr), A = foot.A;
   A.walking && (A.walking.setEffectiveWeight(ww), A.walking.timeScale = (foot.spd < 0 ? -0.8 : Math.max(0.7, sp / 1.35)));
   A.running && (A.running.setEffectiveWeight(wr), A.running.timeScale = Math.max(0.8, sp / 3.2)); A.idle && A.idle.setEffectiveWeight(Math.max(0, 1 - ww - wr));
-  foot.mix.update(dt);
+  { const LF = window._life; LF && LF.undo(foot); foot.mix.update(dt); LF && LF.walker(foot, dt); }
   if (footHintT <= 0 && Math.hypot(foot.x - B.x, foot.z - B.z) < 6) footMsg('<kbd>F</kbd> get in the boat', 0.6);
   B.x = foot.bx; B.z = foot.bz; B.vx = B.vz = 0; B.r = 0; // the boat waits, tied up at the bank
 }
