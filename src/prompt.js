@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=226';
+import { RING } from './touch.js?v=227';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -60,6 +60,11 @@ const HOLD = {
   Drum: ['to beat the drum, so that they hear it', 1],
   Leaves: ['to pull the leaves shut. Let go when the light has gone: your arms tire'],
   'Cut cane': ['to cut the cane from the captives’ hands', 1],
+  Clear: ['to cut the dry brush away', 1],
+  'Close now': ['to close the gap now. The deer are still inside!'],
+  Fill: ['to fill the kolshi with river water', 1],
+  Pour: ['to pour the water on the fire', 1],
+  Douse: ['to throw water on the burning boat', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
@@ -73,6 +78,8 @@ const ASK = {
   Warn: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to shout the storm warning to them', hi: 1 },
   // Mission 17: the calls in the night
   Answer: { k: 'H', how: 'Third call: press H', t: 'Third call: tap Shout', why: 'to answer. The living call three times', on: 1 },
+  heat: { k: 'S', how: 'Too hot! Step back: S', t: 'Too hot! Step back', why: 'the fire is right in front of you', hi: 1 },
+  standback: { k: 'S', how: 'Walk back from the path', t: 'Walk back from the path', why: 'the deer will not come out while you stand there', hi: 1 },
   Sing: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to ask them both to sing his song', on: 1 },
   'Don’t follow it': { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to let the light pass. It leads boats aground', hi: 1 },
   'Let it pass': { k: '✋', how: 'Hold still', t: 'Hands off the stick', why: 'to let the light pass you by' },
