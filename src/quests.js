@@ -472,7 +472,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   const guardBoat = () => guardInBoat;
   // Mission 13: the tiger in the village (tiger13.js)
   P.vil = snap(...T13_AT.vil); P.post = snap(...T13_AT.post); P.rel = snap(...T13_AT.rel); P.dub = snap(...D14_AT.dub); P.nlan = snap(...C15_AT.land); P.race = snap(...R16_AT.start); P.n17mouth = snap(...N17_AT.mouth); P.n17end = snap(...N17_AT.end); P.n17empty = snap(...N17_AT.empty);
-  const gauge2 = (v, txt, hi, icon) => { gauge(v, txt); if (!gaugeEl) return; gaugeEl.classList.toggle('hi', !!hi); const s = gaugeEl.querySelector('svg'); if (s.dataset.k !== icon) { s.dataset.k = icon; s.dataset.o = s.dataset.o || s.innerHTML; s.innerHTML = icon; } };
+  const gauge2 = (v, txt, hi, icon) => { gauge(v, txt); if (!gaugeEl || v < 0) return; gaugeEl.classList.toggle('hi', !!hi); const s = gaugeEl.querySelector('svg'); if (s.dataset.k !== icon) { s.dataset.k = icon; s.dataset.o = s.dataset.o || s.innerHTML; s.innerHTML = icon; } };
   let T13 = null; const t13 = () => T13 || (T13 = makeTiger13({ THREE, scene, boat, cargo, figure, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, site, P, S, go: st => go(st), sayNow: (l, d) => sayNow(l, d), gauge: gauge2, onFoot, pug, fireLight, field, lampPole }));
   t13();
   const D14 = makeDanger14({ THREE, scene, boat, figure, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, site, P, S, go: st => go(st), sayNow: (l, d) => sayNow(l, d), gauge: gauge2, onFoot, lampPole, setWeather, vdur: C.vdur });
