@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=222';
+import { RING } from './touch.js?v=226';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -30,6 +30,8 @@ const HOLD = {
   Aboard: ['to help them into the boat', 1],
   'Give rope': ['to hand them the rope of their own boat', 1],
   Pull: ['to pull Ratna into the boat', 1],
+  Things: ['to lift their things into the boat too, if the crack leaves you time'],
+  'Pull up': ['to pull them out of the river', 1],
   Goat: ['to lift the goat onto your shoulders', 1],
   Help: ['to help the grandfather up', 1],
   'Pull in': ['to pull the empty boat alongside', 1],
@@ -53,6 +55,11 @@ const HOLD = {
   Rinse: ['to wash the salt taste out of the boat', 1],
   Overboard: ['to throw a basket away and go faster'],
   Share: ['to fill their bowls with salt', 1],
+  'Cut rope': ['to cut Goda’s rope', 1],
+  Light: ['to feed Behula’s lamp from your lantern'],
+  Drum: ['to beat the drum, so that they hear it', 1],
+  Leaves: ['to pull the leaves shut. Let go when the light has gone: your arms tire'],
+  'Cut cane': ['to cut the cane from the captives’ hands', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
@@ -112,6 +119,23 @@ const ASK = {
   'Let go!': { k: 'E', how: 'Let go of E', t: 'Take your finger off', why: 'until the tiger lies still again', hi: 1 },
   stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
   fire30: { k: '✋', how: 'Let go of E', t: 'Lift your thumb', why: 'to let the fire sink before the guards see its glow', hi: 1 },
+  // Mission 24: Behula's raft
+  snake24: { k: 'W', how: 'Row between the snake and the raft', t: 'Row between the snake and the raft', why: 'your lantern turns it away' },
+  rope24: { k: 'W', how: 'Row up to the rope', t: 'Row up to the rope', why: 'to cut it before they haul the raft in' },
+  croc24: { k: 'W', how: 'Row between the crocodile and the raft', t: 'Row between the crocodile and the raft', why: 'to take the bite yourself' },
+  windR24: { k: '→', how: 'Go to the right side of the raft', t: 'Go to the right side of the raft', why: 'and push it back from the bank' },
+  windL24: { k: '←', how: 'Go to the left side of the raft', t: 'Go to the left side of the raft', why: 'and push it back from the bank' },
+  // Mission 21: the falling bank
+  'Row clear!': { k: 'W', how: 'Row away: hold W', t: 'Row away: push the stick', why: 'before the bank falls on the boat', hi: 1 },
+  'Back off!': { k: 'S', how: 'Back off: hold S', t: 'Back off: pull the stick down', why: 'before the bank falls on the boat', hi: 1 },
+  'Run!': { k: 'Shift', how: 'Hold W and Shift', t: 'Push the stick all the way', why: 'to run. The bank is falling behind you', hi: 1 },
+  // Mission 28: the raiders' ship
+  harmad: { k: 'W', how: 'Row: hold W', t: 'Push the stick', why: 'to get away. They are right behind you', hi: 1 },
+  leaves: { k: 'E', how: 'Hold E', t: 'Hold Leaves', why: 'to keep the leaves shut while the light is on you', hi: 1 },
+  rest28: { k: '✋', how: 'Let go of E', t: 'Let go', why: 'to rest your arms while it is dark', on: 1 },
+  wait28: { k: '✋', how: 'Keep still', t: 'Keep still', why: 'and rest your arms. The light will come back' },
+  dodge28: { k: 'A D', how: 'Turn: press A or D', t: 'Push the stick left or right', why: 'to get out of the red ring before the ball falls', hi: 1 },
+  slow28: { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to let them come closer, or they turn back', hi: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
