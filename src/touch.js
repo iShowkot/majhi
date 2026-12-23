@@ -82,7 +82,11 @@ export function createTouch({ keys, actions }) {
     if (b.dataset.a === 'bail') { const up = () => { keys.bail = false; b.classList.remove('down'); b.parentNode.classList.remove('holding'); }; holds.push(up); b.addEventListener('pointerdown', e => { e.preventDefault(); keys.bail = true; b.classList.add('down'); b.parentNode.classList.add('holding'); }); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); return; }
     b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('down'); const f = actions[b.dataset.a]; f && f(); });
     const up = () => b.classList.remove('down'); holds.push(up); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); });
-  root.querySelector('#tPause').addEventListener('click', () => actions.pause && actions.pause());
+  // Dec 24 (Shawon, iPad: "when i click on pause nothing appears"). A browser makes no click while another finger is on the glass, so pause did nothing with a thumb
+  // on the stick. It answers the lifted finger itself; preventDefault stops the click that would follow (it could land on the menu). click stays for mouse and keyboard.
+  const pause = root.querySelector('#tPause'), doPause = () => actions.pause && actions.pause();
+  pause.addEventListener('touchend', e => { e.preventDefault(); const t = e.changedTouches[0], r = pause.getBoundingClientRect(), m = 30; if (t.clientX > r.left - m && t.clientX < r.right + m && t.clientY > r.top - m && t.clientY < r.bottom + m) doPause(); }, { passive: false });
+  pause.addEventListener('click', doPause);
   root.addEventListener('contextmenu', e => e.preventDefault());
 
   let last = '', lastH = '';
