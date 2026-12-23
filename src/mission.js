@@ -4,13 +4,13 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=168';
-import { makeBazar, STALLS } from './bazar.js?v=168';
-import { makeJetty } from './jetty.js?v=168';
-import { createJourney } from './journey.js?v=168';
-import { makeHurricane } from './lantern.js?v=168';
-import { makeMashal, mashalsLit } from './fire.js?v=168';
-import { makeQuests, QUESTS } from './quests.js?v=168';
+import { makeKantha } from './share.js?v=169';
+import { makeBazar, STALLS } from './bazar.js?v=169';
+import { makeJetty } from './jetty.js?v=169';
+import { createJourney } from './journey.js?v=169';
+import { makeHurricane } from './lantern.js?v=169';
+import { makeMashal, mashalsLit } from './fire.js?v=169';
+import { makeQuests, QUESTS } from './quests.js?v=169';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -162,7 +162,10 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   // a bamboo pole with a lantern hanging from a short arm
   function lampPole(parent, x, z, h = 2.8, streak = true) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.055, h, 6), bamboo); p.position.set(x, h / 2 - 0.4, z); parent.add(p);
     const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 5), bamboo); arm.rotation.z = Math.PI / 2; arm.position.set(x + 0.22, h - 0.45, z); parent.add(arm);
-    return litLantern(parent, x + 0.42, h - 0.68, z, 2.2, streak); }
+    const lt = litLantern(parent, x + 0.42, h - 0.68, z, 2.2, streak); poles.push({ p, o: [p, arm, lt, glows[glows.length - 1].s], off: false }); return lt; }
+  // Dec 23: a lamp post right in front of the lens is moved out of the shot (decided once, as each shot of a scene begins)
+  const poles = [], _pv = new THREE.Vector3();
+  function clearLens(cam) { if (scn && scn.t > 0.2) return; for (const L of poles) { let off = false; if (scn) { L.p.getWorldPosition(_pv); off = Math.hypot(_pv.x - cam.position.x, _pv.z - cam.position.z) < 2.1; } if (off !== L.off) { L.off = off; for (const o of L.o) o.visible = !off; } } }
   function flame(parent, x, y, z, s = 1) { const f = new THREE.Mesh(flameGeo, flameMat); f.position.set(x, y, z); f.scale.setScalar(s); parent.add(f); const lamp = s < 1.5; flick.push({ f, s, lamp, ph: Math.random() * 50 }); glow(parent, x, y + 0.06 * s, z, 0.9 * s, 0.9).lamp = lamp; return f; } // small ones are kupi lamps (out by day), big ones cooking fires
   const warmLight = (pos, i, d) => { const l = new THREE.PointLight('#ffa350', i, d, 1.5); l.position.copy(pos); scene.add(l); flick.push({ l, base: i, ph: Math.random() * 50 }); return l; };
   let glowK = 1, glowWant = 1; // halos dim during face close-ups so the faces don't wash out
@@ -171,7 +174,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   let dayWas = null;
   function lights(dt, env, cam) { const night = window._day ? 0 : 1; if (dayWas !== night) { dayWas = night; mashalsLit(!!night); for (const F of flick) if (F.lamp) F.f.visible = !!night; }
     glowK += (glowWant - glowK) * Math.min(1, dt * 4);
-    if (cam) { faceL.intensity = Math.max(0, (1 - glowK) / 0.7) * 2.2; faceL.position.copy(cam.position); faceL.position.y += 0.35; } // flicker + aim the water streaks at the camera
+    if (cam) { clearLens(cam); faceL.intensity = Math.max(0, (1 - glowK) / 0.7) * 2.2; faceL.position.copy(cam.position); faceL.position.y += 0.35; } // flicker + aim the water streaks at the camera
     const t = performance.now() / 1000;
     for (const F of flick) { const n = 0.82 + 0.1 * Math.sin(t * 9 + F.ph) + 0.08 * Math.sin(t * 23.7 + F.ph * 2);
       if (F.l) F.l.intensity = F.base * n * night; if (F.f) { F.f.scale.set(F.s * (0.9 + 0.15 * n), F.s * (0.7 + 0.5 * n), F.s * (0.9 + 0.15 * n)); } }

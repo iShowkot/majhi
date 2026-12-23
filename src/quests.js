@@ -1,10 +1,11 @@
-import { makeThaan } from './shrine.js?v=168';
-import { makeKantha } from './share.js?v=168';
-import { makeFire } from './fire.js?v=168';
-import { makeWoodWork } from './wood.js?v=168';
-import { makePatrol } from './patrol.js?v=168';
+import { makeThaan } from './shrine.js?v=169';
+import { makeKantha } from './share.js?v=169';
+import { makeFire } from './fire.js?v=169';
+import { makeWoodWork } from './wood.js?v=169';
+import { makePatrol } from './patrol.js?v=169';
+import { makeBundle } from './jetty.js?v=169';
 import { makeForestCamp, makeJeleCamp } from './camps.js?v=165';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=168';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=169';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -161,7 +162,7 @@ export function makeQuests(C) {
   const site = (pt, len, people, extra) => { const j = jettyAt(pt[0], pt[1], len); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, -len + 1.6); const fs = people.map(([cast, col, x, z, s = 1]) => { const f = (cast === 'sareew' || cast === 'mom') && woman ? woman(col[0], col[1], cast === 'mom', s) : figure(col[0], col[1], col[2], s); f.position.set(x, 0, z); g.add(f); if (cast) castWant.push([f, cast]); return f; }); extra && extra(j, g); j.g.updateMatrixWorld(true); return { j, g, len, fs }; };
   // Mission 2: a small bawali ghat west of the bazar (axes, golpata bundles), and a bamboo landing at the end of the wood khal
   const sBaw = site(P.bawali, 4, [['bawali', ['#6b4a2e', '#d9cdb4', '#c0392b'], 0, -0.6], ['crew1', ['#3f6b45', '#7a4e33', null], -0.6, 0.4], ['wood2', ['#5a4a6e', '#d9772f', null], 0.6, 0.5], ['wood1', ['#3f6b45', '#7a4e33', null], -0.6, 0.4], ['crab', ['#6b4a2e', '#d9cdb4', null], 0, -0.6]], (j, g) => {
-    for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.8, 7), lam({ color: '#8a7a3a' })); b.rotation.z = Math.PI / 2; b.position.set(-1.1, 0.18 + k * 0.3, 1.4); g.add(b); }
+    g.add(...[[-1.12, 0.17, 1.18], [-1.1, 0.17, 1.56], [-1.12, 0.45, 1.37]].map(([x, y, z], k) => { const b = makeBundle(THREE, k + 3); b.position.set(x, y, z); b.rotation.set(k * 1.3, (k - 1) * 0.05, 0); return b; })); // three tied bundles of cut goran poles
     lampPole(j.g, 0.78, -3.2, 2.8); });
   const bawShow = (...ks) => sBaw.fs.forEach((f, i) => f.visible = ks.includes(i)), stWood = { ...sBaw, fs: [sBaw.fs[0], sBaw.fs[3], sBaw.fs[2]] }, stCrab = { ...sBaw, fs: [sBaw.fs[4]] }; bawShow(0, 2, 3);
   const sKhal = site(P.khal, 2, [], (j, g) => { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6), lam({ color: '#8a7a52' })); post.position.set(0.8, 0.2, -1.6); j.g.add(post); });

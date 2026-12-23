@@ -9,12 +9,12 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { makeDeerRig } from './deer.js?v=168';
-import { turnedClips } from './share.js?v=168';
-import { makeForest } from './forest.js?v=168';
+import { makeDeerRig } from './deer.js?v=169';
+import { turnedClips } from './share.js?v=169';
+import { makeForest } from './forest.js?v=169';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=168';
-import { createTouch, touchText } from './touch.js?v=168';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=169';
+import { createTouch, touchText } from './touch.js?v=169';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -23,23 +23,24 @@ const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return 
 const NEWF = !TOUCH && !/[?&]forest=0/.test(location.search), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=168';
+import { loadMap } from './worldmap.js?v=169';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=168';
-import { buildNouka } from './nouka.js?v=168';
-import { createScore } from './score.js?v=168';
-import { createMission } from './mission.js?v=168';
-import { createBirds } from './birds.js?v=168';
-import { makeMeadows, makeUnder } from './meadow.js?v=168';
-import { makeHurricane } from './lantern.js?v=168';
-import { createPlaytest } from './playtest.js?v=168';
-import { makeFloats } from './flora.js?v=168';
-import { makeHifi, loadHifiModels } from './hifi.js?v=168';
-import { makeBank } from './bank.js?v=168';
-import { makeJetty } from './jetty.js?v=168';
-import { makeBigMap } from './bigmap.js?v=168';
+import { createHud } from './hud.js?v=169';
+import { buildNouka } from './nouka.js?v=169';
+import { createScore } from './score.js?v=169';
+import { createMission } from './mission.js?v=169';
+import { createBirds } from './birds.js?v=169';
+import { makeMeadows, makeUnder } from './meadow.js?v=169';
+import { makeHurricane } from './lantern.js?v=169';
+import { createPlaytest } from './playtest.js?v=169';
+import { makeFloats } from './flora.js?v=169';
+import { makeHifi, loadHifiModels } from './hifi.js?v=169';
+import { makeBank } from './bank.js?v=169';
+import { makeEngine } from './engine.js?v=169';
+import { makeJetty } from './jetty.js?v=169';
+import { makeBigMap } from './bigmap.js?v=169';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -769,7 +770,7 @@ scene.add(...makeUnder(THREE, { pts: under.map(p => CLEAR2.some(c => Math.hypot(
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=168' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=169' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -843,12 +844,7 @@ const birdSys = createBirds({ THREE, scene, bankD, bankN, height, inTile });
 const boat = new THREE.Group();
 {
   const NK = buildNouka(THREE, { canvasTex, rng, vnoise }); boat.add(NK.boat); boat.userData.lamp = NK.lamp; boat.userData.lampGlass = NK.glass;
-  { const eg = new THREE.Group(), iron = new THREE.MeshStandardMaterial({ color: '#2e3a32', roughness: 0.55, metalness: 0.5 }), rust = new THREE.MeshStandardMaterial({ color: '#6a4a36', roughness: 0.8, metalness: 0.3 });
-    const blk = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.24, 0.34), iron); blk.position.y = 0.12; eg.add(blk);
-    const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.24, 8).rotateZ(Math.PI / 2), rust); tank.position.set(0, 0.31, -0.02); eg.add(tank);
-    const fly = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 12).rotateZ(Math.PI / 2), rust); fly.position.set(-0.16, 0.13, 0); eg.add(fly);
-    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 6), rust); pipe.position.set(0.08, 0.38, 0.1); eg.add(pipe);
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.4, 6).rotateX(Math.PI / 2), iron); shaft.position.set(0, 0.0, 1.25); shaft.rotation.x = 0.33; eg.add(shaft);
+  { const EG = makeEngine(THREE), eg = EG.g; boat.userData.engWheel = EG.wheel; // engine.js
     // Dec 20 (Shawon): a little light on the engine so you can see it is running: an amber pilot bulb and a warm glow on the hull
     const bulbM = new THREE.MeshBasicMaterial({ color: '#ffb347', toneMapped: false }); const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), bulbM); bulb.position.set(0.14, 0.2, -0.12); eg.add(bulb); bulb.visible = false; bulb.userData.warm = true;
     const eL = new THREE.PointLight('#ffa040', 0, 3.2, 2); eL.position.set(0.1, 0.35, -0.1); eg.add(eL);
@@ -952,7 +948,7 @@ const boat = new THREE.Group();
   const shareClips = (G, from) => { const hip = o => { let h = null; o.traverse(b => { if (b.isBone && /Hips$/.test(b.name)) h = b; }); return h; }, a = hip(G.scene), b = hip(from.scene); if (!a || !b) return; const k = a.position.y / (b.position.y || 1), names = {}; G.scene.traverse(o => { if (o.isBone) names[o.name] = 1; });
     const tc = PEOPLE.includes(G.who) ? turnedClips(THREE, G, from) : null;
     for (const c of from.animations) { if (G.animations.some(x => x.name === c.name)) continue; if (tc) { const h = c.tracks.filter(t => /Hips\.position$/.test(t.name)).map(t => { const t2 = t.clone(); t2.name = a.name + '.position'; for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; return t2; }); G.animations.push(new THREE.AnimationClip(c.name, c.duration, [...tc.conv(c), ...h])); continue; } const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), bn = t.name.slice(0, i), pr = t.name.slice(i + 1); if (!names[bn]) continue; if (pr === 'quaternion') tr.push(t); else if (pr === 'position' && /Hips$/.test(bn)) { const t2 = t.clone(); for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; tr.push(t2); } } G.animations.push(new THREE.AnimationClip(c.name, c.duration, tr)); } };
-  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=168').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
+  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=169').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
     .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
@@ -1425,7 +1421,7 @@ let shake = 0, wakeTimer = 0, tidePh = 0, steerS = 0, engVib = 0, speedK = 0;
 const smokeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 2, 32, 32, 30); r.addColorStop(0, 'rgba(255,255,255,0.8)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 const puffs = []; { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: '#7d8590', transparent: true, depthWrite: false })); sp.visible = false; sp.userData.warm = true; scene.add(sp); puffs.push({ sp, life: 0 }); } // made up front so the first Shift does not build and compile it
 function smokePuff(t) { const e = boat.userData.eng; if (!e) return; let p = puffs.find(q => q.life <= 0); if (!p) { if (puffs.length > 24) return; p = { sp: new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: '#7d8590', transparent: true, depthWrite: false })) }; scene.add(p.sp); puffs.push(p); }
-  e.updateMatrixWorld(); p.sp.position.copy(e.localToWorld(new THREE.Vector3(0.08, 0.55, 0.1))); p.life = 1; p.v = new THREE.Vector3((Math.random() - 0.5) * 0.3, 0.5 + Math.random() * 0.3, (Math.random() - 0.5) * 0.3); }
+  e.updateMatrixWorld(); p.sp.position.copy(e.localToWorld(new THREE.Vector3(0.075, 0.6, -0.12))); p.life = 1; p.v = new THREE.Vector3((Math.random() - 0.5) * 0.3, 0.5 + Math.random() * 0.3, (Math.random() - 0.5) * 0.3); }
 function stepPuffs(dt) { for (const p of puffs) { if (p.life <= 0) { p.sp.visible = false; continue; } p.life -= dt / 1.8; p.sp.visible = true; p.sp.position.addScaledVector(p.v, dt); const u = 1 - p.life; p.sp.scale.setScalar(0.25 + u * 1.1); p.sp.material.opacity = 0.35 * p.life; } }
 // emergency engine: a small shallow-engine on the stern, two short runs per trip (Shift or the Engine button). Shawon (Dec 20): at least 3x rowing speed, ~12 m/s, and it must FEEL fast
 const ENG_T = 12, ENG_F = 4400, eng = { left: 2, t: 0 }; window.majhiEngineOn = () => eng.t > 0;
@@ -1620,7 +1616,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   if (held && eng.t > 0) eng.t = 0.01;
   if (eng.t > 0) { eng.t -= dt; if (eng.t <= 0) { eng.t = 0; Sound.engine(false); engBtn(); } }
   const engK = eng.t > 0 ? Math.min(1, (ENG_T - eng.t) / 1.2, eng.t / 0.8) : 0;
-  { const ud = boat.userData; if (ud.engBulb) { ud.engBulb.visible = engK > 0; ud.engLight.intensity = engK > 0 ? 1.4 * (0.85 + 0.15 * Math.sin(t * 31)) : 0; } }
+  { const ud = boat.userData; if (ud.engWheel && engK > 0) ud.engWheel.rotation.x += dt * 26 * engK; if (ud.engBulb) { ud.engBulb.visible = engK > 0; ud.engLight.intensity = engK > 0 ? 1.4 * (0.85 + 0.15 * Math.sin(t * 31)) : 0; } }
   if (speedK > 0.05) { const spdNow = boatSpeed(B), n = Math.floor(dt * 90 * speedK + Math.random()), fx = -Math.sin(B.psi), fz = -Math.cos(B.psi); for (let q = 0; q < n; q++) { const sd = Math.random() < 0.5 ? 1 : -1, bx = B.x + fx * 2.3 + fz * sd * 0.35, bz = B.z + fz * 2.3 - fx * sd * 0.35, out = 1.6 + Math.random() * 2.2;
     wake.emit(bx, tide + 0.08, bz, fz * sd * out + fx * spdNow * 0.25, 0.9 + Math.random() * 1.6 * speedK, -fx * sd * out + fz * spdNow * 0.25, 1.1, 0.12 + Math.random() * 0.12, 1); } }
   streaks(dt, speedK);

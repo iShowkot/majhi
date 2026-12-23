@@ -1,4 +1,4 @@
-import { makeHurricane } from './lantern.js?v=168';
+import { makeHurricane } from './lantern.js?v=169';
 // The nouka: a Sundarbans plank boat as seen in the khals. Tarred black outside with a painted band and
 // bow eyes, raw plank inside, flat-ish bottom and flared sides with lapped strakes, a tall bow post (golui),
 // a woven bamboo chhoi with a blue tarp, a shaped haal (stern oar) lashed to a post, a hurricane lantern
@@ -30,29 +30,30 @@ export function buildNouka(THREE, { canvasTex, rng, vnoise }) {
   }
   const R = NR * 2 + 1;
   for (let i = 0; i < NS; i++) for (let j = 0; j < NR * 2; j++) { const a = i * R + j, b = a + R; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  for (const i of [0, NS]) for (let j = 0; j < NR; j++) { const a = i * R + j, b = i * R + NR * 2 - j; if (i) idx.push(a, b, a + 1, b, b - 1, a + 1); else idx.push(a, a + 1, b, b, a + 1, b - 1); } // Dec 23: the two sides meet at bow and stern (light came through a 4 cm seam)
   const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); hg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); hg.setIndex(idx); hg.computeVertexNormals();
 
   // outside: black tar with brush streaks, a painted band under the gunwale, white bow eyes
   const tarTex = canvasTex(1024, (g, S) => {
-    g.fillStyle = '#17120e'; g.fillRect(0, 0, S, S);
-    for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(${rng() < 0.5 ? '0,0,0' : '70,58,44'},${rng() * 0.16})`; g.fillRect(rng() * S, rng() * S, 2 + rng() * 5, 30 + rng() * 140); }
-    for (let p = 1; p < STRAKES * 2; p++) { const x = S * (0.5 + (p < STRAKES ? -1 : 1) * (0.17 + 0.33 * ((p % STRAKES) / STRAKES))); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x - 1, 0, 2, S); }
+    g.fillStyle = '#43352a'; g.fillRect(0, 0, S, S);
+    for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(${rng() < 0.5 ? '14,9,6' : '142,116,88'},${rng() * 0.2})`; g.fillRect(rng() * S, rng() * S, 2 + rng() * 5, 30 + rng() * 140); }
+    for (let p = 1; p < STRAKES * 2; p++) { const x = S * (0.5 + (p < STRAKES ? -1 : 1) * (0.17 + 0.33 * ((p % STRAKES) / STRAKES))); g.fillStyle = 'rgba(0,0,0,.62)'; g.fillRect(x - 2, 0, 4, S); g.fillStyle = 'rgba(190,164,130,.2)'; g.fillRect(x + (p < STRAKES ? 2 : -5), 0, 3, S); }
     for (const side of [0, 1]) { const x0 = side ? S - 72 : 0, d = side ? -1 : 1, edge = side ? S : 0;
       const band = (off, w, col) => { g.fillStyle = col; g.fillRect(side ? edge - off - w : edge + off, 0, w, S); };
-      band(0, 12, '#6b2a1d'); band(12, 8, '#e6c35a'); band(20, 26, '#b8322a'); band(46, 7, '#f0e8d4'); band(53, 15, '#2f7a4f');
-      for (let k = 0; k < 300; k++) { g.fillStyle = `rgba(20,15,10,${rng() * 0.35})`; g.fillRect(x0 + rng() * 72, rng() * S, 1 + rng() * 4, 2 + rng() * 10); } void d; }
-    for (const ex of [S * 0.13, S * 0.87]) { const ey = S * 0.075; g.fillStyle = '#f1e7cf'; g.beginPath(); g.ellipse(ex, ey, 40, 20, 0, 0, 6.28); g.fill(); g.lineWidth = 5; g.strokeStyle = '#b8322a'; g.stroke(); g.fillStyle = '#16110c'; g.beginPath(); g.arc(ex, ey, 12, 0, 6.28); g.fill(); }
+      band(0, 18, '#6b2a1d'); band(18, 9, '#e6c35a'); band(27, 34, '#b8322a'); band(61, 9, '#f0e8d4'); band(70, 20, '#2f7a4f');
+      for (let k = 0; k < 300; k++) { g.fillStyle = `rgba(20,15,10,${rng() * 0.35})`; g.fillRect(x0 + rng() * 92 - side * 20, rng() * S, 1 + rng() * 4, 2 + rng() * 10); } void d; }
+    for (const ex of [S * 0.13, S * 0.87]) { const ey = S * 0.915; /* the bow */ g.fillStyle = '#f1e7cf'; g.beginPath(); g.ellipse(ex, ey, 40, 20, 0, 0, 6.28); g.fill(); g.lineWidth = 5; g.strokeStyle = '#b8322a'; g.stroke(); g.fillStyle = '#16110c'; g.beginPath(); g.arc(ex, ey, 12, 0, 6.28); g.fill(); }
     for (let k = 0; k < 500; k++) { g.fillStyle = `rgba(150,140,120,${rng() * 0.1})`; g.fillRect(rng() * S, S * (0.85 + rng() * 0.15) * (rng() < 0.5 ? 1 : 0.1), 2 + rng() * 8, 1 + rng() * 3); }
   });
   tarTex.anisotropy = 4;
-  const outer = new THREE.Mesh(hg, new THREE.MeshStandardMaterial({ map: tarTex, roughness: 0.42, metalness: 0, side: THREE.FrontSide }));
+  const outer = new THREE.Mesh(hg, new THREE.MeshStandardMaterial({ map: tarTex, roughness: 0.42, metalness: 0, side: THREE.BackSide }));
   // inside: raw, worn planks, darker and wet in the bilge
   const woodTex = canvasTex(512, (g, S) => {
     const n = STRAKES * 2 + 2, pw = S / n;
-    for (let p = 0; p < n; p++) { g.fillStyle = `hsl(${24 + rng() * 10},${28 + rng() * 14}%,${20 + rng() * 9}%)`; g.fillRect(p * pw, 0, pw, S); for (let k = 0; k < 70; k++) { g.fillStyle = `rgba(${rng() < 0.6 ? '0,0,0' : '200,170,120'},${rng() * 0.14})`; g.fillRect(p * pw + rng() * pw, rng() * S, 1 + rng() * 2, 20 + rng() * 90); } g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(p * pw, 0, 2, S); }
+    for (let p = 0; p < n; p++) { g.fillStyle = `hsl(${24 + rng() * 10},${26 + rng() * 12}%,${35 + rng() * 12}%)`; g.fillRect(p * pw, 0, pw, S); for (let k = 0; k < 70; k++) { g.fillStyle = `rgba(${rng() < 0.6 ? '0,0,0' : '200,170,120'},${rng() * 0.14})`; g.fillRect(p * pw + rng() * pw, rng() * S, 1 + rng() * 2, 20 + rng() * 90); } g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(p * pw, 0, 2, S); }
     const gr = g.createLinearGradient(0, 0, S, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.38, 'rgba(10,8,5,.25)'); gr.addColorStop(0.5, 'rgba(10,8,5,.55)'); gr.addColorStop(0.62, 'rgba(10,8,5,.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S);
   });
-  const inner = new THREE.Mesh(hg, new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.8, side: THREE.BackSide }));
+  const inner = new THREE.Mesh(hg, new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.8, side: THREE.FrontSide }));
   boat.add(outer, inner);
 
   const paintRed = lam({ color: '#7a2c20' }), woodL = lam({ color: '#8a6440' }), darkW = lam({ color: '#2e2218' }), bambooM = lam({ color: '#c4a668' }), ropeM = lam({ color: '#a8916a' });

@@ -21,3 +21,14 @@ export function makeJetty(THREE, len, seed = 1) {
   const B = new THREE.BufferGeometry(); B.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); B.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); B.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); B.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); B.computeBoundingSphere();
   const me = new THREE.Mesh(B, MAT); me.castShadow = me.receiveShadow = true; return me;
 }
+
+// cut poles tied into a bundle, 1.8 m along x, about 0.36 m thick; one mesh
+export function makeBundle(THREE, seed = 1) {
+  let sd = seed * 48271 % 2147483646 + 1; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rn(), P = [], N = [], Cc = [], c = new THREE.Color();
+  const add = (geo, hex, end) => { const g = geo.toNonIndexed(), p = g.attributes.position, n = g.attributes.normal, k = rr(0.75, 1.15); for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); c.set(Math.abs(n.getX(i)) > 0.9 ? '#c9a06a' : hex).multiplyScalar(k); Cc.push(c.r, c.g, c.b); } }; // pale cut ends
+  const at = [[0, 0]]; for (let i = 0; i < 6; i++) at.push([Math.cos(i * 1.047) * 0.066, Math.sin(i * 1.047) * 0.066]); for (let i = 0; i < 12; i++) at.push([Math.cos(i * 0.5236) * 0.131, Math.sin(i * 0.5236) * 0.131]);
+  for (const [y, z] of at) { const r = rr(0.026, 0.036), l = rr(1.65, 1.95); add(new THREE.CylinderGeometry(r * 0.85, r, l, 7).rotateZ(Math.PI / 2 + rr(-0.012, 0.012)).rotateY(rr(-0.012, 0.012)).translate(rr(-0.06, 0.06), y, z), ['#6a5540', '#77614a', '#5c4a38', '#806a4c'][Math.floor(rn() * 4)]); }
+  for (const x of [-0.55, 0.5]) for (const d of [0, 0.022]) add(new THREE.TorusGeometry(0.166, 0.011, 5, 18).rotateY(Math.PI / 2 + rr(-0.05, 0.05)).translate(x + d, 0, 0), '#a89060');
+  const B = new THREE.BufferGeometry(); B.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); B.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); B.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3));
+  const m = new THREE.Mesh(B, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 })); m.castShadow = m.receiveShadow = true; return m;
+}
