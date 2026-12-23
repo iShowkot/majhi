@@ -13,6 +13,7 @@ export const TUNE = {
   linL: 260,        // sideways linear drag
   rudder: 45,       // yaw torque per m/s of water flowing past the haal
   scull: 170,       // yaw torque the haal gives even when the boat is still
+  assist: 260,      // extra yaw torque when steering by thumb stick
   yawDrag: 900,     // quadratic yaw damping
   yawLin: 520,      // linear yaw damping
   current: 0.55,    // m/s, peak tidal current mid-channel
@@ -23,7 +24,7 @@ export function createBoat(x, z, psi) {
   return { x, z, psi, vx: 0, vz: 0, r: 0, uf: 0, ul: 0, pitch: 0, roll: 0 };
 }
 
-// inp: { thrust: N along forward (negative = back), steer: -1..1 (+ = left), stroking: bool }
+// inp: { thrust: N along forward (negative = back), steer: -1..1 (+ = left), stroking: bool, assist: 0..1 (thumb stick: the haal bites harder) }
 // water: { vx, vz, shallow: 0..1 }
 export function stepBoat(b, inp, water, dt, T = TUNE) {
   const s = Math.sin(b.psi), c = Math.cos(b.psi);
@@ -37,7 +38,8 @@ export function stepBoat(b, inp, water, dt, T = TUNE) {
   b.vz += (Ff * fz + Fl * lz) / T.mass * dt;
   // the haal works as a rudder when water flows past it, and as a sculling oar when slow
   const steer = Math.max(-1, Math.min(1, inp.steer || 0));
-  const tau = steer * (T.rudder * uf + T.scull * (inp.stroking ? 1 : 0.45))
+  const tau = steer * (T.rudder * Math.abs(uf) + T.scull * (inp.stroking ? 1 : 0.45) + T.assist * (inp.assist || 0)) // |uf|: going backwards, left stays left (it used to fade out and then flip)
+   
     - (T.yawDrag * b.r * Math.abs(b.r) + T.yawLin * b.r) * sh;
   b.r += tau / T.inertia * dt;
   b.psi += b.r * dt;

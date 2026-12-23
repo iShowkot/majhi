@@ -1,5 +1,5 @@
-import { makeHurricane } from './lantern.js?v=193';
-import { makeFire } from './fire.js?v=193';
+import { makeHurricane } from './lantern.js?v=194';
+import { makeFire } from './fire.js?v=194';
 // Mission 1 journey beats between the moual jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -391,7 +391,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
         if ((c.bub = (c.bub || 0) - dt) < 0) { c.bub = 0.32; ring(c.g.position.x + (Math.random() - 0.5) * 0.5, c.g.position.z + (Math.random() - 0.5) * 0.5, env.tide); if (Math.random() < 0.4) sfx.plop && sfx.plop(Math.max(0.1, 0.6 - dd / 40)); }
         if (dd < 2.8) { c.mode = 'beside'; c.t = 0; c.slaps = 0; c.side = Math.random() < 0.5 ? 1 : -1; sfx.bump && sfx.bump(0.9); B.r = (B.r || 0) + 0.5 * c.side; B.vx *= 0.6; B.vz *= 0.6; sfx.splash && sfx.splash(1); focus(B.x, env.tide + 0.3, B.z, 4); }
         else if (c.t > 26 || dd > 55) { c.mode = 'gone'; } }
-      else if (c.mode === 'beside') { hint = 'Strike the water · W'; const fx = -Math.sin(B.psi), fz = -Math.cos(B.psi), tx = B.x + fz * 2.3 * c.side + fx * 0.5, tz = B.z - fx * 2.3 * c.side + fz * 0.5, k = Math.min(1, dt * 4);
+      else if (c.mode === 'beside') { hint = 'Strike the water · W'; window._watch = { label: 'Strike the water!', p: c.slaps / 2, txt: c.slaps + '/2', hi: true }; const fx = -Math.sin(B.psi), fz = -Math.cos(B.psi), tx = B.x + fz * 2.3 * c.side + fx * 0.5, tz = B.z - fx * 2.3 * c.side + fz * 0.5, k = Math.min(1, dt * 4);
         c.g.position.x += (tx - c.g.position.x) * k; c.g.position.z += (tz - c.g.position.z) * k; c.g.rotation.y = B.psi + Math.sin(env.t * 5) * 0.25; c.g.rotation.z = Math.sin(env.t * 7) * 0.12;
         if (c.slaps >= 2) { c.mode = 'gone'; sfx.splash && sfx.splash(1.3); for (let q = 0; q < 4; q++) ring(c.g.position.x + (Math.random() - 0.5) * 2, c.g.position.z + (Math.random() - 0.5) * 2, env.tide); reliefT = 8; }
         else if (c.t > 4.5) { c.mode = 'gone'; sfx.splash && sfx.splash(1.2); sfx.bump && sfx.bump(1); ui.flash(); loseHoney(1, SAY.crocHit, true); B.vx -= fz * c.side * 1.6; B.vz += fx * c.side * 1.6; B.r += 0.6; } }
@@ -439,7 +439,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
         else if (p.d > d + 25) { p.mode = 'leave'; say(...SAY.passed, 4, 'Majhi'); reliefT = 10; } }
       else if (p.mode === 'chase') { // Shawon (Dec 20): once seen, the pirates follow. Only the engine WITH the lantern out shakes them off; otherwise they close in and catch him.
         const eng = window.majhiEngineOn && window.majhiEngineOn(), flee = eng && lampOff, sp = flee ? 3.0 : Math.max(3.8, spd + 1.0);
-        hint = flee ? null : !lampOff ? 'Lantern · L   Engine · Shift' : 'Engine · Shift'; alarm = flee ? null : { lamp: !lampOff, eng: !eng };
+        window._watch = { label: 'Lose them', p: dd / 55, txt: Math.round(dd) + ' m', hi: !flee || dd < 15 }; hint = flee ? null : !lampOff ? 'Lantern · L   Engine · Shift' : 'Engine · Shift'; alarm = flee ? null : { lamp: !lampOff, eng: !eng };
         p.g.position.x += dx / dd * sp * dt; p.g.position.z += dz / dd * sp * dt; p.g.rotation.y = Math.atan2(-dx, -dz);
         if (dd < 4.5) { p.mode = 'caught'; p.t = 0; p.d = d + 10; hint = null; if (caught) caught(p); else { p.mode = 'leave'; p.d = d + 10; sfx.bump && sfx.bump(0.8); ui.flash(); loseHoney(3, SAY.robbed); reliefT = 6; } }
         else if ((flee && dd > 55) || d < 110) { p.mode = 'leave'; p.d = d + 30; say(...SAY.lost, 3, 'Majhi'); reliefT = 8; } }
