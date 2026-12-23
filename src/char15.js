@@ -27,7 +27,7 @@ export const C15_SAY = {
 for (const k in C15_SAY) C15_SAY[k][3] = 's_' + k;
 export const C15_AT = { land: [-92, 1158] };
 // the bank: its highest ground, and where each party stands on the first dry morning (map metres)
-const TOP = [-297, 1163], POLE = [-298.6, 1161.4], ADRIFT = [-262, 1276], SAFE = 0.95, START = -0.5;
+const TOP = [-297, 1163], POLE = [-298.6, 1161.4], ADRIFT = [-262, 1276], SAFE = 1.2, START = -0.5;
 // g: 0 the mother and the two children, 1 the grandparents and a cousin, 2 the father
 const FOLK = [['mom', 0, [-288.4, 1166.4], '#b8433a'], ['kid', 0, [-287.5, 1167.6], '#d9a22f'], ['kid', 0, [-289.4, 1168.2], '#3f7f8f'], ['nana', 1, [-299.6, 1151.6], '#e9e4d6'], ['sareew', 1, [-298.0, 1151.0], '#4f7a4a'], ['villager', 1, [-301.2, 1152.6], '#7a5a3a'], ['farmer', 2, [-297.4, 1161.2], '#6a4a7a']];
 const SEATS = [0.75, -0.35, -1.25], NAMES = ['the mother and the children', 'the grandparents', 'the father'];
@@ -44,7 +44,7 @@ export function makeChar15(C) {
     { const [x, z] = L(POLE), y = floorY(x, z); pole = new THREE.Group(); pole.position.set(x, y, z); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.045, 3.9, 7), lam({ color: '#a08a58' })); p.position.y = 1.75; p.castShadow = true; pole.add(p); rag = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.8, 10, 4).translate(0.75, 0, 0), new THREE.MeshLambertMaterial({ color: '#d42a22', side: THREE.DoubleSide })); rag.position.y = 3.25; pole.add(rag); scene.add(pole); }
     goat = new THREE.Group(); goat.add(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.6).translate(0, 0.45, 0), lam({ color: '#e6dccb' }))); scene.add(goat); castWant.push([goat, 'goat']); }
   // ---- the water. rise 0..1 is the mission's own clock; everything on the bank follows from it
-  const want = q => START + (SAFE - START) * Math.min(1, q.st), stage = q => q.st < 0.3 ? 0 : q.st < 0.62 ? 0.45 : 0.85;
+  const want = q => START + (SAFE - START) * Math.pow(Math.min(1, q.st), 0.75), stage = q => q.st < 0.25 ? 0 : q.st < 0.55 ? 0.45 : 0.85;
   const spot = (o, q) => { const k = stage(q), [tx, tz] = L(TOP), a = o.i * 2.4, r = 0.9 + (o.i % 3) * 0.45; return [o.home[0] + (tx + Math.cos(a) * r - o.home[0]) * k, o.home[1] + (tz + Math.sin(a) * r - o.home[1]) * k]; };
   const left = q => q.g.reduce((s, v, g) => s + (v === 0 ? folk.filter(o => o.g === g).length : 0), 0), over = q => q.g.reduce((s, v, g) => s + (v === 2 ? folk.filter(o => o.g === g).length : 0), 0), aboard = q => q.g.indexOf(1);
   const party = (q, g) => { let x = 0, z = 0, n = 0; for (const o of folk) if (o.g === g) { x += o.x; z += o.z; n++; } return [x / n, z / n]; };
@@ -81,12 +81,12 @@ export function makeChar15(C) {
 
   function update(dt, B, spd, env, res, U) { const q = S.q, { press, moorAt, busy } = U, hold = (k, l, s) => { window._footHold = !!onFoot(); return U.hold(k, l, s); }, touch = document.body.classList.contains('touch'), fp = onFoot(); window._footHold = false; build(); q.g = q.g || [0, 0, 0]; q.st = q.st ?? 0; window._wadeOut = q.step === 2; q.tb = q.tb || 0;
     if (!live) { live = true; show(true); setUp(q); if (q.goat === 1) q.goat = 0; window._tideSnap = true; window._skyMix = { a: 'noon', b: 'clear', k: 1 }; if (window._sea) window._sea.want = 0.17; }
-    U.ebb((window._tideBase || 0) - (q.end ? tideWas : tideWas = want(q))); flutter(env.t); people(dt, env, q); theirs(dt, env, B, spd, q); goatAt(dt, env, q, fp); if (q.end) return;
+    U.ebb((window._tideBase || 0) - (q.end ? tideWas : tideWas = left(q) || q.goat < 2 ? want(q) : Math.min(want(q), 0.96))); flutter(env.t); people(dt, env, q); theirs(dt, env, B, spd, q); goatAt(dt, env, q, fp); if (q.end) return;
     if (q.step === 0) return moorAt(sLand, 'An old woman is calling from the landing', P.nlan, () => { const s = C.getMoor() ? C.getMoor().side : 1; C.faceBoat(sLand.fs, sLand.g);
       runScene([{ dur: 4.4, cam: [pt(s * 13, -16, 4.2), pt(s * 8, -11, 3.2)], at: [pt(0, -5, 1.4)] }, faceShot(nani, LN.b1, 6.4), { dur: 4.6, line: LN.b2, cam: [at(TOP[0] + 34, TOP[1] + 14, 2.6), at(TOP[0] + 22, TOP[1] + 9, 2.2)], at: [at(...TOP, 1.7)] }, majhiShot(LN.b3, 3.4, headOf(nani))], J, () => { const m = C.getMoor(); if (m) { m.release = true; m.rt = 9; } mark(q, B); go(1); }); });
     if (busy) return;
     const L0 = left(q), [cx, cz] = L(TOP), dC = Math.hypot(cx - B.x, cz - B.z), rush = q.st > 0.7;
-    if (L0 || q.goat < 2) { q.st += dt / 430; if (q.st >= 1) return lose(q, res); gauge(q.st, 'The tide' + (rush ? ' · hurry!' : ''), rush, wave); if (q.st > 0.7 && dC < 60 && !q.kn && q.g[2] === 0) { q.kn = 1; sayNow(SAY.cknee, 3); } }
+    if (L0 || q.goat < 2) { q.st += dt / 340; if (q.st >= 1) return lose(q, res); gauge(q.st, 'The tide' + (rush ? ' · hurry!' : ''), rush, wave); if (q.st > 0.78 && dC < 60 && !q.kn && q.g[2] === 0) { q.kn = 1; sayNow(SAY.cknee, 3); } }
     U.watch('Safe on land', over(q) / 7, over(q) + '/7');
     // people already on their way through the water: hold the boat still for them
     if (folk.some(o => o.st === 'wade')) { const k = Math.max(0, 1 - dt * 2.4); B.vx *= k; B.vz *= k; return ui.objective('Hold the boat steady', 'they are wading to you', null); }
