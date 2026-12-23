@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=221';
+import { RING } from './touch.js?v=223';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -39,6 +39,19 @@ const HOLD = {
   Fold: ['to fold the map away. It is wrong tonight'],
   Fare: ['to ask him for the fare'],
   Rice: ['to throw the puffed rice on the river, and see where the tide takes it'],
+  Steady: ['to hold the boat steady while the old tiger rests', 1],
+  Loosen: ['to loosen the wire. Let go when the tiger pulls', 1],
+  Hang: ['to hang the scroll at the thaan', 1],
+  Light: ['to light the lamp at the thaan', 1],
+  // Mission 30: the salt boat
+  Fan: ['to fan the fire. Let go when a lantern comes near'],
+  'Load salt': ['to carry the salt baskets aboard', 1],
+  Cover: ['to lay golpata over the salt', 1],
+  Scoop: ['to scoop the water out before it melts the salt'],
+  'Under leaves': ['to lie under the leaves, so they look past you'],
+  Rinse: ['to wash the salt taste out of the boat', 1],
+  Overboard: ['to throw a basket away and go faster'],
+  Share: ['to fill their bowls with salt', 1],
   Clear: ['to cut the dry brush away', 1],
   'Close now': ['to close the gap now. The deer are still inside!'],
   Fill: ['to fill the kolshi with river water', 1],
@@ -48,13 +61,13 @@ const HOLD = {
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
 const ASK = {
-  heat: { k: 'S', how: 'Too hot! Step back: S', t: 'Too hot! Step back', why: 'the fire is right in front of you', hi: 1 },
-  standback: { k: 'S', how: 'Walk back from the path', t: 'Walk back from the path', why: 'the deer will not come out while you stand there', hi: 1 },
   'Shout!': { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to scare the tiger off', hi: 1 },
   Speak: { k: 'H', how: 'Face the men, press H', t: 'Face the men, tap Shout', why: 'to send them back behind the line', hi: 1 },
   Warn: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to shout the storm warning to them', hi: 1 },
   // Mission 17: the calls in the night
   Answer: { k: 'H', how: 'Third call: press H', t: 'Third call: tap Shout', why: 'to answer. The living call three times', on: 1 },
+  heat: { k: 'S', how: 'Too hot! Step back: S', t: 'Too hot! Step back', why: 'the fire is right in front of you', hi: 1 },
+  standback: { k: 'S', how: 'Walk back from the path', t: 'Walk back from the path', why: 'the deer will not come out while you stand there', hi: 1 },
   Sing: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to ask them both to sing his song', on: 1 },
   'Don’t follow it': { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to let the light pass. It leads boats aground', hi: 1 },
   'Let it pass': { k: '✋', how: 'Hold still', t: 'Hands off the stick', why: 'to let the light pass you by' },
@@ -93,7 +106,14 @@ const ASK = {
   bowW: { k: 'W', how: 'Straight at it: hold W', t: 'Keep the stick pushed up', why: 'to ride over the wave', hi: 1 },
   Ratna: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to call Ratna, then look where she answers', on: 1 },
   beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
+  // Mission 26: Gazi's tigers
+  'Let them cross': { k: 'S', how: 'Hold S and wait', t: 'Pull the stick back and wait', why: 'to let the tigers swim past. Don’t touch them' },
+  'Engine off!': { k: 'Shift', how: 'Press Shift', t: 'Tap Engine', why: 'to stop the engine. The noise frightens the tigers', hi: 1 },
+  'It comes from behind': { k: 'A D', how: 'Turn round with A or D', t: 'Push the stick left or right', why: 'to look the tiger in the eyes. Then it stops', hi: 1 },
+  'Eye to eye': { k: '✋', how: 'Keep looking at it', t: 'Hands off the stick', why: 'until it gives ground. Then walk on' },
+  'Let go!': { k: 'E', how: 'Let go of E', t: 'Take your finger off', why: 'until the tiger lies still again', hi: 1 },
   stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
+  fire30: { k: '✋', how: 'Let go of E', t: 'Lift your thumb', why: 'to let the fire sink before the guards see its glow', hi: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
