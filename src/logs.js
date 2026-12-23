@@ -3,7 +3,7 @@
 const TAU = Math.PI * 2, hs = (x, z, k) => { const s = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); };
 
 // one trunk lying along +x, root end at the origin, about 6 m long
-function logGeo(THREE, seed) {
+export function logGeo(THREE, seed) {
   let q = seed * 7919; const r = () => hs(q++, seed, 5), V = (x, y, z) => new THREE.Vector3(x, y, z), P = [], N = [], T = [], I = [];
   const tube = (pts, segs, rad, r0, r1, cap) => { const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), L = c.getLength(), F = c.computeFrenetFrames(segs, false), o = P.length / 3, p = V(), n = V();
     for (let i = 0; i <= segs; i++) { const f = i / segs, R = r0 + (r1 - r0) * Math.pow(f, 0.8); c.getPointAt(f, p); for (let j = 0; j <= rad; j++) { const a = j / rad * TAU, w = 1 + 0.12 * Math.sin(a * 3 + i * 0.7 + seed); n.copy(F.normals[i]).multiplyScalar(Math.cos(a)).addScaledVector(F.binormals[i], Math.sin(a)); P.push(p.x + n.x * R * w, p.y + n.y * R * w, p.z + n.z * R * w); N.push(n.x, n.y, n.z); T.push(j / rad * Math.max(1, Math.round(R * 7)), f * L * 0.6); } }
