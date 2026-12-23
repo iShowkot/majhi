@@ -43,6 +43,8 @@ import { makeFloats } from './flora.js?v=199';
 import { makeHifi, loadHifiModels } from './hifi.js?v=199';
 import { makeBank, bedByte } from './bank.js?v=199'; import { makeLogs } from './logs.js?v=199'; import { makeFresh } from './fresh.js?v=199';
 import { makeEngine } from './engine.js?v=199';
+import { GOLDEN, goldenTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=199'; // the golden hour trial: only with ?golden in the address
+goldenFog(THREE);
 import { makeJetty } from './jetty.js?v=199';
 import { makeBigMap } from './bigmap.js?v=199';
 {
@@ -55,6 +57,7 @@ const TIMES = {
   dawn:{top:'#34446a',hor:'#f2a88a',sun:[0.62,0.07,-0.78],sunC:'#ffb38a',sunI:1.3,hemiS:'#a3a6c6',hemiG:'#6a5848',hemiI:1.45,fog:'#b79a9c',fn:12,ff:220,mist:0.38,rays:0.9,flies:0,exp:1.0,chop:0.45,mirror:0.85,rain:0},
   rain:{top:'#454f59',hor:'#8a949b',sun:[0.2,0.6,-0.5],sunC:'#b9c4cc',sunI:0.5,hemiS:'#aab7c1',hemiG:'#4c4a44',hemiI:1.35,fog:'#7f898f',fn:6,ff:160,mist:0.3,rays:0,flies:0,exp:1.0,chop:1.5,mirror:0.5,rain:1}
 };
+if (GOLDEN) Object.assign(TIMES.dusk, goldenTime);
 let misted = false, state = {time:'dusk'}, cricketTimer = 2, posterMode = false, posterA = null;
 const shot = location.hash.startsWith('#shot');
 if (shot) { const t = location.hash.split('-')[1]; if (t in TIMES) state.time = t; }
@@ -156,7 +159,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 48, 24), new THREE.Sha
   c+=sunC*(pow(s,2200.)*30.+pow(s,60.)*.6+pow(s,6.)*.25)*(1.-cm*.6);
   gl_FragColor=vec4(c,0.);}` // the sky leaves its pixels marked 0: that is how the light shafts know where the sun is not covered
 }));
-sky.renderOrder = -1; scene.add(sky); // drawn first: tried last, behind everything solid, and the iMac lost 3-4 frames a second (Dec 23)
+goldenSky(sky.material); sky.renderOrder = -1; scene.add(sky); // drawn first: tried last, behind everything solid, and the iMac lost 3-4 frames a second (Dec 23)
 
 // Dec 21 (Shawon: "the diversity of the Sundarbans should be there"): zones on the 1.9 km map.
 // Meadows: open grassland deep inside the biggest islands (like Kochikhali / Katka), with spotted deer. Chars: pale sand on the wide rivers' banks.
@@ -257,6 +260,7 @@ const waterShader = {
   float al=clamp(max(thick,fr*.85)+lap*.12+min(dot(sunC,vec3(.33))*sp,1.),0.,1.);
   float f=smoothstep(fogN,fogF,length(cameraPosition-vW));gl_FragColor=vec4(mix(c,fogC,f),max(al,f));}`
 };
+goldenWater(waterShader);
 const water = new Reflector(new THREE.PlaneGeometry(2 * TW + 60, 2 * TH + 60), {textureWidth:512, textureHeight:512, clipBias:0.02, multisample:0 /* ripples hide the edges */, shader:waterShader});
 water.rotation.x = -Math.PI / 2; scene.add(water);
 const WU = water.material.uniforms; water.material.transparent = true; water.renderOrder = -1; // drawn after the ground and before every other see-through thing
@@ -1123,7 +1127,7 @@ class ScenePass extends Pass {
 const scenePass = new ScenePass(); composer.addPass(scenePass);
 const bloomPass = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.5, 0.75, 0.92); { const ss = bloomPass.setSize.bind(bloomPass); bloomPass.setSize = (w, h) => ss(w >> 1, h >> 1); } composer.addPass(bloomPass); // a glow is soft: half the pixels look the same
 composer.addPass(new OutputPass()); rays.enabled = QUAL.rays; bloomPass.enabled = QUAL.bloom;
-const grade = new ShaderPass(GradeShader); composer.addPass(grade);
+goldenGrade(GradeShader); const grade = new ShaderPass(GradeShader); composer.addPass(grade);
 
 // ---------- sound ----------
 const Sound = {
@@ -1260,7 +1264,7 @@ function applyTime(name, tObj) {
   sunDir.set(...t.sun).normalize();
   scene.fog.color.set(t.fog); scene.fog.near = t.fn; scene.fog.far = Math.min(t.ff, QUAL.view || 1e9); // lower quality levels see a little less far through the haze
   WU.specK.value = 1 - 0.75 * (t.moon || 0); WU.fogN.value = t.fn; WU.fogF.value = Math.min(t.ff, QUAL.view || 1e9); WU.fogC.value.set(t.fog); WU.sunC.value.set(t.sunC); WU.sunDir.value.copy(sunDir); WU.hemiS.value.set(t.hemiS);
-  sun.color.set(t.sunC); sun.intensity = t.sunI;
+  sun.color.set(t.sunC); sun.intensity = t.sunI; goldenSet(THREE, t, sunDir, grade);
   window._day = name === 'noon' || name === 'fog' || name === 'rain';
   { const lv = {fog:0.6, noon:0.5, dusk:2.2, rain:1.2, night:2.8}[name] ?? 1; boat.userData.lamp.intensity = lv; boat.userData.lampGlass.emissiveIntensity = {fog:1.2, noon:1.2, dusk:1.3, rain:1.0, night:1.5}[name] ?? 1; boat.userData.lampBase = [lv, boat.userData.lampGlass.emissiveIntensity]; }
   hemi.color.set(t.hemiS); hemi.groundColor.set(t.hemiG); hemi.intensity = hemi.userData.base = t.hemiI;
