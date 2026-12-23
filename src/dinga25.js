@@ -4,9 +4,9 @@
 // This mission lies between the two: Behula has reached the gods (Mission 24), the flower is not given yet.
 // Rules: the tide is the clock and it is real (kalidaha.js, U.ebb). The snakes guard the ships and are never hurt: hold the merchant's staff back.
 // Ours, not the legend's: the bell under the water, the soundings with the pole, the cobra on the bow.
-import { shipKit } from './dinga-ship.js?v=219';
-import { snakeKit } from './snakes25.js?v=219';
-import { held } from './hush.js?v=219';
+import { shipKit } from './dinga-ship.js?v=222';
+import { snakeKit } from './snakes25.js?v=222';
+import { held } from './hush.js?v=222';
 
 export const D25_LN = {
   n1: ['q_sd1', 'Old boatman', 'আইজ ভরা কটাল, মাঝি। এমন দিনে পানি সব থেইকা নিচে নামে। একখান কিসসা শুনবা?', 'It’s the spring tide today, majhi. On such a day the water falls lowest of all. Will you hear a tale?'],
@@ -177,7 +177,7 @@ export function makeDinga25(C) {
     if (q.end) { stage(dt, q, B, env); U.ebb((window._tideBase || 0) - q.lv); return; } if (q.lost) { lose(q, res); return; }
     // the tide: the mission says how far it has run, main.js moves the water
     { const w = want(q), v = (q.step === 6 ? 0.05 : q.step >= 7 ? 0.05 : 0.055) * dt; q.lv += clamp(w - q.lv, -v, v); U.ebb((window._tideBase || 0) - q.lv); }
-    const say = (a, b) => { if (!U.busy) ui.objective(a, b || '', null); }, d = ([x, z]) => Math.hypot(B.x + OX - x, B.z + OZ - z), m = v => Math.round(v) + ' m'; window._footHold = false; window._wadeOut = q.step === 6 || (q.step === 5 && (!!fp || d(LAND) < 16)); Z.staff = U.busy ? Z.staff : 0; q.bad = q.bad || 0; if (q.bad > (q.b0 || 0)) q.hurtA = 1; q.b0 = q.bad;
+    const say = (a, b) => { if (!U.busy) ui.objective(a, b || '', null); }, d = ([x, z]) => Math.hypot(B.x + OX - x, B.z + OZ - z), m = v => Math.round(v) + ' m'; window._footHold = false; window._wadeOut = (q.step === 6 && 18) || (q.step === 5 && (!!fp || d(LAND) < 16)); Z.staff = U.busy ? Z.staff : 0; q.bad = q.bad || 0; if (q.bad > (q.b0 || 0)) q.hurtA = 1; q.b0 = q.bad;
     if (q.step >= 2 && q.step < 6 && !U.busy) gauge(q.bad / TOPS, 'Manasa’s anger', q.bad >= 2, '<path d="M4 15Q4 8 10 8T16 3M4 15q5 3 12 0M16 3q-3 -1 -4 2"/>');
     stage(dt, q, B, env); if (!fp && !U.busy) solid(B, hulls().filter(c => c.i < 3 || (q.step >= 3 && !T.wreck[c.i].out)), dt);
     if (q.step === 0) return U.moorAt(T.st, 'An old boatman is calling from the ghat', P.d25land, () => opening(q, B));
@@ -220,8 +220,7 @@ export function makeDinga25(C) {
 
   // the tide comes back over the sand
   function flee(dt, q, B, U, say, m, fp) { q.t6 = (q.t6 || 0) + dt; U.tgt([B.x + OX, B.z + OZ]); T.walk.f.visible = true; if (!fp) { q.rs = 0; q.rt = 0; q.hit = 0; q.rz = undefined; T.wreck.forEach(o => { o.out = 1; }); go(7); q.lv = Math.max(q.lv, -0.2); mark(q, B); q.ck.step = 7; sayNow(SAY.sdrise, 3); return; }
-    const r = Math.hypot(fp.x - B.x, fp.z - B.z); if (r < 45 && r > 7.5) { const ux = (fp.x - B.x) / r, uz = (fp.z - B.z) / r; if (bankD(B.x + ux * 2, B.z + uz * 2) < 1.2 + q.lv) { B.x += ux * 0.7 * dt; B.z += uz * 0.7 * dt; } } // the flood carries the boat in over the sand, so he can always reach her
-    U.ask(r < 12.5 ? 'board' : 'tide25'); gauge(clamp((q.lv - LOW) / 1.4, 0, 1), 'The tide' + (q.lv > -0.1 ? ' · hurry!' : ''), q.lv > -0.1, '<path d="M1 6 Q4 2 7 6 T13 6 T19 6 M1 11 Q4 7 7 11 T13 11 T19 11"/>'); say('Run back to the boat', r < 12.5 ? (few ? 'tap Get in' : 'press F to get in') : m(r)); if (q.lv > 0.45) q.lost = 'tide'; }
+    const r = Math.hypot(fp.x - B.x, fp.z - B.z); U.ask(r < 17 ? 'board' : 'tide25'); gauge(clamp((q.lv - LOW) / 1.4, 0, 1), 'The tide' + (q.lv > -0.1 ? ' · hurry!' : ''), q.lv > -0.1, '<path d="M1 6 Q4 2 7 6 T13 6 T19 6 M1 11 Q4 7 7 11 T13 11 T19 11"/>'); say('Run back to the boat', r < 17 ? (few ? 'tap Get in' : 'press F to get in') : m(r)); if (q.lv > 0.45) q.lost = 'tide'; }
 
   // seven ships come up out of the river, and he is in the middle of them
   function rising(dt, q, B, spd, U, say, d, m) { whole(7); U.tgt(EXIT); q.rs = q.rs || 0; q.rt = (q.rt || 0) + dt; Z.safe -= dt; const k = q.rs; let boil = null;

@@ -1,20 +1,20 @@
-import { makeWounded } from './wounded.js?v=219';
-import { hangMan } from './hang.js?v=219';
-import { makeThaan } from './shrine.js?v=219';
-import { makeKantha } from './share.js?v=219';
-import { makeFire } from './fire.js?v=219';
-import { makeWoodWork } from './wood.js?v=219';
-import { makePatrol } from './patrol.js?v=219';
-import { makeBundle } from './jetty.js?v=219';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=219';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=219';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=219';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=219';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=219';
-import { makeKana18, K18_AT } from './kana18.js?v=219';
-import { makeDinga25, D25_AT } from './dinga25.js?v=219';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=219';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=219';
+import { makeWounded } from './wounded.js?v=222';
+import { hangMan } from './hang.js?v=222';
+import { makeThaan } from './shrine.js?v=222';
+import { makeKantha } from './share.js?v=222';
+import { makeFire } from './fire.js?v=222';
+import { makeWoodWork } from './wood.js?v=222';
+import { makePatrol } from './patrol.js?v=222';
+import { makeBundle } from './jetty.js?v=222';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=222';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=222';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=222';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=222';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=222';
+import { makeKana18, K18_AT } from './kana18.js?v=222';
+import { makeDinga25, D25_AT } from './dinga25.js?v=222';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=222';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=222';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
