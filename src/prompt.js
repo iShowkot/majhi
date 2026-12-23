@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=208';
+import { RING } from './touch.js?v=209';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -30,6 +30,10 @@ const HOLD = {
   'Give rope': ['to hand them the rope of their own boat', 1],
   Goat: ['to lift the goat onto your shoulders', 1],
   Help: ['to help the grandfather up', 1],
+  'Pull in': ['to pull the empty boat alongside', 1],
+  Tie: ['to tie a strip of gamcha to the tree', 1],
+  Lift: ['to light the lantern and lift it'],
+  'Take his hand': ['to take this man home'],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
@@ -37,6 +41,15 @@ const ASK = {
   'Shout!': { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to scare the tiger off', hi: 1 },
   Speak: { k: 'H', how: 'Face the men, press H', t: 'Face the men, tap Shout', why: 'to send them back behind the line', hi: 1 },
   Warn: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to shout the storm warning to them', hi: 1 },
+  // Mission 17: the calls in the night
+  Answer: { k: 'H', how: 'Third call: press H', t: 'Third call: tap Shout', why: 'to answer. The living call three times', on: 1 },
+  Sing: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to ask them both to sing his song', on: 1 },
+  'Don’t follow it': { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to let the light pass. It leads boats aground', hi: 1 },
+  'Let it pass': { k: '✋', how: 'Hold still', t: 'Hands off the stick', why: 'to let the light pass you by' },
+  'Hold still': { k: '✋', how: 'Let go of every key', t: 'Hands off the screen', why: 'to stand still until it is gone', hi: 1 },
+  'Sit still': { k: '✋', how: 'Don’t touch the oars', t: 'Hands off the stick', why: 'to stay unseen until it rows on', on: 1 },
+  'Let the boat drift': { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to sit still in the dark', on: 1 },
+  twin: { k: 'L', how: 'Press L', t: 'Tap Lantern', why: 'to put the lantern out, then sit still', on: 1 },
   'Rope too tight': { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to ease the rope before it snaps', hi: 1 },
   'Strike the water!': { k: 'W', how: 'Row hard: press W', t: 'Row hard: push the stick', why: 'to strike the water and scare the crocodile', hi: 1 },
   'Lantern out!': { k: 'L', how: 'Press L', t: 'Tap Lantern', why: 'to put the lantern out before they see you', hi: 1 },
