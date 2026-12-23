@@ -123,7 +123,7 @@ export function makeOil20(C) {
   const podOff = () => SH.forEach(d => { d.m.visible = false; });
   // the west khal as he finds it: oil lies in patches, now on one side and now on the other
   function patches() { const X = O.X, Z = O.Z; for (let i = 0; i < O.NP; i++) if (X[i] < 9e5 && (inWest(X[i], Z[i]) || i % 5 === 0)) X[i] = 1e6; /* every fifth of the rest as well, so that there is enough for the patches */ const mid = z => { let a = null, b = null; for (let x = -275; x < -165; x += 0.5) if (bankD(x - OX, z - OZ) < -0.8 && (z > -372 ? x < -262 + (-300 - z) * 1.05 + 16 : true)) { a = a ?? x; b = x; } return [a, b]; };
-    for (const [z, s, r, n] of [[-304, 1, 4.4, 60], [-326, 0, 4.2, 56], [-348, 1, 3.6, 46], [-374, 0, 3.4, 40], [-398, 1, 3.4, 40], [-422, 0, 3.4, 40], [-446, 1, 3.1, 34], [-463, 0, 2.6, 26]]) { const [a, b] = mid(z); if (a == null) continue; let x = s ? b - 1.5 : a + 1.5; O.pour(x, z, r, n); } O.paint(); }
+    for (const [z, s, r, n] of [[-304, 1, 3.9, 52], [-326, 0, 3.7, 48], [-348, 1, 3.3, 42], [-376, 0, 3.1, 36], [-404, 1, 3.1, 34], [-432, 0, 2.9, 30], [-458, 1, 2.1, 15]]) { const [a, b] = mid(z); if (a == null) continue; let x = s ? b - 1.5 : a + 1.5; O.pour(x, z, r, n); } O.paint(); }
 
   // ---- the state of the river at each step: speed of the tide, how high it stands, how much oil is out
   const tideOf = q => q.step <= 1 ? -0.5 : q.step === 2 ? -0.5 + 0.95 * Math.min(1, q.ft / 260) : q.step === 3 ? 0.5 : 0.5 - 0.9 * ss(150, 330, q.eb || 0);
