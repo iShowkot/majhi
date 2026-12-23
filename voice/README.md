@@ -303,6 +303,36 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_zco2 | the old man, calling (free voice, MMS + pyworld, tools/say17.py) | ও মাঝি… |
 | s_zback | The Nishi (free voice, MMS + pyworld, tools/say17.py) | মাঝি। |
 | s_zsong0 | Sona Mia, singing (free voice, MMS + pyworld, tools/say17.py) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি (our own song) |
+| q_ya1 | Volunteer (free voice, MMS + pyworld, tools/say19.py) | মাঝি! বাঁধ ভাইঙ্গা গেছে! পুরা গেরাম পানির তলে! |
+| q_ya2 | Volunteer (free voice, MMS + pyworld, tools/say19.py) | মানুষ চালের উপরে উঠছে। দশজন, পাঁচ ঘরে। |
+| q_ya3 | Majhi (free voice, MMS + pyworld, tools/say19.py) | আমার নাওয়ে একবারে তিনজন। কারে আগে আনমু? |
+| q_ya4 | Volunteer (free voice, MMS + pyworld, tools/say19.py) | যার ঘর আগে ডুববো, তারে আগে। পানি দেইখা বুইঝো। |
+| q_yb1 | Mother (free voice, MMS + pyworld, tools/say19.py) | বাতাস থামলো? ঝড় কি শ্যাষ? |
+| q_yb2 | Volunteer (free voice, MMS + pyworld, tools/say19.py) | থামে নাই। এইডা ঝড়ের চোখ। একটু পরেই উল্টা দিক থেইকা আইবো। |
+| q_yb3 | Mother (free voice, MMS + pyworld, tools/say19.py) | রত্না কই? আমার বড় মাইয়া রত্না কই? |
+| q_yb4 | Villager (free voice, MMS + pyworld, tools/say19.py) | খড়ের চালডা ভাইসা গেছে। রত্না ওইডার উপরে আছিল! |
+| q_yb5 | Majhi (free voice, MMS + pyworld, tools/say19.py) | ওই যে বাতি দেখা যায়। আমি যাইতেছি। |
+| q_yc1 | Mother (free voice, MMS + pyworld, tools/say19.py) | রত্না! আমার মা! |
+| q_yc2 | Ratna (free voice, MMS + pyworld, tools/say19.py) | বাতি নিভা গেছিল, মা। মাঝি চাচা আমার গলা চিনছে। |
+| q_yc3 | Farmer (free voice, MMS + pyworld, tools/say19.py) | বইনের পোলা হইছে! রাইতের ঝড়ে জন্ম, নাম রাখছি তুফান। |
+| q_yc4 | Volunteer (free voice, MMS + pyworld, tools/say19.py) | এগারো জন আনতে গেছিলা, বারো জন হইছে, মাঝি। |
+| q_yc5 | Majhi (free voice, MMS + pyworld, tools/say19.py) | ঘর আবার উঠবো, চাচা। মানুষ আছে তো। |
+| s_ynani | Grandmother (free voice, MMS + pyworld, tools/say19.py) | বাবা গো! পানি চালে উঠছে! |
+| s_ymom | Mother (free voice, MMS + pyworld, tools/say19.py) | আমার পোলাপান! আগে ওগো নেও! |
+| s_ysis | Farmer (free voice, MMS + pyworld, tools/say19.py) | মাঝি! আমার বইন পোয়াতি, হের ব্যথা উঠছে! |
+| s_yold | Old man (free voice, MMS + pyworld, tools/say19.py) | আমার পোলা ওই টিনের ঘরে। তারে ফালাইয়া আমি যামু না! |
+| s_yold2 | Old man (free voice, MMS + pyworld, tools/say19.py) | আমার পোলা আইছে? তাইলে চলো বাবা। |
+| s_ymen | Villager (free voice, MMS + pyworld, tools/say19.py) | আমরা পারমু! আগে বুড়া আর পোলাপান নেও! |
+| s_yfull | Majhi (free voice, MMS + pyworld, tools/say19.py) | নাও ভরা! আবার আইতেছি! |
+| s_ysink | Villager (free voice, MMS + pyworld, tools/say19.py) | ডুইবা যাইতেছি! মাঝি! |
+| s_ywave | Majhi (free voice, MMS + pyworld, tools/say19.py) | ঢেউ! বড় ঢেউ আইতেছে! |
+| s_ymore | Volunteer (free voice, MMS + pyworld, tools/say19.py) | আরও মানুষ আছে, মাঝি! জলদি! |
+| s_ybless | Grandmother (free voice, MMS + pyworld, tools/say19.py) | আল্লাহ তোমারে বাঁচাইয়া রাখুক, বাবা। |
+| s_yratna | Majhi (free voice, MMS + pyworld, tools/say19.py) | রত্না! ও রত্না! |
+| s_yhere | Ratna (free voice, MMS + pyworld, tools/say19.py) | এই যে! আমি এইখানে! |
+| s_ydark | Ratna (free voice, MMS + pyworld, tools/say19.py) | বাতি নিভা গেছে! ডর লাগে! |
+| s_yhold | Majhi (free voice, MMS + pyworld, tools/say19.py) | ধরছি তোরে! শক্ত কইরা বইসা থাক! |
+| s_yback | Majhi (free voice, MMS + pyworld, tools/say19.py) | বাতাস ফিরা আইছে! ধইরা বস, রত্না! |
 | q_jm1 | Old boatman (free voice, MMS + pyworld, tools/say29.py) | শেখের টেকের নাম শুনছ, মাঝি? জঙ্গলের ভিতরে একখান মন্দির আছে। কে বানাইছে, কেউ ঠিক জানে না। |
 | q_jm2 | Majhi (free voice, MMS + pyworld, tools/say29.py) | লোকে তো কয় রাজা প্রতাপাদিত্যের। |
 | q_jm3 | Old boatman (free voice, MMS + pyworld, tools/say29.py) | কইতেও পারে। চারশো বছর আগের কথা। রাজা গেছে মোগলের শিকলে, মানুষ গেছে, রইছে খালি ইট। |

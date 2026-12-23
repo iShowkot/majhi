@@ -1,7 +1,7 @@
 // Mission 13 "গ্রামে বাঘ" (Dec 23). Shawon: "Tiger in the village sounds interesting, it can be interesting if we can make the story interactive with tasks and excitements."
 // A tiger swam the river in the night and lies in a cowshed. The Chairman sends the majhi for the forest guards; he turns the angry crowd back with a hand mic,
 // follows the prints between the houses, keeps the torch on the tiger while the guard aims the dart, and rows it home asleep. Nobody is hurt, and neither is the tiger.
-import { makeVillage } from './village.js?v=219';
+import { makeVillage } from './village.js?v=221';
 export const T13_LN = {
   v1: ['q_v1', 'Chairman', 'মাঝি! রাইতে গাঙ সাঁতরাইয়া একটা বাঘ গ্রামে উঠছে। ওই গোয়ালঘরে ঢুইকা আছে।', 'Majhi! A tiger swam the river in the night. It’s inside that cowshed.'],
   v2: ['q_v2', 'Majhi', 'মানুষজন ঠিক আছে তো, চেয়ারম্যান সাব?', 'Is everyone all right, Chairman shaheb?'],
@@ -163,5 +163,5 @@ export function makeTiger13(C) {
         { dur: 6, cam: [rp(1.0, 1.2, 1.5), rp(0.7, 2.6, 1.4)], at: [rp(0.1, 12, 0.6), rp(0.1, 17, 0.7)], start: () => { }, act: (u, dt, t) => { const k = Math.min(1, t / 0.8); if (k >= 1) g += dt * 1.6; const a = at(g); stand(a[0], a[1], inl + (1 - k) * 2.35); pose('cat_walk', dt, 1.15); if (t > 5.4) T.g.visible = false; } },
         { ...faceShot(sVil.fs[0], LN.v12, 4.6) }
       ], scene, () => { if (T) T.g.visible = false; hide(); go(8); res.pass(q.pay - (q.bad || 0) * 150, 'The tiger is home, and nobody was hurt', 'The village will tell this one for years. The Chairman paid your fare from his own pocket.'); }); sVil.fs[0].visible = true; }
-  return { sVil, update, shout, bump, reset, hide, get canShout() { const q = S.q; return !!(q && q.step === 3 && onFoot()); }, near: B => Math.hypot(B.x - J.position.x, B.z - J.position.z), build, tick: t => V && V.tick(t), solid, camIn, W, get V() { return V; }, get T() { return T; }, men, get g1() { return g1; }, rig };
+  return { sVil, update, shout, bump, reset, hide, get canShout() { const q = S.q; return !!(q && q.id === 'tigervil' && q.step === 3 && onFoot()); }, near: B => Math.hypot(B.x - J.position.x, B.z - J.position.z), build, tick: t => V && V.tick(t), solid, camIn, W, get V() { return V; }, get T() { return T; }, men, get g1() { return g1; }, rig };
 }

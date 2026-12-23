@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=219';
+import { RING } from './touch.js?v=221';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -28,6 +28,7 @@ const HOLD = {
   Throw: ['to throw them the tow rope', 1],
   Aboard: ['to help them into the boat', 1],
   'Give rope': ['to hand them the rope of their own boat', 1],
+  Pull: ['to pull Ratna into the boat', 1],
   Goat: ['to lift the goat onto your shoulders', 1],
   Help: ['to help the grandfather up', 1],
   'Pull in': ['to pull the empty boat alongside', 1],
@@ -38,6 +39,16 @@ const HOLD = {
   Fold: ['to fold the map away. It is wrong tonight'],
   Fare: ['to ask him for the fare'],
   Rice: ['to throw the puffed rice on the river, and see where the tide takes it'],
+  // Mission 30: the salt boat
+  Fan: ['to fan the fire. Let go when a lantern comes near'],
+  'Load salt': ['to carry the salt baskets aboard', 1],
+  Cover: ['to lay golpata over the salt', 1],
+  Scoop: ['to scoop the water out before it melts the salt'],
+  'Under leaves': ['to lie under the leaves, so they look past you'],
+  Rinse: ['to wash the salt taste out of the boat', 1],
+  Overboard: ['to throw a basket away and go faster'],
+  Share: ['to fill their bowls with salt', 1],
+  // Mission 29: the temple in the forest
   Knock: ['to knock on the ground with your oar. Brick rings, mud is dull', 1],
   Rap: ['to knock on the wall and hear if it is hollow', 1],
   'Pull bricks': ['to pull the bricks out. Let go the moment she growls', 1],
@@ -83,8 +94,14 @@ const ASK = {
   windW: { k: 'W', how: 'Keep rowing: hold W', t: 'Keep the stick pushed', why: 'to hold the boat against the wind', hi: 1 },
   treeA: { k: 'A', how: 'Steer left: hold A', t: 'Push the stick left', why: 'to go round the fallen tree', hi: 1 },
   treeD: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to go round the fallen tree', hi: 1 },
+  // Mission 19: meet the great wave with the bow; call the boy
+  bowA: { k: 'A', how: 'Turn left: hold A', t: 'Push the stick left', why: 'to meet the big wave with the bow', hi: 1 },
+  bowD: { k: 'D', how: 'Turn right: hold D', t: 'Push the stick right', why: 'to meet the big wave with the bow', hi: 1 },
+  bowW: { k: 'W', how: 'Straight at it: hold W', t: 'Keep the stick pushed up', why: 'to ride over the wave', hi: 1 },
+  Ratna: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to call Ratna, then look where she answers', on: 1 },
   beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
   stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
+  fire30: { k: '✋', how: 'Let go of E', t: 'Lift your thumb', why: 'to let the fire sink before the guards see its glow', hi: 1 },
   // Mission 29: the tigress of the temple
   'Turn round!': { k: 'A D', how: 'Turn round: hold A or D', t: 'Push the stick towards her', why: 'to look at her. She only comes when your back is turned', hi: 1 },
   'Eyes on her': { k: '✋', how: 'Keep looking at her', t: 'Keep looking at her', why: 'until she goes. Don’t run', on: 1 },
