@@ -1,14 +1,14 @@
-import { hangMan } from './hang.js?v=204';
-import { makeThaan } from './shrine.js?v=204';
-import { makeKantha } from './share.js?v=204';
-import { makeFire } from './fire.js?v=204';
-import { makeWoodWork } from './wood.js?v=204';
-import { makePatrol } from './patrol.js?v=204';
-import { makeBundle } from './jetty.js?v=204';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=165';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=204';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=204';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=204';
+import { hangMan } from './hang.js?v=206';
+import { makeThaan } from './shrine.js?v=206';
+import { makeKantha } from './share.js?v=206';
+import { makeFire } from './fire.js?v=206';
+import { makeWoodWork } from './wood.js?v=206';
+import { makePatrol } from './patrol.js?v=206';
+import { makeBundle } from './jetty.js?v=206';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=206';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=206';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=206';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=206';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
