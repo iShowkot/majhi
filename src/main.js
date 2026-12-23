@@ -9,12 +9,12 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { makeDeerRig } from './deer.js?v=170';
-import { turnedClips } from './share.js?v=170';
-import { makeForest } from './forest.js?v=170';
+import { makeDeerRig } from './deer.js?v=171';
+import { turnedClips } from './share.js?v=171';
+import { makeForest } from './forest.js?v=171';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=170';
-import { createTouch, touchText } from './touch.js?v=170';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=171';
+import { createTouch, touchText } from './touch.js?v=171';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -23,24 +23,24 @@ const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return 
 const NEWF = !/[?&]forest=0/.test(location.search) && (!TOUCH || /[?&]forest=1/.test(location.search)), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=170';
+import { loadMap } from './worldmap.js?v=171';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=170';
-import { buildNouka } from './nouka.js?v=170';
-import { createScore } from './score.js?v=170';
-import { createMission } from './mission.js?v=170';
-import { createBirds } from './birds.js?v=170';
-import { makeMeadows, makeUnder } from './meadow.js?v=170';
-import { makeHurricane } from './lantern.js?v=170';
-import { createPlaytest } from './playtest.js?v=170';
-import { makeFloats } from './flora.js?v=170';
-import { makeHifi, loadHifiModels } from './hifi.js?v=170';
-import { makeBank, bedByte } from './bank.js?v=170'; import { makeLogs } from './logs.js?v=170';
-import { makeEngine } from './engine.js?v=170';
-import { makeJetty } from './jetty.js?v=170';
-import { makeBigMap } from './bigmap.js?v=170';
+import { createHud } from './hud.js?v=171';
+import { buildNouka } from './nouka.js?v=171';
+import { createScore } from './score.js?v=171';
+import { createMission } from './mission.js?v=171';
+import { createBirds } from './birds.js?v=171';
+import { makeMeadows, makeUnder } from './meadow.js?v=171';
+import { makeHurricane } from './lantern.js?v=171';
+import { createPlaytest } from './playtest.js?v=171';
+import { makeFloats } from './flora.js?v=171';
+import { makeHifi, loadHifiModels } from './hifi.js?v=171';
+import { makeBank, bedByte } from './bank.js?v=171'; import { makeLogs } from './logs.js?v=171'; import { makeFresh } from './fresh.js?v=171';
+import { makeEngine } from './engine.js?v=171';
+import { makeJetty } from './jetty.js?v=171';
+import { makeBigMap } from './bigmap.js?v=171';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -777,7 +777,7 @@ scene.add(...makeUnder(THREE, { pts: under.map(p => CLEAR2.some(c => Math.hypot(
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=170' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=171' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -955,7 +955,7 @@ const boat = new THREE.Group();
   const shareClips = (G, from) => { const hip = o => { let h = null; o.traverse(b => { if (b.isBone && /Hips$/.test(b.name)) h = b; }); return h; }, a = hip(G.scene), b = hip(from.scene); if (!a || !b) return; const k = a.position.y / (b.position.y || 1), names = {}; G.scene.traverse(o => { if (o.isBone) names[o.name] = 1; });
     const tc = PEOPLE.includes(G.who) ? turnedClips(THREE, G, from) : null;
     for (const c of from.animations) { if (G.animations.some(x => x.name === c.name)) continue; if (tc) { const h = c.tracks.filter(t => /Hips\.position$/.test(t.name)).map(t => { const t2 = t.clone(); t2.name = a.name + '.position'; for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; return t2; }); G.animations.push(new THREE.AnimationClip(c.name, c.duration, [...tc.conv(c), ...h])); continue; } const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), bn = t.name.slice(0, i), pr = t.name.slice(i + 1); if (!names[bn]) continue; if (pr === 'quaternion') tr.push(t); else if (pr === 'position' && /Hips$/.test(bn)) { const t2 = t.clone(); for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; tr.push(t2); } } G.animations.push(new THREE.AnimationClip(c.name, c.duration, tr)); } };
-  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=170').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
+  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=171').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
     .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
@@ -1530,6 +1530,7 @@ function poseMajhi(dt, t, oar) {
   R.LeftArm.getWorldPosition(_c); L2W(-0.45, -0.6, 0.1, _e); mP.copy(_c).add(_e.sub(boat.getWorldPosition(_b)));
   ik2(R.LeftArm, R.LeftForeArm, R.LeftHand, mL, mP);
 }
+const FRESH = /[?&]fresh=0/.test(location.search) ? null : makeFresh(THREE, scene, { keep: [boat, sky, water, floatG, terrain, ...(FOREST ? [FOREST.group, LOGS.group] : []), ...(bankPatch ? [bankPatch.group] : [])], far: () => camera.far }); window._fresh = FRESH;
 function loop() { const raw = clock.getDelta(); PT && PT.tick(raw); qWatch(raw); if (paused) return; const sub = raw > 0.05 ? Math.min(3, Math.ceil(raw / 0.05)) : 1; stepDt = Math.min(raw, 0.15) / sub; // below 20 fps the world still moves at real speed (it used to slow down)
   const n = FAST * sub; for (let i = 0; i < n; i++) { noDraw = i < n - 1; step(); } }
 // ---------- on foot (Dec 20, Shawon: "the land can be explorable by the Majhi, the land, the Modhubajar as well") ----------
@@ -1744,6 +1745,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   camera.updateMatrixWorld(); U.sunView.value.copy(sunDir).transformDirection(camera.matrixWorldInverse);
   if (window._cam) { camera.position.fromArray(window._cam.p); camera.lookAt(window._cam.a[0], window._cam.a[1], window._cam.a[2]); if (window._cam.fov) { camera.fov = window._cam.fov; camera.updateProjectionMatrix(); } } /* fixed camera for comparison screenshots */
   pfm('camera'); if (noDraw || (window._big && window._big.open)) return; // the open map hides the whole scene, so the world is not drawn behind it
+  if (FRESH) FRESH.begin(camera);
   // occlusion pass for light shafts
   { const sd = Math.min(900, camera.far * 0.85); sunDisc.position.copy(camera.position).addScaledVector(sunDir, sd); sunDisc.scale.setScalar(sd / 900); }
   tmp.copy(sunDisc.position).project(camera); rays.uniforms.sunPos.value.set((tmp.x + 1) / 2, (tmp.y + 1) / 2);
@@ -1760,7 +1762,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   }
   pfm('occlusion'); shF = (shF + 1) & 1023; renderer.shadowMap.needsUpdate = (shF & 1) === 0; // the shadows are redrawn every second frame
   grade.uniforms.time.value = t;
-  warmPre(); composer.render(dt); pfm('render'); warmPost(); PT && PT.afterDraw(); pfm('after');
+  warmPre(); try { composer.render(dt); } finally { if (FRESH) FRESH.end(); } pfm('render'); warmPost(); PT && PT.afterDraw(); pfm('after');
 }
 
 // named places on the map (map coordinates). Dec 22 (Shawon): show the bazar and the ghats.
