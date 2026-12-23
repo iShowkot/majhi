@@ -303,3 +303,29 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_zco2 | the old man, calling (free voice, MMS + pyworld, tools/say17.py) | ও মাঝি… |
 | s_zback | The Nishi (free voice, MMS + pyworld, tools/say17.py) | মাঝি। |
 | s_zsong0 | Sona Mia, singing (free voice, MMS + pyworld, tools/say17.py) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি (our own song) |
+| q_jm1 | Old boatman (free voice, MMS + pyworld, tools/say29.py) | শেখের টেকের নাম শুনছ, মাঝি? জঙ্গলের ভিতরে একখান মন্দির আছে। কে বানাইছে, কেউ ঠিক জানে না। |
+| q_jm2 | Majhi (free voice, MMS + pyworld, tools/say29.py) | লোকে তো কয় রাজা প্রতাপাদিত্যের। |
+| q_jm3 | Old boatman (free voice, MMS + pyworld, tools/say29.py) | কইতেও পারে। চারশো বছর আগের কথা। রাজা গেছে মোগলের শিকলে, মানুষ গেছে, রইছে খালি ইট। |
+| q_jm4 | Old boatman (free voice, MMS + pyworld, tools/say29.py) | আমার দাদা একবার গেছিল। এক বুড়ি তারে কইছিল, ওই মন্দিরে একটা প্রদীপ জ্বালায়া দিতে। |
+| q_jm5 | Old woman (free voice, MMS + pyworld, tools/say29.py) | আমার দিদিমার দিদিমা ওইখানে সন্ধ্যা দিত, বাবা। আমার পায়ে আর জোর নাই। |
+| q_jm6 | Old woman (free voice, MMS + pyworld, tools/say29.py) | পুব পাড়ে নজর রাখো। যেইখানে পাড় ভাইঙ্গা পুরান ইট বাইর হইছে, সেই খাল। |
+| q_jm7 | Old woman (free voice, MMS + pyworld, tools/say29.py) | ইটের রাস্তা মাটির তলে। বৈঠা দিয়া ঠুইকা ঠুইকা যাও। ইট কথা কয়। |
+| q_jm8 | Old woman (free voice, MMS + pyworld, tools/say29.py) | দক্ষিণ দুয়ার যার, সে দুয়ার ছাড়ে না। সূর্য ডোবে যে দেয়ালে, সেই দেয়ালে হাত দিও। |
+| q_jm9 | Old woman (free voice, MMS + pyworld, tools/say29.py) | আর শোনো, মামারে পিঠ দেখাইও না। |
+| q_jm10 | Majhi (free voice, MMS + pyworld, tools/say29.py) | এত বড় জিনিস জঙ্গলে লুকায়া আছিল! |
+| q_jm11 | Majhi (free voice, MMS + pyworld, tools/say29.py) | দক্ষিণের দুয়ার খোলা। ভিতরে দুইটা চোখ। |
+| q_jm12 | Majhi (free voice, MMS + pyworld, tools/say29.py) | এই নেন মা, আপনার প্রদীপ। |
+| q_jm13 | Majhi (free voice, MMS + pyworld, tools/say29.py) | বাচ্চা! এর লাইগাই সে দুয়ার ছাড়ে না। |
+| q_jm14 | Majhi (free voice, MMS + pyworld, tools/say29.py) | রাজার ঘরে এখন রানি থাকে। আমি যাই, মা। |
+| q_jm15 | Old woman (free voice, MMS + pyworld, tools/say29.py) | প্রদীপ জ্বলছে, বাবা? |
+| q_jm16 | Majhi (free voice, MMS + pyworld, tools/say29.py) | জ্বলছে। ঘরটা খালি না, মা। ওইখানে মানুষ নাই, তবু সংসার আছে। |
+| q_jm17 | Old boatman (free voice, MMS + pyworld, tools/say29.py) | দাদা কইত, রাতে দূর থেইকা একটা আলো দেখছিল। নিভা যাওয়ার আগ পর্যন্ত বাঘিনী দুয়ারেই বইসা আছিল। |
+| q_jm18 | Old boatman (free voice, MMS + pyworld, tools/say29.py) | সত্য না মিছা, জানি না। মন্দিরটা কিন্তু এখনো আছে। |
+| s_jbrick | Majhi (free voice, MMS + pyworld, tools/say29.py) | ইট! নদীর পাড়ে পুরান ইট! |
+| s_jring | Majhi (free voice, MMS + pyworld, tools/say29.py) | টক কইরা উঠলো। এইখানেই রাস্তা। |
+| s_jmud | Majhi (free voice, MMS + pyworld, tools/say29.py) | নরম কাদা। এইখানে না। |
+| s_jpug | Majhi (free voice, MMS + pyworld, tools/say29.py) | টাটকা পায়ের ছাপ। মামা সামনেই গেছে। |
+| s_jback | Majhi (free voice, MMS + pyworld, tools/say29.py) | পিঠ দিলেই আগায়। চোখে চোখ রাখতে হইবো। |
+| s_jsolid | Majhi (free voice, MMS + pyworld, tools/say29.py) | নিরেট দেয়াল। |
+| s_jhollow | Majhi (free voice, MMS + pyworld, tools/say29.py) | ফাঁপা! এই দেয়ালের পিছে দুয়ার! |
+| s_jhush | Majhi (free voice, MMS + pyworld, tools/say29.py) | চুপ। মামা কান খাড়া করছে। |

@@ -38,6 +38,10 @@ const HOLD = {
   Fold: ['to fold the map away. It is wrong tonight'],
   Fare: ['to ask him for the fare'],
   Rice: ['to throw the puffed rice on the river, and see where the tide takes it'],
+  Knock: ['to knock on the ground with your oar. Brick rings, mud is dull', 1],
+  Rap: ['to knock on the wall and hear if it is hollow', 1],
+  'Pull bricks': ['to pull the bricks out. Let go the moment she growls', 1],
+  Wick: ['to light the wick of the clay lamp', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
@@ -81,6 +85,16 @@ const ASK = {
   treeD: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to go round the fallen tree', hi: 1 },
   beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
   stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
+  // Mission 29: the tigress of the temple
+  'Turn round!': { k: 'A D', how: 'Turn round: hold A or D', t: 'Push the stick towards her', why: 'to look at her. She only comes when your back is turned', hi: 1 },
+  'Eyes on her': { k: '✋', how: 'Keep looking at her', t: 'Keep looking at her', why: 'until she goes. Don’t run', on: 1 },
+  'Let go!': { k: 'E', how: 'Let go of E', t: 'Let go of Pull bricks', why: 'and make no sound until she settles', hi: 1 },
+  'She is listening': { k: '✋', how: 'Wait', t: 'Wait', why: 'until she settles. Then pull on', on: 1 },
+  'Walk softly': { k: 'Shift', how: 'Let go of Shift', t: 'Push the stick only halfway', why: 'to walk softly. She hears you run', hi: 1 },
+  'Too near her': { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to step back from her', hi: 1 },
+  'Step back slowly': { k: 'S', how: 'Hold S', t: 'Pull the stick down', why: 'to back out of the west door, facing her', on: 1 },
+  'Stand still!': { k: '✋', how: 'Let go of every key', t: 'Hands off the stick', why: 'she is growling. Don’t move until she stops', hi: 1 },
+  'Face her!': { k: 'A D', how: 'Turn to her with A or D', t: 'Turn to face her', why: 'never show her your back', hi: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
