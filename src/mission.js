@@ -141,7 +141,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const streakGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5);
   const flameMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), flameGeo = (() => { const g = new THREE.LatheGeometry([[0, 0], [0.014, 0.008], [0.023, 0.028], [0.022, 0.045], [0.013, 0.078], [0.005, 0.108], [0, 0.13]].map(p => new THREE.Vector2(...p)), 10), P = g.attributes.position, a = new Float32Array(P.count * 3), c = new THREE.Color(), d = new THREE.Color(); for (let i = 0; i < P.count; i++) { const y = P.getY(i) / 0.13; c.set('#ff8a2e').lerp(d.set('#ffe6ae'), Math.min(1, y * 3.2)); if (y > 0.6) c.lerp(d.set('#ff9a3c'), (y - 0.6) * 1.8); c.toArray(a, i * 3); } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; })(); // a drop of fire: orange at the wick, pale in the belly
- \n  const glows = [], flick = [], _v = new THREE.Vector3();
+ 
+  const glows = [], flick = [], _v = new THREE.Vector3();
   // a halo (sprite) at a local point of `parent`; streak = also lay a reflection on the water below it
   function glow(parent, x, y, z, size, k = 1, streak = false, color = '#ffb866') {
     const m = new THREE.SpriteMaterial({ map: glowTex, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: k });
