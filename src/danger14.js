@@ -1,8 +1,8 @@
 // Mission 14 "বিপদ সংকেত" (Dec 23). Shawon chose three new places by the sea; this is the first, Dublar Char.
 // The storm flags go up while five boats are still fishing. The majhi rows from boat to boat with a warning, in any order, while the sea rises;
 // the last boat has a dead engine and must be towed home, and then the whole camp walks to the cyclone shelter. Nobody is left behind.
-import { makeTow } from './tow.js?v=214';
-import { makeDublarCamp, seaBoat, DUB } from './dublar.js?v=214';
+import { makeTow } from './tow.js?v=215';
+import { makeDublarCamp, seaBoat, DUB } from './dublar.js?v=215';
 export const D14_LN = {
   a1: ['q_a1', 'Headman', 'আসো মাঝি, ঠিক সময়ে আইছো। পুব আকাশটা ভালা ঠেকতেছে না।', 'Come, majhi, you’re just in time. I don’t like the look of that sky.'],
   a2: ['q_a2', 'Majhi', 'মাছ তো সব বাইরে, চাচা!', 'All your fish is still outside, chacha!'],
@@ -12,17 +12,17 @@ export const D14_LN = {
   a6: ['q_a6', 'Majhi', 'আমি যাইতেছি, চাচা। একটারেও ফালাইয়া আসমু না।', 'I’m going, chacha. I won’t leave a single one.'],
   a7: ['q_a7', 'Headman', 'পাঁচটাই ফিরছে! আল্লাহ তোমার ভালা করুক! অহন সবাইরে নিয়া আশ্রয়কেন্দ্রে চলো।', 'All five are back! Bless you! Now take everyone to the shelter.'],
   a8: ['q_a8', 'Headman', 'নাও গেলে নাও পামু, মাঝি। মানুষ গেলে আর পামু না।', 'A lost boat we can build again, majhi. A lost man we cannot.'],
-  a9: ['q_a9', 'Majhi', 'সবাই আছে, চাচা। একজনও বাদ নাই।', 'Everyone’s here, chacha. Not one missing.'] };
+  a9: ['q_a9', 'Majhi', 'সবাই আছে, চাচা। কেউ বাদ নাই।', 'Everyone’s here, chacha. Nobody’s missing.'] };
 export const D14_SAY = {
   dwarn1: ['ঝড় আসতেছে! নাও নিয়া পাড়ে যান! জলদি!', 'A storm is coming! Take your boat ashore! Hurry!', 'Majhi'],
-  dwarn2: ['লাল পতাকা উঠছে! সবাই ফিরা যান!', 'The red flags are up! Everyone go back!', 'Majhi'],
+  dwarn2: ['লাল পতাকা! ফিরা যান!', 'Red flag! Go back!', 'Majhi'],
   dgo: ['ঠিক আছে মাঝি, আমরা ফিরতেছি!', 'Right, majhi! We’re heading back!', 'Fisherman'],
   dnet: ['জাল ফালাইয়া যামু না! সারা বছরের কামাই!', 'I won’t leave the net! It’s my whole year’s earnings!', 'Fisherman'],
   dnet2: ['জাল উঠছে! চলো, চলো!', 'The net’s in! Go, go!', 'Fisherman'],
   ddoubt: ['কিসের ঝড়? আকাশ তো এহনও ফর্সা!', 'What storm? The sky’s still bright!', 'Old fisherman'],
   ddoubt2: ['হায় হায়, দুই পতাকা! ঘুরাও নাও!', 'Oh no, two flags! Turn the boat!', 'Old fisherman'],
   dfar: ['কী কও? শুনি না! কাছে আসো!', 'What? I can’t hear you! Come closer!', 'Fisherman'],
-  dlast: ['চাইরটা গেল। আরেকটা কই? ওই যে, কাপড় নাড়তেছে!', 'That’s four. Where’s the last one? There, they’re waving a cloth!', 'Majhi'],
+  dlast: ['চাইরটা গেল। আরেকটা ওই যে!', 'That’s four. There’s the last one!', 'Majhi'],
   deng: ['ইঞ্জিন বন্ধ হইয়া গেছে! রশি দেও, মাঝি!', 'The engine’s dead! Throw us a rope, majhi!', 'Fisherman'],
   dsnap: ['রশি ছিঁড়ছে! আবার দেও!', 'The rope snapped! Throw it again!', 'Fisherman'],
   dold: ['আমার পা চলে না বাবা… তোমরা যাও।', 'My legs won’t carry me, son… you go on.', 'Grandfather'],
@@ -133,7 +133,7 @@ export function makeDanger14(C) {
   const majhiFoot = (line, dur, act) => { const f = onFoot(); if (!f) return majhiShot(line, dur, headOf(head)); const H = () => { let b = null; f.g.traverse(o => { if (o.isBone && /Head$/.test(o.name)) b = b || o; }); return b ? b.getWorldPosition(new V3()).add(new V3(0, 0.05, 0)) : new V3(f.x, f.g.position.y + 1.6, f.z); }, cam = (r, s) => () => { const h = H(); return new V3(h.x - Math.sin(f.yaw + s) * r, h.y + 0.03, h.z - Math.cos(f.yaw + s) * r); }; return { dur: Math.max(dur, C.vdur ? (C.vdur(line[0]) || 0) + 0.7 : 0), line, act, cam: [cam(1.25, 0.35), cam(1.0, 0.3)], at: [H] }; };
   // ---- four are safe: where is the fifth?
   function last(q, B) { const b = BO[4], dx = b.x - B.x, dz = b.z - B.z, l = Math.hypot(dx, dz) || 1, y = () => b.g.position.y, nx = dx / l, nz = dz / l; q.st = Math.min(q.st, 0.55); q.ck = { step: 3, done: q.done.slice(), st: q.st, x: B.x + OX, z: B.z + OZ, psi: B.psi };
-    runScene([{ dur: 5.4, cam: [() => new V3(b.x - nx * 21 - nz * 5, 3.2, b.z - nz * 21 + nx * 5), () => new V3(b.x - nx * 10 - nz * 3, 2.7, b.z - nz * 10 + nx * 3)], at: [() => new V3(b.x, y() + 1.5, b.z)], start: () => { sayNow(SAY.dlast, 4.6); sfx.thunder && sfx.thunder(0.7); ui.bolt && ui.bolt(); }, act: (u, dt, t) => rag(t, true) }], scene, () => go(3)); }
+    runScene([{ dur: 5.4, cam: [() => new V3(b.x - nx * 21 - nz * 5, 3.2, b.z - nz * 21 + nx * 5), () => new V3(b.x - nx * 10 - nz * 3, 2.7, b.z - nz * 10 + nx * 3)], at: [() => new V3(b.x, y() + 1.5, b.z)], start: () => { sayNow(SAY.dlast, 3.6); sfx.thunder && sfx.thunder(0.7); ui.bolt && ui.bolt(); }, act: (u, dt, t) => rag(t, true) }], scene, () => go(3)); }
   // ---- towing: the rope pulls when it is stretched, and tightens if you hurry or turn sharply
   function tow(dt, B, spd, env, q) { const b = BO[4]; if (b.st !== 'tow') { b.st = 'tow'; if (Math.hypot(b.x - B.x, b.z - B.z) > 22) { b.x = B.x + Math.sin(B.psi) * 12; b.z = B.z + Math.cos(B.psi) * 12; b.psi = B.psi; } } const { ex, side } = TOW.pull(b, B, dt, 4.2, 6.2);
     const r = window._sea && window._sea.ride(b.x, b.z, b.psi, 3.4, 0.9); b.g.position.set(b.x, env.tide - 0.08 + (r ? r.y : 0), b.z); b.g.rotation.set(r ? r.pitch : 0, b.psi, r ? r.roll : 0, 'YXZ'); TOW.draw(b.g, [0, 1.25, -4.2], Math.max(0.05, 1.1 - ex * 1.6 - q.ten * 0.6));
