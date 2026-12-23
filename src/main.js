@@ -20,7 +20,7 @@ import { makeDeerRig } from './deer.js?v=220';
 import { turnedClips, turnedArms } from './share.js?v=220';
 import { makeForest } from './forest.js?v=220';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { K18_CLEAR } from './kana18.js?v=220';
+import { K18_CLEAR } from './kana18.js?v=220220';
 import { K23_CLEAR } from './dukhe23.js?v=220';
 import { N17_CLEAR } from './nishi17.js?v=220';
 import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=220';
@@ -77,6 +77,8 @@ const TIMES = {
 TIMES.late = lateTime;
 TIMES.clear = { ...TIMES.noon, top: '#3f7fc4', hor: '#cfe3ec', fog: '#bdd5df', fn: 90, ff: 560, mist: 0.015, sunI: 3.1, hemiI: 1.12, mirror: 0.62 }; // a washed, sunny forenoon on the wide river (Mission 15)
 TIMES.starry = { ...TIMES.night, top: '#050913', hor: '#1d2e50', sun: [-0.42, 0.62, 0.66], sunI: 1.75, hemiI: 1.7, fog: '#16243c', fn: 16, ff: 235, mist: 0.03, chop: 0.5, mirror: 0.95, rain: 0, exp: 1.22 }; // Mission 18: a clear night, the moon high behind the boat, stars low in the north (never chosen by itself)
+TIMES.cyclone = { ...TIMES.night, top: '#080d15', hor: '#26323f', sun: [0.3, 0.42, 0.6], sunC: '#9db2cc', sunI: 1.5, hemiS: '#7f93b4', hemiI: 1.95, fog: '#1e2a36', fn: 9, ff: 190, mist: 0.12, chop: 1.9, mirror: 0.42, rain: 1, exp: 1.25 }; // Mission 19: the cyclone, and its eye
+TIMES.eye = { ...TIMES.starry, ff: 260 }; TIMES.after = { ...TIMES.dawn, hemiI: 2.5, hemiS: '#c3b6c8', hemiG: '#8a7364', mist: 0.2, exp: 1.08 };
 TIMES.storm = { ...lateTime, gold: 0, top: '#252d36', hor: '#59656c', sun: [-0.2, 0.55, -0.6], sunC: '#a3b1ba', sunI: 0.55, hemiS: '#8d9ba6', hemiG: '#44423c', hemiI: 1.35, fog: '#59656c', fn: 5, ff: 175, mist: 0.3, rays: 0, exp: 1.0, chop: 2.0, mirror: 0.42, rain: 1 }; // Mission 14: the sky the late sun turns into (never chosen by itself)
 let misted = false, state = {time:'dusk'}, cricketTimer = 2, posterMode = false, posterA = null;
 const shot = location.hash.startsWith('#shot');
@@ -1447,7 +1449,7 @@ function holdTick(want) { const h = holdUI, W = window, cut = !!(posterMode || (
   return { hold, shout: sh && { v: sh.p, txt: sh.txt || '', hi: sh.hi }, engine: eng.t > 0 ? eng.t / ENG_T : 0 }; }
 function touchTick() { const hw = window._handsWant, ho = holdTick(hw); window._handsWant = ''; if (!touchUI) return; touchUI.rings(ho); window._handsWant0 = hw || (ho.hold && ho.hold.full ? holdUI.last : ''); const al = mission && mission.alarm, busy = posterMode || (mission && (mission.hold || mission.cam || mission.pilot));
   touchUI.update({ foot: !!foot, fKind: foot ? (Math.hypot(foot.x - B.x, foot.z - B.z) < 7.5 ? 'boat' : null) : (!busy && boatSpeed(B) < 1.3 && bankD(B.x, B.z) > -4.5 ? 'foot' : null),
-    shop: !!shopNear && eng.left < CAN_MAX, shout: !!(mission && mission.canShout), bail: mission && (!foot || window._footHold) ? (mission.bilge > 0.1 ? 'Bail' : window._handsWant0 || '') : '', lamp: !(mission && mission.lampOff), lampAlert: !!(al && al.lamp), cans: eng.left, engOn: eng.t > 0, engAlert: !!(al && al.eng && eng.left > 0 && eng.t <= 0) }); }
+    shop: !!shopNear && eng.left < CAN_MAX, shout: !!(mission && mission.canShout), bail: mission && (!foot || window._footHold) ? (mission.quest && window._handsWant0 || (mission.bilge > 0.1 ? 'Bail' : window._handsWant0 || '')) : '', lamp: !(mission && mission.lampOff), lampAlert: !!(al && al.lamp), cans: eng.left, engOn: eng.t > 0, engAlert: !!(al && al.eng && eng.left > 0 && eng.t <= 0) }); }
 if (TOUCH) touchOn();
 const IPAD = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 function goFull() { if (IPAD) return; /* Safari on iPad lays its own X over the top left corner, on our pause button, and a swipe down leaves full screen */ const d = document.documentElement; try { const p = d.requestFullscreen && d.requestFullscreen({ navigationUI: 'hide' }); p && p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (e) {} } /* Android goes full screen and sideways on Play; iPhones cannot */
@@ -1574,7 +1576,7 @@ function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document
 document.getElementById('again').addEventListener('click', () => leaveFor(() => { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); }));
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
 // Dec 21: mission select (pause menu) and "Next mission" on the result card. Missions 2-4 start at their own ghat (the world reloads centred there).
-const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'char', 'race', 'nishi', 'kana', 'dukhe'];
+const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal', 'char', 'race', 'nishi', 'kana', 'cyclone', 'dukhe'];
 // Every mission starts on a freshly loaded page. The old page runs on until the browser lets go of it, so first the old mission is shut:
 // otherwise its next save wrote the old mission over the new one (Dec 23: Mission 1's goal and call in a daytime place). Then the picture goes dark, and only then the page reloads.
 function leaveFor(write) { if (leaving) return; leaving = true; if (mission) mission.leave(); try { write(); } catch (e) {}
@@ -2007,7 +2009,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
 
 // named places on the map (map coordinates). Dec 22 (Shawon): show the bazar and the ghats.
 const MAP_PLACES = [{ n: 'Modhu Bazar', k: 'bazar', x: 395, z: 119, big: 1 }, { n: 'Home jetty', k: 'ghat', x: -227, z: 305, big: 1 }, { n: 'Bawali ghat', k: 'ghat', x: 330, z: 126, nl: 1 },
-  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }, { n: 'Dublar Char', k: 'camp', x: -78, z: 1520 }, { n: 'Sinking char', k: 'ghat', x: -297, z: 1163 }, { n: 'Boat race start', k: 'ghat', x: 667, z: -196 }];
+  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }, { n: 'Dublar Char', k: 'camp', x: -78, z: 1520 }, { n: 'Sinking char', k: 'ghat', x: -297, z: 1163 }, { n: 'Boat race start', k: 'ghat', x: 667, z: -196 }, { n: 'Cyclone shelter', k: 'ghat', x: -340, z: 1040 }];
 const PLACE_INFO = {
   'Modhu Bazar': { bn: 'মধু বাজার', d: 'The honey market. Bepari buys your pots here.', q: ['kana'] },
   'Home jetty': { bn: 'বাড়ির জেটি', d: 'Where the Moual waits with his honey.', q: ['honey'] },
@@ -2019,6 +2021,7 @@ const PLACE_INFO = {
   'Jele camp': { bn: 'জেলে ক্যাম্প', d: 'The fishermen\u2019s camp by the big river.', q: ['block', 'lost', 'ransom', 'ghost', 'fever', 'nishi'] },
   'Dublar Char': { bn: 'দুবলার চর', d: 'The dried-fish camp on the open sea. Fishermen live here only in winter.', q: ['signal'] },
   'Sinking char': { bn: 'ডুবন্ত চর', d: 'A sandbank in the wide river. High water covers it twice a day.', q: ['char'] },
+  'Cyclone shelter': { bn: 'আশ্রয়কেন্দ্র', d: 'A white room on high legs, where a village goes when the storm comes.', q: ['cyclone'] },
   'Boat race start': { bn: 'নৌকা বাইচ', d: 'Where the long boats line up. The race ends at Modhu Bazar.', q: ['race'] } };
 // minimap: a round, painterly chart centred on the boat (north up). Click or Enter shows the whole area.
 function setupMini() {
