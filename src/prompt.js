@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=196';
+import { RING } from './touch.js?v=197';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -46,6 +46,12 @@ const ASK = {
   board: { k: 'F', how: 'Press F', t: 'Tap Get in', why: 'to get into the boat', on: 1 },
   lampon: { k: 'L', how: 'Press L', t: 'Tap Lantern', why: 'to light the lantern again', on: 1 },
   lampchoice: { k: 'L', how: 'Press L', t: 'Tap Lantern', why: 'to sneak in dark and free Jamal, or row on and pay' },
+  // Mission 12: the storm turns the boat, holds it back, or drops a tree across the way
+  windA: { k: 'A', how: 'Hold A', t: 'Push the stick left', why: 'to steer against the whirlwind', hi: 1 },
+  windD: { k: 'D', how: 'Hold D', t: 'Push the stick right', why: 'to steer against the whirlwind', hi: 1 },
+  windW: { k: 'W', how: 'Keep rowing: hold W', t: 'Keep the stick pushed', why: 'to hold the boat against the wind', hi: 1 },
+  treeA: { k: 'A', how: 'Steer left: hold A', t: 'Push the stick left', why: 'to go round the fallen tree', hi: 1 },
+  treeD: { k: 'D', how: 'Steer right: hold D', t: 'Push the stick right', why: 'to go round the fallen tree', hi: 1 },
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
