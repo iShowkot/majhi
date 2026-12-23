@@ -58,6 +58,7 @@ const TIMES = {
   rain:{top:'#454f59',hor:'#8a949b',sun:[0.2,0.6,-0.5],sunC:'#b9c4cc',sunI:0.5,hemiS:'#aab7c1',hemiG:'#4c4a44',hemiI:1.35,fog:'#7f898f',fn:6,ff:160,mist:0.3,rays:0,flies:0,exp:1.0,chop:1.5,mirror:0.5,rain:1}
 };
 TIMES.late = lateTime;
+TIMES.storm = { ...lateTime, gold: 0, top: '#252d36', hor: '#59656c', sun: [-0.2, 0.55, -0.6], sunC: '#a3b1ba', sunI: 0.55, hemiS: '#8d9ba6', hemiG: '#44423c', hemiI: 1.35, fog: '#59656c', fn: 5, ff: 175, mist: 0.3, rays: 0, exp: 1.0, chop: 2.0, mirror: 0.42, rain: 1 }; // Mission 14: the sky the late sun turns into (never chosen by itself)
 let misted = false, state = {time:'dusk'}, cricketTimer = 2, posterMode = false, posterA = null;
 const shot = location.hash.startsWith('#shot');
 if (shot) { const t = location.hash.split('-')[1]; if (t in TIMES) state.time = t; }
@@ -181,7 +182,7 @@ const meadowK = (x, z) => { let k = 0; for (const m of MEADOWS) { const dx = x -
 window._meadows = MEADOWS;
 const charK = (x, z) => sstep(38, 70, MAP.hwAt(x + OX, z + OZ)); // half-width of the nearest channel (real metres): only the big rivers get sand
 // terrain: grey Sundarbans mud, glossy where wet, leaf litter under the forest
-const groundCol = (() => {const canopy = new THREE.Color('#2f3a1c'), wet = new THREE.Color('#57524a'), mud = new THREE.Color('#70675a'), litter = new THREE.Color('#3f3824'), moss = new THREE.Color('#4a5629'), sand = new THREE.Color('#a39478'), grass = new THREE.Color('#6d7a36'), grassD = new THREE.Color('#58662c');
+const groundCol = (() => {const canopy = new THREE.Color('#2f3a1c'), wet = new THREE.Color('#57524a'), mud = new THREE.Color('#70675a'), litter = new THREE.Color('#3f3824'), moss = new THREE.Color('#4a5629'), sand = new THREE.Color('#bfae8e'), grass = new THREE.Color('#6d7a36'), grassD = new THREE.Color('#58662c');
   return (x, z, y, c) => {
     const n = vnoise(x * 0.15, z * 0.15);
     if (y < 0.6) c.copy(wet).lerp(mud, sstep(-0.9, 0.6, y) * 0.5); else if (y < 1.25) c.copy(wet).lerp(mud, sstep(0.6, 1.25, y)); else c.copy(mud).lerp(n > 0.55 ? moss : litter, sstep(1.25, 1.5, y));
@@ -1236,6 +1237,9 @@ const Sound = {
     const am = ctx.createGain(); am.gain.value = 0.5; m.connect(mg).connect(am.gain); o.connect(l).connect(am).connect(g).connect(this.master); o.start(t); m.start(t); o.stop(t + 1.8); m.stop(t + 1.8); this.burst(this.brown, 'lowpass', 140, 0.8, 0.25 * k, 0.9); },
   plop(k = 1) { if (!this.on) return; this.duck(0.35 * k, 0.8); const ctx = this.ctx, o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(260, t + 0.09); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.06 * k, t + 0.005); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14); o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.16); this.splash(0.35 * k); },
   chime() { if (!this.on) return; this.duck(0.6, 3); const ctx = this.ctx, t = ctx.currentTime; [1174.7, 1568, 1760].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(), t0 = t + i * 0.35; o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.025, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 2.8); o.connect(g).connect(this.master); o.start(t0); o.stop(t0 + 3); }); },
+  wet(on) { if (!this.ctx || !this.rainG) return; this.rainOn = on; this.rainSet(); }, // rain that starts in the middle of a mission
+  // the volunteers' hand-cranked siren: two slow rises, far off over the camp
+  siren() { if (!this.on) return; const c = this.ctx, t = c.currentTime + 0.1, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(170, t); o.frequency.linearRampToValueAtTime(520, t + 1.7); o.frequency.linearRampToValueAtTime(300, t + 2.8); o.frequency.linearRampToValueAtTime(540, t + 4.1); o.frequency.linearRampToValueAtTime(150, t + 6); f.type = 'lowpass'; f.frequency.value = 1100; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.8); g.gain.setValueAtTime(0.05, t + 4.3); g.gain.linearRampToValueAtTime(0, t + 6); o.connect(f).connect(g).connect(this.master); o.start(t); o.stop(t + 6.1); },
   storm(on) { if (!this.ctx) return; const c = this.ctx.currentTime; this.stormOn = on; this.rainSet(); if (this.windBus) this.windBus.gain.setTargetAtTime(on ? 1.0 : 0.15, c, 2); },
   growl() { if (!this.on) return; this.duck(0.75, 3); if (this.sample('tiger-growl', 0.8)) return; const ctx = this.ctx, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), am = ctx.createOscillator(), ag = ctx.createGain(), t = ctx.currentTime + 0.05;
     o.type = 'sawtooth'; o.frequency.setValueAtTime(62, t); o.frequency.linearRampToValueAtTime(48, t + 2.2); f.type = 'lowpass'; f.frequency.value = 240; f.Q.value = 3; am.frequency.value = 18; ag.gain.value = 0.5; am.connect(ag).connect(g.gain);
@@ -1293,7 +1297,7 @@ function blendTimes(a, b, k) { const A = TIMES[a], Bt = TIMES[b], o = {};
 // brightness (pause menu): screens differ, so the player can lift or lower the whole picture
 let timeExp = 1, brightK = (() => { const v = +(localStorage.getItem('majhi-bright') || 100); return v >= 60 && v <= 180 ? v / 100 : 1; })();
 window.majhiBright = v => { if (v !== undefined) { brightK = Math.max(60, Math.min(180, v)) / 100; try { localStorage.setItem('majhi-bright', String(Math.round(brightK * 100))); } catch (e) {} renderer.toneMappingExposure = timeExp * brightK; } return Math.round(brightK * 100); };
-let dawnK = 0;
+let dawnK = 0, skyK = 0;
 function applyTime(name, tObj) {
   const t = tObj || TIMES[name];
   skyU.top.value.set(t.top); skyU.moon.value = t.moon ? 1 : 0; skyU.hor.value.set(t.hor); skyU.fogC.value.set(t.fog); U.sunC.value.set(t.sunC);
@@ -1384,18 +1388,18 @@ function holdTick(want) { const h = holdUI, W = window, cut = !!(posterMode || (
   W._holdP = W._holdLv = W._shoutP = W._watch = null; W._holdN = '';
   if (p != null && want) { if (want === h.label && p < h.p - 0.5 && h.p > 0.9) h.done = simT + 0.55; h.label = want; h.p = p; } // the hold started over: it was finished
   else if (h.label) { if (h.p > 0.9) h.done = simT + 0.55; h.label = ''; h.p = 0; }
-  const full = simT < h.done, fin = full || (!!h.label && !foot), hold = fin ? { v: full ? 1 : h.p, txt: full || h.p > 0.02 ? Math.round((full ? 1 : h.p) * 100) + '%' : n, full } : lv ? { v: lv.v, txt: lv.txt, hi: lv.hi, lv: true } : null;
+  const full = simT < h.done, fin = full || (!!h.label && (!foot || W._footHold)), hold = fin ? { v: full ? 1 : h.p, txt: full || h.p > 0.02 ? Math.round((full ? 1 : h.p) * 100) + '%' : n, full } : lv ? { v: lv.v, txt: lv.txt, hi: lv.hi, lv: true } : null;
   if (w || h.wel) { if (!h.wel) h.wel = ringEl('watch', '<span></span><div>' + RING + '<b></b></div>'); const e = h.wel; if (w) h.wt = simT + 0.25; const on = simT < h.wt && !cut; e.classList.toggle('on', on);
     if (w) { e.classList.toggle('hi', !!w.hi); e.style.setProperty('--p', Math.max(0, Math.min(1, w.p)).toFixed(3)); put(e.firstChild, w.label); put(e.querySelector('b'), w.txt || ''); } }
   const al = mission && mission.alarm, eng1 = eng.left > 0 && eng.t <= 0, ask = sh && sh.near !== false ? sh.label : w && w.label !== 'Lose them' && !(w.label === 'Get closer' && !eng1) ? w.label : W._ask === 'ashore' && (foot || boatSpeed(B) > 1.3) ? '' : W._ask; W._ask = '';
   if (!PROMPT) PROMPT = createPrompt({ touch: () => TOUCH });
-  PROMPT(stepDt, { quest: mission && mission.quest, want: foot ? '' : full ? h.last : want || (lv ? 'Bail' : ''), held: !!(keys.e || keys.bail), ring: sh ? { v: sh.p, hi: sh.hi } : hold, ask, first: !!sh, count: sh ? sh.txt : hold && !lv ? n : '',
+  PROMPT(stepDt, { quest: mission && mission.quest, want: foot && !W._footHold ? '' : full ? h.last : want || (lv ? 'Bail' : ''), held: !!(keys.e || keys.bail), ring: sh ? { v: sh.p, hi: sh.hi } : hold, ask, first: !!sh, count: sh ? sh.txt : hold && !lv ? n : '',
     off: cut || (!sh && al && ((al.lamp && ask !== 'Lantern out!') || (al.eng && eng1))) }); // the red pirate alarm says what to press by itself
   if (want) h.last = want;
   return { hold, shout: sh && { v: sh.p, txt: sh.txt || '', hi: sh.hi }, engine: eng.t > 0 ? eng.t / ENG_T : 0 }; }
 function touchTick() { const hw = window._handsWant, ho = holdTick(hw); window._handsWant = ''; if (!touchUI) return; touchUI.rings(ho); window._handsWant0 = hw || (ho.hold && ho.hold.full ? holdUI.last : ''); const al = mission && mission.alarm, busy = posterMode || (mission && (mission.hold || mission.cam || mission.pilot));
   touchUI.update({ foot: !!foot, fKind: foot ? (Math.hypot(foot.x - B.x, foot.z - B.z) < 7.5 ? 'boat' : null) : (!busy && boatSpeed(B) < 1.3 && bankD(B.x, B.z) > -4.5 ? 'foot' : null),
-    shop: !!shopNear && eng.left < CAN_MAX, shout: !!(mission && mission.canShout), bail: mission && !foot ? (mission.bilge > 0.1 ? 'Bail' : window._handsWant0 || '') : '', lamp: !(mission && mission.lampOff), lampAlert: !!(al && al.lamp), cans: eng.left, engOn: eng.t > 0, engAlert: !!(al && al.eng && eng.left > 0 && eng.t <= 0) }); }
+    shop: !!shopNear && eng.left < CAN_MAX, shout: !!(mission && mission.canShout), bail: mission && (!foot || window._footHold) ? (mission.bilge > 0.1 ? 'Bail' : window._handsWant0 || '') : '', lamp: !(mission && mission.lampOff), lampAlert: !!(al && al.lamp), cans: eng.left, engOn: eng.t > 0, engAlert: !!(al && al.eng && eng.left > 0 && eng.t <= 0) }); }
 if (TOUCH) touchOn();
 function goFull() { const d = document.documentElement; try { const p = d.requestFullscreen && d.requestFullscreen({ navigationUI: 'hide' }); p && p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (e) {} } /* Android goes full screen and sideways on Play; iPhones ignore it */
 
@@ -1515,7 +1519,7 @@ function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document
 document.getElementById('again').addEventListener('click', () => { try { sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); } catch (e) {} location.reload(); });
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
 // Dec 21: mission select (pause menu) and "Next mission" on the result card. Missions 2-4 start at their own ghat (the world reloads centred there).
-const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil'];
+const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 'ransom', 'crab', 'ghost', 'pugs', 'fever', 'tigervil', 'signal'];
 function startQuest(id) { if (!mission) return; try { localStorage.setItem('majhi-tried', JSON.stringify([...triedSet().add(id)])); } catch (e) {} try { sessionStorage.removeItem('majhi-mission'); } catch (e) {}
   if (id === 'honey') { try { sessionStorage.setItem('majhi-autoplay', '1'); } catch (e) {} location.reload(); return; }
   const j = mission.questJump(id); if (!j) return;
@@ -1775,7 +1779,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   let fwd = keys.w || keys.arrowup, back = keys.s || keys.arrowdown, left = keys.a || keys.arrowleft, right = keys.d || keys.arrowright;
   const held = (mission && mission.hold) || footWait; if (held) fwd = back = left = right = false;
   const st = !foot && !held && !(mission && mission.pilot) ? stickDir() : null, bs = st && stickBoat(st, dt); if (bs) { fwd = bs.dir > 0; back = !fwd; }
-  window._hands = !!(!foot && !held && (keys.e || keys.bail));
+  window._hands = !!((!foot || window._footHold) && !held && (keys.e || keys.bail));
   if (mission && !foot && !held && (keys.e || keys.bail) && mission.bail(dt)) fwd = back = false; // bailing: both hands on the scoop
   window._rowing = !!(!foot && (fwd || back || autoRow)); // Mission 7: a boat he keeps rowing is not caught in the khal
   const pil = mission && mission.pilot; if (pil) ({ fwd, back, left, right } = pil); // the majhi rows himself in to the jetty
@@ -1835,7 +1839,8 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   if (rainLines.visible) { const cp = camera.position, gw = window._gale || [0, 0], gx = gw[0] * 0.55, gz = gw[1] * 0.55; /* a gust drives the rain slantwise */ for (let i = 0; i < RN; i++) { const sd = rainSeed[i], y = ((sd[1] - t * 24) % 30 + 30) % 30 - 2, x = cp.x + sd[0] - y * (0.12 + gx), z = cp.z + sd[2] - y * gz; rainPos.set([x, y, z, x - (gx ? gx * 0.8 : -0.1), y + 0.8, z - gz * 0.8], i * 6); } rainGeo.attributes.position.needsUpdate = true; }
   water.position.y = tide; uBank.tide.value = tide; floatG.position.y = tide; SEA.step(dt, t, camera);
   if (mission && (mission.dawn || 0) !== dawnK && state.time === 'night') { const k = mission.dawn || 0; if (Math.abs(k - dawnK) > 0.01 || k === 0 || k === 1) { dawnK = k; applyTime('night', k > 0 ? blendTimes('night', 'dawn', k) : null); Sound.dawn && Sound.dawn(k); } }
-  if (boltK > 0.002) { boltK *= Math.exp(-dt * 5); hemi.intensity = TIMES[state.time].hemiI + boltK * 3.2 * (0.6 + 0.4 * Math.sin(t * 70)); } else if (boltK) { boltK = 0; hemi.intensity = TIMES[state.time].hemiI; }
+  { const M = window._skyMix, k = M ? M.k : 0; if (Math.abs(k - skyK) > 0.006 || (k !== skyK && (k === 0 || k === 1))) { skyK = k; if (k > 0) { const o = blendTimes(M.a, M.b, k); if (M.rain != null) o.rain = M.rain; applyTime(state.time, o); } else applyTime(state.time); } } // the storm of Mission 14 rolls in over a clear sky
+  if (boltK > 0.002) { boltK *= Math.exp(-dt * 5); hemi.intensity = hemi.userData.base + boltK * 3.2 * (0.6 + 0.4 * Math.sin(t * 70)); } else if (boltK) { boltK = 0; hemi.intensity = hemi.userData.base; }
   if (mission && (dbgT -= dt) < 0) { dbgT = 0.5; const el = document.getElementById('dbg'); if (el && !document.getElementById('tune').hidden) el.textContent = mission.debug || ''; }
   pfm('physics'); const spd = boatSpeed(B); if (mission) { mission.update(dt, B, spd, { tide, t }); const f = mission.force; if (f) { B.vx += f[0] * dt; B.vz += f[1] * dt; }
     const lb = boat.userData.lampBase, off = mission.lampOff; if (lb) { boat.userData.lamp.intensity = off ? 0 : lb[0]; boat.userData.lampGlass.emissiveIntensity = off ? 0 : lb[1]; } if (off !== lampWas) { lampWas = off; lampBtn(); } }
@@ -1939,7 +1944,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
 
 // named places on the map (map coordinates). Dec 22 (Shawon): show the bazar and the ghats.
 const MAP_PLACES = [{ n: 'Modhu Bazar', k: 'bazar', x: 395, z: 119, big: 1 }, { n: 'Home jetty', k: 'ghat', x: -227, z: 305, big: 1 }, { n: 'Bawali ghat', k: 'ghat', x: 330, z: 126, nl: 1 },
-  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }];
+  { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }, { n: 'Dublar Char', k: 'camp', x: -78, z: 1520 }];
 const PLACE_INFO = {
   'Modhu Bazar': { bn: 'মধু বাজার', d: 'The honey market. Bepari buys your pots here.' },
   'Home jetty': { bn: 'বাড়ির জেটি', d: 'Where the Moual waits with his honey.', q: ['honey'] },
@@ -1948,7 +1953,8 @@ const PLACE_INFO = {
   'Bonbibi\u2019s thaan': { bn: 'বনবিবির থান', d: 'The shrine of the forest\u2019s guardian.' },
   'Forest camp': { bn: 'বন বিভাগের ক্যাম্প', d: 'The forest guards\u2019 post.', q: ['guard', 'pugs'] },
   'Gangpar village': { bn: 'গাঙপাড়', d: 'A few mud houses on the edge of the forest. The Chairman lives here.', q: ['tigervil'] },
-  'Jele camp': { bn: 'জেলে ক্যাম্প', d: 'The fishermen\u2019s camp by the big river.', q: ['block', 'lost', 'ransom', 'ghost', 'fever'] } };
+  'Jele camp': { bn: 'জেলে ক্যাম্প', d: 'The fishermen\u2019s camp by the big river.', q: ['block', 'lost', 'ransom', 'ghost', 'fever'] },
+  'Dublar Char': { bn: 'দুবলার চর', d: 'The dried-fish camp on the open sea. Fishermen live here only in winter.', q: ['signal'] } };
 // minimap: a round, painterly chart centred on the boat (north up). Click or Enter shows the whole area.
 function setupMini() {
   const cv = document.getElementById('mini'); if (!cv) return; let S = 600; cv.width = cv.height = S;

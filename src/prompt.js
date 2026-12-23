@@ -22,12 +22,19 @@ const HOLD = {
   Cloth: ['to cool her fever with the wet cloth'],
   Dart: ['to help the guard load the dart'],
   Gamcha: ['to lay the wet gamcha over the tiger’s eyes'],
+  Basket: ['to lift the basket onto your head', 1],
+  Net: ['to pull the net in with them', 1],
+  Point: ['to point at the red flags on the beach', 1],
+  Throw: ['to throw them the tow rope', 1],
+  Help: ['to help the grandfather up', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
 const ASK = {
   'Shout!': { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to scare the tiger off', hi: 1 },
   Speak: { k: 'H', how: 'Face the men, press H', t: 'Face the men, tap Shout', why: 'to send them back behind the line', hi: 1 },
+  Warn: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to shout the storm warning to them', hi: 1 },
+  'Rope too tight': { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to ease the rope before it snaps', hi: 1 },
   'Strike the water!': { k: 'W', how: 'Row hard: press W', t: 'Row hard: push the stick', why: 'to strike the water and scare the crocodile', hi: 1 },
   'Lantern out!': { k: 'L', how: 'Press L', t: 'Tap Lantern', why: 'to put the lantern out before they see you', hi: 1 },
   'Too close': { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to drop back, or the boat will see you', hi: 1 },

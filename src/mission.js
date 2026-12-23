@@ -537,6 +537,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       if (fieldFor !== BAZAR) buildField(BAZAR);
       if (!freeJ && fieldFor === BAZAR) freeJ = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S: { beats: {} }, save: () => {}, say: () => {}, ui, sfx, loseHoney: () => {}, PICKUP, groundAt, voice: () => {}, caught: () => {} });
       if (freeJ) freeJ.free(dt, B, fieldAt(B.x + OX, B.z + OZ), env);
+      Q.world(B, env); // the camps, the village and Dublar Char stand there for whoever is only looking round
       return; }
     S.t += dt; crackCool -= dt;
     const mx = B.x + OX, mz = B.z + OZ, tg = target();
