@@ -1,11 +1,12 @@
-import { makeThaan } from './shrine.js?v=187';
-import { makeKantha } from './share.js?v=187';
-import { makeFire } from './fire.js?v=187';
-import { makeWoodWork } from './wood.js?v=187';
-import { makePatrol } from './patrol.js?v=187';
-import { makeBundle } from './jetty.js?v=187';
+import { hangMan } from './hang.js?v=188';
+import { makeThaan } from './shrine.js?v=188';
+import { makeKantha } from './share.js?v=188';
+import { makeFire } from './fire.js?v=188';
+import { makeWoodWork } from './wood.js?v=188';
+import { makePatrol } from './patrol.js?v=188';
+import { makeBundle } from './jetty.js?v=188';
 import { makeForestCamp, makeJeleCamp } from './camps.js?v=165';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=187';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=188';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -180,8 +181,11 @@ export function makeQuests(C) {
   const diyas = [0, 1, 2].map(i => { const g = new THREE.Group(), leaf = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.2, 0.07, 9), lam({ color: '#46602c' })), cup = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.08, 0.08, 10), lam({ color: '#a3562f' })), fl = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.16, 6), new THREE.MeshBasicMaterial({ color: '#ffe2a0' }));
     cup.position.y = 0.07; fl.position.y = 0.2; g.add(leaf, cup, fl); g.visible = false; scene.add(g); return { g, gl: glow(g, 0, 0.24, 0, 1.5, 0.85, false, '#ffc46a'), ph: i * 2.1 }; });
   const floatLamp = (i, B) => { const D = diyas[i]; if (!D) return; const side = i % 2 ? -1.6 : 1.6; D.g.position.set(B.x + Math.cos(B.psi) * side, 0.03, B.z - Math.sin(B.psi) * side); D.g.visible = true; };
+  // light in the air, not a solid: strongest at the torch, gone at the far end, and faint at the cone's edges and when you look along it
+  const softBeam = m => { m.onBeforeCompile = s => { s.vertexShader = 'varying vec3 vBn, vBv; varying float vBl, vBy;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vBn = normalMatrix * normal; vBv = -mvPosition.xyz; vBl = uv.y; vBy = (modelMatrix * vec4(position, 1.0)).y;');
+    s.fragmentShader = 'varying vec3 vBn, vBv; varying float vBl, vBy;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n { float e = abs(dot(normalize(vBn), normalize(vBv))); diffuseColor.a *= e * e * e * vBl * vBl * smoothstep(0.0, 1.6, vBy) * smoothstep(1.0, 0.96, vBl) * smoothstep(1.5, 9.0, length(vBv)); }'); }; m.customProgramCacheKey = () => 'beam'; return m; };
   // the guard's torch: a soft cone from our bow to the boat ahead (a mesh, not a light, so no shader has to recompile)
-  const torchG = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 20, 1, true).translate(0, -0.5, 0).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff1c8', transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); torchG.visible = false; torchG.frustumCulled = false; scene.add(torchG);
+  const torchG = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 40, 6, true).translate(0, -0.5, 0).rotateX(-Math.PI / 2), softBeam(new THREE.MeshBasicMaterial({ color: '#fff1c8', transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }))); torchG.visible = false; torchG.frustumCulled = false; scene.add(torchG);
   const torch = (on, tx, tz, B) => { torchG.visible = !!on; if (!on) return; const [wx, wz] = L(tx, tz), hx = B.x - Math.sin(B.psi) * 2.2, hz = B.z - Math.cos(B.psi) * 2.2, len = Math.hypot(wx - hx, wz - hz) + 2; torchG.position.set(hx, 1.5, hz); torchG.lookAt(wx, 0.7, wz); torchG.scale.set(len * 0.055, len * 0.055, len); };
   // Mission 3: the rope net on the bank (patrol.js) and the three deer that bolt before it
   const bankSpot = (pt, want) => { let [x, z] = L(...pt); for (let k = 0; k < 90 && bankD(x, z) < want; k++) { const [nx, nz] = bankN(x, z); x += nx * 0.4; z += nz * 0.4; } return [x, z]; };
@@ -200,9 +204,12 @@ export function makeQuests(C) {
     if (k === 0) { for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), floatM); f.position.set(i * 0.9 - 0.9, 0.05, i * 0.3); g.add(f); } glow(g, 0, 0.5, 0, 2.2, 0.6, false, '#ffb070'); }
     else { let px = x, pz = z; for (let i = 0; i < 40 && bankD(px, pz) < 0.6; i++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } g.position.set(px, 0.7, pz); const gm = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 1.1), new THREE.MeshLambertMaterial({ color: '#c0392b', side: THREE.DoubleSide })); gm.rotation.set(0.2, 0.6, 0.15); gm.position.y = 0.4; g.add(gm); }
     g.visible = false; return g; });
+  // black boxes only stand in until the real wooden boat has loaded (Dec 23: up close they looked like boxes)
+  const hulls = [], hullTick = () => { for (let i = hulls.length - 1; i >= 0; i--) { const H = hulls[i]; if (!H.g.visible) continue; const m = window.boatModel && window.boatModel(); if (!m) return; m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set(H.tint); } });
+    const w = new THREE.Group(); w.add(m); w.scale.set(...H.k); w.position.y = H.y; w.rotation.z = H.rz || 0; for (const b of H.box) b.visible = false; H.g.add(w); H.real = w; hulls.splice(i, 1); } };
   const sKash = (() => { const g = new THREE.Group(); const [x, z] = L(...P.kashem); let px = x, pz = z; for (let i = 0; i < 60 && bankD(px, pz) < -0.4; i++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; }
     const [nx, nz] = bankN(px, pz); g.position.set(px, 0.15, pz); g.rotation.y = Math.atan2(nx, nz) + Math.PI / 2; scene.add(g);
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.4, 4.6), hullM2()); hull.rotation.z = 0.28; hull.position.y = -0.05; g.add(hull);
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.4, 4.6), hullM2()); hull.rotation.z = 0.28; hull.position.y = -0.05; g.add(hull); hulls.push({ g, box: [hull], tint: '#d8c4b0', k: [1, 1, 1], y: -0.1, rz: 0.2 });
     const plank = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 2.4), lam({ color: '#5b4733' })); plank.position.set(0.9, 0.05, 1.2); plank.rotation.y = 0.5; g.add(plank);
     const f = figure('#2e4a6e', '#d9cdb4', '#e8e0cc', 1); f.position.set(0, 0.2, 0.6); g.add(f); castWant.push([f, 'kashem']);
     litLantern(g, 0.3, 0.3, -1.2, 1.2); g.visible = false; g.updateMatrixWorld(true); return { g, f, fs: [f] }; })();
@@ -278,15 +285,17 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     fireLight.position.set(cx, gY(cx, cz) + 1.8, cz); FE.fire = fire;
     // the dancers round the fire (Monir's men), each on its own Meshy dance, and a dhol player
     const clips = ['funnydancing_01', 'joyful_dance_with_hand_sway', 'funnydancing_02', 'funnydancing_03'];
-    FE.dancers = [0.9, 2.2, 4.0, 5.3].map((a, k) => { const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, cx + Math.cos(a) * ux * 4.2 + Math.sin(a) * px * 4.2, cz + Math.cos(a) * uz * 4.2 + Math.sin(a) * pz * 4.2); faceTo(f, cx, cz); f.rotation.y += (k % 2 ? 0.5 : -0.5); castWant.push([f, 'pcrew']); return { f, clip: clips[k], on: 0, home: [f.position.x, f.position.z], ry: f.rotation.y }; });
-    { const [dx, dz] = at(1.5, 5.6); const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, dx, dz); faceTo(f, cx, cz); castWant.push([f, 'pcrew']);
+    FE.dancers = [0.9, 2.2, 4.0, 5.3].map((a, k) => { const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, cx + Math.cos(a) * ux * 4.2 + Math.sin(a) * px * 4.2, cz + Math.cos(a) * uz * 4.2 + Math.sin(a) * pz * 4.2); faceTo(f, cx, cz); f.rotation.y += (k % 2 ? 0.5 : -0.5); castWant.push([f, ['gshawl', 'gjeans', 'gbrown', 'farmer'][k], 0, k === 3 ? 2.6 : 0]); return { f, clip: clips[k], on: 0, home: [f.position.x, f.position.z], ry: f.rotation.y }; });
+    { const [dx, dz] = at(1.5, 5.6); const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, dx, dz); faceTo(f, cx, cz); castWant.push([f, 'gbeard']);
       const dhol = mkDhol(1); dhol.rotation.z = Math.PI / 2; dhol.position.set(0, 0.95, 0.32); f.add(dhol); FE.drummer = { f, dhol }; }
     // Shawon Dec 22: "Need more people there": an outer ring of Monir's men dancing, two drinking by the mat, a second drummer (fewer on phones)
     { const COARSE = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches, cl = ['funnydancing_02', 'funnydancing_03', 'joyful_dance_with_hand_sway', 'funnydancing_01'];
-      const ring = COARSE ? [1.45, 4.75] : [0.02, 1.3, 1.75, 2.75, 3.55, 4.45, 4.95, 5.85]; FE.crowd = [];
-      ring.forEach((a, k) => { const r = 6.2 + (k % 3) * 0.6, f = figure('#202020', '#4a3a2a', k % 2 ? '#6a2a2a' : '#2a2a6a', 0.96 + (k % 3) * 0.03); put(f, cx + Math.cos(a) * ux * r + Math.sin(a) * px * r, cz + Math.cos(a) * uz * r + Math.sin(a) * pz * r); faceTo(f, cx, cz); f.rotation.y += (k % 2 ? 0.7 : -0.6); castWant.push([f, 'pcrew']); FE.crowd.push({ f, clip0: cl[k % 4], on: 0 }); });
+      const ring = COARSE ? [1.45, 4.75] : [0.1, 1.5, 2.75, 3.7, 5.6]; FE.crowd = [];
+      // Shawon Dec 23: "The repetitive body and faces are there": every man at the camp is somebody else, [model, clothes turned round the colour wheel]
+      const MEN = [['ggrey', 0], ['gvest', 0], ['wood2', -1.9], ['fruitman', 3.0], ['wood1', 2.2]];
+      ring.forEach((a, k) => { const r = 6.2 + (k % 3) * 0.6, f = figure('#202020', '#4a3a2a', k % 2 ? '#6a2a2a' : '#2a2a6a', 0.96 + (k % 3) * 0.03); put(f, cx + Math.cos(a) * ux * r + Math.sin(a) * px * r, cz + Math.cos(a) * uz * r + Math.sin(a) * pz * r); faceTo(f, cx, cz); f.rotation.y += (k % 2 ? 0.7 : -0.6); castWant.push([f, MEN[k][0], 0, MEN[k][1]]); FE.crowd.push({ f, clip0: cl[k % 4], on: 0 }); });
       const botM = new THREE.MeshStandardMaterial({ color: '#2f5a2a', roughness: 0.2 });
-      for (const [fa, sa] of COARSE ? [[-2.2, -5.4]] : [[-2.2, -5.4], [-0.7, -5.7]]) { const [x, z] = at(fa, sa), f = figure('#2b2b2b', '#5a3a2a', null, 1); put(f, x, z); faceTo(f, cx, cz); castWant.push([f, 'pcrew']);
+      for (const [fa, sa, who, turn] of COARSE ? [[-2.2, -5.4, 'villager', 1.8]] : [[-2.2, -5.4, 'villager', 1.8], [-0.7, -5.7, 'batik', -2.2]]) { const [x, z] = at(fa, sa), f = figure('#2b2b2b', '#5a3a2a', null, 1); put(f, x, z); faceTo(f, cx, cz); castWant.push([f, who, 0, turn]);
         const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.24, 8), botM); b.position.set(0.28, 1.0, 0.12); f.add(b); FE.crowd.push({ f, clip0: 'talk', on: 0 }); }
       if (!COARSE) { const [x, z] = at(2.8, 5.2), f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, x, z); faceTo(f, cx, cz); castWant.push([f, 'crew3']);
         const dh = mkDhol(0.9); dh.rotation.z = Math.PI / 2; dh.position.set(0, 0.95, 0.32); f.add(dh); FE.crowd.push({ f, clip0: 'talk', on: 0 }); } }
@@ -362,11 +371,11 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   const mkBoat = (crew, pirate) => { const g = new THREE.Group(); const h = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.5, 6), hullM); h.position.y = 0.05; g.add(h); const bow = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.4, 4), hullM); bow.rotation.x = -Math.PI / 2; bow.position.set(0, 0.1, -3.6); bow.scale.set(1, 1, 0.4); g.add(bow);
     const fs = crew.map(([cast, col], k) => { const f = figure(col[0], col[1], col[2], 1); f.position.set(0, 0.25, -1.4 + k * 1.6); f.rotation.y = Math.PI; g.add(f); if (cast) castWant.push([f, cast]); return f; });
     let beam = null; if (pirate) { const M = makeMashal(THREE, { h: 1.6 }); M.g.position.set(-0.45, 0.2, -3.3); g.add(M.g); glow(g, -0.45, 1.9, -3.3, 2.6, 0.9);
-      beam = new THREE.Mesh(new THREE.ConeGeometry(5, 36, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#fff1c8', transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); beam.rotation.x = Math.PI / 2; beam.position.set(0, 1.2, -20); g.add(beam);
+      beam = new THREE.Mesh(new THREE.ConeGeometry(3.6, 36, 40, 6, true), softBeam(new THREE.MeshBasicMaterial({ color: '#fff1c8', transparent: true, opacity: 0.17, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))); beam.rotation.x = Math.PI / 2; beam.position.set(0, 1.2, -20); g.add(beam);
       glow(g, 0, 1.4, -2.9, 1.6, 1); }
-    g.visible = false; scene.add(g); return { g, fs, beam, x: 0, z: 0, psi: 0, spd: 0 }; };
-  const poach = mkBoat([['wood1', ['#2b2b2b', '#5a4a3a', null]], ['wood2', ['#3a2a20', '#6a6a6a', '#202020']]], false);
-  const dak = [mkBoat([['monir', ['#1a1a1a', '#3a1a1a', '#8a1a1a']], ['crew3', ['#202020', '#4a3a2a', '#6a2a2a']]], true), mkBoat([['pcrew', ['#202020', '#4a3a2a', '#6a2a2a']]], true)];
+    g.visible = false; scene.add(g); hulls.push({ g, box: [h, bow], tint: pirate ? '#b8a392' : '#d8c4b0', k: [1.05, 1, 1.22], y: -0.15 }); return { g, fs, beam, x: 0, z: 0, psi: 0, spd: 0 }; };
+  const poach = mkBoat([['gbrown', ['#2b2b2b', '#5a4a3a', null]], ['ggrey', ['#3a2a20', '#6a6a6a', '#202020']]], false);
+  const dak = [mkBoat([['monir', ['#1a1a1a', '#3a1a1a', '#8a1a1a']], ['crew3', ['#202020', '#4a3a2a', '#6a2a2a']]], true), mkBoat([['gshawl', ['#202020', '#4a3a2a', '#6a2a2a']]], true)];
   const place = (Bt, mx, mz, psi) => { Bt.x = mx; Bt.z = mz; Bt.psi = psi; const [x, z] = L(mx, mz); Bt.g.position.set(x, 0.15, z); Bt.g.rotation.y = psi; };
   const moveTo = (Bt, tx, tz, spd, dt) => { // straight at a point, sliding round the banks
     const a0 = Math.atan2(-(tx - Bt.x), -(tz - Bt.z)); for (const off of [0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6]) { const a = a0 + off, nx = Bt.x - Math.sin(a) * spd * dt, nz = Bt.z - Math.cos(a) * spd * dt; if (wetAt(nx, nz)) { let da = a - Bt.psi; da = Math.atan2(Math.sin(da), Math.cos(da)); Bt.psi += da * Math.min(1, dt * 3); place(Bt, nx, nz, Bt.psi); return true; } } return false; };
@@ -384,7 +393,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   // the pirates' boat in the lair: tied to the roots, two jeles bound in it, a guard dozing in the stern, a mashal stuck in the mud
   const lair = (() => { const g = new THREE.Group(); const [x, z] = L(...P.glair); let px = x, pz = z; for (let i = 0; i < 60 && bankD(px, pz) < -1.2; i++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; }
     const [nx, nz] = bankN(px, pz); g.position.set(px, 0.15, pz); g.rotation.y = Math.atan2(nx, nz) + Math.PI / 2; scene.add(g);
-    const h = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.5, 6.2), hullM); h.position.y = 0.05; g.add(h);
+    const h = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.5, 6.2), hullM); h.position.y = 0.05; g.add(h); hulls.push({ g, box: [h], tint: '#b8a392', k: [1.1, 1, 1.25], y: -0.15 });
     const caps = [[-0.2, -1.4], [0.2, -0.2]].map(([cx2, cz2], k) => { const f = figure(k ? '#2e4a6e' : '#6b4a2e', '#d9cdb4', k ? '#e8e0cc' : null, 1); f.position.set(cx2, 0.25, cz2); f.scale.y = 0.66; g.add(f);
       const rope = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 5, 16), lam({ color: '#c9b27a' })); rope.rotation.x = Math.PI / 2; rope.position.y = 1.05; f.add(rope); rope.userData.bound = true; castWant.push([f, 'captive' + (k + 1), 1]); return f; });
     const gd = figure('#202020', '#4a3a2a', '#6a2a2a', 1); gd.position.set(0, 0.25, 2.2); gd.rotation.y = Math.PI; gd.scale.y = 0.62; g.add(gd); castWant.push([gd, 'crew3', 1]);
@@ -791,30 +800,23 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     const R = FE.rafiq; [R.x, R.z] = FE.path(0.02, 0); R.mode = 'wait'; R.f.visible = false; R.clip = ''; R.f.position.set(R.x, gY(R.x, R.z), R.z);
     for (const d of FE.dancers) { d.f.position.set(d.home[0], gY(d.home[0], d.home[1]), d.home[1]); d.f.rotation.y = d.ry; d.on = 0; } FE.monir.on = 0; FE.drummer.on = 0; feastShow(false); }
   // Shawon Dec 22: when you are caught, show it: Monir's verdict, then the majhi and Rafiq hung from the frame beside the roasting chital while the party goes on
-  function armsUp(root) { if (!root) return; root.updateMatrixWorld(true); const bn = {}; root.traverse(o => { if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
-    const a = new V3(), b = new V3(), hip = new V3(), q = new THREE.Quaternion(), pq = new THREE.Quaternion(), bq = new THREE.Quaternion(); (bn.Hips || root).getWorldPosition(hip);
-    for (const side of ['Left', 'Right']) for (const [n, c] of [[side + 'Arm', side + 'ForeArm'], [side + 'ForeArm', side + 'Hand']]) { const B = bn[n], C2 = bn[c]; if (!B || !C2 || !B.parent) continue; root.updateMatrixWorld(true);
-      B.getWorldPosition(a); C2.getWorldPosition(b); const d = b.clone().sub(a).normalize(), out = new V3(a.x - hip.x, 0, a.z - hip.z); if (out.lengthSq() > 1e-6) out.normalize(); const want = new V3(out.x * 0.06, 1, out.z * 0.06).normalize();
-      q.setFromUnitVectors(d, want); B.getWorldQuaternion(bq); B.parent.getWorldQuaternion(pq); B.quaternion.copy(pq.invert().multiply(q.multiply(bq))); }
-    root.updateMatrixWorld(true); }
   function hangUp() { const H = FE.hang; if (!H) return []; if (!H.men.length) {
       const W = window.makeWalker && window.makeWalker(), R = window.castClone && window.castClone('crew1');
-      if (W) { W.mix.update(0.01); } // the walker's own idle: standing, not his seated rest pose
-      [W && W.g, R && R.g].forEach((g, k) => { if (!g) return; const holder = new THREE.Group(); holder.position.set(H.slots[k], 0.42, 0); holder.add(g); H.g.add(holder); g.rotation.y = k === 0 ? Math.PI : 0; // the walker model faces the other way
-        const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.5, 5), H.ropeM); rope.position.set(0, 2.55 - 0.42, 0); holder.add(rope); H.men.push({ holder, g, rope }); }); }
-    H.men.forEach(m => m.holder.visible = true); return H.men; }
+      if (W) W.mix.update(0.01); if (R) R.mix.update(0.01); // the standing idle first: arms down
+      [W && W.g, R && R.g].forEach((g, k) => { if (!g) return; const m = hangMan(THREE, g, { turn: k === 0 ? Math.PI : 0 /* the walker model faces the other way */, ropeM: H.ropeM, seed: k, cut: k === 0, ank: k ? [0.058, 0.078] : [0.03, 0.045], head: k ? [0.34, 0.22, -0.08] : [0.4, -0.2, 0.09] }); m.pivot.position.set(H.slots[k], 2.8, 0); H.g.add(m.pivot); H.men.push(m); }); }
+    H.men.forEach(m => m.pivot.visible = true); return H.men; }
   function feastCaught(res, why) { const M = FE.monir.f; sfx.scene && sfx.scene('danger'); res.setAlarm(null);
     const H = FE.hang, fp = onFoot(), hp = (x, y, z) => () => H.g.localToWorld(new V3(x, y, z));
     const over = (back, y, side) => () => { const a = H.g.getWorldPosition(new V3()), b = FE.spit.getWorldPosition(new V3()), dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, x = b.x + dx / l * back - dz / l * side, z = b.z + dz / l * back + dx / l * side; return new V3(x, gY(x, z) + y, z); };
-    let men = [], tt = 0; const sway = (u, dt) => { tt += dt; men.forEach((m, k) => { m.holder.rotation.z = Math.sin(tt * 0.9 + k * 1.7) * 0.05; m.holder.rotation.x = Math.sin(tt * 0.7 + k) * 0.04; armsUp(m.g); }); };
-    const setup = () => { men = hangUp(); men.forEach(m => armsUp(m.g)); if (fp && fp.g) fp.g.visible = false; if (FE.rafiq) FE.rafiq.f.visible = false; if (S.q) S.q.cut = 0; for (const d of [...FE.dancers, ...(FE.crowd || [])]) if (d.f.userData.real) { d.clip = ''; clipOf(d, d.clip0 || 'funnydancing_01', 0.3); } if (FE.monir.f.userData.real) { FE.monir.clip = ''; clipOf(FE.monir, 'sitting_clap', 0.3); } if (FE.drummer.f.userData.real) { FE.drummer.clip = ''; clipOf(FE.drummer, 'talk', 0.3); } sfx.scene && sfx.scene('feast'); sfx.musicVol && sfx.musicVol(1); };
+    let men = []; const sway = (u, dt) => men.forEach(m => m.tick(dt));
+    const setup = () => { men = hangUp(); if (fp && fp.g) fp.g.visible = false; if (FE.rafiq) FE.rafiq.f.visible = false; if (S.q) S.q.cut = 0; for (const d of [...FE.dancers, ...(FE.crowd || [])]) if (d.f.userData.real) { d.clip = ''; clipOf(d, d.clip0 || 'funnydancing_01', 0.3); } if (FE.monir.f.userData.real) { FE.monir.clip = ''; clipOf(FE.monir, 'sitting_clap', 0.3); } if (FE.drummer.f.userData.real) { FE.drummer.clip = ''; clipOf(FE.drummer, 'talk', 0.3); } sfx.scene && sfx.scene('feast'); sfx.musicVol && sfx.musicVol(1); };
     const shots = [faceShot(M, why === 'chase' ? LN.d7b : LN.d7, 4.2)];
     if (H) shots.push(
       { dur: 5.5, cam: [over(3.8, 1.6, 0.9), over(3.0, 1.7, -0.4)], at: [hp(0, 1.7, 0)], start: setup, act: sway }, // over the roasting chital to the two of them hanging
-      { dur: 3.6, cam: [hp(-0.6, 1.9, 1.5), hp(-0.6, 2.0, 1.15)], at: [hp(-0.6, 2.05, 0)], act: sway },
-      { dur: 3.2, cam: [hp(0.6, 1.9, 1.5), hp(0.6, 2.0, 1.15)], at: [hp(0.6, 2.05, 0)], act: sway },
+      { dur: 3.6, cam: [hp(-0.6, 1.72, 1.45), hp(-0.6, 1.78, 1.15)], at: [hp(-0.6, 1.93, 0)], act: sway },
+      { dur: 3.2, cam: [hp(0.6, 1.72, 1.45), hp(0.6, 1.78, 1.15)], at: [hp(0.6, 1.93, 0)], act: sway },
       { dur: 4.5, cam: [() => { const a = H.g.getWorldPosition(new V3()); return new V3(FE.cx + (a.x - FE.cx) * 0.3, gY(FE.cx, FE.cz) + 3.4, FE.cz + (a.z - FE.cz) * 0.3); }, () => { const a = H.g.getWorldPosition(new V3()); return new V3(FE.cx + (a.x - FE.cx) * 0.4, gY(FE.cx, FE.cz) + 2.8, FE.cz + (a.z - FE.cz) * 0.4); }], at: [hp(0, 1.4, 0)], act: sway });
-    runScene(shots, FE.g, () => { men.forEach(m => m.holder.visible = false); if (fp && fp.g) fp.g.visible = true; resetFeast(); res.fail('Monir\u2019s men caught you', why === 'light' ? 'They saw your lantern from the camp. Put it out (L) well before the landing.' : why === 'look' ? 'The lookout saw you. Wait for Rafiq\u2019s stone, then slip past while the lookout searches the bushes.' : why === 'chase' ? 'They caught you on the path. Hold Shift to run, and get into the boat with F.' : 'You walked into the firelight. Go round the dark edge of the camp to the box behind Monir\u2019s chair.'); }); }
+    runScene(shots, FE.g, () => { men.forEach(m => m.pivot.visible = false); if (fp && fp.g) fp.g.visible = true; resetFeast(); res.fail('Monir\u2019s men caught you', why === 'light' ? 'They saw your lantern from the camp. Put it out (L) well before the landing.' : why === 'look' ? 'The lookout saw you. Wait for Rafiq\u2019s stone, then slip past while the lookout searches the bushes.' : why === 'chase' ? 'They caught you on the path. Hold Shift to run, and get into the boat with F.' : 'You walked into the firelight. Go round the dark edge of the camp to the box behind Monir\u2019s chair.'); }); }
   function feastBoatCaught(res) { const D = dak[0], f = D.fs[0]; res.setAlarm(null);
     runScene([faceShot(f, LN.d7b, 4), majhiShot(null, 2.2, headOf(f))], D.g, () => { for (const d of dak) d.g.visible = false; resetFeast(); res.fail('Monir\u2019s boat caught you', 'Start the engine (Shift) as soon as you push off from the landing, and keep going until they fall back.'); }); }
   // Shawon Dec 22: a long close-up look at Monir's party (filmed in the game with our own models): wide from the bushes, dancers, the dhol, Monir clapping, the drinkers, over the fire, back to the majhi
@@ -861,7 +863,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   // the two camps are built the first time the boat comes near (camps.js), on the ground that is really drawn there
   const camps = [[sCamp, makeForestCamp], [sFish, makeJeleCamp]].map(([s, make]) => ({ s, make, g: null, at: s.g.getWorldPosition(new THREE.Vector3()) }));
   function campsNear(B) { const D = window.majhiDebug; if (!D || !D.fineH) return; for (const c of camps) { const d = Math.hypot(B.x - c.at.x, B.z - c.at.z); if (!c.g && d < 260) { const v = new THREE.Vector3(); c.g = c.make(THREE, { gAt: (x, z) => { v.set(x, 0, z); c.s.g.localToWorld(v); return Math.max(D.groundY(v.x, v.z), D.fineH(v.x, v.z)) - c.at.y; } }).g; c.s.g.add(c.g); } if (c.g) c.g.visible = d < 300; } }
-  function world(B, env) { campsNear(B); const d = T13.near(B); if (d < 280) { T13.build(); if (!(S.stage === 'quest' && S.q && S.q.id === 'tigervil')) { T13.tick(env.t); window._solids = T13.solid; window._camIn = T13.camIn; } } if (T13.V) T13.V.g.visible = d < 300; }
+  function world(B, env) { if (hulls.length) hullTick(); campsNear(B); const d = T13.near(B); if (d < 280) { T13.build(); if (!(S.stage === 'quest' && S.q && S.q.id === 'tigervil')) { T13.tick(env.t); window._solids = T13.solid; window._camIn = T13.camIn; } } if (T13.V) T13.V.g.visible = d < 300; }
   function shout() { const q = S.q; if (q && q.id === 'tigervil') return T13.shout(); if (!q || q.id !== 'wood' || q.step !== 2) return; sayNow(SAY.shout, 2.2); if (q.tg === 1) { q.tg = 2; setTimeout(() => sayNow(SAY.gone, 3.5), 2300); } }
-  return { _camps: camps.map(c => c.s.g), get look() { return lookQ; }, get ebb() { return S.q ? ebb : 0; }, start, jumpFor, update, world, bump: vn => T13.bump(vn), get canShout() { return T13.canShout; }, get T13() { return T13; }, target, field, showCargo, shout, places: P, traps, _dbg: { party: p => partyScene(p), snareAt: trapM, get PW() { return PW; }, get herd() { return herd; }, torchG, diyas, setupBlock, setupRansom, FE, feastShow, resetFeast, makeBb, setDiv, bbFaceBoat, bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z), ghost, lair, pug, pT: () => pTiger } };
+  return { _camps: camps.map(c => c.s.g), get look() { return lookQ; }, get ebb() { return S.q ? ebb : 0; }, start, jumpFor, update, world, bump: vn => T13.bump(vn), get canShout() { return T13.canShout; }, get T13() { return T13; }, target, field, showCargo, shout, places: P, traps, _dbg: { hulls, place, dak, poach, party: p => partyScene(p), caught: () => feastCaught({ setAlarm() {}, fail() {} }, 'fire'), hangUp, snareAt: trapM, get PW() { return PW; }, get herd() { return herd; }, torchG, diyas, setupBlock, setupRansom, FE, feastShow, resetFeast, makeBb, setDiv, bbFaceBoat, bonbibi, sThaan, sPilg, sKash, shrineScene, setBb, dak, poach, hw: (x, z) => MAP.hwAt(x, z), ghost, lair, pug, pT: () => pTiger } };
 }

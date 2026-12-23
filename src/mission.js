@@ -4,15 +4,16 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=187';
-import { makeBazar, STALLS } from './bazar.js?v=187';
-import { makeJetty } from './jetty.js?v=187';
-import { createJourney } from './journey.js?v=187';
-import { makeHurricane } from './lantern.js?v=187';
-import { mergeStatic } from './merge.js?v=187';
+import { makeKantha } from './share.js?v=188';
+import { makeBazar, STALLS } from './bazar.js?v=188';
+import { makeJetty } from './jetty.js?v=188';
+import { createJourney } from './journey.js?v=188';
+import { makeHurricane } from './lantern.js?v=188';
+import { mergeStatic } from './merge.js?v=188';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=187';
-import { makeQuests, QUESTS } from './quests.js?v=187';
+import { makeMashal, mashalsLit } from './fire.js?v=188';
+import { tieWrists } from './hang.js?v=188';
+import { makeQuests, QUESTS } from './quests.js?v=188';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -199,7 +200,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const castV = new THREE.Vector3(), castNear = f => { for (let o = f; o; o = o.parent) if (!o.visible) return false; f.getWorldPosition(castV); return Math.hypot(castV.x - boat.position.x, castV.z - boat.position.z) < 260; };
   function castTick(dt) {
     for (let i = castWant.length - 1; i >= 0 && window.castClone; i--) { const [f, n, sit, turn] = castWant[i]; if (window.castLazy && window.castLazy[n] && !castNear(f)) continue; const R = window.castClone(n); if (!R) continue;
-      for (const c of f.children) { if (c.userData.bound) { c.position.y = 0.62; c.scale.set(1.25, 1.1, 1.4); } else if (!c.userData.keep) c.visible = false; } f.add(R.g); f.userData.real = R; if (sit) { f.scale.setScalar(1); R.sit(sit === 2); } if (turn) window.castTint(R, turn); castLive.push(R); castWant.splice(i, 1); }
+      let tie = null; for (const c of f.children) { if (c.userData.bound) tie = c; else if (!c.userData.keep) c.visible = false; } f.add(R.g); f.userData.real = R; if (sit) { f.scale.setScalar(1); R.sit(sit === 2); } if (tie) { R.mix.update(0); tieWrists(THREE, tie, R, f); } if (turn) window.castTint(R, turn); castLive.push(R); castWant.splice(i, 1); }
     for (const R of castLive) if (!R.far) R.mix.update(dt); }
   window.missionCast = (f, n) => castWant.push([f, n]);
   if (local(...PICKUP)) { // the moual waiting at the khal mouth with their pots and lanterns

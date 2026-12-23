@@ -39,6 +39,7 @@ Downloaded from Meshy's free community library (CC0), then remeshed, rigged and 
 - Floral saree woman, by pkpraveer6397
 - Open Arms Saree Pose (woman with ghomta), by Itopian
 - Goat, by D-Ash
+- Monir's men: ravi_gangster_lowpoly, by ky8827991058; man with a scarf, by sonuadampuri9; Casual Man in Tank Top, by HoloCactus47; Casual Summer Look, by FirstAidKit; man in a brown shirt, by nhantiensinh163; man in a shawl, by asmblycard
 - Traditional Indian Saree Portrait (the sick girl), by te.s.s.arom.be.ta
 - Elder in White Kurta (the grandfather), by CleverModel_
 - Indian Fruit seller, by javed.sh1.1904
