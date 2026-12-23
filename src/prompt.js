@@ -38,10 +38,17 @@ const HOLD = {
   Fold: ['to fold the map away. It is wrong tonight'],
   Fare: ['to ask him for the fare'],
   Rice: ['to throw the puffed rice on the river, and see where the tide takes it'],
+  Clear: ['to cut the dry brush away', 1],
+  'Close now': ['to close the gap now. The deer are still inside!'],
+  Fill: ['to fill the kolshi with river water', 1],
+  Pour: ['to pour the water on the fire', 1],
+  Douse: ['to throw water on the burning boat', 1],
   Bail: ['to scoop the rainwater out of the boat']
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
 const ASK = {
+  heat: { k: 'S', how: 'Too hot! Step back: S', t: 'Too hot! Step back', why: 'the fire is right in front of you', hi: 1 },
+  standback: { k: 'S', how: 'Walk back from the path', t: 'Walk back from the path', why: 'the deer will not come out while you stand there', hi: 1 },
   'Shout!': { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to scare the tiger off', hi: 1 },
   Speak: { k: 'H', how: 'Face the men, press H', t: 'Face the men, tap Shout', why: 'to send them back behind the line', hi: 1 },
   Warn: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to shout the storm warning to them', hi: 1 },
