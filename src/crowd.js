@@ -1,0 +1,48 @@
+// Many people for the price of a few (Dec 23, the boat race). A person of the cast is posed frame by frame once; where every point of the body goes is kept
+// in a small picture, and the graphics card then draws any number of them in one call, each at a moment of the movement of its own.
+// make(name, frames, pose(R, u, T), props) returns null until that person has loaded; call it again later.
+export function makeCrowdBaker(THREE) {
+  const V3 = THREE.Vector3, Q = THREE.Quaternion, W = 1024, UP = new V3(0, 1, 0);
+  const a = new V3(), b = new V3(), c = new V3(), d = new V3(), q = new Q(), q1 = new Q(), q2 = new Q();
+  // tools for a pose, all in the person's own space (they stand at 0, looking along +z)
+  const tools = R => { const bn = R.bn, P = (n, t) => bn[n].getWorldPosition(t || new V3()), T = {
+    P, turn(n, axis, ang) { const B = bn[n]; if (!B) return; B.getWorldQuaternion(q); q1.setFromAxisAngle(axis, ang).multiply(q); B.parent.getWorldQuaternion(q2); B.quaternion.copy(q2.invert().multiply(q1)); B.updateWorldMatrix(false, true); },
+    aim(n, child, dir) { const B = bn[n], C = bn[child]; if (!B || !C) return; a.setFromMatrixPosition(C.matrixWorld).sub(b.setFromMatrixPosition(B.matrixWorld)).normalize(); q1.setFromUnitVectors(a, c.copy(dir).normalize()); B.getWorldQuaternion(q); q1.multiply(q); B.parent.getWorldQuaternion(q2); B.quaternion.copy(q2.invert().multiply(q1)); B.updateWorldMatrix(false, true); },
+    // the hand goes to a point, the elbow toward `pole`
+    reach(side, to, pole) { const s = P(side + 'Arm'), e = P(side + 'ForeArm'), h = P(side + 'Hand'), l1 = s.distanceTo(e), l2 = e.distanceTo(h), dir = to.clone().sub(s), L = Math.min(dir.length(), (l1 + l2) * 0.995); dir.normalize(); const k = Math.max(-1, Math.min(1, (l1 * l1 + L * L - l2 * l2) / (2 * l1 * L))), side1 = pole.clone().addScaledVector(dir, -pole.dot(dir)).normalize(), el = s.clone().addScaledVector(dir, l1 * k).addScaledVector(side1, l1 * Math.sqrt(1 - k * k)); T.aim(side + 'Arm', side + 'ForeArm', el.sub(s)); T.aim(side + 'ForeArm', side + 'Hand', to.clone().sub(P(side + 'ForeArm'))); } }; return T; };
+  const wave = new THREE.DataTexture(new Uint8Array(4), 1, 1); wave.needsUpdate = true;
+  // props: [{ geo, kind: 1 the team's colour | 2 its own colour, col, at(R, u, T) -> Matrix4 }]
+  function make(name, N, pose, props = [], opt = {}) {
+    const R = window.castClone && window.castClone(name); if (!R) return null; const lite = window._castLod, src = R.meshes.filter(m => m.isSkinnedMesh)[0]; if (!src) return null;
+    const geo = lite && lite.get(src.geometry); if (!geo && lite && !(R.tries > 9) && (make.wait = (make.wait || 0) + 1) < 240) return null; // the light body is on its way
+    const G = geo || src.geometry, g0 = new THREE.Group(); g0.add(R.g); if (opt.sit) R.sit(false); const nB = G.attributes.position.count; let nV = nB; const list = props.map(p => { const g = p.geo, o = { ...p, at0: nV, n: g.attributes.position.count }; nV += o.n; return o; });
+    const rows = Math.ceil(nV / W), data = new Float32Array(W * rows * N * 4), T = tools(R), was = src.geometry; src.geometry = G;
+    const pos = G.attributes.position, nor = G.attributes.normal; if (!G.boundingSphere) G.computeBoundingSphere(); const eps = Math.max(1e-6, G.boundingSphere.radius * 0.01); const p0 = new Float32Array(nV * 3), n0 = new Float32Array(nV * 3), box = new THREE.Box3();
+    const oct = v => { const s = Math.abs(v.x) + Math.abs(v.y) + Math.abs(v.z) || 1; let x = v.x / s, y = v.y / s; if (v.z < 0) { const x1 = x; x = (1 - Math.abs(y)) * (x1 < 0 ? -1 : 1); y = (1 - Math.abs(x1)) * (y < 0 ? -1 : 1); } return Math.round((x * 0.5 + 0.5) * 2047) * 2048 + Math.round((y * 0.5 + 0.5) * 2047); };
+    for (let f = 0; f < N; f++) { const u = f / N; R.mix.update(f ? 1e-4 : 0); g0.updateMatrixWorld(true); pose(R, u, T); g0.updateMatrixWorld(true); src.skeleton.update();
+      const o0 = f * rows * W * 4, put = i => { const o = o0 + i * 4; data[o] = a.x; data[o + 1] = a.y; data[o + 2] = a.z; data[o + 3] = oct(b); box.expandByPoint(a); if (!f) { p0.set([a.x, a.y, a.z], i * 3); n0.set([b.x, b.y, b.z], i * 3); } };
+      for (let i = 0; i < nB; i++) { a.fromBufferAttribute(pos, i); b.fromBufferAttribute(nor, i).normalize().multiplyScalar(eps).add(a); src.applyBoneTransform(i, a); a.applyMatrix4(src.matrixWorld); src.applyBoneTransform(i, b); b.applyMatrix4(src.matrixWorld).sub(a).normalize(); put(i); }
+      for (const p of list) { const m = p.at(R, u, T), nm = new THREE.Matrix3().getNormalMatrix(m); for (let i = 0; i < p.n; i++) { a.fromBufferAttribute(p.geo.attributes.position, i).applyMatrix4(m); b.fromBufferAttribute(p.geo.attributes.normal, i).applyMatrix3(nm).normalize(); put(p.at0 + i); } } }
+    src.geometry = was;
+    const out = new THREE.BufferGeometry(), uv = new Float32Array(nV * 2), aV = new Float32Array(nV * 2), aC = new Float32Array(nV * 3), I = []; { const U = G.attributes.uv; for (let i = 0; i < nB; i++) { uv[i * 2] = U.getX(i); uv[i * 2 + 1] = U.getY(i); } const X = G.index; for (let i = 0; i < X.count; i++) I.push(X.getX(i)); }
+    for (let i = 0; i < nV; i++) aV[i * 2] = i; for (const p of list) { const cc = new THREE.Color(p.col || '#fff'), X = p.geo.index; for (let i = 0; i < p.n; i++) { aV[(p.at0 + i) * 2 + 1] = p.kind; aC.set([cc.r, cc.g, cc.b], (p.at0 + i) * 3); } if (X) for (let i = 0; i < X.count; i++) I.push(p.at0 + X.getX(i)); else for (let i = 0; i < p.n; i++) I.push(p.at0 + i); }
+    out.setAttribute('position', new THREE.BufferAttribute(p0, 3)); out.setAttribute('normal', new THREE.BufferAttribute(n0, 3)); out.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); out.setAttribute('aV', new THREE.BufferAttribute(aV, 2)); out.setAttribute('aC', new THREE.BufferAttribute(aC, 3)); out.setIndex(I); out.boundingBox = box; out.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+    const tex = new THREE.DataTexture(data, W, rows * N, THREE.RGBAFormat, THREE.FloatType); tex.needsUpdate = true;
+    const uT = { value: 0 }, uP = { value: tex }, uR = { value: new THREE.Vector2(rows, N) };
+    const patch = (s, col) => { s.uniforms.uT = uT; s.uniforms.uP = uP; s.uniforms.uR = uR; s.vertexShader = `attribute vec2 aV; attribute vec3 aC; attribute vec3 aI; attribute vec3 aCol; uniform highp sampler2D uP; uniform float uT; uniform vec2 uR; varying vec4 vPc; varying float vTurn;
+      vec4 pic(float f) { float r = floor(aV.x / ${W}.0); return texelFetch(uP, ivec2(int(aV.x - r * ${W}.0 + 0.5), int(f * uR.x + r + 0.5)), 0); }
+      vec3 unoct(float w) { float x = floor(w / 2048.0), y = w - x * 2048.0; vec2 e = vec2(x, y) / 2047.0 * 2.0 - 1.0; vec3 v = vec3(e, 1.0 - abs(e.x) - abs(e.y)); float t = max(-v.z, 0.0); v.x += v.x >= 0.0 ? -t : t; v.y += v.y >= 0.0 ? -t : t; return normalize(v); }\n` + s.vertexShader
+      .replace('void main() {', 'void main() { float fr = fract(uT * aI.y + aI.x) * uR.y, f0 = min(floor(fr), uR.y - 1.0), f1 = f0 + 1.0 >= uR.y ? 0.0 : f0 + 1.0; vec4 p0 = pic(f0), p1 = pic(f1); vPc = vec4(aV.y > 1.5 ? aC : aCol, aV.y); vTurn = aI.z;')
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = unoct(fr - f0 < 0.5 ? p0.w : p1.w);').replace('#include <begin_vertex>', 'vec3 transformed = mix(p0.xyz, p1.xyz, fr - f0);');
+      if (col) s.fragmentShader = 'varying vec4 vPc; varying float vTurn;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        if (vPc.w > 0.5) diffuseColor.rgb = vPc.rgb; else { vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = (mx - mn) / max(mx, 1e-3), skin = step(c.b, c.g) * step(c.g, c.r) * smoothstep(0.12, 0.3, c.g / max(c.r, 1e-3)) * (1.0 - smoothstep(0.80, 0.92, c.g / max(c.r, 1e-3)));
+          vec3 k = vec3(0.57735); float cs = cos(vTurn), sn = sin(vTurn); vec3 t = c * cs + cross(k, c) * sn + k * dot(k, c) * (1.0 - cs); diffuseColor.rgb = mix(c, max(t, 0.0), smoothstep(0.1, 0.3, sat) * (1.0 - skin)); }`); };
+    const m0 = src.material, mat = new THREE.MeshStandardMaterial({ map: m0.map, color: m0.color, roughness: 0.88, metalness: 0, side: m0.side }); mat.envMapIntensity = 0.6; mat.onBeforeCompile = s => patch(s, true); mat.customProgramCacheKey = () => 'crowd';
+    const dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); dep.onBeforeCompile = s => patch(s, false); dep.customProgramCacheKey = () => 'crowdDepth';
+    if (R.g.parent) R.g.parent.remove(R.g); { const A = window._castAll, k = A ? A.indexOf(R) : -1; if (k >= 0) A.splice(k, 1); }
+    // people: [{ x, y, z, ry, s, ph, rate, turn, col }]
+    return { uT, tris: I.length / 3, put(people, shadow = true) { const g = out.clone(), n = people.length, aI = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), aCol = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), m = new THREE.InstancedMesh(g, mat, n), cc = new THREE.Color(); g.boundingBox = box.clone(); g.boundingSphere = out.boundingSphere.clone();
+      g.setAttribute('aI', aI); g.setAttribute('aCol', aCol); m.customDepthMaterial = dep; m.castShadow = shadow; m.receiveShadow = true; people.forEach((p, i) => { aI.setXYZ(i, p.ph || 0, p.rate || 0, p.turn || 0); cc.set(p.col || '#c8281e'); aCol.setXYZ(i, cc.r, cc.g, cc.b); }); m.userData.people = people; m.userData.aI = aI;
+      m.userData.place = i => { const p = people[i]; q.setFromAxisAngle(UP, p.ry || 0); d.setScalar(p.s || 1); m.setMatrixAt(i, new THREE.Matrix4().compose(a.set(p.x, p.y, p.z), q, d)); }; people.forEach((p, i) => m.userData.place(i)); m.computeBoundingSphere(); return m; } }; }
+  return { make };
+}

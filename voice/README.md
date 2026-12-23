@@ -249,3 +249,22 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_cboat | Father (free voice, MMS) | আমাগো নাও! আমাগো নাও আনছে! |
 | s_cback | Majhi (free voice, MMS) | আবার আইতেছি! একটু সবুর করেন! |
 | s_cbye | Mother (free voice, MMS) | জলদি যাও, মাঝি! ওরা অহনও চরে! |
+| q_r1 | Organiser (free voice, MMS) | মাঝি! মধু বাজারের হালের মাঝির জ্বর। তুমি হাল ধরবা? |
+| q_r2 | Majhi (free voice, MMS) | বাইচের নাও বাতাসের লাহান ছুটে। আমি কি পারুম? |
+| q_r3 | Drummer (free voice, MMS) | আমি ঢোল বাজামু। আপনে তালে তালে বৈঠার ডাক দিবেন, ভাই! |
+| q_r4 | Organiser (free voice, MMS) | এই লাল গামছা মাথায় বান্ধো। মধু বাজারের মান তোমার হাতে! |
+| q_r5 | Organiser (free voice, MMS) | মধু বাজার জিতছে! আমাগো মাঝি জিতছে! |
+| q_r6 | Drummer (free voice, MMS) | এমন হাল ধরা আমি জীবনে দেহি নাই, ভাই! |
+| q_r7 | Majhi (free voice, MMS) | নাও একলা চলে না। চৌদ্দজনের হাত, এক তাল। |
+| q_r8 | Organiser (free voice, MMS) | হার-জিত বড় কথা না, মাঝি। দেখো, পুরা বাজার হাসতাছে! |
+| q_r9 | Majhi (free voice, MMS) | আবার আসুম। তালডা শিখা ফেলছি। |
+| s_rtry | Drummer (free voice, MMS) | ঢোল শোনেন! আওয়াজের লগে বৈঠা! |
+| s_rset | Organiser (free voice, MMS) | নাও সাজাও! এক, দুই, তিন! |
+| s_rgo | Organiser (free voice, MMS) | ছাড়ো! ছাড়ো! |
+| s_rgood | Drummer (free voice, MMS) | সাবাস! এই তালেই চলেন! |
+| s_rmiss | Drummer (free voice, MMS) | তাল কাইটা গেছে! ঢোল শোনেন! |
+| s_rbend | Drummer (free voice, MMS) | সামনে মোড়! হাল ধরেন! |
+| s_rbump | Drummer (free voice, MMS) | সাবধান! লাইগা গেল! |
+| s_rlead | Drummer (free voice, MMS) | আমরা আগে! আমরা আগে! |
+| s_rback | Drummer (free voice, MMS) | ওরা আগে যায়! জোরে মারেন! |
+| s_rlast | Drummer (free voice, MMS) | ওই যে বাজার! আর একটু! |
