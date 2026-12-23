@@ -13,6 +13,7 @@ const SC = {
   danger:  { list: ['danger'], vol: 0.5, loop: true },
   storm:   { list: ['storm'], vol: 0.42, loop: true },
   bazar:   { list: ['bazar'], vol: 0.36, loop: true },
+  pat:     { list: ['gazi'], vol: 0.42, loop: true }, // Mission 26: the scroll singer's drum and dotara (our own)
   hush:    { list: [], vol: 0 }, // silence, for a song of a mission's own (song below)
   feast:   { list: ['feast'], vol: 0.6, loop: true }, // Mission 7: the pirates' party song (our own)
 };
