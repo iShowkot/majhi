@@ -4,13 +4,13 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=171';
-import { makeBazar, STALLS } from './bazar.js?v=171';
-import { makeJetty } from './jetty.js?v=171';
-import { createJourney } from './journey.js?v=171';
-import { makeHurricane } from './lantern.js?v=171';
-import { makeMashal, mashalsLit } from './fire.js?v=171';
-import { makeQuests, QUESTS } from './quests.js?v=171';
+import { makeKantha } from './share.js?v=172';
+import { makeBazar, STALLS } from './bazar.js?v=172';
+import { makeJetty } from './jetty.js?v=172';
+import { createJourney } from './journey.js?v=172';
+import { makeHurricane } from './lantern.js?v=172';
+import { makeMashal, mashalsLit } from './fire.js?v=172';
+import { makeQuests, QUESTS } from './quests.js?v=172';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -139,7 +139,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const lantern = () => { const g = new THREE.Group(), H = makeHurricane(THREE, { tone: Math.random() < 0.5 ? 'red' : 'green', rust: 0.3 + Math.random() * 0.5 }); H.g.position.y = -0.15; g.add(H.g); return g; }; // a real hurricane lantern, centred on its flame
   // ---------- warm light kit: halos that read through rain, light streaks on the water, flicker ----------
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    r.addColorStop(0, 'rgba(255,244,220,1)'); r.addColorStop(0.12, 'rgba(255,206,130,0.8)'); r.addColorStop(0.4, 'rgba(255,150,60,0.2)'); r.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    for (let i = 0; i <= 16; i++) { const q = i / 16, a = Math.pow(1 - q, 2) * (0.75 * Math.exp(-q * 9) + 0.17 * Math.exp(-q * 2.6)); r.addColorStop(q, `rgba(255,${Math.round(246 - 26 * Math.min(1, q * 3))},${Math.round(228 - 58 * Math.min(1, q * 3))},${a.toFixed(4)})`); } /* Dec 23: a small bright heart and a long soft skirt, never a ball with an edge; nearly white, because the sprite's own colour is multiplied in (orange times orange gave red) */  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const streakTex = (() => { const c = document.createElement('canvas'); c.width = 32; c.height = 128; const g = c.getContext('2d'), im = g.createImageData(32, 128);
     for (let y = 0; y < 128; y++) { const along = Math.pow(1 - y / 128, 1.6), band = 0.55 + 0.45 * Math.sin(y * 0.9 + Math.sin(y * 0.23) * 3); for (let x = 0; x < 32; x++) { const w = 1 - y / 200, ax = Math.exp(-Math.pow((x - 15.5) / (5 * w + 1), 2)); const k = (y * 32 + x) * 4; im.data[k] = 255; im.data[k + 1] = 190; im.data[k + 2] = 110; im.data[k + 3] = 255 * along * band * ax; } }
@@ -178,7 +178,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const t = performance.now() / 1000;
     for (const F of flick) { const n = 0.82 + 0.1 * Math.sin(t * 9 + F.ph) + 0.08 * Math.sin(t * 23.7 + F.ph * 2);
       if (F.l) F.l.intensity = F.base * n * night; if (F.f) { F.f.scale.set(F.s * (0.9 + 0.15 * n), F.s * (0.7 + 0.5 * n), F.s * (0.9 + 0.15 * n)); } }
-    for (const G of glows) { const n = 0.9 + 0.06 * Math.sin(t * 7 + G.ph) + 0.04 * Math.sin(t * 19 + G.ph); const gk = G.lamp ? G.k * night : G.k; G.s.material.opacity = gk * n * glowK;
+    for (const G of glows) { const n = 0.9 + 0.06 * Math.sin(t * 7 + G.ph) + 0.04 * Math.sin(t * 19 + G.ph); const gk = G.lamp ? G.k * night : G.k; let near = 1; if (cam) { G.s.getWorldPosition(_v); near = Math.min(1, Math.max(0, (_v.distanceTo(cam.position) - 0.6) / 3)); } G.s.material.opacity = gk * n * glowK * near;
       if (G.st && cam) { const dx = cam.position.x - G.w.x, dz = cam.position.z - G.w.z, dd = Math.hypot(dx, dz); G.st.rotation.y = Math.atan2(dx, dz);
         const L = Math.min(28, 3 + dd * 0.45), h = G.w.y - (env ? env.tide : 0); G.st.scale.set(0.5 + h * 0.25, 1, L); G.st.position.y = (env ? env.tide : 0) + 0.04; G.st.material.opacity = gk * n * 0.85; } } }
   // a bamboo jetty from the bank out over the water at map point (mx,mz), pointing toward the water
@@ -311,7 +311,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     for (let a = 0; a < 32; a++) { const t = a / 32 * Math.PI * 2, x = x0 + Math.sin(t) * 14, z = z0 + Math.cos(t) * 14; if (!wet(x, z)) continue; const v = fieldAt(x, z); if (v != null && v < bv) { bv = v; best = t; } }
     return best == null ? B.psi : Math.atan2(Math.sin(best), Math.cos(best)) + Math.PI; }
   function stepMoor(dt, B) { const M = moor; M.t += dt; M.phase = M.phase || 'approach';
-    if (M.fi != null && M.fi < 1) { M.fi += dt / 0.9; ui.black && ui.black(1 - M.fi); }
+    if (M.fi != null && M.fi < 1 && !(scn && (scn.hold || scn.open < 1))) { M.fi += dt / 0.9; ui.black && ui.black(1 - M.fi); }
     if (M.release) { M.rt += dt;
       if (M.rpsi == null) M.rpsi = M.fromPickup ? routeHeading(B) : B.psi; // Dec 20: push off, then swing the bow round to face down the mission route
       const k = Math.min(1, M.rt / 4.5), kk = k * k * (3 - 2 * k); if (M.psiR == null) M.psiR = B.psi; let da = M.rpsi - M.psiR; da = Math.atan2(Math.sin(da), Math.cos(da)); B.psi = M.psiR + da * kk; B.r = 0;
@@ -346,13 +346,17 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   window._moorTest = (g, len) => { startMoor({ j: { g }, len }, null); const m = moor; moor = null; return { x: m.x, z: m.z, psi: m.psi, par: m.par }; }; window._arriveNow = () => { if (bazarProps && lastB && !scn) startBazarScene(lastB); };
   window._scnNext = () => { if (scn) scn.t = 1e3; }; // test helper: jump to the next shot
   window._dakaitNow = () => journey && journey._catchNow && (lastB ? journey._catchNow() : 0); let lastB = null;
-  function runScene(shots, frame, fin) { scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); nextShot(); }
-  function endScene() { glowWant = 1; setSpeaker(null); if (!scn) return; const f = scn.fin; scn = null; camOut = null; ui.cine(false); ui.subtitle(null); f && f(); }
+  function runScene(shots, frame, fin) { scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); if (castMissing(frame)) { scn.hold = 0.001; ui.black && ui.black(1); } else nextShot(); }
+  // Dec 23: a scene opens only when its people are really there; until then the screen stays dark (7 s at most), so a stand-in figure is never filmed
+  function castMissing(frame) { const o = frame.getWorldPosition(new V3()), p = new V3(); return castWant.some(([f]) => { for (let q = f; q; q = q.parent) if (!q.visible) return false; f.getWorldPosition(p); return Math.hypot(p.x - o.x, p.z - o.z) < 16; }); }
+  function endScene() { if (scn && (scn.hold || scn.open < 1)) ui.black && ui.black(0); glowWant = 1; setSpeaker(null); if (!scn) return; const f = scn.fin; scn = null; camOut = null; ui.cine(false); ui.subtitle(null); f && f(); }
   function nextShot() { const pv = scn.shots[scn.i]; pv && pv.end && pv.end(); scn.i++; scn.t = 0; if (scn.i >= scn.shots.length) return endScene(); const sh = scn.shots[scn.i];
     if (sh.line) { ui.subtitle(sh.line[2], sh.line[3], sh.line[1]); voice(sh.line[0]); if (/^(j2|b1)$/.test(sh.line[0])) window.majhiWave && window.majhiWave(); } else ui.subtitle(null); sh.start && sh.start(); scn.cut = true; }
   const _p = new V3(), _q = new V3();
   function spot(spec, fr, out) { if (typeof spec === 'function') return out.copy(spec()); return fr.localToWorld(out.set(spec[0], spec[1], spec[2])); }
-  function stepScene(dt) { const sh = scn.shots[scn.i]; scn.t += dt; const u = Math.min(1, scn.t / sh.dur), e = u * u * (3 - 2 * u), fr = scn.frame;
+  function stepScene(dt) { if (scn.hold) { scn.hold += dt; ui.black && ui.black(1); if (scn.hold < 7 && castMissing(scn.frame)) return; scn.hold = 0; scn.open = 0; nextShot(); if (!scn) return; }
+    if (scn.open != null && scn.open < 1) { scn.open += dt / 0.6; ui.black && ui.black(1 - scn.open); }
+    const sh = scn.shots[scn.i]; scn.t += dt; const u = Math.min(1, scn.t / sh.dur), e = u * u * (3 - 2 * u), fr = scn.frame;
     const a0 = spot(sh.cam[0], fr, new V3()), a1 = spot(sh.cam[1] || sh.cam[0], fr, new V3()), b0 = spot(sh.at[0], fr, new V3()), b1 = spot(sh.at[1] || sh.at[0], fr, new V3());
     camOut = { p: a0.lerp(a1, e), t: b0.lerp(b1, e), cut: !!scn.cut }; scn.cut = false;
     sh.act && sh.act(u, dt, scn.t); if (scn.t >= sh.dur && scn) nextShot(); }
@@ -361,20 +365,29 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   // a tree trunk between the camera and the face: turn the camera round the speaker (up to 70 degrees) to the first clear side, chosen once when the shot starts
   const RC = new THREE.Raycaster(); let barks = null, faceTurn = 0;
   const barkBetween = (a, b) => { if (!barks || !barks.length) { barks = []; const m = window._barkOf && window._barkOf(); scene.traverse(o => { if (o.isInstancedMesh && o.visible && (o.material === m || (o.material.isMeshStandardMaterial && !o.material.alphaTest && !o.material.transparent))) barks.push(o); }); } const d = b.clone().sub(a), l = d.length(); RC.set(b.clone().addScaledVector(d.normalize(), 0.35), d.negate()); RC.near = 0; RC.far = l + 0.1; return RC.intersectObjects(barks, false).length > 0; };
-  const blocked = (f, dist, side) => { const h = headOf(f)(), c = faceCam(f, dist, side)(), r = new V3(c.z - h.z, 0, h.x - c.x).normalize().multiplyScalar(0.3); let n = 0; for (const [x, y] of [[0, 0], [1.5, 0.3], [-1.5, 0.3], [0.8, -0.8], [-0.8, -0.8], [0, -1.2], [1.6, -0.8], [-1.6, -0.8]]) { const t = h.clone().addScaledVector(r, x); t.y += y * 0.3; if (barkBetween(t, c)) n += x || y ? 1 : 3; } return n; };
-  const pickTurn = (f, dist, side) => { barks = null; let best = 0, worst = 99; for (const a of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2]) { faceTurn = a; const n = blocked(f, dist, side); if (!n) return; if (n < worst) { worst = n; best = a; } } faceTurn = best; };
+  // Dec 23: other people, posts and stalls count as well as trees. `me` = who is being filmed
+  const crowdOf = me => { const L = []; for (const R of castLive) { const f = R.g.parent; if (!f || f === me) continue; let on = true; for (let q = R.g; q; q = q.parent) if (!q.visible) on = false; if (on) L.push(f.getWorldPosition(new V3())); } return L; };
+  const inWay = (h, c, me, crowd, solid) => { let n = 0; const dx = c.x - h.x, dz = c.z - h.z, l2 = dx * dx + dz * dz || 1; for (const p of crowd) { const u = ((p.x - h.x) * dx + (p.z - h.z) * dz) / l2; if (u < 0.12 || u > 1.25) continue; const d = Math.hypot(h.x + dx * u - p.x, h.z + dz * u - p.z); if (d < 0.34 + 0.12 * u) n += 3; else if (d < 0.55 || (u > 0.2 && u < 1 && d < (1 - u) * Math.sqrt(l2) * 0.95 + 0.25)) n += 1; /* or a shoulder filling the edge of the picture */ }
+    if (solid.length) { const dir = c.clone().sub(h), l = dir.length(); RC.set(h.clone().addScaledVector(dir.normalize(), 0.4), dir); RC.near = 0; RC.far = Math.max(0.1, l - 0.35); if (RC.intersectObjects(solid, false).length) n += 3; } return n; };
+  const solidsOf = me => { const L = []; if (!scn || scn.frame === boat) return L; const ppl = new Set(castLive.map(R => R.g.parent)); (function w(o) { if (!o.visible || o === me || ppl.has(o)) return; if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && o.material && !o.material.transparent && !o.material.length) L.push(o); o.children.forEach(w); })(scn.frame); return L; };
+  let crowdL = [], solidL = [];
+  // where the camera has to go far round, the speaker turns most of the way with it, so the face is never seen in pure profile
+  const turnTo = (f, dist, side) => { if (f._ry != null) f.rotation.y = f._ry; f.updateMatrixWorld(true); pickTurn(f, dist, side); if (Math.abs(faceTurn) > 0.3) { f.rotation.y += faceTurn * 0.7; faceTurn *= 0.3; f.updateMatrixWorld(true); } };
+  const blocked = (f, dist, side) => { const h = headOf(f)(), c = faceCam(f, dist, side)(), r = new V3(c.z - h.z, 0, h.x - c.x).normalize().multiplyScalar(0.3); let n = inWay(h, c, f, crowdL, solidL); for (const [x, y] of [[0, 0], [1.5, 0.3], [-1.5, 0.3], [0.8, -0.8], [-0.8, -0.8], [0, -1.2], [1.6, -0.8], [-1.6, -0.8]]) { const t = h.clone().addScaledVector(r, x); t.y += y * 0.3; if (barkBetween(t, c)) n += x || y ? 1 : 3; } return n; };
+  const pickTurn = (f, dist, side) => { barks = null; crowdL = crowdOf(f); solidL = solidsOf(f); let best = 0, worst = 99; for (const a of [0, 0.35, -0.35, 0.7, -0.7, 1.0, -1.0, 1.25, -1.25]) { faceTurn = a; const n = blocked(f, dist, side); if (!n) return; if (n < worst) { worst = n; best = a; } } faceTurn = best; };
   const faceCam = (f, dist, side = 0.3) => () => { const h = headOf(f)(), fw = new V3(0, 0, 1).applyQuaternion(f.getWorldQuaternion(new THREE.Quaternion())); fw.y = 0; fw.normalize().applyAxisAngle(_q.set(0, 1, 0), faceTurn);
     return h.addScaledVector(fw, dist).add(new V3(fw.z, 0, -fw.x).multiplyScalar(side)).add(_q.set(0, -0.04, 0)); };
+  let majFlip = 1, majK = 1; const majPick = (dist, side, toward) => { majFlip = majK = 1; const L = crowdOf(null), n = () => { const h = majhiHead(), c = majhiCam(dist, side, toward)(), v = h.clone().sub(c), l = Math.hypot(v.x, v.z); let k = inWay(h, c, null, L, []); for (const p of L) { const x = p.x - h.x, z = p.z - h.z, d = Math.hypot(x, z); if (d < 5 && p.y > h.y - 1.2 && (x * v.x + z * v.z) / (l * d || 1) > 0.6) k += 0.5; } return k; }, a = n(); /* also: nobody standing on the jetty right behind him, cut off at the knees */ if (a >= 2) { majK = 0.68; if (n() < 2) return; /* closer in, on the same side */ majK = 1; majFlip = -1; if (n() >= a) majFlip = 1; } };
   const majhiHead = () => { const r = boat.userData.rig; return r && r.Head ? r.Head.getWorldPosition(new V3()).add(_q.set(0, 0.05, 0)) : majhiAt(); };
   // the majhi sits at the stern facing the bow: film him from the front quarter on the side of whoever he answers (the chhoi stays out of frame)
   const majhiCam = (dist, side, toward) => () => { const fw = new V3(0, 0, -1).transformDirection(boat.matrixWorld); fw.y = 0; fw.normalize();
-    const pp = new V3(fw.z, 0, -fw.x), w = toward ? toward() : null, sg = w && pp.dot(w.sub(boat.position)) < 0 ? -1 : 1;
-    return majhiHead().addScaledVector(fw, dist).addScaledVector(pp, side * sg).add(_q.set(0, 0.02, 0)); };
+    const pp = new V3(fw.z, 0, -fw.x), w = toward ? toward() : null, sg = (w && pp.dot(w.sub(boat.position)) < 0 ? -1 : 1) * majFlip;
+    return majhiHead().addScaledVector(fw, dist * majK).addScaledVector(pp, side * sg * majK).add(_q.set(0, 0.02, 0)); };
   // voice lengths in seconds (Dec 22 ElevenLabs set): a talking shot lasts at least as long as its voice line + 0.7 s
-  const VDUR = { b1: 3.03, b2: 3.92, b2x: 3.92, b3: 4.62, b3x: 5.2, b4: 1.75, call: 4.99, d1: 1.8, d2: 2.98, d3: 3.42, d4: 2.01, d5: 4.08, d6: 3.06, h1: 1.93, h2: 2.06, h3: 1.33, j1: 1.75, j2: 1.28, j3: 2.61, j4: 2.14, j5: 5.33, j6: 2.12, j7: 4.18, j8: 2.04, p1: 2.14, p2: 3.08, p3: 2.06, q_c1: 2.77, q_c2: 2.43, q_d0: 3.87, q_d1: 5.46, q_d2: 1.07, q_d3: 5.46, q_d4: 3.76, q_d5: 2.4, q_d7: 3.08, q_d7b: 3.58, q_d8: 4.47, q_d9: 3.32, q_f1: 3.63, q_f2: 4.86, q_f3: 2.95, q_f4: 1.12, q_f5: 4.34, q_g1: 4.91, q_g2: 1.41, q_g3w: 1.33, q_g4: 7.89, q_g5: 3.19, q_g6: 4.68, q_g7: 4.73, q_g8: 2.38, q_g9: 3.32, q_k1: 5.54, q_k2: 2.17, q_k3: 3.29, q_l1: 4.78, q_l2: 2.72, q_l3: 2.51, q_l4: 3.74, q_l5: 1.93, q_l6: 4.31, q_o1: 4.73, q_o2: 2.46, q_o3: 3.74, q_o4: 2.17, q_o5: 2.8, q_r1: 4.57, q_r2: 2.01, q_r3: 5.41, q_r4: 2.98, q_r5: 3.94, q_r6: 2.27, q_r7: 2.95, q_t1: 8.33, q_t2: 2.46, q_t3: 4.75, q_t4: 4.52, q_w1: 3.79, q_w2: 2.48, q_w3: 2.77, q_w4: 3.21, q_w5: 1.59, q_w6: 2.59, q_w7: 2.27, s_call: 4.6, s_callFar: 2.43, s_close: 1.23, s_cp1: 2.3, s_dlamp: 2.85, s_drums: 4.1, s_float1: 3.03, s_flood: 2.46, s_gamcha: 3.6, s_gfar: 2.87, s_glair: 3.68, s_gnear: 2.69, s_gone: 2.17, s_gotit: 2.32, s_grab: 2.74, s_gsee: 3.34, s_hurt: 2.4, s_look: 2.3, s_lost: 1.23, s_pback: 3.76, s_pblood: 2.69, s_pboat: 3.58, s_pmark: 4.1, s_pseen: 4.55, s_rseen: 1.91, s_seen: 2.35, s_shout: 2.82, s_shout2: 2.27, s_snare: 3.11, s_stone: 2.69, s_stop: 3.03, s_tiger: 2.43, s_trap: 1.41, q_m3: 2.01, q_m7: 3.37, s_mgust: 2.93, s_mcalm: 3.24, s_mchild: 1.78, q_m1: 5.69, q_m4: 3.16, q_m6: 2.14, s_mlamp: 2.77, s_mhot: 2.51, s_mcool: 2.9, q_m2: 4.94, q_m5: 4.52 };
+  const VDUR = { q_v1: 6.06, q_v10: 3.03, q_v11: 2.64, q_v12: 4.26, q_v2: 3.0, q_v3: 5.36, q_v4: 4.47, q_v5: 4.75, q_v6: 4.31, q_v7: 4.52, q_v8: 3.94, q_v9: 3.84, s_vback: 1.8, s_vdart: 3.24, s_vgone: 4.34, s_vlight: 4.15, s_vmic1: 3.45, s_vmic2: 2.95, s_vmob: 2.14, s_vsteady: 3.19, s_vstir: 2.56, b1: 3.03, b2: 3.92, b2x: 3.92, b3: 4.62, b3x: 5.2, b4: 1.75, call: 4.99, d1: 1.8, d2: 2.98, d3: 3.42, d4: 2.01, d5: 4.08, d6: 3.06, h1: 1.93, h2: 2.06, h3: 1.33, j1: 1.75, j2: 1.28, j3: 2.61, j4: 2.14, j5: 5.33, j6: 2.12, j7: 4.18, j8: 2.04, p1: 2.14, p2: 3.08, p3: 2.06, q_c1: 2.77, q_c2: 2.43, q_d0: 3.87, q_d1: 5.46, q_d2: 1.07, q_d3: 5.46, q_d4: 3.76, q_d5: 2.4, q_d7: 3.08, q_d7b: 3.58, q_d8: 4.47, q_d9: 3.32, q_f1: 3.63, q_f2: 4.86, q_f3: 2.95, q_f4: 1.12, q_f5: 4.34, q_g1: 4.91, q_g2: 1.41, q_g3w: 1.33, q_g4: 7.89, q_g5: 3.19, q_g6: 4.68, q_g7: 4.73, q_g8: 2.38, q_g9: 3.32, q_k1: 5.54, q_k2: 2.17, q_k3: 3.29, q_l1: 4.78, q_l2: 2.72, q_l3: 2.51, q_l4: 3.74, q_l5: 1.93, q_l6: 4.31, q_o1: 4.73, q_o2: 2.46, q_o3: 3.74, q_o4: 2.17, q_o5: 2.8, q_r1: 4.57, q_r2: 2.01, q_r3: 5.41, q_r4: 2.98, q_r5: 3.94, q_r6: 2.27, q_r7: 2.95, q_t1: 8.33, q_t2: 2.46, q_t3: 4.75, q_t4: 4.52, q_w1: 3.79, q_w2: 2.48, q_w3: 2.77, q_w4: 3.21, q_w5: 1.59, q_w6: 2.59, q_w7: 2.27, s_call: 4.6, s_callFar: 2.43, s_close: 1.23, s_cp1: 2.3, s_dlamp: 2.85, s_drums: 4.1, s_float1: 3.03, s_flood: 2.46, s_gamcha: 3.6, s_gfar: 2.87, s_glair: 3.68, s_gnear: 2.69, s_gone: 2.17, s_gotit: 2.32, s_grab: 2.74, s_gsee: 3.34, s_hurt: 2.4, s_look: 2.3, s_lost: 1.23, s_pback: 3.76, s_pblood: 2.69, s_pboat: 3.58, s_pmark: 4.1, s_pseen: 4.55, s_rseen: 1.91, s_seen: 2.35, s_shout: 2.82, s_shout2: 2.27, s_snare: 3.11, s_stone: 2.69, s_stop: 3.03, s_tiger: 2.43, s_trap: 1.41, q_m3: 2.01, q_m7: 3.37, s_mgust: 2.93, s_mcalm: 3.24, s_mchild: 1.78, q_m1: 5.69, q_m4: 3.16, q_m6: 2.14, s_mlamp: 2.77, s_mhot: 2.51, s_mcool: 2.9, q_m2: 4.94, q_m5: 4.52 };
   const fitDur = (line, dur) => line && VDUR[line[0]] ? Math.max(dur, VDUR[line[0]] + 0.7) : dur;
-  const faceShot = (f, line, dur, act) => ({ dur: fitDur(line, dur), line, cam: [faceCam(f, 1.35), faceCam(f, 1.0, 0.22)], at: [f.userData.real ? headOf(f) : () => headOf(f)().add(_q.set(0, -0.1, 0))], start: () => { pickTurn(f, 1.35, 0.3); f._look = 0; talkStart(f); glowWant = 0.3; setSpeaker(f); }, act: (u, dt, t) => { talk(f, u, t, true); if (f._look < 3 && t > [0.05, 0.4, 1.1][f._look]) { f._look++; if (blocked(f, 1.25, 0.26)) pickTurn(f, 1.25, 0.26); } /* whoever talks may still be turning when the shot opens: look again */ act && act(u, dt, t); }, end: () => { rest(f); glowWant = 1; setSpeaker(null); } });
-  const majhiShot = (line, dur, toward) => ({ dur: fitDur(line, dur), line, cam: [majhiCam(1.0, 1.05, toward), majhiCam(0.8, 0.85, toward)], at: [majhiHead], start: () => setSpeaker(line ? 'majhi' : null), end: () => setSpeaker(null) });
+  const faceShot = (f, line, dur, act) => ({ dur: fitDur(line, dur), line, cam: [faceCam(f, 1.35), faceCam(f, 1.0, 0.22)], at: [f.userData.real ? headOf(f) : () => headOf(f)().add(_q.set(0, -0.1, 0))], start: () => { f._ry = f.rotation.y; turnTo(f, 1.35, 0.3); f._look = 0; talkStart(f); glowWant = 0.3; setSpeaker(f); }, act: (u, dt, t) => { talk(f, u, t, true); if (f._look < 3 && t > [0.05, 0.4, 1.1][f._look]) { f._look++; if (blocked(f, 1.25, 0.26)) turnTo(f, 1.25, 0.26); } /* whoever talks may still be turning when the shot opens: look again */ act && act(u, dt, t); }, end: () => { rest(f); if (f._ry != null) { f.rotation.y = f._ry; f._ry = null; } glowWant = 1; setSpeaker(null); } });
+  const majhiShot = (line, dur, toward) => ({ dur: fitDur(line, dur), line, cam: [majhiCam(1.0, 1.05, toward), majhiCam(0.8, 0.85, toward)], at: [majhiHead], start: () => { majPick(1.0, 1.05, toward); setSpeaker(line ? 'majhi' : null); }, end: () => setSpeaker(null) });
   // Dec 20 (Shawon: "the majhi is on a different side"): turn the speakers to where the majhi will SIT once moored
   // (the stern of the boat at its tied-up spot), for stand-ins and real models alike, before the shots are framed
   function faceBoat(fs, grp) { grp.updateMatrixWorld(true); const w = moor ? new V3(moor.x + Math.sin(moor.psi) * 2.5, 0, moor.z + Math.cos(moor.psi) * 2.5) : majhiAt(), b = grp.worldToLocal(w);

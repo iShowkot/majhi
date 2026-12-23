@@ -7,7 +7,7 @@ Majhi is a free, non-commercial game.
 - All other sound and music is generated in the game.
 
 ## Voices
-- Character voices in `voice/` were generated with ElevenLabs (elevenlabs.io), free plan, used non-commercially with attribution. Voices from the ElevenLabs voice library: Razzak, Dipankar, Mahmudul Hasan, Rayhan, Hasan, Deb, Nawwab, Kupjoler Manush, Morsalin, Binod, Antorjoyi, Subhajit, Dhrubo, Swati S.
+- Character voices in `voice/` were generated with ElevenLabs (elevenlabs.io), free plan, used non-commercially with attribution. Voices from the ElevenLabs voice library: Razzak, Dipankar, Mahmudul Hasan, Rayhan, Hasan, Deb, Nawwab, Kupjoler Manush, Morsalin, Binod, Antorjoyi, Subhajit, Dhrubo, Swati S, Mahika M, Rakib, Nayeem.
 - Older placeholder voices (kept in `voice/old-mms/`) were made with Meta MMS-TTS Bengali (facebook/mms-tts-ben, CC BY-NC 4.0).
 
 ## Map

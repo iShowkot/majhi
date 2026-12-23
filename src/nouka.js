@@ -1,4 +1,4 @@
-import { makeHurricane } from './lantern.js?v=171';
+import { makeHurricane } from './lantern.js?v=172';
 // The nouka: a Sundarbans plank boat as seen in the khals. Tarred black outside with a painted band and
 // bow eyes, raw plank inside, flat-ish bottom and flared sides with lapped strakes, a tall bow post (golui),
 // a woven bamboo chhoi with a blue tarp, a shaped haal (stern oar) lashed to a post, a hurricane lantern
@@ -128,5 +128,5 @@ export function buildNouka(THREE, { canvasTex, rng, vnoise }) {
 
   boat.traverse(o => { if (o.isMesh) o.castShadow = true; });
   outer.receiveShadow = inner.receiveShadow = true;
-  return { boat, haal, lamp, glass, sheerAt, keelAt, wAt, L };
+  return { boat, haal, lamp, glass, lantern, sheerAt, keelAt, wAt, L };
 }

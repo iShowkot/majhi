@@ -9,12 +9,12 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { makeDeerRig } from './deer.js?v=171';
-import { turnedClips } from './share.js?v=171';
-import { makeForest } from './forest.js?v=171';
+import { makeDeerRig } from './deer.js?v=172';
+import { turnedClips } from './share.js?v=172';
+import { makeForest } from './forest.js?v=172';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=171';
-import { createTouch, touchText } from './touch.js?v=171';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=172';
+import { createTouch, touchText } from './touch.js?v=172';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -23,24 +23,25 @@ const HI = !TOUCH && (/[?&]hi\b/.test(location.search) || (() => { try { return 
 const NEWF = !/[?&]forest=0/.test(location.search) && (!TOUCH || /[?&]forest=1/.test(location.search)), GARJ = []; // Dec 23: the new forest (forest.js); ?forest=0 shows the old one for comparison
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=171';
+import { loadMap } from './worldmap.js?v=172';
 const MAP = await loadMap('map/');
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js';
-import { createHud } from './hud.js?v=171';
-import { buildNouka } from './nouka.js?v=171';
-import { createScore } from './score.js?v=171';
-import { createMission } from './mission.js?v=171';
-import { createBirds } from './birds.js?v=171';
-import { makeMeadows, makeUnder } from './meadow.js?v=171';
-import { makeHurricane } from './lantern.js?v=171';
-import { createPlaytest } from './playtest.js?v=171';
-import { makeFloats } from './flora.js?v=171';
-import { makeHifi, loadHifiModels } from './hifi.js?v=171';
-import { makeBank, bedByte } from './bank.js?v=171'; import { makeLogs } from './logs.js?v=171'; import { makeFresh } from './fresh.js?v=171';
-import { makeEngine } from './engine.js?v=171';
-import { makeJetty } from './jetty.js?v=171';
-import { makeBigMap } from './bigmap.js?v=171';
+import { createHud } from './hud.js?v=172';
+import { buildNouka } from './nouka.js?v=172';
+import { mergeStatic } from './merge.js?v=172';
+import { createScore } from './score.js?v=172';
+import { createMission } from './mission.js?v=172';
+import { createBirds } from './birds.js?v=172';
+import { makeMeadows, makeUnder } from './meadow.js?v=172';
+import { makeHurricane } from './lantern.js?v=172';
+import { createPlaytest } from './playtest.js?v=172';
+import { makeFloats } from './flora.js?v=172';
+import { makeHifi, loadHifiModels } from './hifi.js?v=172';
+import { makeBank, bedByte } from './bank.js?v=172'; import { makeLogs } from './logs.js?v=172'; import { makeFresh } from './fresh.js?v=172';
+import { makeEngine } from './engine.js?v=172';
+import { makeJetty } from './jetty.js?v=172';
+import { makeBigMap } from './bigmap.js?v=172';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -169,22 +170,25 @@ tGeo.rotateX(-Math.PI / 2);
 }
 // Dec 20: CC0 photo detail from Poly Haven (tex/CREDITS.md): wet mud on the banks, leaf litter under the trees.
 // The photos are divided by their own average colour, so they add real grain without changing the palette above.
-const texL = new THREE.TextureLoader(), rptTex = (u, rep, srgb = true) => { const t = texL.load(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep, rep); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
-const mudT = rptTex('tex/mud.jpg'), litT = rptTex('tex/litter.jpg'), mudN = rptTex('tex/mudN.jpg', (2 * TW + 60) / 3.2, false);
-const uBank = { box: { value: new THREE.Vector3(1e9, 1e9, 0), w: 2 * TW + 60, h: 2 * TH + 60 }, tide: { value: 0 } }; // box: where the fine ground patch replaces this mesh; tide: the water level
+const texL = new THREE.TextureLoader(), rptTex = (u, rep, srgb = true, done) => { const t = texL.load(u, done); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep, rep); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+const mudT = rptTex('tex/mud.jpg', 0, true, () => { uMud.value = mudT; }), litT = rptTex('tex/litter.jpg', 0, true, () => { uLit.value = litT; }), mudN = rptTex('tex/mudN.jpg', (2 * TW + 60) / 3.2, false);
+// until the photos arrive the ground uses their average colour (a missing picture reads as black, which showed as black banks in the first seconds)
+const avgT = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r * 255, g * 255, b * 255, 255]), 1, 1); t.needsUpdate = true; return t; }, uMud = { value: avgT(.302, .267, .217) }, uLit = { value: avgT(.395, .329, .201) };
+const uBank = { box: { value: new THREE.Vector3(1e9, 1e9, 0), w: 2 * TW + 60, h: 2 * TH + 60 }, tide: { value: 0 }, sky: { value: 1 } }; // sky: how much light the open sky throws on shaded ground; box: where the fine ground patch replaces this mesh; tide: the water level
 const groundMat = fine => { const tMat = new THREE.MeshStandardMaterial({vertexColors:true, roughness:1, metalness:0, normalMap:mudN, normalScale:new THREE.Vector2(0.9, 0.9)});
 tMat.customProgramCacheKey = () => 'ground' + fine;
-tMat.onBeforeCompile = sh => { sh.uniforms.uBox = uBank.box; sh.uniforms.uTide = uBank.tide;
-  sh.uniforms.tMud = { value: mudT }; sh.uniforms.tLit = { value: litT };
+tMat.onBeforeCompile = sh => { sh.uniforms.uBox = uBank.box; sh.uniforms.uTide = uBank.tide; sh.uniforms.uSky = uBank.sky;
+  sh.uniforms.tMud = uMud; sh.uniforms.tLit = uLit;
   sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
-  sh.fragmentShader = 'varying vec3 vWp;\nuniform vec3 uBox; uniform float uTide;\nuniform sampler2D tMud;\nuniform sampler2D tLit;\n' + sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GLSL_NOISE)
+  sh.fragmentShader = 'varying vec3 vWp;\nuniform vec3 uBox; uniform float uTide, uSky;\nuniform sampler2D tMud;\nuniform sampler2D tLit;\n' + sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GLSL_NOISE)
     .replace('#include <color_fragment>', '#include <color_fragment>\n' + (fine ? '' : ' if (max(abs(vWp.x - uBox.x), abs(vWp.z - uBox.y)) < uBox.z) discard;\n') + ' float dn = noise(vWp.xz*1.7)*.55 + noise(vWp.xz*6.3)*.3 + noise(vWp.xz*19.)*.15; diffuseColor.rgb *= .88 + .24*dn;'
       + ' vec3 mdT = texture2D(tMud, vWp.xz/3.2).rgb/vec3(.302,.267,.217), ltT = texture2D(tLit, vWp.xz/2.6).rgb/vec3(.395,.329,.201);'
       + ' float hm = smoothstep(1.15, 1.55, vWp.y + (dn-.5)*.3), far = 1. - smoothstep(70., 240., length(vViewPosition));'
       + ' diffuseColor.rgb *= mix(vec3(1.), clamp(mix(mdT, ltT, hm), 0., 2.2), .8*far);'
       // the wet edge: mud just above the water is dark and slick, and the last few centimetres take the colour of the silty water, so the bank melts into the river instead of ending in a hard line
       + ' float up = vWp.y - uTide + (dn-.5)*.16, wetK = 1. - smoothstep(.02, .5, up), lapK = 1. - smoothstep(-.6, .02, up); diffuseColor.rgb *= mix(1., .62, wetK); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .185, .13), lapK*.75);')
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(.34, .95, smoothstep(.3, 1.3, vWp.y + (dn - .5)*.35)); roughnessFactor = mix(roughnessFactor, .36, wetK*.8); roughnessFactor = min(1., roughnessFactor + clamp(length(vViewPosition) / 70., 0., .35)); /* wet mud shines in sheets, not in single glittering pixels */');
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(.34, .95, smoothstep(.3, 1.3, vWp.y + (dn - .5)*.35)); roughnessFactor = mix(roughnessFactor, .36, wetK*.8); roughnessFactor = min(1., roughnessFactor + clamp(length(vViewPosition) / 70., 0., .35)); /* wet mud shines in sheets, not in single glittering pixels */')
+    .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse *= uSky;');
 }; return tMat; };
 const tMat = groundMat(false);
 // Dec 21 deep diagnosis: the ground was one 887K-triangle mesh, drawn whole in every pass. Now 10x10 tiles that share its vertices, so the camera frustum and the fog distance cull most of it.
@@ -762,7 +766,7 @@ window._shops = SHOPS;
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.52), sign); sg.position.set(0, P0 + 1.9, -HD - 0.04); sg.rotation.y = Math.PI; sh.add(sg);
     const lt = makeHurricane(THREE, {}).g; lt.scale.setScalar(1.6); lt.position.set(-1.25, P0 + 1.25, -HD - 0.75); sh.add(lt); // hung from the verandah eave
     const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexMain(), color: '#ffb866', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.6 })); gl.scale.setScalar(1.7); gl.position.set(-1.25, P0 + 1.42, -HD - 0.86); sh.add(gl); S.gl = gl;
-    const man = new THREE.Group(); man.position.set(0.15, 0.3, -0.6); man.rotation.y = Math.PI; sh.add(man); S.man = man; S.tip = g.localToWorld(new THREE.Vector3(0, 0, -5.5)); S.g = g; } }
+    const man = new THREE.Group(); man.position.set(0.15, 0.3, -0.6); man.rotation.y = Math.PI; sh.add(man); (window._merged || (window._merged = [])).push(mergeStatic(THREE, mergeGeometries, sh, { skip: [lt, man] })); S.man = man; S.tip = g.localToWorld(new THREE.Vector3(0, 0, -5.5)); S.g = g; } }
 function glowTexMain() { if (glowTexMain.t) return glowTexMain.t; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return glowTexMain.t = new THREE.CanvasTexture(c); }
 let shopNear = null, shopHintT = 0;
 function shopTick(dt) { for (const S of SHOPS) if (!S.real && window.simpleFigure) { const f = window.simpleFigure('#6b4a2e', '#d9cdb4', '#e8e0cc', 0.97); S.real = { g: f, f }; S.man.add(f); if (window.missionCast) window.missionCast(f, ['villager', 'farmer', 'fruitman'][SHOPS.indexOf(S) % 3]); }
@@ -777,7 +781,7 @@ scene.add(...makeUnder(THREE, { pts: under.map(p => CLEAR2.some(c => Math.hypot(
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=171' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=172' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -828,7 +832,7 @@ const flora = makeFloats(hyac, rng); floatG.add(flora); window._flora = flora.us
 
 // mist
 const mistTex = canvasTex(128, (g, S) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
-const mists = [];
+const mists = []; let mistK = 0;
 for (let i = 0; i < 70; i++) {
   const { x, z } = place(-10, 8, 1);
   const m = new THREE.Sprite(new THREE.SpriteMaterial({map:mistTex, transparent:true, depthWrite:false, opacity:0.2}));
@@ -856,6 +860,7 @@ const boat = new THREE.Group();
     const bulbM = new THREE.MeshBasicMaterial({ color: '#ffb347', toneMapped: false }); const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), bulbM); bulb.position.set(0.14, 0.2, -0.12); eg.add(bulb); bulb.visible = false; bulb.userData.warm = true;
     const eL = new THREE.PointLight('#ffa040', 0, 3.2, 2); eL.position.set(0.1, 0.35, -0.1); eg.add(eL);
     eg.position.set(-0.4, NK.sheerAt(0.8) + 0.02, 0.8 * NK.L); eg.traverse(o => { if (o.isMesh) o.castShadow = true; }); NK.boat.add(eg); boat.userData.eng = eg; boat.userData.engBulb = bulb; boat.userData.engLight = eL; }
+  (window._merged || (window._merged = [])).push(mergeStatic(THREE, mergeGeometries, NK.boat, { skip: [NK.haal, NK.lantern, boat.userData.eng] })); // merge.js
   const m = new THREE.Group(); m.position.set(0, -0.28, 2.55);
   const lungi = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.27, 0.75, 10), lam({color:'#2b6a8a'})); lungi.position.y = 0.38;
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.62, 10), lam({color:'#ece4d2'})); torso.position.y = 1.06;
@@ -955,7 +960,7 @@ const boat = new THREE.Group();
   const shareClips = (G, from) => { const hip = o => { let h = null; o.traverse(b => { if (b.isBone && /Hips$/.test(b.name)) h = b; }); return h; }, a = hip(G.scene), b = hip(from.scene); if (!a || !b) return; const k = a.position.y / (b.position.y || 1), names = {}; G.scene.traverse(o => { if (o.isBone) names[o.name] = 1; });
     const tc = PEOPLE.includes(G.who) ? turnedClips(THREE, G, from) : null;
     for (const c of from.animations) { if (G.animations.some(x => x.name === c.name)) continue; if (tc) { const h = c.tracks.filter(t => /Hips\.position$/.test(t.name)).map(t => { const t2 = t.clone(); t2.name = a.name + '.position'; for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; return t2; }); G.animations.push(new THREE.AnimationClip(c.name, c.duration, [...tc.conv(c), ...h])); continue; } const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), bn = t.name.slice(0, i), pr = t.name.slice(i + 1); if (!names[bn]) continue; if (pr === 'quaternion') tr.push(t); else if (pr === 'position' && /Hips$/.test(bn)) { const t2 = t.clone(); for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; tr.push(t2); } } G.animations.push(new THREE.AnimationClip(c.name, c.duration, tr)); } };
-  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=171').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
+  const castLoad = n => castWait[n] || (castWait[n] = fetch('cast/' + n + '.txt?v=172').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); new GLTFLoader().parse(b.buffer, '', ok, bad); }))
     .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
@@ -1041,17 +1046,19 @@ const hideInOcc = [...(bankPatch && bankPatch.floor ? [bankPatch.floor.grass, ba
 
 const passVS = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const GradeShader = {
-  uniforms:{tDiffuse:{value:null}, time:{value:0}},
+  uniforms:{tDiffuse:{value:null}, time:{value:0}, toe:{value:1}},
   vertexShader:passVS,
+  // toe: the film curve crushes deep shade to black; this opens the darkest tones a little and leaves the rest alone
   // Dec 20 lens finish (Salmon Run reference): soft focus falloff and a hint of colour fringing toward the frame edge,
   // filmic grain that is stronger in the shadows, then the existing grade and vignette
-  fragmentShader:`uniform sampler2D tDiffuse;uniform float time;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float time,toe;varying vec2 vUv;
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   void main(){vec2 d=vUv-.5;float r=length(d*vec2(1.,.8));float e=smoothstep(.28,.75,r);
   vec2 ca=d*e*.0035;vec3 c=vec3(texture2D(tDiffuse,vUv+ca).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-ca).b);
   if(e>.01){vec2 o=d*e*.006;vec3 b=texture2D(tDiffuse,vUv+o.yx*vec2(1.,-1.)).rgb+texture2D(tDiffuse,vUv-o.yx*vec2(1.,-1.)).rgb+texture2D(tDiffuse,vUv+o).rgb+texture2D(tDiffuse,vUv-o).rgb;c=mix(c,b*.25,e*.7);}
   float l=dot(c,vec3(.299,.587,.114));
-  c=mix(vec3(l),c,1.03);c+=mix(vec3(-.012,.004,.03),vec3(.03,.012,-.02),smoothstep(.1,.8,l));
+  c*=1.+toe*exp(-l*11.);l=dot(c,vec3(.299,.587,.114));
+  c=mix(vec3(l),c,1.03);c+=mix(vec3(-.004,.004,.022),vec3(.03,.012,-.02),smoothstep(.1,.8,l));
   float v=smoothstep(1.05,.3,r*1.25);c*=mix(.7,1.,v);
   float g=h(floor(vUv*vec2(1600.,900.))/vec2(1600.,900.)+fract(time*7.3))-.5;c+=g*mix(.035,.012,smoothstep(.05,.5,l));gl_FragColor=vec4(c,1.);}`
 };
@@ -1213,7 +1220,7 @@ function applyTime(name, tObj) {
   window._day = name === 'noon' || name === 'fog' || name === 'rain';
   { const lv = {fog:0.6, noon:0.5, dusk:2.2, rain:1.2, night:2.8}[name] ?? 1; boat.userData.lamp.intensity = lv; boat.userData.lampGlass.emissiveIntensity = {fog:1.2, noon:1.2, dusk:1.3, rain:1.0, night:1.5}[name] ?? 1; boat.userData.lampBase = [lv, boat.userData.lampGlass.emissiveIntensity]; }
   hemi.color.set(t.hemiS); hemi.groundColor.set(t.hemiG); hemi.intensity = hemi.userData.base = t.hemiI;
-  mists.forEach(m => { m.material.color.set(t.fog).lerp(new THREE.Color(t.sunC), 0.25); m.material.opacity = t.mist; m.visible = t.mist > 0.06; });
+  mists.forEach(m => { m.material.color.set(t.fog).lerp(new THREE.Color(t.sunC), 0.25); m.material.opacity = mistK = t.mist; m.visible = t.mist > 0.06; });
   WU.chop.value = t.chop; WU.mirror.value = t.mirror; WU.rain.value = t.rain; rainLines.visible = t.rain > 0.3; rainLines.material.opacity = name === 'night' ? 0.14 : 0.38; rainLines.material.color.set(name === 'night' ? '#8f9cab' : '#cfd7dc');
   flies.visible = !!t.flies; rays.uniforms.sunC.value.set(t.sunC); if (window._forest) window._forest.U.uDim.value = state.time === 'night' ? 0.6 : 1; /* moonlit leaves stay darker than the sky and the water */ timeExp = t.exp; renderer.toneMappingExposure = timeExp * brightK;
   if (!tObj) Sound.setTime(name);
@@ -1574,8 +1581,10 @@ function footStep(dt) { const k = keys, run = !!k.shift, fw = k.w || k.arrowup, 
   B.x = foot.bx; B.z = foot.bz; B.vx = B.vz = 0; B.r = 0; // the boat waits, tied up at the bank
 }
 // the lowest the walking camera may be at (x, z): over the ground and the water there, and high enough that no hump of the bank hides the majhi
-function footCamMin(x, z) { const hd = foot.y + 1.2; let m = Math.max(walkY(x, z) + 0.6, uBank.tide.value + 0.9);
-  for (const k of [0.25, 0.5, 0.75]) m = Math.max(m, hd + (walkY(foot.x + (x - foot.x) * k, foot.z + (z - foot.z) * k) + 0.3 - hd) / k); return Math.min(m, foot.y + 5); }
+// the tied boat counts as a hump too (Dec 23: right after stepping ashore the camera sat inside the chhoi)
+function humpY(x, z) { const y = walkY(x, z), dx = x - B.x, dz = z - B.z, s = Math.sin(B.psi), c = Math.cos(B.psi), al = dx * s + dz * c, si = dx * c - dz * s; if (Math.abs(al) > 4.2 || Math.abs(si) > 1.35) return y; return Math.max(y, uBank.tide.value + (al > -3.4 && al < 2 ? 1.6 : 0.9)); }
+function footCamMin(x, z) { const hd = foot.y + 1.2; let m = Math.max(humpY(x, z) + 0.6, uBank.tide.value + 0.9);
+  for (const k of [0.25, 0.5, 0.75]) m = Math.max(m, hd + (humpY(foot.x + (x - foot.x) * k, foot.z + (z - foot.z) * k) + 0.3 - hd) / k); return Math.min(m, foot.y + 5); }
 function startOnFoot(tries = 0) { // Begin: the boat waits at the bank, the majhi stands a few metres up in the forest
   if (!TIE) return; const W = window.makeWalker && window.makeWalker(); if (!W) { footWait = tries < 120; if (footWait) setTimeout(() => startOnFoot(tries + 1), 250); return; } footWait = false; // every Play starts on foot: until the walking majhi is ready the boat waits (no rowing off early)
   B.x = TIE.x; B.z = TIE.z; B.vx = B.vz = 0; B.r = 0; B.psi = Math.atan2(-TIE.nz, TIE.nx);
@@ -1670,6 +1679,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
       const moonlit = mission && mission.lampOff && state.time === 'night' && !((mission.dawn || 0) > 0.5); lamp.color.set(moonlit ? '#8fabe6' : '#ffb35c');
       if (moonlit) { lamp.position.set(foot.x - Math.sin(foot.yaw) * 2.5, foot.y + 4.5, foot.z - Math.cos(foot.yaw) * 2.5); lamp.decay = 1; lamp.intensity = 9; }
       else lamp.intensity = (mission && mission.lampOff) || base <= 0 ? 0 : Math.min(8, base * 3.6 + 2.6) * (0.94 + 0.06 * Math.sin(t * 13) * Math.sin(t * 7.3)); }
+    { const n = state.time === 'night'; const k = n ? 1.4 : foot ? 1.45 : 2.05; uBank.sky.value = k + ((n ? 1 : 1.2) - k) * shadeK; grade.uniforms.toe.value = n ? 0.35 : 0.9; }
     if (!boltK) hemi.intensity = hemi.userData.base * (foot && base > 0 ? 1.5 : 1) * (1 + shadeK * 1.2); if (FOREST) renderer.toneMappingExposure = timeExp * brightK * (1 + shadeK * 0.3);
     if (foot) {} else if (lamp.parent !== home.par) { home.par.add(lamp); lamp.color.set('#ffb35c'); lamp.position.copy(home.p); lamp.distance = home.d; lamp.decay = home.dc; lamp.intensity = (mission && mission.lampOff) ? 0 : base; } }
   pfm('mission'); stepPuffs(dt);
@@ -1710,7 +1720,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   floatG.children.forEach(o => { if (!o.userData.fl) return; const w = flow(o.position.x, o.position.z, tidePh, t, TUNE.current); o.position.x += w.vx * dt; o.position.z += w.vz * dt; if (Math.hypot(o.position.x - B.x, o.position.z - B.z) > 130 || bankD(o.position.x, o.position.z) > -0.5) { const p = waterNear(B.x, B.z, 110); if (p) o.position.set(p[0], 0.02, p[1]); } });
   U.time.value = t; WU.time.value = t; WU.boat.value.copy(boat.position); WU.speed.value += (Math.min(1, spd / 3) - WU.speed.value) * dt * 2;
   if (flies.visible) { flyBase.forEach(([x, y, z, ph], i) => { flyPos[i * 3] = x + Math.sin(t * 0.7 + ph) * 0.7; flyPos[i * 3 + 1] = y + Math.sin(t * 1.1 + ph * 2) * 0.35; flyPos[i * 3 + 2] = z + Math.cos(t * 0.5 + ph) * 0.7; }); flyGeo.attributes.position.needsUpdate = true; flyMat.opacity = 0.55 + 0.45 * Math.sin(t * 2.7); }
-  mists.forEach(m => { m.position.x += Math.sin(t * 0.05 + m.userData.p) * 0.01; });
+  mists.forEach(m => { m.position.x += Math.sin(t * 0.05 + m.userData.p) * 0.01; if (m.visible) m.material.opacity = mistK * Math.min(1, Math.max(0.12, (m.position.distanceTo(camera.position) - 8) / 30)); }); // a bank of mist right at the lens would wash the picture out
   pfm('hud+floats'); MEAD.update(dt, t, foot ? foot.x : B.x, foot ? foot.z : B.z);
   shopTick(dt); castCull(); pfm('meadow+shops');
   birdSys.update(dt, t, B, state.time === 'night' && !((mission && mission.dawn || 0) > 0.6), tide);

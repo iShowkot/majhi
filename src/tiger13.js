@@ -1,7 +1,7 @@
 // Mission 13 "গ্রামে বাঘ" (Dec 23). Shawon: "Tiger in the village sounds interesting, it can be interesting if we can make the story interactive with tasks and excitements."
 // A tiger swam the river in the night and lies in a cowshed. The Chairman sends the majhi for the forest guards; he turns the angry crowd back with a hand mic,
 // follows the prints between the houses, keeps the torch on the tiger while the guard aims the dart, and rows it home asleep. Nobody is hurt, and neither is the tiger.
-import { makeVillage } from './village.js?v=171';
+import { makeVillage } from './village.js?v=172';
 export const T13_LN = {
   v1: ['q_v1', 'Chairman', 'মাঝি! রাইতে গাঙ সাঁতরাইয়া একটা বাঘ গ্রামে উঠছে। ওই গোয়ালঘরে ঢুইকা আছে।', 'Majhi! A tiger swam the river in the night. It’s inside that cowshed.'],
   v2: ['q_v2', 'Majhi', 'মানুষজন ঠিক আছে তো, চেয়ারম্যান সাব?', 'Is everyone all right, Chairman shaheb?'],
@@ -34,7 +34,7 @@ export function makeTiger13(C) {
   const few = document.body.classList.contains('touch'), lam = o => new THREE.MeshLambertMaterial(o), rnd = n => { const s = Math.sin(n * 91.7) * 43758.5; return s - Math.floor(s); };
   // the jetty stands in every game; the houses and the people are built when the boat comes near
   const sVil = site(P.vil, 5, [['chairman', ['#e9e4d6', '#e9e4d6', null], 0, -0.7], ['nana', ['#5a4a6e', '#d9cdb4', null], -0.8, 1.1], ['farmer', ['#3f6b45', '#7a4e33', null], 0.75, 1.5]], (j) => C.lampPole(j.g, 0.78, -4.6, 2.9)), J = sVil.j.g;
-  const W = (u, d) => { const c = Math.cos(J.rotation.y), s = Math.sin(J.rotation.y); return [J.position.x + u * c + d * s, J.position.z - u * s + d * c]; }, gAt = (u, d) => { const [x, z] = W(u, d); return gY(x, z); }, pt = (u, d, h) => () => { const [x, z] = W(u, d); return new V3(x, gY(x, z) + h, z); }, yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
+  const W = (u, d) => { const c = Math.cos(J.rotation.y), s = Math.sin(J.rotation.y); return [J.position.x + u * c + d * s, J.position.z - u * s + d * c]; }, gAt = (u, d) => { const [x, z] = W(u, d); return gY(x, z); }, pt = (u, d, h) => () => { const [x, z] = W(u, d); return new V3(x, Math.max(gY(x, z), 0.3) + h, z); }, /* over the river h counts from the water, not from its bed */ yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
   let V = null, G = null, T = null; const men = [], Z = { mic: 0, cool: 0, side: 0 };
   const rel = (() => { let x = P.rel[0] - OX, z = P.rel[1] - OZ; for (let k = 0; k < 60 && bankD(x, z) < 0.3; k++) { const [nx, nz] = bankN(x, z); x += nx * 0.4; z += nz * 0.4; } const [nx, nz] = bankN(x, z); return { x, z, nx, nz }; })(), RW = (u, d) => [rel.x + rel.nz * u + rel.nx * d, rel.z - rel.nx * u + rel.nz * d], rp = (u, d, h) => () => { const [x, z] = RW(u, d); return new V3(x, Math.max(0, gY(x, z)) + h, z); };
   // ---- props

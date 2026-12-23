@@ -1,5 +1,5 @@
-import { makeHurricane } from './lantern.js?v=171';
-import { makeFire } from './fire.js?v=171';
+import { makeHurricane } from './lantern.js?v=172';
+import { makeFire } from './fire.js?v=172';
 // Mission 1 journey beats between the moual jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -115,7 +115,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
 
   // ---------- small wonders: a soft glow texture shared by the shrine diya and the apparition ----------
   const softTex = (draw, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
-  const glowTex = softTex((g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,240,210,1)'); r.addColorStop(0.1, 'rgba(255,200,130,0.6)'); r.addColorStop(0.3, 'rgba(255,170,90,0.18)'); r.addColorStop(0.6, 'rgba(255,150,70,0.04)'); r.addColorStop(1, 'rgba(255,140,60,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }, 128, 128);
+  const glowTex = softTex((g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,246,232,.8)'); r.addColorStop(0.1, 'rgba(255,232,196,0.4)'); r.addColorStop(0.3, 'rgba(255,224,178,0.13)'); r.addColorStop(0.6, 'rgba(255,220,170,0.03)'); r.addColorStop(1, 'rgba(255,220,170,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }, 128, 128);
   const glowSprite = (size, k, color = '#ffb866') => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: k })); s.scale.setScalar(size); return s; };
 
   // ---------- fish that jump near the boat (delight) ----------
