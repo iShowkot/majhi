@@ -3,9 +3,9 @@
 // History: হার্মাদ (from "Armada") was the people's name for the Portuguese raiders of the 1600s; captives had cane threaded through their palms and lay under
 // the deck (Shihabuddin Talish); Bernier saw the coast "entirely deserted"; it ended when Chittagong fell in January 1666.
 // Invented for the game: the drum warning, luring the galley aground, this khal's name and everybody in the tale.
-import { makeVillage } from './village.js?v=223';
-import { makeCrowdBaker } from './crowd.js?v=223';
-import { makeFire } from './fire.js?v=223';
+import { makeVillage } from './village.js?v=224';
+import { makeCrowdBaker } from './crowd.js?v=224';
+import { makeFire } from './fire.js?v=224';
 
 export const H28_LN = {
   h1: ['q_hm1', 'Old boatman', 'এই খালের নাম জানো, মাঝি? ফিরিঙ্গি খাল।', 'Do you know the name of this khal, majhi? Firingi Khal.'],
@@ -180,7 +180,7 @@ export function makeHarmad28(C) {
     hide(); return T; }
 
   // ---------- putting the world back
-  const NOENG = document.createElement('style'); NOENG.textContent = 'body.k28 #engBtn,body.k28 #tBtns [data-a=engine],body.k28 #tBtns [data-a=lamp],body.k28 #gsEng,body.k28 #gsLamp{display:none!important}body.k28hide:not(.touch) #prompt{top:auto!important;bottom:3vh!important}body.k28hide #sub{bottom:max(19vh,118px)}'; document.head.appendChild(NOENG);
+  const NOENG = document.createElement('style'); NOENG.textContent = 'body.k28 #engBtn,body.k28 #tBtns [data-a=engine],body.k28 #tBtns [data-a=lamp],body.k28 #tBtns [data-a=foot],body.k28 #gsEng,body.k28 #gsLamp{display:none!important}body.k28hide:not(.touch) #prompt{top:auto!important;bottom:3vh!important}body.k28hide #sub{bottom:max(19vh,118px)}'; document.head.appendChild(NOENG);
   function old(on) { document.body.classList.toggle('k28', on); window._noEng = on; const e = boat.userData.eng; if (e) e.visible = !on; const tp = boat.getObjectByName('tarp'); if (tp) { tp.userData.c = tp.userData.c || tp.material.color.getHex(); tp.material.color.set(on ? '#8d7a50' : tp.userData.c); } const bd = boat.getObjectByName('drum'); if (bd) bd.visible = !on; /* no blue plastic in the tale */ if (T) T.dhol.visible = on; }
   function hide() { live = false; document.body.classList.remove('k28hide'); if (C.fireLight) C.fireLight.intensity = 0; for (const k in Z) delete Z[k]; old(false); window._lowView = null; window._skyMix = null; window._stars = null; ui.black && ui.black(0); if (window._race && window._race.h28) window._race = null; if (sfx.crickets) sfx.cricketRate = 0; if (!T) return; T.home.j.g.visible = false; T.gh.forEach(g => { g.st.j.g.visible = false; g.fire.visible = false; g.gl.k = g.bgl.k = 0; g.burn.forEach(f => { f.visible = false; }); }); T.vb.forEach(b => { b.g.visible = false; }); for (const s of [T.ship, T.long]) { s.g.visible = false; s.aground = 0; s.pull = 1; } T.men.forEach(o => { o.f.position.set(o.x, o.y, o.z); o.f.visible = true; o.gone = 0; }); T.torches.forEach(t => { t.M.g.visible = false; t.gl.k = 0; }); T.leaf.visible = T.beam.visible = T.liz.visible = T.ring.visible = T.disc.visible = T.ball.visible = false; T.puff.forEach(p => { p.visible = false; }); T.cap1.visible = T.cap2.visible = true; crews.forEach(m => { m.visible = false; }); }
   function reset() { if (live) hide(); }

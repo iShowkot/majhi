@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=223';
+import { RING } from './touch.js?v=224';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -39,6 +39,10 @@ const HOLD = {
   Fold: ['to fold the map away. It is wrong tonight'],
   Fare: ['to ask him for the fare'],
   Rice: ['to throw the puffed rice on the river, and see where the tide takes it'],
+  Steady: ['to hold the boat steady while the old tiger rests', 1],
+  Loosen: ['to loosen the wire. Let go when the tiger pulls', 1],
+  Hang: ['to hang the scroll at the thaan', 1],
+  Light: ['to light the lamp at the thaan', 1],
   // Mission 30: the salt boat
   Fan: ['to fan the fire. Let go when a lantern comes near'],
   'Load salt': ['to carry the salt baskets aboard', 1],
@@ -48,6 +52,8 @@ const HOLD = {
   Rinse: ['to wash the salt taste out of the boat', 1],
   Overboard: ['to throw a basket away and go faster'],
   Share: ['to fill their bowls with salt', 1],
+  'Cut rope': ['to cut Goda’s rope', 1],
+  Light: ['to feed Behula’s lamp from your lantern'],
   Drum: ['to beat the drum, so that they hear it', 1],
   Leaves: ['to pull the leaves shut. Let go when the light has gone: your arms tire'],
   'Cut cane': ['to cut the cane from the captives’ hands', 1],
@@ -98,8 +104,20 @@ const ASK = {
   bowW: { k: 'W', how: 'Straight at it: hold W', t: 'Keep the stick pushed up', why: 'to ride over the wave', hi: 1 },
   Ratna: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to call Ratna, then look where she answers', on: 1 },
   beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
+  // Mission 26: Gazi's tigers
+  'Let them cross': { k: 'S', how: 'Hold S and wait', t: 'Pull the stick back and wait', why: 'to let the tigers swim past. Don’t touch them' },
+  'Engine off!': { k: 'Shift', how: 'Press Shift', t: 'Tap Engine', why: 'to stop the engine. The noise frightens the tigers', hi: 1 },
+  'It comes from behind': { k: 'A D', how: 'Turn round with A or D', t: 'Push the stick left or right', why: 'to look the tiger in the eyes. Then it stops', hi: 1 },
+  'Eye to eye': { k: '✋', how: 'Keep looking at it', t: 'Hands off the stick', why: 'until it gives ground. Then walk on' },
+  'Let go!': { k: 'E', how: 'Let go of E', t: 'Take your finger off', why: 'until the tiger lies still again', hi: 1 },
   stop18: { k: '✋', how: 'Let go of the oar', t: 'Hands off the stick', why: 'and wait. Still water shows the true stars', on: 1 },
   fire30: { k: '✋', how: 'Let go of E', t: 'Lift your thumb', why: 'to let the fire sink before the guards see its glow', hi: 1 },
+  // Mission 24: Behula's raft
+  snake24: { k: 'W', how: 'Row between the snake and the raft', t: 'Row between the snake and the raft', why: 'your lantern turns it away' },
+  rope24: { k: 'W', how: 'Row up to the rope', t: 'Row up to the rope', why: 'to cut it before they haul the raft in' },
+  croc24: { k: 'W', how: 'Row between the crocodile and the raft', t: 'Row between the crocodile and the raft', why: 'to take the bite yourself' },
+  windR24: { k: '→', how: 'Go to the right side of the raft', t: 'Go to the right side of the raft', why: 'and push it back from the bank' },
+  windL24: { k: '←', how: 'Go to the left side of the raft', t: 'Go to the left side of the raft', why: 'and push it back from the bank' },
   // Mission 28: the raiders' ship
   harmad: { k: 'W', how: 'Row: hold W', t: 'Push the stick', why: 'to get away. They are right behind you', hi: 1 },
   leaves: { k: 'E', how: 'Hold E', t: 'Hold Leaves', why: 'to keep the leaves shut while the light is on you', hi: 1 },
