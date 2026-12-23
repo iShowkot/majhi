@@ -1,5 +1,5 @@
-import { makeHurricane } from './lantern.js?v=217';
-import { makeFire } from './fire.js?v=217';
+import { makeHurricane } from './lantern.js?v=218';
+import { makeFire } from './fire.js?v=218';
 // Mission 1 journey beats between the moual jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -329,7 +329,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     // she is why it missed: a moment after the tiger sails over, Bonbibi's light shows in the trees
     if (bbAfter > 0 && (bbAfter -= dt) <= 0 && !gl) { const g_ = makeGlimpse(d + 40, 1) || makeGlimpse(d + 40, -1); if (g_) { gl = g_; sfx.chime && sfx.chime(); } }
     // a river dolphin rolls beside the boat in the calm after the squall: twice, a breath each time
-    if (dolT > 0 && (dolT -= dt) <= 0) { const fx = -Math.sin(B.psi), fz = -Math.cos(B.psi); for (const sgn of [1, -1]) { const x = B.x + fx * 9 + fz * 6 * sgn, z = B.z + fz * 9 - fx * 6 * sgn; if (bankD(x, z) < -3) { for (let i = 0; i < 2; i++) { fishJump(x + fx * i * 5, z + fz * i * 5, B.psi + Math.PI, i * 2.3, 7.5); const J = jumps[jumps.length - 1]; J.h = 0.55; J.len = 3.2; J.dur = 1.5; J.f.material = dolMat; } focus(x + fx * 3, env.tide + 0.3, z + fz * 3, 5); break; } } }
+    if (dolT > 0 && (dolT -= dt) <= 0) { const fx = -Math.sin(B.psi), fz = -Math.cos(B.psi); for (const sgn of [1, -1]) { const x = B.x + fx * 9 + fz * 6 * sgn, z = B.z + fz * 9 - fx * 6 * sgn; if (bankD(x, z) < -3) { const W = window._shushuk; if (W && W.ready) W.show(x - fx * 4, z - fz * 4, fx, fz, { times: 2 }); else for (let i = 0; i < 2; i++) { fishJump(x + fx * i * 5, z + fz * i * 5, B.psi + Math.PI, i * 2.3, 7.5); const J = jumps[jumps.length - 1]; J.h = 0.55; J.len = 3.2; J.dur = 1.5; J.f.material = dolMat; } focus(x + fx * 3, env.tide + 0.3, z + fz * 3, 5); break; } } }
     // an empty fishing boat adrift by the bank, its lantern still burning, just before the tiger's reach
     if (!B_.drift && !ghost && d < T_TIGER[0] + 75 && d > T_TIGER[0] + 25) { const f = makeFriend(d, true); if (f) { ghost = f; B_.drift = 1; save(); const a = at(f.d); let [x, z] = centre(...L(a[0], a[1]), 20); const [nx, nz] = bankN(x, z); for (let k = 0; k < 60 && bankD(x, z) < -3.2; k++) { x += nx * 0.4; z += nz * 0.4; } f.g.position.set(x, 0, z); f.g.rotation.y = Math.random() * 6; } else if (f === null) { B_.drift = 1; save(); } }
     if (ghost) { const gp = ghost.g.position, dd = Math.hypot(B.x - gp.x, B.z - gp.z); gp.y = env.tide + Math.sin(env.t * 0.9) * 0.05; ghost.g.rotation.y += dt * 0.05; ghost.g.rotation.z = Math.sin(env.t * 0.7) * 0.05;
@@ -457,10 +457,11 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     if (pool) sc = pool.some(c => c.mode === 'lunge') ? 'danger' : 'tense';
     if (pir) sc = pir.mode === 'chase' ? 'danger' : pir.mode === 'search' ? 'tense' : sc;
     if (sc !== scn) { scn = sc; sfx.scene && sfx.scene(sc); }
+    if (sc === 'calm' && window._shushuk) window._shushuk.tick(dt, B);
     updateFish(dt, B, env, sc === 'calm' || sc === 'relief' || sc === 'wonder');
   }
     let lastD = 0, lastB = { x: 0, z: 0 }; const debug = () => 'd ' + Math.round(lastD) + ' · route ' + route.length + ' · shrine ' + (shrine ? Math.round(Math.hypot(shrine.wx - lastB.x, shrine.wz - lastB.z)) + ' m' : (B_.shrine === 2 ? 'done' : 'none')) + ' · bonbibi ' + (gl ? gl.mode + ' ' + Math.round(gl.Bb.op * 100) + '% at ' + Math.round(Math.hypot(gl.Bb.g.position.x - lastB.x, gl.Bb.g.position.z - lastB.z)) + ' m, inland ' + bankD(gl.Bb.g.position.x, gl.Bb.g.position.z).toFixed(1) : (B_.bb1 ? 'seen1' : '-') + (B_.bb2 ? ' seen2' : '')) + ' · tiger ' + (B_.tiger || 0) + (eyes ? ' f' + (eyes.f || 0).toFixed(1) : '') + ' · flies ' + (fly ? 'on' : B_.flies || 0) + ' · look ' + (lookT > 0 ? 'on' : 'off');
   // Dec 20 (Shawon): the firefly reach is there on every trip, mission or not. Free roaming runs only this part of the journey.
-  function free(dt, B, d, env) { if (d == null) return; updateFlies(dt, B, d, env, true); if (fly && fly.inside && scn !== 'wonder') { scn = 'wonder'; sfx.scene && sfx.scene('wonder'); } else if (!(fly && fly.inside) && scn === 'wonder') { scn = 'calm'; sfx.scene && sfx.scene('calm'); } }
+  function free(dt, B, d, env) { if (window._shushuk) window._shushuk.tick(dt, B); if (d == null) return; updateFlies(dt, B, d, env, true); if (fly && fly.inside && scn !== 'wonder') { scn = 'wonder'; sfx.scene && sfx.scene('wonder'); } else if (!(fly && fly.inside) && scn === 'wonder') { scn = 'calm'; sfx.scene && sfx.scene('calm'); } }
   return { free, _catchNow() { pir = makePirates(); pir.d = 500; pir.mode = 'caught'; B_.pir = 1; caught && caught(pir); }, update, debug, stroke() { if (croc && croc.mode === 'beside') { croc.slaps++; sfx.splash && sfx.splash(0.9); ring(croc.g.position.x, croc.g.position.z, lastTide); } }, get look() { return lookT > 0 ? lookP : null; }, get crane() { return crane; }, get hint() { return hint; }, get alarm() { return alarm; }, get slow() { return slow; }, get force() { return force; }, get lampOff() { return lampOff; }, lamp(off = !lampOff) { setLamp(off); return lampOff; }, route };
 }

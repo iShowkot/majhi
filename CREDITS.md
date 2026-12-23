@@ -46,3 +46,6 @@ Downloaded from Meshy's free community library (CC0), then remeshed, rigged and 
 - Dirty Indian Farmer T-Pose, by Gale Studio 27
 - Graceful Elder in Floral Sarong, by fahruwdynazahri
 - Village Chief (Batik Elder), by azuredev.id
+
+## River dolphin
+The shushuk (Ganges river dolphin, `shushuk.txt`) was modelled for this game in Blender with code.
