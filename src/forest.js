@@ -84,7 +84,7 @@ function buildTree(THREE, K, seed, vine) {
 
 const VINES = new Set(['sundari', 'baen', 'gewa', 'garjan']); // one model of each of these carries lianas
 const NV = 6; // sides in a tree's picture sheet (3 x 2)
-import { burnOn } from './blaze22.js?v=236';
+import { burnOn } from './blaze22.js?v=237';
 export function makeForest(THREE, C) { // C: { renderer, bark, barkN, stain, uTime, uSunV, uSunC, near }
   const U = { uTime: C.uTime, uSunV: C.uSunV, uSunC: C.uSunC, uNear: { value: C.near || 32 }, uDim: { value: 1 } }, group = new THREE.Group(), VAR = []; group.userData.forest = true;
   const HZ = 'float hz(vec2 p) { return fract(52.9829189 * fract(dot(floor(p), vec2(.06711056, .00583715)))); }\n';
