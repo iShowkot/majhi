@@ -155,9 +155,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   // a lit hurricane lantern at a local point (glass + cap + halo + optional water streak)
   function litLantern(parent, x, y, z, size = 1.6, streak = false) { const lt = lantern(); lt.position.set(x, y, z); parent.add(lt); glow(parent, x, y, z, size, 1, streak); return lt; }
   // a bamboo pole with a lantern hanging from a short arm
-  function lampPole(parent, x, z, h = 2.8, streak = true) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.055, h, 6), bamboo); p.position.set(x, h / 2 - 0.4, z); parent.add(p);
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 5), bamboo); arm.rotation.z = Math.PI / 2; arm.position.set(x + 0.22, h - 0.45, z); parent.add(arm);
-    const lt = litLantern(parent, x + 0.42, h - 0.68, z, 2.2, streak); poles.push({ p, o: [p, arm, lt, glows[glows.length - 1].s], off: false }); return lt; }
+  function lampPole(parent, x, z, h = 2.8, streak = true) { const p = new THREE.Mesh(mergeGeometries([new THREE.CylinderGeometry(0.04, 0.055, h, 6), new THREE.CylinderGeometry(0.025, 0.025, 0.5, 5).rotateZ(Math.PI / 2).translate(0.22, h / 2 - 0.05, 0)]), bamboo); p.position.set(x, h / 2 - 0.4, z); parent.add(p); // pole and arm, one mesh
+    const lt = litLantern(parent, x + 0.42, h - 0.68, z, 2.2, streak); poles.push({ p, o: [p, lt, glows[glows.length - 1].s], off: false }); return lt; }
   // Dec 23: a lamp post right in front of the lens is moved out of the shot (decided once, as each shot of a scene begins)
   const poles = [], _pv = new THREE.Vector3();
   function clearLens(cam) { if (scn && scn.t > 0.2) return; for (const L of poles) { let off = false; if (scn) { L.p.getWorldPosition(_pv); off = Math.hypot(_pv.x - cam.position.x, _pv.z - cam.position.z) < 2.1; } if (off !== L.off) { L.off = off; for (const o of L.o) o.visible = !off; } } }

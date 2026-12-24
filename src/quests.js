@@ -1,6 +1,8 @@
 import { makeWounded } from './wounded.js?v=240';
 import { hangMan } from './hang.js?v=240';
 import { makeThaan } from './shrine.js?v=240';
+import { mergeStatic } from './merge.js?v=240';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeKantha } from './share.js?v=240';
 import { makeFire } from './fire.js?v=240';
 import { makeWoodWork } from './wood.js?v=240';
@@ -262,7 +264,7 @@ export function makeQuests(C) {
   const sThaanFig = {};
   P.thaan = snap(767, -157); // narrowAt(field(bawali), 520..800), fixed for the forest clearing
   const sThaan = site(P.thaan, 3, [], (j, g) => { const TH = makeThaan(THREE, { flame }), hut = TH.g; hut.position.set(0, 0.5, 8.0); g.add(hut); // on the flat ground behind the bank, with a plank way up from the jetty
-    { const w = lam({ color: '#7d6242' }), a = new THREE.Vector3(0, 0.0, 1.2), b = new THREE.Vector3(0, 0.36, 5.0), L = a.distanceTo(b), rp = new THREE.Group(); rp.position.copy(a); rp.rotation.x = -Math.atan2(b.y - a.y, b.z - a.z); g.add(rp); for (let k = 0; k < 3; k++) { const o = new THREE.Mesh(new THREE.BoxGeometry(0.325, 0.05, L), w); o.position.set((k - 1) * 0.33, 0.015 + (k % 2) * 0.01, L / 2); o.castShadow = o.receiveShadow = true; rp.add(o); } for (let k = 0; k < 9; k++) { const o = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.03, 0.05), w); o.position.set(0, 0.055, 0.2 + k * L / 9); rp.add(o); } for (const z of [1.7, 3.2]) for (const x of [-0.45, 0.45]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 2.6, 6), lam({ color: '#8a7a52' })); p.position.set(x, -1.3, z); g.add(p); }
+    { const w = lam({ color: '#7d6242' }), a = new THREE.Vector3(0, 0.0, 1.2), b = new THREE.Vector3(0, 0.36, 5.0), L = a.distanceTo(b), rp = new THREE.Group(); rp.position.copy(a); rp.rotation.x = -Math.atan2(b.y - a.y, b.z - a.z); const pg = new THREE.Group(); g.add(rp, pg); for (let k = 0; k < 3; k++) { const o = new THREE.Mesh(new THREE.BoxGeometry(0.325, 0.05, L), w); o.position.set((k - 1) * 0.33, 0.015 + (k % 2) * 0.01, L / 2); o.castShadow = o.receiveShadow = true; rp.add(o); } for (let k = 0; k < 9; k++) { const o = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.03, 0.05), w); o.position.set(0, 0.055, 0.2 + k * L / 9); rp.add(o); } for (const z of [1.7, 3.2]) for (const x of [-0.45, 0.45]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 2.6, 6), lam({ color: '#8a7a52' })); p.position.set(x, -1.3, z); pg.add(p); } mergeStatic(THREE, mergeGeometries, rp); mergeStatic(THREE, mergeGeometries, pg);
       (window._decks || (window._decks = [])).push({ g, w: 0.55, z0: 1.0, z1: 5.0, y: 1.1 }); } sThaanFig.TH = TH;
     sThaanFig.g = g; sThaanFig.hut = hut; });
   // the pilgrims: grandfather (a free community model, Dec 23) and two women (community sari models)
