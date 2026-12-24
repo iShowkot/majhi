@@ -3,7 +3,7 @@
 // You row the last of the seven. You cut the rope, go back alone against the tide, and find Dukhe before the tiger does.
 // What is from the old story: Dhona's seven boats, the bargain in a dream, the boy sent for firewood, the mother's advice to call Bonbibi, Rai's promise,
 // Seko the crocodile who carries Dukhe home, the mother who has gone blind with weeping. What is ours: the majhi who goes back.
-import { makeFire } from './fire.js?v=254';
+import { makeFire } from './fire.js?v=255';
 
 const D = 'Dhona', K = 'Dukhe', M = 'Majhi', R_ = 'Dakshin Rai', BB = 'Bonbibi', N = 'Old boatman', MA = 'Mother';
 export const K23_LN = {
@@ -64,7 +64,6 @@ export function makeDukhe23(C) {
   const { THREE, scene, boat, cargo, figure, woman, castWant, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, bankN, bankD, OX, OZ, P, S, site, go, sayNow, field, stepOn, setWeather, gauge, onFoot, pug, fireLight, WT, bb } = C;
   const V3 = THREE.Vector3, LN = K23_LN, SAY = K23_SAY, few = document.body.classList.contains('touch'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = k => k * k * (3 - 2 * k), rnd = i => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
   const floorY = (x, z) => window.standY ? window.standY(x, z) : C.gY(x, z), lam = o => new THREE.MeshLambertMaterial(o), std = o => new THREE.MeshStandardMaterial(o), L = p => [p[0] - OX, p[1] - OZ];
-  { const e = document.createElement('style'); e.textContent = '@media(min-height:480px){body.k23 #prompt{top:66px;transform:translate(-50%,0) scale(.8);transform-origin:50% 0}}'; document.head.appendChild(e); } // in the ring the big instruction must not cover the tiger
   let live = false, T = null, saved = null, R = null, tig = null, lastB = null; const Z = {}; // Z: what lasts only while the mission runs; the rest is in S.q, which is saved
   const camera = () => window.majhiDebug.camera, F0 = L(FIRE);
 

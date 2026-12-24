@@ -3,8 +3,8 @@
 // Dec 24 (Shawon: "this mission can be more fearsome so that it can create more fear for the players"): the Nishi is seen now, though never for long and never clearly while it matters.
 // She stands on the bank, walks inside the ghost light, takes hold of the boat, passes in front of him in the dark, and at the end she runs after the two men. The scares are in haunt17.js, her body in nishiform.js, her sounds in dread.js.
 // Dec 24, later (Shawon): a woman, as people tell it, and a story that holds together: she called Sona Mia out in his sleeping wife's voice; he answered at the first call; she borrows faces, and nobody who saw her own came back.
-import { makeCalls } from './calls17.js?v=254';
-import { makeHaunt, handShape } from './haunt17.js?v=254';
+import { makeCalls } from './calls17.js?v=255';
+import { makeHaunt, handShape } from './haunt17.js?v=255';
 export const N17_LN = {
   z1: ['q_z13', 'Sona Mia’s wife', 'মাঝি, তিন রাইত আগে কে জানি সোনা মিয়ারে ডাইকা নিলো। আমার গলায়! আমি তো তহন ঘুমে।', 'Majhi, three nights ago something called Sona Mia away. In my voice! And I was asleep.'],
   z2: ['q_z2', 'Sona Mia’s wife', 'এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান।', 'This gamcha is his. And remember this song, it’s his own.'],
@@ -154,7 +154,6 @@ export function makeNishi17(C) {
   const ashoreAt = (B, x, z, yaw) => { window._landAt = [B.x, B.z]; window._ashore && window._ashore(); window._landAt = null; const f = window._foot; if (!f) return false; f.x = x; f.z = z; f.y = floorY(x, z); f.yaw = yaw; return true; };
 
   // ---------- the mission, frame by frame
-  { const e = document.createElement('style'); e.textContent = '@media(min-height:480px){body.k17:not(.touch) #prompt{top:176px;transform:translate(-50%,0) scale(.74);transform-origin:50% 0;background:rgba(12,8,5,.5)}}'; document.head.appendChild(e); } // the instruction must not cover what is standing in front of him
   function update(dt, B, spd, env, res, U) { document.body.classList.toggle('k17', !S.q.end); const q = S.q, { press, moorAt, busy } = U, W0 = U.watch; U.watch = (...a) => { Z.w = 0.5; W0(...a); }; const hold = (k, l, s) => { window._footHold = !!onFoot(); return U.hold(k, l, s); }, touch = document.body.classList.contains('touch'), fp = onFoot(), t = env.t; lastB = B; lastTide = env.tide; build(); live = true; T.g.visible = true; window._footHold = false; if (q.bad == null) { q.bad = 0; mark(q, B); }
     if (sfx.crickets && !sfx.hushed) sfx.cricketRate = q.step === 9 ? 0 : 0.7; if (Z.cool > 0) Z.cool -= dt; if (q.calm > 0) q.calm -= dt; Z.lamp += (Z.want - Z.lamp) * Math.min(1, dt * 1.2); window._lampK = Z.wrong ? Z.lamp * (0.55 + 0.45 * Math.abs(Math.sin(t * 21) * Math.sin(t * 8.3))) : Z.lamp; HT.form(); fears(q); HT.tick(dt, B, fp); window._lampK *= HT.lampK;
     Z.fog = q.step === 9 || q.step > 10 ? 0 : Z.jump ? 19 : (q.step === 0 ? 95 : q.step <= 2 ? 72 : q.step === 5 ? 40 : q.step === 10 ? 26 : 34) + (q.calm > 0 ? 14 : 0) - 6 * q.bad;
