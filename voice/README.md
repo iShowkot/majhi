@@ -6,7 +6,7 @@ Cast: Majhi = Razzak (Casual) · Moual = Dipankar (Natural, Calm Conversations) 
 
 Dec 24: every line of Missions 14 to 30 and the ending is made with Google Gemini 3.8 Flash TTS (Google AI Studio, free), in place of the older free MMS voices. Many lines of one or two speakers were recorded in one take, cut at the silences, and each cut was read back by a speech reader and compared with its line. Same trimming and loudness; far calls get the echo of open water. The takes, scripts and cast plan are in the project files, `game/voice/gemini-raw/`.
 
-Cast (Gemini voices): Majhi = Finn · Old boatman = Jett · Merchant and Dhona = Algieba · Captain, Goda, Daroga, Monir, Dakshin Rai = Algenib · Chairman and Organiser = Arlo · Headman and Sareng = Cruz · old men = Neno · old women = Gacrux (pitched up a little) · Villager, Father, Farmer, Informer = Enzo · Honey collector and Fisherman = Rasalgethi · Scroll singer = Knox · Molangi = Umbriel · Passenger, Sona Mia and the Nishi = Enceladus · Behula and the wives = Rina · Selim = Riko · Badal, Crewman, Drummer = Puck · Volunteer and young men = Iapetus · Bank manager = Zeno (pitched up) · Razakar, Raider, Guard = Fenrir · Mothers = Zali · children = Leda · Bonbibi and Neta = Sulafat · Tea seller = Gero · Schoolmaster = Sadaltager
+Cast (Gemini voices): Majhi = Finn · Old boatman = Jett · Merchant and Dhona = Algieba · Captain, Goda, Daroga, Monir, Dakshin Rai = Algenib · Chairman and Organiser = Arlo · Headman and Sareng = Cruz · old men = Neno · old women = Gacrux (pitched up a little) · Villager, Father, Farmer, Informer = Enzo · Honey collector and Fisherman = Rasalgethi · Scroll singer = Knox · Molangi = Umbriel · Passenger, Sona Mia = Enceladus · the Nishi = Achernar · Behula and the wives = Rina · Selim = Riko · Badal, Crewman, Drummer = Puck · Volunteer and young men = Iapetus · Bank manager = Zeno (pitched up) · Razakar, Raider, Guard = Fenrir · Mothers = Zali · children = Leda · Bonbibi and Neta = Sulafat · Tea seller = Gero · Schoolmaster = Sadaltager
 
 Dec 24 (v248): 19 lines of Missions 1 to 13 that had only a subtitle got a voice (rows at the end of the table; the majhi’s বনবিবি… after the tiger is q_o4). ElevenLabs had no credits left, so these few are Gemini voices next to the ElevenLabs ones.
 
@@ -274,14 +274,14 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_rlead | Drummer (Gemini) | আমরা আগে! আমরা আগে! |
 | s_rback | Drummer (Gemini) | ওরা আগে যায়! জোরে মারেন! |
 | s_rlast | Drummer (Gemini) | ওই যে বাজার! আর একটু! |
-| q_z13 | Sona Mia’s wife | মাঝি, তিন রাইত আগে কে জানি সোনা মিয়ারে ডাইকা নিলো। আমার গলায়! আমি তো তহন ঘুমে। |
+| q_z13 | Sona Mia’s wife (Gemini) | মাঝি, তিন রাইত আগে কে জানি সোনা মিয়ারে ডাইকা নিলো। আমার গলায়! আমি তো তহন ঘুমে। |
 | q_z2 | Sona Mia’s wife (Gemini) | এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান। |
 | q_z3 | Sona Mia’s wife (Gemini) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি… |
 | q_z4 | Old man (Gemini) | রাইতে কেউ ডাকলে তিন ডাকের আগে সাড়া দিও না। নিশি দুইবারের বেশি ডাকে না। |
 | q_z5 | Majhi (Gemini) | তিন ডাক। মনে থাকবো, চাচা। |
-| q_z14 | Majhi | তিন রাইত হইলো, বাত্তি এহনও জ্বলে… জ্বালাইলো কে? |
-| q_z11 | Old man | আপন মানুষের গলায় ডাকে সে, মুখও ধার কইরা আনে। তার নিজের মুখ যে দেখছে, সে আর ফিরে নাই। |
-| q_z12 | Sona Mia | আমার বউয়ের গলায় ডাকছিলো। এক ডাকেই বাইর হইয়া গেছি… |
+| q_z14 | Majhi (Gemini) | তিন রাইত হইলো, বাত্তি এহনও জ্বলে… জ্বালাইলো কে? |
+| q_z11 | Old man (Gemini) | আপন মানুষের গলায় ডাকে সে, মুখও ধার কইরা আনে। তার নিজের মুখ যে দেখছে, সে আর ফিরে নাই। |
+| q_z12 | Sona Mia (Gemini) | আমার বউয়ের গলায় ডাকছিলো। এক ডাকেই বাইর হইয়া গেছি… |
 | q_z7 | Sona Mia (Gemini) | তিনবার ডাকছি, মাঝি… তিনবার! |
 | q_z8 | Majhi (Gemini) | হাত ধরো ভাই। বাড়ি চলো। |
 | q_z9 | Sona Mia’s wife (Gemini) | আইছো! তুমি আইছো! |
@@ -309,7 +309,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_zcw2 | his wife, calling (Gemini) | ও মাঝি… |
 | s_zco1 | the old man, calling (Gemini) | মাঝি… |
 | s_zco2 | the old man, calling (Gemini) | ও মাঝি… |
-| s_zback | The Nishi (the wife’s call, lowered: she borrows voices) | মাঝি। |
+| s_zback | The Nishi (Gemini, Achernar, whispered) | মাঝি। |
 | s_zsong0 | Sona Mia, singing (Gemini) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি (our own song) |
 | q_ya1 | Volunteer (Gemini) | মাঝি! বাঁধ ভাইঙ্গা গেছে! পুরা গেরাম পানির তলে! |
 | q_ya2 | Volunteer (Gemini) | মানুষ চালের উপরে উঠছে। দশজন, পাঁচ ঘরে। |
@@ -768,7 +768,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_zstand | Majhi (Gemini) | ওই গাছের তলে কে খাড়াইয়া আছে? |
 | s_zhand | Majhi (Gemini) | কে ধরছে নাওটা? ছাড়! |
 | s_zrun | Sona Mia (Gemini) | দৌড় দেও, মাঝি! পিছনে চাইও না! |
-| s_zlook | Nishi (Gemini, raised to a woman’s whisper) | ফিরা চাও, মাঝি… |
+| s_zlook | The Nishi (Gemini, Achernar, whispered) | ফিরা চাও, মাঝি… |
 | s_zrow | Majhi (Gemini) | আর চাইও না। বাড়ি চলো। |
 | s_zscream | Nishi (Gemini) | an inhuman shriek |
 | s_zbreath | Nishi (Gemini) | wet breathing close to the ear |
