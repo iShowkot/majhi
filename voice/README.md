@@ -274,12 +274,14 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_rlead | Drummer (Gemini) | আমরা আগে! আমরা আগে! |
 | s_rback | Drummer (Gemini) | ওরা আগে যায়! জোরে মারেন! |
 | s_rlast | Drummer (Gemini) | ওই যে বাজার! আর একটু! |
-| q_z1 | Sona Mia’s wife (Gemini) | মাঝি, তিন রাইত হইলো। সোনা মিয়া মধু ভাঙতে গিয়া আর ফিরে নাই। |
+| q_z13 | Sona Mia’s wife | মাঝি, তিন রাইত আগে কে জানি সোনা মিয়ারে ডাইকা নিলো। আমার গলায়! আমি তো তহন ঘুমে। |
 | q_z2 | Sona Mia’s wife (Gemini) | এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান। |
 | q_z3 | Sona Mia’s wife (Gemini) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি… |
 | q_z4 | Old man (Gemini) | রাইতে কেউ ডাকলে তিন ডাকের আগে সাড়া দিও না। নিশি দুইবারের বেশি ডাকে না। |
 | q_z5 | Majhi (Gemini) | তিন ডাক। মনে থাকবো, চাচা। |
-| q_z6 | Majhi (Gemini) | ভাত এহনও গরম… মানুষটা গেল কই? |
+| q_z14 | Majhi | তিন রাইত হইলো, বাত্তি এহনও জ্বলে… জ্বালাইলো কে? |
+| q_z11 | Old man | আপন মানুষের গলায় ডাকে সে, মুখও ধার কইরা আনে। তার নিজের মুখ যে দেখছে, সে আর ফিরে নাই। |
+| q_z12 | Sona Mia | আমার বউয়ের গলায় ডাকছিলো। এক ডাকেই বাইর হইয়া গেছি… |
 | q_z7 | Sona Mia (Gemini) | তিনবার ডাকছি, মাঝি… তিনবার! |
 | q_z8 | Majhi (Gemini) | হাত ধরো ভাই। বাড়ি চলো। |
 | q_z9 | Sona Mia’s wife (Gemini) | আইছো! তুমি আইছো! |
@@ -307,7 +309,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_zcw2 | his wife, calling (Gemini) | ও মাঝি… |
 | s_zco1 | the old man, calling (Gemini) | মাঝি… |
 | s_zco2 | the old man, calling (Gemini) | ও মাঝি… |
-| s_zback | The Nishi (Gemini) | মাঝি। |
+| s_zback | The Nishi (the wife’s call, lowered: she borrows voices) | মাঝি। |
 | s_zsong0 | Sona Mia, singing (Gemini) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি (our own song) |
 | q_ya1 | Volunteer (Gemini) | মাঝি! বাঁধ ভাইঙ্গা গেছে! পুরা গেরাম পানির তলে! |
 | q_ya2 | Volunteer (Gemini) | মানুষ চালের উপরে উঠছে। দশজন, পাঁচ ঘরে। |
@@ -766,7 +768,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_zstand | Majhi (Gemini) | ওই গাছের তলে কে খাড়াইয়া আছে? |
 | s_zhand | Majhi (Gemini) | কে ধরছে নাওটা? ছাড়! |
 | s_zrun | Sona Mia (Gemini) | দৌড় দেও, মাঝি! পিছনে চাইও না! |
-| s_zlook | Nishi (Gemini) | ফিরা চাও, মাঝি… |
+| s_zlook | Nishi (Gemini, raised to a woman’s whisper) | ফিরা চাও, মাঝি… |
 | s_zrow | Majhi (Gemini) | আর চাইও না। বাড়ি চলো। |
 | s_zscream | Nishi (Gemini) | an inhuman shriek |
 | s_zbreath | Nishi (Gemini) | wet breathing close to the ear |

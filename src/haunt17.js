@@ -1,7 +1,7 @@
 // What haunts Mission 17 (Dec 24, Shawon: "this mission can be more fearsome so that it can create more fear for the players").
 // The rule of all of it: fear is built by what is nearly seen. The figure stands still, far off, and is gone at a blink; it comes close only when the player has done something wrong, or at the very end.
-import { makeForm } from './nishiform.js?v=250';
-import { makeDread } from './dread.js?v=250';
+import { makeForm, BODY, SIZE } from './nishiform.js?v=251';
+import { makeDread } from './dread.js?v=251';
 
 // a hand: palm in the x-y plane, fingers along +y, closing towards -z. arm: which way the forearm leaves the wrist
 export function handShape(THREE, m, arm) { const h = new THREE.Group(), fin = [];
@@ -15,9 +15,9 @@ export function makeHaunt(C) { const { THREE, scene, boat, sfx, ui, floorY, bank
   const veil = document.createElement('div'); veil.id = 'fear17'; { const s = document.createElement('style'); s.textContent = 'body.f17 :is(#prompt,#watch,#obj,#hud,#mini,#miniRing,#cmp,#sub,#gs,.hint){opacity:0!important;transition:none!important}#fear17{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;background:radial-gradient(ellipse at 50% 48%,rgba(2,4,7,0) 34%,rgba(2,4,7,.62) 74%,rgba(1,2,4,.96) 100%)}#black17{position:fixed;inset:0;pointer-events:none;z-index:7;background:#010203;display:none}body.poster #fear17{opacity:0!important}'; document.head.appendChild(s); document.body.appendChild(veil); } const cut = document.createElement('div'); cut.id = 'black17'; document.body.appendChild(cut);
 
   // ---------- the figure. Made once, when the mission begins, so that nothing has to load at the moment it is seen
-  H.form = () => { if (F) return F; const R = window.castClone && window.castClone('farmer'); if (!R) return null; makeForm(THREE, R, few); F = { R, g: R.body, clip: '' }; F.g.visible = true; (window._noMirror || (window._noMirror = [])).push(F.g); window.warmObj && window.warmObj(F.g); return F; };
+  H.form = () => { if (F) return F; const R = window.castClone && window.castClone(BODY); if (!R) return null; makeForm(THREE, R, few); F = { R, g: R.body, clip: '' }; F.g.visible = true; (window._noMirror || (window._noMirror = [])).push(F.g); window.warmObj && window.warmObj(F.g); return F; };
   // glow: how much of it can be seen without any light on it. stretch: taller still
-  const put = (x, y, z, yaw, clip = 'idle', glow = 0.05, stretch = 1) => { if (!H.form()) return false; if (F.g.parent !== scene) scene.add(F.g); F.g.visible = true; if (!grips) F.R.arms = null; F.g.position.set(x, y, z); F.g.rotation.set(0, yaw, 0); F.g.scale.set(0.93, 1.13 * stretch, 0.93); if (F.clip !== clip) { F.clip = clip; F.R.play(clip, F.clip ? 0.25 : 0); } for (const m of F.R.meshes) m.material.emissiveIntensity = glow; return true; };
+  const put = (x, y, z, yaw, clip = 'idle', glow = 0.05, stretch = 1) => { if (!H.form()) return false; if (F.g.parent !== scene) scene.add(F.g); F.g.visible = true; if (!grips) F.R.arms = null; F.g.position.set(x, y, z); F.g.rotation.set(0, yaw, 0); F.g.scale.set(SIZE[0], SIZE[1] * stretch, SIZE[2]); if (F.clip !== clip) { F.clip = clip; F.R.play(clip, F.clip ? 0.25 : 0); } for (const m of F.R.meshes) m.material.emissiveIntensity = glow; return true; };
   const tilt = (a, b = 0) => { if (F) F.tilt = [a, b]; }; const q0 = new THREE.Quaternion(), e0 = new THREE.Euler();
   const pose = (dt, rate) => { if (!F) return; F.R.mix.update(dt * rate); if (F.tilt) F.R.head.quaternion.multiply(q0.setFromEuler(e0.set(F.tilt[1], 0, F.tilt[0]))); };
   const gone = () => { if (F) { F.g.visible = false; F.tilt = null; } H.seen = null; }; H.put = put; H.pose = pose; H.tilt = tilt; H.gone = gone;
