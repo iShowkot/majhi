@@ -639,7 +639,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       if (q.step === 0) moorAt(sFish, 'Collect the shutki at the jele camp', P.fish, () => scene2(sFish, [[LN.f1, 0], [LN.f2, 1], [LN.f3], [LN.f4, 0]], () => { go(1); setupBlock(); }));
       else if (q.step >= 1 && q.step <= 2) { if (!dak[0].g.visible) setupBlock(); const lampOn = !res.lampOff(), eng = res.engine(); let near = 1e9;
         for (const D of dak) { const d = Math.hypot(mx - D.x, mz - D.z); near = Math.min(near, d); if (D.beam) D.beam.rotation.z = Math.sin(env.t * 0.6 + D.ph) * 0.5; }
-        const low = q.step === 1 && near < 170 && !busy; if (low) { window._handsWant = 'Lie low'; if (window._hands) { const k = Math.max(0, 1 - dt * 0.6); B.vx *= k; B.vz *= k; } }
+        const low = q.step === 1 && near < 170 && !busy; if (low) { window._handsWant = 'Lie low'; if (window._hands) { window._lie = 1; const k = Math.max(0, 1 - dt * 0.6); B.vx *= k; B.vz *= k; } }
         if (q.step === 1) { const R = ((lampOn ? 85 : 30) + (eng ? 45 : 0)) * (low && window._hands ? 0.45 : 1); if (low) { const v = Math.max(0, Math.min(1, 1 - (near - R) / (170 - R))); window._holdLv = { v, txt: Math.round(near) + ' m', hi: v > 0.7 }; } /* full = they see him */ if (near < R) { go(2); sayNow(SAY.seen, 3); sfx.duck && sfx.duck(0.4, 2); } }
         else { for (const D of dak) { const d = Math.hypot(mx - D.x, mz - D.z); if (d < 220) moveTo(D, mx, mz, 6.4, dt); }
           if (near < 7) { go(5); setupCaught(B, res); return; } if (near > 170 && q.t > 4) { sayNow(SAY.lost, 3); for (const D of dak) place(D, D.hx, D.hz, D.psi); go(1); } }

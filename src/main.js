@@ -1139,14 +1139,17 @@ const boat = new THREE.Group();
     R.play = (k, fade) => { R.asked = k; raw(R.chat && k === 'idle' ? 'talk' : k, fade); }; R.redo = () => { if (R.asked === 'idle' || !R.asked) raw(R.chat ? 'talk' : 'idle', 0.6); }; // R.chat: life.js gives him the word in a chat
     R.play(A.idle ? 'idle' : 'dog', 0);
     // sitting on the boat's floor with the knees up: legs and arms are aimed bone by bone (absolute, so the running idle clip never piles up on it)
-    R.sit = (bench, low) => { if (R.sitQ) return; g.updateMatrixWorld(true); const inv = g.getWorldQuaternion(new THREE.Quaternion()).invert(), P = (b) => g.worldToLocal(b.getWorldPosition(new THREE.Vector3())), hip = P(bn.Hips).y, Q = [];
+    R.sit = (bench, low) => { if (R.sitQ) return; g.updateMatrixWorld(true); const inv = g.getWorldQuaternion(new THREE.Quaternion()).invert(), P = (b) => g.worldToLocal(b.getWorldPosition(new THREE.Vector3())), hip = P(bn.Hips).y; let Q = [];
       const aim = (a, b, dir) => { if (!bn[a] || !bn[b]) return; const f = P(bn[b]).sub(P(bn[a])).normalize(), r = new THREE.Quaternion().setFromUnitVectors(f, new THREE.Vector3(...dir).normalize()), gq = inv.clone().multiply(bn[a].getWorldQuaternion(new THREE.Quaternion())), pq = inv.clone().multiply(bn[a].parent.getWorldQuaternion(new THREE.Quaternion())); bn[a].quaternion.copy(pq.invert().multiply(r.multiply(gq))); g.updateMatrixWorld(true); Q.push([bn[a], bn[a].quaternion.clone()]); };
+      // flat on the planks, face down, arms over the head (R.lie): worked out from the standing body, before he sits
+      if (!R.lieQ) { const was = Object.values(bn).map(b => [b, b.quaternion.clone()]); for (const [s, x] of [['Left', 1], ['Right', -1]]) { aim(s + 'UpLeg', s + 'Leg', [x * 0.09, -1, 0]); aim(s + 'Leg', s + 'Foot', [x * 0.03, -1, -0.04]); aim(s + 'Foot', s + 'ToeBase', [x * 0.2, -0.9, 0.4]); aim(s + 'Arm', s + 'ForeArm', [x * 0.9, 0.3, 0.16]); aim(s + 'ForeArm', s + 'Hand', [-x * 0.5, 0.85, 0.1]); } R.lieQ = new Map(Q); Q = []; for (const [b, q] of was) b.quaternion.copy(q); g.updateMatrixWorld(true); }
       // Dec 24: on the floor the feet stand ON it, knees up, worked out from each body's own legs (one pose for all put the shins through boat floors and the ground). low: a rower's thwart, his feet are deeper down
       const k = g.scale.y, len = (a, b) => bn[a] && bn[b] ? P(bn[a]).distanceTo(P(bn[b])) * k : 0.4, fl = !bench && !low && bn.LeftFoot && bn.LeftToeBase && bn.LeftUpLeg ? (() => { const sh = len('LeftLeg', 'LeftFoot'), th = len('LeftUpLeg', 'LeftLeg'), a = Math.max(0.05, Math.min(0.12, P(bn.LeftFoot).y * k)), h0 = 0.13 + (P(bn.LeftUpLeg).y - hip) * k, up = Math.max(0.3, Math.min(0.86, (a + 0.92 * sh - h0) / th)), dn = Math.max(0.3, Math.min(0.97, (h0 + th * up - a) / sh)), tl = len('LeftFoot', 'LeftToeBase'); return { up, dn, toe: Math.max(-0.7, Math.min(0, (P(bn.LeftToeBase).y - P(bn.LeftFoot).y) * k / tl)) }; })() : null;
       for (const [s, x] of [['Left', 1], ['Right', -1]]) { if (fl) { aim(s + 'UpLeg', s + 'Leg', [x * 0.26, fl.up, Math.sqrt(Math.max(0.05, 0.93 - fl.up * fl.up))]); aim(s + 'Leg', s + 'Foot', [-x * 0.08, -fl.dn, Math.sqrt(Math.max(0.01, 0.99 - fl.dn * fl.dn))]); } else if (bench) { aim(s + 'UpLeg', s + 'Leg', [x * 0.16, -0.05, 1]); aim(s + 'Leg', s + 'Foot', [0, -1, 0.06]); } else { aim(s + 'UpLeg', s + 'Leg', [x * 0.3, 0.42, 0.86]); aim(s + 'Leg', s + 'Foot', [-x * 0.12, -0.97, 0.22]); } aim(s + 'Foot', s + 'ToeBase', fl ? [x * 0.15, fl.toe, Math.sqrt(1 - fl.toe * fl.toe)] : [x * 0.15, -0.25, 1]); aim(s + 'Arm', s + 'ForeArm', [x * 0.28, -0.72, 0.62]); aim(s + 'ForeArm', s + 'Hand', [-x * 0.45, 0.12, 0.88]); }
-      let own = 0; if (fl) for (let q = g.parent; q; q = q.parent) if (q === boat) own = 0.05; /* the majhi's own boat rises toward the bow: a little higher keeps toes inside the planks */ R.sitQ = Q; R.sitY = hip * g.scale.y - (bench ? 0.55 : 0.13) - own; /* hip is in the model's own size: women and elders are scaled down and used to sink through the floor */ g.position.y -= R.sitY; }; R.stand = () => { if (!R.sitQ) return; R.sitQ = null; g.position.y += R.sitY; };
+      let own = 0; if (fl) for (let q = g.parent; q; q = q.parent) if (q === boat) own = 0.05; /* the majhi's own boat rises toward the bow: a little higher keeps toes inside the planks */ R.sitQ = Q; R.sitY = hip * g.scale.y - (bench ? 0.55 : 0.13) - own; /* hip is in the model's own size: women and elders are scaled down and used to sink through the floor */ g.position.y -= R.sitY; }; R.stand = () => { if (!R.sitQ) return; R.lie(0); R.sitQ = null; g.position.y += R.sitY; };
+    R.lie = k => { if (!R.sitQ || k === (R.lieK || 0)) return; g.position.y += (k - (R.lieK || 0)) * R.sitY; R.lieK = k; }; // 0 sitting, 1 stretched out; his mission turns the whole figure over
     { const up = mix.update.bind(mix); const _f = new THREE.Vector3(), _d = new THREE.Vector3(), _r = new THREE.Quaternion(), _w = new THREE.Quaternion(), _p2 = new THREE.Quaternion(), _i = new THREE.Quaternion();
-      mix.update = dt => { const LF = R.life && window._life; if (LF) LF.undo(R); up(dt); if (R.sitQ) for (const [b, q] of R.sitQ) b.quaternion.copy(q); if (LF) LF.pose(R, dt);
+      mix.update = dt => { const LF = R.life && window._life; if (LF) LF.undo(R); up(dt); if (R.sitQ) for (const [b, q] of R.sitQ) { b.quaternion.copy(q); if (R.lieK) b.quaternion.slerp(R.lieQ.get(b) || q, R.lieK); } if (LF) LF.pose(R, dt);
         if (R.arms) { g.updateWorldMatrix(true, false); g.getWorldQuaternion(_i); for (const [a, b, dir] of R.arms) { const A1 = bn[a], B1 = bn[b]; if (!A1 || !B1) continue; A1.updateWorldMatrix(true, true); _f.setFromMatrixPosition(B1.matrixWorld).sub(_d.setFromMatrixPosition(A1.matrixWorld)).normalize(); _d.set(...dir).normalize().applyQuaternion(_i); _r.setFromUnitVectors(_f, _d); A1.getWorldQuaternion(_w); A1.parent.getWorldQuaternion(_p2); A1.quaternion.copy(_p2.invert().multiply(_r.multiply(_w))); A1.updateWorldMatrix(false, true); } } // arms held up: a stick, a gun, a pole on the shoulder
         return mix; }; }
     if (n === 'boatman') addGlasses(g, R.head); // his photo has clear glasses; the 3D model lost them
@@ -1768,7 +1771,17 @@ function ik2(A, B, C, target, pole) {
   const knee = _a.clone().addScaledVector(_d, x).addScaledVector(_e, h); aimBone(A, B, knee); aimBone(B, C, target); }
 function turnBone(bone, axisW, ang) { _q.setFromAxisAngle(axisW, ang); bone.getWorldQuaternion(_q2); _q2.premultiply(_q); bone.parent.getWorldQuaternion(_q3); bone.quaternion.copy(_q3.invert().multiply(_q2)); bone.updateMatrixWorld(true); }
 const L2W = (x, y, z, out) => boat.localToWorld(out.set(x, y, z));
+// lying low (hold E when a mission offers it): a mission sets window._lie each frame; window._lieK runs 0..1 for everyone in the boat
+let lieK = 0; window._lieK = 0; let lieOn = false; const LIE = { p: null, r: null, q: null };
+function lieTick(dt) { const w = window._lie && !foot ? 1 : 0; window._lie = 0; lieK += Math.max(-dt / 0.75, Math.min(dt / 0.5, w - lieK)); window._lieK = lieK * lieK * (3 - 2 * lieK); if ((lieK > 0.2) !== lieOn) document.body.classList.toggle('lie', lieOn = !lieOn); } // body.lie: the ring moves off the man on the planks
+// stretched out on the floorboards ahead of his plank, face down, arms over his head
+function lieQuats(ud) { const R = ud.rig, pv = ud.majhi, q = new Map(); for (const [b, a] of ud.bind) b.quaternion.copy(a); pv.updateMatrixWorld(true); const pq = pv.getWorldQuaternion(new THREE.Quaternion()), a0 = new THREE.Vector3(), b0 = new THREE.Vector3(), w = new THREE.Quaternion(), u = new THREE.Quaternion();
+  const aim = (A, B, d) => { if (!A || !B) return; A.getWorldPosition(a0); B.getWorldPosition(b0).sub(a0).normalize(); a0.set(...d).normalize().applyQuaternion(pq); A.getWorldQuaternion(w).premultiply(u.setFromUnitVectors(b0, a0)); A.quaternion.copy(A.parent.getWorldQuaternion(u).invert().multiply(w)); A.updateMatrixWorld(true); };
+  for (const [s, x] of [['Left', -1], ['Right', 1]]) { aim(R[s + 'UpLeg'], R[s + 'Leg'], [x * 0.09, -1, 0]); aim(R[s + 'Leg'], R[s + 'Foot'], [x * 0.03, -1, 0.04]); aim(R[s + 'Foot'], R[s + 'ToeBase'], [x * 0.2, -0.9, -0.4]); aim(R[s + 'Arm'], R[s + 'ForeArm'], [x * 0.9, 0.3, -0.16]); aim(R[s + 'ForeArm'], R[s + 'Hand'], [-x * 0.5, 0.85, -0.1]); }
+  for (const [b] of ud.bind) q.set(b, b.quaternion.clone()); return q; }
+function lieDown(ud, k) { const pv = ud.majhi; for (const [b] of ud.bind) b.quaternion.slerp(LIE.q.get(b), k); pv.position.set(LIE.p.x + 0.2 * k, LIE.p.y + (ud.floorY + 0.15 - LIE.p.y) * k + Math.sin(k * Math.PI) * 0.1, LIE.p.z + (2.62 - LIE.p.z) * k); pv.rotation.x = -(Math.PI / 2 + 0.1) * k; pv.updateMatrixWorld(true); }
 function poseMajhi(dt, t, oar) {
+  { const ud = boat.userData, pv = ud.majhi; lieTick(dt); if (LIE.p) { pv.position.copy(LIE.p); pv.rotation.x = 0; LIE.p = null; } if (window._lieK > 0) { if (!LIE.q) LIE.q = lieQuats(ud); LIE.p = pv.position.clone(); } }
   const ud = boat.userData, R = ud.rig, rowing = window._rowing = strokeS.phase !== 'idle' && !(eng && eng.t > 0);
   ud.rowW = (ud.rowW || 0) + ((rowing ? 1 : 0) - (ud.rowW || 0)) * Math.min(1, dt * 2.2); const rw = ud.rowW;
   for (const [b, q] of ud.bind) b.quaternion.copy(q);
@@ -1778,8 +1791,8 @@ function poseMajhi(dt, t, oar) {
   boat.updateMatrixWorld(true);
   // stroke: a slow, round loop of the grip in front of his right hip (u = 0 reach forward, 0.5 pulled in)
   const u = strokeS.p01 * 6.2832, sY = ud.seatY, st = steerS;
-  const gx = 0.3 - st * 0.08, gz = 2.27 + (-0.15 * Math.cos(u)) * rw, gy = sY + 0.34 + (0.05 * Math.max(0, -Math.sin(u))) * rw + Math.sin(t * 0.7) * 0.006;
-  L2W(gx, gy, gz, mH); L2W(0.62 - st * 0.35, 0.18, 3.05, mF); mAx.subVectors(mF, mH).normalize();
+  const gx = 0.3 - st * 0.08, gz = 2.27 + (-0.15 * Math.cos(u)) * rw, gy = sY + 0.34 + (0.05 * Math.max(0, -Math.sin(u))) * rw + Math.sin(t * 0.7) * 0.006 - 0.2 * window._lieK;
+  L2W(gx + 0.3 * window._lieK, gy, gz, mH); L2W(0.62 - st * 0.35, 0.18, 3.05, mF); mAx.subVectors(mF, mH).normalize();
   // the haal: grip in the right hand, loom over the fulcrum, blade feathers on the way back
   boat.worldToLocal(_e.copy(mH)); _b.copy(mF); boat.worldToLocal(_b); _d.subVectors(_b, _e).normalize(); oar.position.copy(_e).addScaledVector(_d, -0.1); oar.quaternion.setFromUnitVectors(downV, _d);
   feather += ((rowing && strokeS.phase === 'recover' ? 1.0 : 0) - feather) * Math.min(1, dt * 5); oar.rotateY(feather); oar.scale.y = 0.85;
@@ -1807,6 +1820,7 @@ function poseMajhi(dt, t, oar) {
   if (ud.talkW > 0.01) { L2W(-0.46 + Math.sin(t * 2.3) * 0.05, sY + 0.25 + Math.sin(t * 3.7) * 0.05, 2.16 + Math.sin(t * 2.9) * 0.05, _e); mL.lerp(_e, ud.talkW * (0.75 + 0.25 * Math.sin(t * 0.9))); } // he talks with his free hand
   R.LeftArm.getWorldPosition(_c); L2W(-0.45, -0.6, 0.1, _e); mP.copy(_c).add(_e.sub(boat.getWorldPosition(_b)));
   ik2(R.LeftArm, R.LeftForeArm, R.LeftHand, mL, mP);
+  if (LIE.p) lieDown(ud, window._lieK);
 }
 const FRESH = /[?&]fresh=0/.test(location.search) ? null : makeFresh(THREE, scene, { keep: [boat, sky, water, floatG, terrain, ...(FOREST ? [FOREST.group, LOGS.group] : []), ...(bankPatch ? [bankPatch.group] : [])], far: () => camera.far }); window._fresh = FRESH;
 let tallyT = 0, bumpAt = -9; // for the count of knocks: one long scrape is one knock
@@ -1924,6 +1938,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   const st = !foot && !held && !(mission && mission.pilot) ? stickDir() : null, bs = st && stickBoat(st, dt); if (bs) { fwd = bs.dir > 0; back = !fwd; }
   window._hands = !!((!foot || window._footHold) && !held && (keys.e || keys.bail));
   if (mission && !foot && !held && (keys.e || keys.bail) && mission.bail(dt)) fwd = back = false; // bailing: both hands on the scoop
+  if (window._lieK > 0.1 && !foot) fwd = back = false; // nobody rows lying down
   window._rowing = !!(!foot && (fwd || back || autoRow)); // Mission 7: a boat he keeps rowing is not caught in the khal
   const pil = mission && mission.pilot; if (pil) ({ fwd, back, left, right } = pil); // the majhi rows himself in to the jetty
   if (!!foot !== footWas) { footWas = !!foot; document.body.classList.toggle('onfoot', footWas); }
@@ -2052,9 +2067,9 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   fovKick *= 1 - Math.min(1, dt * 2.5); { const fast = Math.max(0, Math.min(1, (spd - 6.5) / 7)), fv = 50 + Math.min(3, spd * 0.6) + fast * 13 + fovKick; speedK = fast; if (Math.abs(camera.fov - fv) > 0.05) { camera.fov = fv; camera.updateProjectionMatrix(); } }
   // cinematic help from the story: turn to frame the boat and what matters (look), or crane up and back (crane)
   const lk = mission && mission.look, cr = mission ? mission.crane : 0; if (lk) lookP.copy(lk); lookW += ((lk ? 1 : 0) - lookW) * Math.min(1, dt * (lk ? 1.2 : 0.6));
-  let a = B.psi + yawOff + (window._viewSide || 0) /* a mission turns the view round the boat */; const dist = ((7.5 + 3 * openK) + Math.min(spd, 4.5) * 0.7 - speedK * 2.2) * (1 + 0.45 * cr) + (window._race ? window._race.back : 0); shake *= 1 - Math.min(1, dt * 5); if (window._shake) { shake = Math.max(shake, window._shake); window._shake = 0; }
+  let a = B.psi + yawOff + (window._viewSide || 0) /* a mission turns the view round the boat */; const dist = ((7.5 + 3 * openK) + Math.min(spd, 4.5) * 0.7 - speedK * 2.2) * (1 + 0.45 * cr) + (window._race ? window._race.back : 0) - 0.6 * window._lieK; shake *= 1 - Math.min(1, dt * 5); if (window._shake) { shake = Math.max(shake, window._shake); window._shake = 0; }
   if (lookW > 0.01) { let la = Math.atan2(B.x - lookP.x, B.z - lookP.z), da = la - a; da = Math.atan2(Math.sin(da), Math.cos(da)); da -= Math.sign(da) * Math.min(Math.abs(da), 0.55); if (bs) da = Math.max(-0.9, Math.min(0.9, da)); /* while he steers by stick the view never turns so far that left becomes right */ a += da * lookW * 0.9; } // keep the subject a little off-centre
-  camPos.set(B.x + Math.sin(a) * dist, tide + 3.7 - speedK * 1.3 + (speedK > 0 ? Math.sin(t * 23) * 0.025 * speedK : 0) + pitchOff * 8 + Math.sin(t * 0.5) * 0.08 + cr * 2.6 + (window._race ? window._race.up : 0), B.z + Math.cos(a) * dist);
+  camPos.set(B.x + Math.sin(a) * dist, tide + 3.7 - speedK * 1.3 + (speedK > 0 ? Math.sin(t * 23) * 0.025 * speedK : 0) + pitchOff * 8 + Math.sin(t * 0.5) * 0.08 + cr * 2.6 + (window._race ? window._race.up : 0) + 1.5 * window._lieK /* lying low: the view looks down into the boat */, B.z + Math.cos(a) * dist);
   const cf = mission && mission.cine; if (cf) { const ca = Math.atan2(B.x - cf.x, B.z - cf.z) + 0.9 + Math.sin(t * 0.05) * 0.3, mx = (B.x + cf.x) / 2, mz = (B.z + cf.z) / 2; camPos.set(mx + Math.sin(ca) * 11, tide + 2.4, mz + Math.cos(ca) * 11); }
   if (posterMode) { if (posterA === null) { const base = Math.atan2(-sunDir.x, -sunDir.z); let best = -1e9; for (let k = -7; k <= 7; k++) { const a = base + k * 0.14; let m = 1e9; for (const r of [3, 6, 9, 12, 15, 18, 22]) m = Math.min(m, -bankD(B.x + Math.sin(a) * r, B.z + Math.cos(a) * r)); const sc2 = Math.min(m, 9) - Math.abs(k) * 0.3; if (sc2 > best) { best = sc2; posterA = a; } } } const pa = posterA + Math.sin(t * 0.05) * 0.1; const pd = posterD(); camPos.set(B.x + Math.sin(pa) * pd, tide + 2.3 + Math.sin(t * 0.2) * 0.15, B.z + Math.cos(pa) * pd); }
   { const cd = bankD(camPos.x, camPos.z); if (cd > -2.5) { const [nx, nz] = bankN(camPos.x, camPos.z); camPos.x -= nx * (cd + 2.5); camPos.z -= nz * (cd + 2.5); camPos.y += sstep(-2.5, 6, cd) * 3; } }
@@ -2069,6 +2084,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   if (posterMode) { // the title stands in the middle of the screen: the boat waits to the right of it, with the open river on the left, or below it on an upright screen
     const dx = B.x - camera.position.x, dz = B.z - camera.position.z, wide = camera.aspect > 1.2, k = Math.tan(camera.fov * Math.PI / 360) * (wide ? POSTER_X * camera.aspect : 0); camTarget.set(B.x + dz * k, tide + (wide ? 2.9 : 5.2), B.z - dx * k); }
   if (foot && !sc) camTarget.set(foot.x - Math.sin(foot.yaw + yawOff + (window._footSide || 0)) * 2.2, foot.y + 1.3, foot.z - Math.cos(foot.yaw + yawOff + (window._footSide || 0)) * 2.2);
+  if (window._lieK > 0 && !foot && !sc) camTarget.lerp(_c.set(B.x, tide + 0.3, B.z), 0.3 * window._lieK);
   camera.lookAt(camTarget); if (window.majhiDebug && majhiDebug.camOv) majhiDebug.camOv(camera, boat);
   if (sc && sc.cut) { camera.updateMatrixWorld(); cullChunks(0.016); } // a cut looks somewhere new: choose the trees for this view now, or its first frame shows bare land where the forest stands
   sky.position.copy(camera.position);
