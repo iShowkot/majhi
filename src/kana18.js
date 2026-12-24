@@ -3,8 +3,8 @@
 // From then on the map, the sky and the goal may be false. Only the river is true: still water shows the real stars, and puffed rice
 // thrown on it goes where the tide goes. A wrong turn costs nothing but one more empty glass at the tea stall, and he sits a little nearer.
 // The controls never lie. Nobody ever sees his face.
-import { makeVillage } from './village.js?v=233';
-import { POLE } from './stars18.js?v=233';
+import { makeVillage } from './village.js?v=238';
+import { POLE } from './stars18.js?v=238';
 
 export const K18_LN = {
   k1: ['q_kn1', 'Tea seller', 'ঘাট তো খালি, মাঝি। একলাই যাইবা?', 'The ghat is empty, majhi. Rowing home alone?'],
