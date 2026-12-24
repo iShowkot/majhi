@@ -1,33 +1,33 @@
-import { makeWounded } from './wounded.js?v=247';
-import { hangMan } from './hang.js?v=247';
-import { makeThaan } from './shrine.js?v=247';
-import { mergeStatic } from './merge.js?v=247';
+import { makeWounded } from './wounded.js?v=248';
+import { hangMan } from './hang.js?v=248';
+import { makeThaan } from './shrine.js?v=248';
+import { mergeStatic } from './merge.js?v=248';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeKantha } from './share.js?v=247';
-import { makeFire } from './fire.js?v=247';
-import { makeWoodWork } from './wood.js?v=247';
-import { makePatrol } from './patrol.js?v=247';
-import { makeBundle } from './jetty.js?v=247';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=247';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=247';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=247';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=247';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=247';
-import { makeOil20, O20_AT } from './oil20.js?v=247';
-import { makeSalt30 } from './salt30.js?v=247';
-import { makeGazi26, G26_AT } from './gazi26.js?v=247';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=247';
-import { makeDinga25, D25_AT } from './dinga25.js?v=247';
-import { makeTemple29 } from './temple29.js?v=247';
-import { makeKana18, K18_AT } from './kana18.js?v=247';
-import { makeDukhe23 } from './dukhe23.js?v=247';
-import { makeRaft24 } from './raft24.js?v=247';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=247';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=247';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=247';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=247';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=247';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=247';
+import { makeKantha } from './share.js?v=248';
+import { makeFire } from './fire.js?v=248';
+import { makeWoodWork } from './wood.js?v=248';
+import { makePatrol } from './patrol.js?v=248';
+import { makeBundle } from './jetty.js?v=248';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=248';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=248';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=248';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=248';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=248';
+import { makeOil20, O20_AT } from './oil20.js?v=248';
+import { makeSalt30 } from './salt30.js?v=248';
+import { makeGazi26, G26_AT } from './gazi26.js?v=248';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=248';
+import { makeDinga25, D25_AT } from './dinga25.js?v=248';
+import { makeTemple29 } from './temple29.js?v=248';
+import { makeKana18, K18_AT } from './kana18.js?v=248';
+import { makeDukhe23 } from './dukhe23.js?v=248';
+import { makeRaft24 } from './raft24.js?v=248';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=248';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=248';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=248';
+import { makeEkattor27, K27_AT } from './ekattor27.js?v=248';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=248';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=248';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -131,7 +131,7 @@ const LN = { ...B21_LN, ...B22_LN, ...T13_LN, ...D14_LN, ...C15_LN, ...R16_LN, .
   m7: ['q_m7', 'Majhi', 'ঋণ কিসের, আপা? ও ভালো হউক, এইটাই ভাড়া।', 'What debt, apa? Let her get well, that’s fare enough.'],
   f5: ['q_f5', 'Bepari', 'শুঁটকি আইছে! মনিরের নাকের ডগা দিয়া? সাবাস!', 'The shutki made it! Right past Monir\u2019s nose? Well done!']
 };
-const SAY = { // in-play lines (subtitles only)
+const SAY = { // in-play lines
   tiger: ['বাঘ! বাঘ! চিল্লাও মাঝি!', 'Tiger! Tiger! Shout, majhi!', 'Bawali'],
   shout: ['হেই! হেই! যা! যা!', 'Hey! Hey! Go! Go!', 'Majhi'],
   gone: ['বাঘ সইরা গেছে। কাম চলুক।', 'The tiger\u2019s gone. Back to work.', 'Bawali'],
@@ -139,7 +139,7 @@ const SAY = { // in-play lines (subtitles only)
   herd: ['হরিণগুলা ভয় পাইছে। কাছেই মানুষ আছে।', 'Something frightened those deer. Someone is near.', 'Forest guard'],
   cry: ['শোনো! হরিণ কানতেছে। আস্তে যাও।', 'Listen! A deer is crying. Go slowly.', 'Forest guard'],
   free: ['ছুইটা গেছে! এইবার জালটা গুটাই।', 'It\u2019s away! Now we roll up the net.', 'Forest guard'],
-  snare: ['ওই দেখো, হরিণ ধরার ফাঁদ! খুইলা ফেলমু।', 'Look, a deer snare! We\u2019ll take it down.', 'Forest guard'],
+  snare: ['ওই দেখো, হরিণ ধরার ফাঁদ! খুইলা ফেলি।', 'Look, a deer snare! We\u2019ll take it down.', 'Forest guard'],
   pboat: ['ওই যে নৌকা! পিছে লাগো, নম্বর দেখতে হইবো!', 'There\u2019s their boat! Follow it, I need the number!', 'Forest guard'],
   close: ['আরেকটু কাছে যাও!', 'Get a little closer!', 'Forest guard'],
   gotit: ['নম্বর পাইছি! ক্যাম্পে ফিরো।', 'Got the number! Back to camp.', 'Forest guard'],
@@ -177,11 +177,12 @@ const SAY = { // in-play lines (subtitles only)
 };
 Object.assign(SAY, FEVER_SAY); // Mission 12: what they say on the way
 for (const k in SAY) if (k !== 'pgrowl') SAY[k][3] = 's_' + k; // Dec 22: in-play lines are voiced too (voice/s_<key>.mp3)
-const ESC = { // Mission 7, the way out with the gold (subtitles only, no recording yet)
+const ESC = { // Mission 7, the way out with the gold
   wade: ['পানিতে নামছে! ধর ওরে!', 'He’s in the water! Grab him!', 'Joldossu'],
   row: ['নাও চালাও! তেল বড় গাঙের লাইগা রাখো।', 'Row! Save the oil for the big river.', 'Rafiq'],
   can: ['ওগো ঘাট থেইকা এক টিন তেল আনছি। বড় গাঙে লাগবো।', 'I took a can of oil from their landing. We’ll need it on the big river.', 'Rafiq'],
   river: ['বড় গাঙ! ইঞ্জিন ছাড়ো, নাইলে ধইরা ফেলবো!', 'The big river! Start the engine or they’ll catch us!', 'Rafiq'] };
+for (const k in ESC) ESC[k][3] = 's_' + k;
 const EXIT = 190; // seconds until the khal is dry (Mission 2)
 export function makeQuests(C) {
   const { THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, woman, castWant, jettyAt, startMoor, getMoor, runScene, faceShot, majhiShot, headOf, faceBoat, glow, litLantern, lampPole, flame, makeMashal, makePot, save, setWeather, isScene, getB } = C;
