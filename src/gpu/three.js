@@ -2,6 +2,7 @@
 import * as W from 'three/webgpu';
 import { ShaderChunk } from './chunks.js?v=1';
 import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=1';
+import { makeFinish } from './look.js?v=1';
 import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=1';
 export * from 'three/webgpu';
 export { ShaderChunk };
@@ -11,12 +12,13 @@ export const ShaderLib = { all: { uniforms: Object.assign(fogU, { fogColor: { va
 export const UniformsUtils = { clone(src) { const o = {}; for (const k in src) { const v = src[k].value; o[k] = { value: v && v.clone && !v.isTexture && !v.isRenderTargetTexture ? v.clone() : Array.isArray(v) ? v.slice() : v }; } return o; }, merge(L) { return Object.assign({}, ...L.map(UniformsUtils.clone)); } };
 
 // ---------- the game's own shaders ----------
+const dressed = { fn: null }; // the new look adds its part when a shader is first built
 export class ShaderMaterial extends W.NodeMaterial {
   static get type() { return 'ShaderMaterial'; }
   constructor(o) { super(); this.fog = false; this.isShaderMaterial = true; const own = { uniforms: {}, vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }', defines: {} };
     for (const k in own) Object.defineProperty(this, k, { value: own[k], writable: true, enumerable: false, configurable: true }); this.gpMark = { isNode: true, getCacheKey: () => 0 }; if (o) this.setValues(o); }
   copy(s) { for (const k of ['transparent', 'side', 'depthWrite', 'depthTest', 'blending', 'blendSrc', 'blendDst', 'blendSrcAlpha', 'blendDstAlpha', 'blendEquation', 'blendEquationAlpha', 'opacity', 'alphaToCoverage', 'colorWrite', 'visible']) this[k] = s[k]; this.uniforms = UniformsUtils.clone(s.uniforms); this.vertexShader = s.vertexShader; this.fragmentShader = s.fragmentShader; this.defines = { ...s.defines }; return this; }
-  customProgramCacheKey() { return 'gs' + hashOf(this.vertexShader + '|' + this.fragmentShader + '|' + JSON.stringify(this.defines)) + Object.keys(this.uniforms).map(k => k + idOf(this.uniforms[k]) + (this.uniforms[k].value && this.uniforms[k].value.isDepthTexture ? 'd' : '')).join(); }
+  customProgramCacheKey() { if (dressed.fn) dressed.fn(this); return 'gs' + hashOf(this.vertexShader + '|' + this.fragmentShader + '|' + JSON.stringify(this.defines)) + Object.keys(this.uniforms).map(k => k + idOf(this.uniforms[k]) + (this.uniforms[k].value && this.uniforms[k].value.isDepthTexture ? (this.uniforms[k].value.renderTarget && this.uniforms[k].value.renderTarget.samples > 1 ? 'dm' : 'd') : '')).join(); }
   setup(b) { const defs = { ...this.defines, ...(b.object.isInstancedMesh ? { USE_INSTANCING: '' } : {}) }, U = this.uniforms, pts = b.object.isGpuPoints;
     this.vertexNode = T.Fn(() => { const V = stageCall(b, this.vertexShader, { stage: 'vertex', tag: 'v', defs, known: V_KNOWN, uniforms: U, env: vEnv(b), attr: attrOf(b), each: true, out: { n: 'gl_Position', ty: 'vec4' } }), p = V.call.toVar(); passOn(V); if (!pts) return p;
       const c = T.attribute('gpCorner', 'vec2'), s = V.get('gl_PointSize', 'float'); T.varyingProperty('vec2', 'gv_pointCoord').assign(T.vec2(c.x.add(.5), T.float(.5).sub(c.y))); return T.vec4(p.xy.add(c.mul(s).mul(2).div(T.screenSize).mul(p.w)), p.z, p.w); })();
@@ -63,6 +65,8 @@ export class Points extends W.Mesh { constructor(geo = new W.BufferGeometry(), m
 // ---------- the renderer ----------
 if (!navigator.gpu || !(await navigator.gpu.requestAdapter().catch(() => null))) { location.replace('index.html' + location.search); await new Promise(() => {}); }
 const canvas = document.getElementById('c'), R = new W.WebGPURenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }); await R.init(); window._gpu = R;
+// the main picture keeps its depth, for the new look (look.js)
+export class WebGLRenderTarget extends W.RenderTarget { constructor(w, h, o = {}) { super(w, h, o); if (o.samples > 1 && 'resolveDepthBuffer' in o && !this.depthTexture) this.depthTexture = new W.DepthTexture(w, h, W.UnsignedIntType); } }
 export class WebGLRenderer { constructor() { return R; } }
 const OFF = window._gpuOff ? new W.RenderTarget(4, 4, { depthBuffer: false }) : null; window._gpuShot = OFF; // the test browser cannot show a WebGPU canvas: there the finished picture goes into a target that can be read back
 
@@ -80,16 +84,17 @@ const OFF = window._gpuOff ? new W.RenderTarget(4, 4, { depthBuffer: false }) : 
   L.indirectDiffuse = function (b) { const c = b.context, { irradiance: i, ambientOcclusion: a } = c; if (!a) return own.call(this, b); c.irradiance = i.mul(a); c.ambientOcclusion = T.float(1); try { own.call(this, b); } finally { c.irradiance = i; c.ambientOcclusion = a; } }; }
 
 // shadows: the game says on the renderer when they are to be drawn again; here each light keeps that itself
-const suns = []; export class DirectionalLight extends W.DirectionalLight { constructor(...a) { super(...a); this.shadow.autoUpdate = false; Object.defineProperty(this.shadow, 'map', { get: () => null, set() {} }); /* a new shadow size is taken up by itself: the game must not throw the old one away */ suns.push(this); } }
+const suns = []; export class DirectionalLight extends W.DirectionalLight { constructor(...a) { super(...a); this.shadow.autoUpdate = false; Object.defineProperty(this.shadow, 'map', { get: () => null, set(v) { this._own = v; } }); /* a new shadow size is taken up by itself: the game must not throw the old one away */ suns.push(this); } }
 W.Object3D.prototype.onBeforeShadow = function () { const d = this.customDepthMaterial, m = this.material; if (d && m && !m.castShadowPositionNode && !Array.isArray(m)) { const i = infoOf(d); m.castShadowPositionNode = i ? new ShadowMove(d, i) : T.positionLocal; if (R._cacheShadowNodes) R._cacheShadowNodes.delete(m); } };
 R.shadowMap.autoUpdate = true; R.shadowMap.needsUpdate = false;
 
 let pend; const draw = R.render.bind(R), wipe = R.clear.bind(R), v0 = new W.Vector4(), s0 = new W.Vector4();
 R.clear = (...a) => { const t = R.getRenderTarget(); if (t && t.scissorTest && (t.scissor.x || t.scissor.y)) return; pend = t; }; // clearing is done as part of the next drawing, which is free; one tile of a sheet is never cleared by itself
-R.render = (scene, camera) => { const t = R.getRenderTarget(), ac = R.autoClear, sm = R.shadowMap; if (pend !== undefined) { if (pend === t) R.autoClear = true; pend = undefined; }
+const finish = makeFinish({ ShaderMaterial, suns, fogU, fogText: () => '\n#define USE_FOG 1\n' + ShaderChunk.fog_pars_fragment.replace(/varying [^;]*;/g, '') }); dressed.fn = finish.dress;
+R.render = (scene, camera) => { if (scene.isMesh && scene.material.isShaderMaterial) finish.before(R, scene.material); const t = R.getRenderTarget(), ac = R.autoClear, sm = R.shadowMap; if (pend !== undefined) { if (pend === t) R.autoClear = true; pend = undefined; }
   if (sm.enabled && (sm.autoUpdate || sm.needsUpdate)) { for (const l of suns) if (l.castShadow) l.shadow.needsUpdate = true; if (scene.isScene) sm.needsUpdate = false; }
   const c = R.getDrawingBufferSize(v2); pxOf.dpr = R.getPixelRatio(); pxOf.h = (t ? t.height : c.y) * .5;
   if (!t) { const tm = R.toneMapping, cs = R.outputColorSpace; R.toneMapping = W.NoToneMapping; R.outputColorSpace = W.LinearSRGBColorSpace; if (OFF) { OFF.setSize(c.x, c.y); R.setRenderTarget(OFF); } try { draw(scene, camera); } finally { if (OFF) R.setRenderTarget(null); R.toneMapping = tm; R.outputColorSpace = cs; R.autoClear = ac; } return; }
   // tiles of a sheet are counted from below in the game and from above here
   const vp = t.viewport, sc = t.scissor, tile = vp.w !== t.height || vp.y; if (tile) { v0.copy(vp); s0.copy(sc); vp.y = t.height - vp.y - vp.w; sc.y = t.height - sc.y - sc.w; }
-  try { draw(scene, camera); } finally { if (tile) { vp.copy(v0); sc.copy(s0); } R.autoClear = ac; } }; const v2 = new W.Vector2();
+  try { draw(scene, camera); } finally { if (tile) { vp.copy(v0); sc.copy(s0); } R.autoClear = ac; } if (scene.isScene) finish.seen(R, t, camera); }; const v2 = new W.Vector2();

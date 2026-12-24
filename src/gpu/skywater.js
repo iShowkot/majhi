@@ -1,0 +1,68 @@
+// Sky and river of the new look. Clouds are marched through a real layer of air into a sheet that covers the dome, a small part each frame; the river's ripples are 36 trains of waves added up into one repeating sheet. Both run as compute work on the graphics chip, and the game's own sky and water shaders read the sheets.
+import * as W from 'three/webgpu';
+const T = W.TSL, { Fn, vec2, vec3, vec4, float, uint, uniform, texture3D, textureStore, mix, smoothstep, dot, fract, sin, cos, exp, pow, max, min, sqrt, Loop, If, Break, instanceIndex, uvec2 } = T;
+const U = { time: uniform(0) }, hash = Fn(([p]) => fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.5453)));
+const swap = (s, a, b) => { if (!s.includes(a)) { console.warn('look: shader changed near', a.slice(0, 50)); return s; } return s.replace(a, () => b); };
+
+// ---------- one small block of repeating noise: soft shapes in red, crumbs in green ----------
+function noiseBlock() {
+  const N = 64, d = new Uint8Array(N * N * N * 4), rnd = (x, y, z, s) => { let h = x * 374761393 + y * 668265263 + z * 2147483647 + s * 1274126177 | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }, w = (a, n) => (a % n + n) % n;
+  const worley = (n, s) => { const P = new Float32Array(n * n * n * 3); for (let i = 0; i < n * n * n; i++) for (let k = 0; k < 3; k++) P[i * 3 + k] = rnd(i, k, 7, s); return (x, y, z) => { x *= n; y *= n; z *= n; const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); let m = 9; for (let k = -1; k < 2; k++) for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const q = ((w(Z + k, n) * n + w(Y + j, n)) * n + w(X + i, n)) * 3, a = X + i + P[q] - x, b = Y + j + P[q + 1] - y, c = Z + k + P[q + 2] - z, e = a * a + b * b + c * c; if (e < m) m = e; } return 1 - Math.min(1, Math.sqrt(m)); }; };
+  const value = (n, s) => { const f = t => t * t * (3 - 2 * t); return (x, y, z) => { x *= n; y *= n; z *= n; const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), a = f(x - X), b = f(y - Y), c = f(z - Z); let r = 0; for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) r += rnd(w(X + i, n), w(Y + j, n), w(Z + k, n), s) * (i ? a : 1 - a) * (j ? b : 1 - b) * (k ? c : 1 - c); return r; }; };
+  const v1 = value(4, 1), v2 = value(8, 2), v3 = value(16, 3), a = worley(4, 4), b = worley(8, 5), c = worley(16, 6);
+  for (let z = 0, o = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++, o += 4) { const p = [x / N, y / N, z / N], A = a(...p), B = b(...p), C = c(...p), V = v1(...p) * .57 + v2(...p) * .29 + v3(...p) * .14; d[o] = Math.min(255, 255 * (V * .55 + (A * .62 + B * .38) * .45)); d[o + 1] = 255 * (B * .6 + C * .4); d[o + 2] = 255 * V; d[o + 3] = 255; }
+  const t = new W.Data3DTexture(d, N, N, N); t.format = W.RGBAFormat; t.minFilter = t.magFilter = W.LinearFilter; t.wrapS = t.wrapT = t.wrapR = W.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t;
+}
+
+// ---------- clouds: marched through a real layer of air, a small part of the dome each frame ----------
+function makeClouds(L, nt) {
+  const S = 2048, PH = 256, tex = new W.StorageTexture(S, S); tex.type = W.HalfFloatType; tex.generateMipmaps = false; tex.minFilter = tex.magFilter = W.LinearFilter;
+  const phase = uniform(0, 'uint'), R = 3e5, H0 = 800, H1 = 2300, n3 = p => texture3D(nt, p, 0);
+  const shell = (y, h) => sqrt(y.mul(y).mul(R * R).add(2 * R * h)).sub(y.mul(R));
+  const alt = p => p.y.add(dot(p.xz, p.xz).div(2 * R)).sub(H0).div(H1 - H0);
+  const dens = Fn(([p, fine]) => { const h = alt(p).toVar(), q = p.add(vec3(U.time.mul(9), 0, U.time.mul(-3))).toVar(), cov = n3(vec3(q.x.div(21000), .37, q.z.div(21000)).add(vec3(.13, 0, .41))).b.toVar(), base = n3(q.div(vec3(6200, 3600, 6200))).r;
+    const prof = smoothstep(0, .1, h).mul(float(1).sub(smoothstep(.3, 1, h))), d = base.mul(prof.mul(.45).add(.55)).sub(mix(float(.66), float(.36), smoothstep(.36, .56, cov))).toVar(); d.subAssign(float(1).sub(n3(q.div(1150)).g).mul(.13).add(float(1).sub(n3(q.div(390)).g).mul(.06).mul(fine))); return d.mul(5).clamp(0, 1).mul(prof); });
+  const run = Fn(() => { const y = instanceIndex.div(uint(S / PH)), x = instanceIndex.mod(uint(S / PH)).mul(uint(PH)).add(phase.add(y.mul(uint(101))).mod(uint(PH))), q = vec2(float(x), float(y)).add(.5).div(S).mul(2).sub(1).mul(1.03), r2 = dot(q, q).toVar(), out = vec4(0, 0, 0, 1).toVar();
+    If(r2.lessThan(1.06), () => { const d = vec3(q.x.mul(2), float(1).sub(r2), q.y.mul(2)).div(r2.add(1)).toVar(), uy = max(d.y, .004), t0 = shell(uy, H0).toVar(), t1 = shell(uy, H1), dt = min(t1.sub(t0), 9000).div(36).toVar(), t = t0.add(dt.mul(hash(vec2(float(x), float(y))).mul(.5).add(.25))).toVar(), s = dot(d, L.sun);
+      const hg = g => float(1 - g * g).div(pow(float(1 + g * g).sub(s.mul(2 * g)), 1.5)), ph = hg(.72).mul(.3).add(hg(.25).mul(.5)).add(hg(-.2).mul(.25)).min(2.1).toVar(), T0 = float(1).toVar(), C = vec3(0).toVar(), near = float(0).toVar();
+      Loop(36, () => { const p = d.mul(t).toVar(), k = dens(p, float(1)).toVar(); If(k.greaterThan(.004), () => { const od = float(0).toVar(); [70, 170, 340, 700, 1400].forEach((l, i, a) => od.addAssign(dens(p.add(L.sun.mul(l)), float(0)).mul(l - (a[i - 1] || 0))));
+          const li = exp(od.mul(-.0062)).add(exp(od.mul(-.0014)).mul(.3)).mul(float(1).sub(exp(k.mul(-7))).mul(.6).add(.4)), h = alt(p).clamp(0, 1), amb = mix(L.hor.mul(.3).add(L.top.mul(.22)), L.top.mul(.62).add(L.hor.mul(.42)), h.sqrt()), hz = exp(t.mul(-.000052)), col = mix(L.hazeCol(d), L.sunC.mul(li).mul(ph).mul(.78).add(amb.mul(.72)), hz), a = exp(k.mul(dt).mul(-.0065));
+          C.addAssign(col.mul(T0).mul(float(1).sub(a))); T0.mulAssign(a); }); t.addAssign(dt); If(T0.lessThan(.02), () => { Break(); }); });
+      out.assign(vec4(C, T0)); }); textureStore(tex, uvec2(x, y), out).toWriteOnly(); })().compute(S * S / PH);
+  let f = 0; const order = Array.from({ length: PH }, (_, i) => { let r = 0; for (let b = 0; b < 8; b++) r |= (i >> b & 1) << 7 - b; return r; });
+  const step = r => { phase.value = order[f++ % PH]; r.compute(run); }, look = d => { const y = max(d.y, 0), q = d.xz.div(y.add(1)); return texture(tex, q.div(1.03).mul(.5).add(.5), 0); };
+  return { tex, step, PH };
+}
+
+// ---------- waves: 36 trains of ripples added up on the graphics chip into one repeating sheet ----------
+function makeWaves() {
+  const S = 256, TILE = 14, tex = new W.StorageTexture(S, S); tex.type = W.HalfFloatType; tex.wrapS = tex.wrapT = W.RepeatWrapping; tex.magFilter = W.LinearFilter; tex.minFilter = W.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8;
+  let sd = 5; const r = () => (sd = Math.imul(sd, 1664525) + 1013904223 >>> 0) / 4294967296, TR = [], n = 36; for (let i = 0; i < n; i++) { const lam = 4.2 * Math.pow(.13 / 4.2, i / (n - 1)), a = 1.15 + (r() + r() - 1) * 2.1, k = TILE / lam, x = Math.round(Math.cos(a) * k), y = Math.round(Math.sin(a) * k) || 1, K = Math.hypot(x, y) * 6.28318 / TILE; TR.push([x, y, Math.sqrt(9.81 * K + 7.4e-5 * K * K * K), r() * 6.283, .017 * Math.pow(lam / .6, lam > .6 ? -.35 : .3)]); }
+  const run = Fn(() => { const x = instanceIndex.mod(uint(S)), y = instanceIndex.div(uint(S)), p = vec2(float(x), float(y)).div(S).mul(6.283185).toVar(), g = vec2(0).toVar(), h = float(0).toVar(); for (const [a, b, w, f, s] of TR) { const K = Math.hypot(a, b), t = p.x.mul(a).add(p.y.mul(b)).sub(U.time.mul(w)).add(f).toVar(); g.addAssign(vec2(a / K, b / K).mul(cos(t).mul(s))); h.addAssign(sin(t).mul(s / K)); }
+    textureStore(tex, uvec2(x, y), vec4(g, h, dot(g, g))).toWriteOnly(); })().compute(S * S);
+  return { tex, run };
+}
+
+
+export function makeSkyWater({ fogU, look }) {
+  const c3 = () => uniform(new W.Vector3()), k = { sun: c3(), sunC: c3(), hor: c3(), top: c3(), haze: c3(), cool: c3(), gold: uniform(0) };
+  k.hazeCol = Fn(([d]) => { const s = max(dot(d, k.sun), 0); return mix(k.cool, k.haze, s.mul(s).mul(s).mul(.6).add(pow(s, 24).mul(.4)).mul(k.gold)).mul(pow(s, 60).mul(.35).mul(k.gold).add(1)); });
+  let clouds = null, waves = null, was = '', left = 0, skyU = null; const lkC = { value: 0 }, lkW = { value: 0 }, tCl = { value: null }, tWv = { value: null }, set = (n, v) => { if (Array.isArray(v) || ArrayBuffer.isView(v)) n.value.fromArray(v); else if (v.isColor) n.value.set(v.r, v.g, v.b); else n.value.copy(v); };
+  const start = () => { if (clouds) return; clouds = makeClouds(k, noiseBlock()); waves = makeWaves(); tCl.value = clouds.tex; tWv.value = waves.tex; }; start();
+  return {
+    sky(m) { m._ls = true; skyU = m.uniforms; Object.assign(m.uniforms, { lkC, tCl }); let f = m.fragmentShader; f = swap(f, 'void main(){', 'uniform float lkC; uniform sampler2D tCl; vec4 cloudAt(vec3 d) { vec2 q = d.xz / (max(d.y, 0.0) + 1.0); return texture2D(tCl, q / 1.03 * 0.5 + 0.5); }\nvoid main(){');
+      f = swap(f, 'vec2 q=d.xz/(up+.14)*.85', 'if(lkC>0.){c+=sunC*(pow(s,3200.)*30.+pow(s,420.)*.9);vec4 k=cloudAt(d);c=c*k.a+k.rgb;c+=sunC*pow(s,40.)*.1;c=mix(hazeCol(d),c,smoothstep(-.02,.13,y));gl_FragColor=vec4(c,0.);return;}\n    vec2 q=d.xz/(up+.14)*.85');
+      f = swap(f, 'vec2 cp=d.xz/(y+.18)', 'if(lkC>0.&&moon<.5){c+=sunC*(pow(s,2200.)*30.+pow(s,60.)*.6+pow(s,6.)*.25);vec4 k=cloudAt(d);c=mix(c,c*k.a+k.rgb,smoothstep(.0,.1,y));c=mix(c,fogC,fogK*(1.-.4*smoothstep(.12,.8,y)));gl_FragColor=vec4(c,0.);return;}\n  vec2 cp=d.xz/(y+.18)'); m.fragmentShader = f; },
+    water(m) { m._lw = true; Object.assign(m.uniforms, { lkW, tWv }); let f = m.fragmentShader; f = swap(f, 'void main(){vec2 p=vW.xz;', `uniform float lkW; uniform sampler2D tWv;
+  vec3 waveAt(vec2 p) { vec4 a = texture2D(tWv, p / 14.0), b = texture2D(tWv, vec2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8) / 5.3); vec2 g = vec2(b.x * 0.8 + b.y * 0.6, b.y * 0.8 - b.x * 0.6); return vec3(a.xy + g * 0.55, max(a.w - dot(a.xy, a.xy), 0.0) + max(b.w - dot(b.xy, b.xy), 0.0) * 0.3); } // slope, and how rough the water is below what a pixel can show
+  void main(){vec2 p=vW.xz;`);
+      f = swap(f, 'hx*=.75+gust*.7;hz*=.75+gust*.7;', 'hx*=.75+gust*.7;hz*=.75+gust*.7;vec3 wv=waveAt(p);float gk=(gust*.75+.4)*(.55+.45*chop);if(lkW>0.){hx=wv.x*gk*2./max(chop,.05);hz=wv.y*gk*2./max(chop,.05);}');
+      f = swap(f, 'float fr=mix(.05,mirror,pow(1.-ndv,2.6));', 'float fr=lkW>0.?pow(1.-ndv,4.2)*min(mirror+.22,.93)+.035:mix(.05,mirror,pow(1.-ndv,2.6));'); f = swap(f, '*.9*rp.w*.06', '*.9*rp.w*(lkW>0.?.11:.06)');
+      f = swap(f, 'vec3 c=mix(base,refl,fr)+sunC*sp;', `if (lkW > 0.0) { vec3 S = normalize(sunDir), hv = normalize(v + S); float al2 = clamp(mix(0.0016, 0.02, smoothstep(8.0, 120.0, wd)) + wv.z * gk * gk * 2.0, 0.0012, 0.2), q = max(dot(n, hv), 0.0); q = max(q * q, 1e-4); // the sun on real slopes: sparks close by, a soft road far off
+    sp = min(exp(-(1.0 - q) / q / al2) / (al2 * q * q * 3.1416) * (pow(1.0 - max(dot(v, hv), 0.0), 5.0) * 0.96 + 0.03) / max(v.y, 0.06) * 0.25, 40.0) * 0.9 * specK; }
+  vec3 c=mix(base,refl,fr)+sunC*sp;`); m.fragmentShader = f; },
+    // once a frame: a few more of the sky's 256 parts, the whole sky within a second when the light has changed
+    step(r, time) { U.time.value = time; lkW.value = look.on && look.water ? 1 : 0; if (lkW.value) r.compute(waves.run); if (!skyU || !look.on || !look.clouds || skyU.moon.value > .5) { lkC.value = 0; was = ''; return; }
+      const gs = fogU.gSun && fogU.gSun.value, gold = gs ? gs[3] : 0; set(k.sun, skyU.sunDir.value); k.sun.value.normalize(); for (const n of ['sunC', 'hor', 'top']) set(k[n], skyU[n].value); set(k.cool, gold ? fogU.gCool.value : skyU.fogC.value); if (gold) set(k.haze, fogU.gHaze.value); k.gold.value = gold;
+      const now = ['sun', 'sunC', 'hor', 'top', 'cool', 'haze'].map(n => k[n].value.toArray().map(x => x.toFixed(2)).join()).join('|'); if (now !== was) { left = Math.max(left, clouds.PH); if (!was) { for (let i = 0; i < clouds.PH; i++) clouds.step(r); left = 0; } was = now; }
+      lkC.value = 1; for (let i = left > 0 ? 6 : 1; i > 0; i--) { clouds.step(r); left--; } } }; }
