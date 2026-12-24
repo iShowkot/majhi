@@ -61,8 +61,8 @@ export function makeSkyWater({ fogU, look }) {
       f = swap(f, 'vec3 c=mix(base,refl,fr)+sunC*sp;', `if (lkW > 0.0) { vec3 S = normalize(sunDir), hv = normalize(v + S); float al2 = clamp(mix(0.0016, 0.02, smoothstep(8.0, 120.0, wd)) + wv.z * gk * gk * 2.0, 0.0012, 0.2), q = max(dot(n, hv), 0.0); q = max(q * q, 1e-4); // the sun on real slopes: sparks close by, a soft road far off
     sp = min(exp(-(1.0 - q) / q / al2) / (al2 * q * q * 3.1416) * (pow(1.0 - max(dot(v, hv), 0.0), 5.0) * 0.96 + 0.03) / max(v.y, 0.06) * 0.25, 40.0) * 0.9 * specK; }
   vec3 c=mix(base,refl,fr)+sunC*sp;`); m.fragmentShader = f; },
-    // once a frame: a few more of the sky's 256 parts, the whole sky within a second when the light has changed
+    // once a frame: a few more of the sky's 256 parts, the whole sky within four frames when the light has changed
     step(r, time) { U.time.value = time; lkW.value = look.on && look.water ? 1 : 0; if (lkW.value) r.compute(waves.run); if (!skyU || !look.on || !look.clouds || skyU.moon.value > .5) { lkC.value = 0; was = ''; return; }
       const gs = fogU.gSun && fogU.gSun.value, gold = gs ? gs[3] : 0; set(k.sun, skyU.sunDir.value); k.sun.value.normalize(); for (const n of ['sunC', 'hor', 'top']) set(k[n], skyU[n].value); set(k.cool, gold ? fogU.gCool.value : skyU.fogC.value); if (gold) set(k.haze, fogU.gHaze.value); k.gold.value = gold;
       const now = ['sun', 'sunC', 'hor', 'top', 'cool', 'haze'].map(n => k[n].value.toArray().map(x => x.toFixed(2)).join()).join('|'); if (now !== was) { left = Math.max(left, clouds.PH); if (!was) { for (let i = 0; i < clouds.PH; i++) clouds.step(r); left = 0; } was = now; }
-      lkC.value = 1; for (let i = left > 0 ? 6 : 1; i > 0; i--) { clouds.step(r); left--; } } }; }
+      lkC.value = 1; for (let i = left > 0 ? 64 : 1; i > 0; i--) { clouds.step(r); left--; } } }; }
