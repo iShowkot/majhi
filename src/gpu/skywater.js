@@ -56,6 +56,12 @@ export function makeSkyWater({ fogU, look }) {
     water(m) { m._lw = true; Object.assign(m.uniforms, { lkW, tWv }); let f = m.fragmentShader; f = swap(f, 'void main(){vec2 p=vW.xz;', `uniform float lkW; uniform sampler2D tWv;
   vec3 waveAt(vec2 p) { vec4 a = texture2D(tWv, p / 14.0), b = texture2D(tWv, vec2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8) / 5.3); vec2 g = vec2(b.x * 0.8 + b.y * 0.6, b.y * 0.8 - b.x * 0.6); return vec3(a.xy + g * 0.55, max(a.w - dot(a.xy, a.xy), 0.0) + max(b.w - dot(b.xy, b.xy), 0.0) * 0.3); } // slope, and how rough the water is below what a pixel can show
   void main(){vec2 p=vW.xz;`);
+      // Dec 24: what these ripples and this sun road replace is no longer worked out first and then thrown away; the shallows are only looked at where they can be seen. The picture is the same
+      f = swap(f, 'float e=.1;float hx=h(p+vec2(e,0.))-h(p-vec2(e,0.)),hz=h(p+vec2(0.,e))-h(p-vec2(0.,e));', 'float e=.1;float hx=0.,hz=0.;if(lkW<=0.){hx=h(p+vec2(e,0.))-h(p-vec2(e,0.));hz=h(p+vec2(0.,e))-h(p-vec2(0.,e));}');
+      f = swap(f, 'if(nk>.01){float e2', 'if(nk>.01&&lkW<=0.){float e2');
+      f = swap(f, 'base*=.62;vec3 r2=', 'base*=.62;if(lkW<=0.){vec3 r2='); f = swap(f, '+path*(sk*7.+.1);}', '+path*(sk*7.+.1);}}');
+      f = swap(f, 'float dep=vW.y-bedY(p)+(noise(p*1.3+vec2(time*.35,-time*.2))-.5)*.05,', 'float dep=vW.y-bedY(p);if(wd<90.)dep+=(noise(p*1.3+vec2(time*.35,-time*.2))-.5)*.05;float ');
+      f = swap(f, 'float lap=(1.-smoothstep(.0,.07', 'float lap=0.;if(wd<40.)lap=(1.-smoothstep(.0,.07');
       f = swap(f, 'hx*=.75+gust*.7;hz*=.75+gust*.7;', 'hx*=.75+gust*.7;hz*=.75+gust*.7;vec3 wv=waveAt(p);float gk=(gust*.75+.4)*(.55+.45*chop);if(lkW>0.){hx=wv.x*gk*2./max(chop,.05);hz=wv.y*gk*2./max(chop,.05);}');
       f = swap(f, 'float fr=mix(.05,mirror,pow(1.-ndv,2.6));', 'float fr=lkW>0.?pow(1.-ndv,4.2)*min(mirror+.22,.93)+.035:mix(.05,mirror,pow(1.-ndv,2.6));'); f = swap(f, '*.9*rp.w*.06', '*.9*rp.w*(lkW>0.?.11:.06)');
       f = swap(f, 'vec3 c=mix(base,refl,fr)+sunC*sp;', `if (lkW > 0.0) { vec3 S = normalize(sunDir), hv = normalize(v + S); float al2 = clamp(mix(0.0016, 0.02, smoothstep(8.0, 120.0, wd)) + wv.z * gk * gk * 2.0, 0.0012, 0.2), q = max(dot(n, hv), 0.0); q = max(q * q, 1e-4); // the sun on real slopes: sparks close by, a soft road far off
