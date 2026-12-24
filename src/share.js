@@ -32,6 +32,8 @@ export function turnedArms(THREE, G, from) {
     const times = [], out = new Map([...turn.keys()].map(a => [a, []])); for (let t = 0; t < clip.duration; t += 1 / 15) times.push(t); times.push(clip.duration);
     for (const t of times) { const WA = at(A.L, t), WB = at(B.L, t); for (const a of A.L) { if (!turn.has(a)) continue; const w = WB.get(B.by[a.name]).clone().multiply(turn.get(a)); WA.set(a, w);
       const p = WA.get(a.parent), l = p ? p.clone().invert().multiply(w) : w.clone(), v = out.get(a), n = v.length; if (n && v[n - 4] * l.x + v[n - 3] * l.y + v[n - 2] * l.z + v[n - 1] * l.w < 0) l.set(-l.x, -l.y, -l.z, -l.w); v.push(l.x, l.y, l.z, l.w); } }
+    // fingers: his curl on top of their own resting curl made a fist of every hand, so they keep their own loose hand. Only clips that grip something close it
+    if (!/carry|chop|pick/i.test(clip.name)) for (const a of out.keys()) if (/Hand./.test(a.name.replace(/^.*?(Left|Right)/, ''))) { const v = out.get(a); for (let i = 0; i < v.length; i += 4) a.quaternion.toArray(v, i); }
     return new Map([...out].map(([a, v]) => [a.name + '.quaternion', new THREE.QuaternionKeyframeTrack(a.name + '.quaternion', times, v)])); };
 }
 // a kantha: the quilt of old saris stitched together with rows of running stitch. A soft shape laid over someone lying down
