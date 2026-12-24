@@ -1,7 +1,7 @@
 // Mission 13 "গ্রামে বাঘ" (Dec 23). Shawon: "Tiger in the village sounds interesting, it can be interesting if we can make the story interactive with tasks and excitements."
 // A tiger swam the river in the night and lies in a cowshed. The Chairman sends the majhi for the forest guards; he turns the angry crowd back with a hand mic,
 // follows the prints between the houses, keeps the torch on the tiger while the guard aims the dart, and rows it home asleep. Nobody is hurt, and neither is the tiger.
-import { makeVillage } from './village.js?v=242';
+import { makeVillage } from './village.js?v=243';
 export const T13_LN = {
   v1: ['q_v1', 'Chairman', 'মাঝি! রাইতে গাঙ সাঁতরাইয়া একটা বাঘ গ্রামে উঠছে। ওই গোয়ালঘরে ঢুইকা আছে।', 'Majhi! A tiger swam the river in the night. It’s inside that cowshed.'],
   v2: ['q_v2', 'Majhi', 'মানুষজন ঠিক আছে তো, চেয়ারম্যান সাব?', 'Is everyone all right, Chairman shaheb?'],
@@ -98,7 +98,7 @@ export function makeTiger13(C) {
     let n = 0; if (vis && !(q.step === 5 && q.fin)) n = crowd(dt, q.step === 3 && !busy, q.step >= 4); else if (!busy || !vis) men.forEach(m => m.f.visible = false);
     V.rope.visible = q.step >= 4; chair.f.visible = vis && q.step >= 3; sVil.fs[0].visible = q.step < 3 || q.step > 6; if (chair.f.visible && !q.fin) { place(chair, -1.2, 21.2, [2, 34]); clipOf(chair, 'idle'); }
     g1.f.visible = g2.f.visible = vis && q.step >= 3 && q.step <= 5; inBoat[0].visible = (q.step === 2 || q.step === 6) && !busyLand; inBoat[1].visible = q.step === 2 && !busyLand; inBoat[0].position.z = q.step === 6 ? -2.35 : -0.95; inBoat[0].rotation.y = q.step === 6 ? 0.1 : Math.PI + 0.15; post.visible = q.step === 1 || (q.step === 2 && Math.hypot(B.x - post.position.x, B.z - post.position.z) < 150);
-    if (post.visible) { post.position.y = env.tide + Math.sin(env.t * 0.9) * 0.03; post.rotation.z = Math.sin(env.t * 0.7) * 0.02; pg.forEach((f, k) => f.visible = q.step === 1 || k === 2); if (!post.userData.b && window.boatModel) { const b = window.boatModel(); if (b) { post.add(b); post.userData.b = b; } } }
+    if (post.visible) { post.position.y = env.tide + Math.sin(env.t * 0.9) * 0.03; post.rotation.z = Math.sin(env.t * 0.7) * 0.02; pg.forEach((f, k) => f.visible = q.step === 1 || k === 2); if (!post.userData.b && window.boatModel) { const b = window.boatModel(true); if (b) { post.add(b); post.userData.b = b; } } pg.forEach(f => { f.visible = f.visible && !!post.userData.b; }); }
     if (mic.visible = q.step === 3 && !!fp) { const h = fp.g; h.updateMatrixWorld(true); const b = (Z.hand = Z.hand && Z.hf === fp ? Z.hand : (() => { let r = null; h.traverse(o => { if (o.isBone && /RightHand$/.test(o.name)) r = r || o; }); Z.hf = fp; return r; })()); if (b) { b.getWorldPosition(mic.position); mic.position.y += 0.04; } mic.rotation.set(Z.mic > 0 ? 0.25 : -0.5, fp.yaw, 0); }
     if (sheet.parent !== boat && q.step === 6) boat.add(sheet, wet); sheet.visible = q.step === 6 || busyLand; if (q.step === 6) { sheet.position.set(0.02, -0.405, 0.3); }
     // the crowd's anger, one more painted bar with the speed meter

@@ -1,9 +1,9 @@
 // What the game gets when it asks for three.js where it draws with WebGPU (index.html chooses): the WebGPU build, with the few things it lacks filled in, so the game's own files stay as they are.
 import * as W from 'three/webgpu';
-import { ShaderChunk } from './chunks.js?v=242';
-import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=242';
-import { makeFinish } from './look.js?v=242';
-import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=242';
+import { ShaderChunk } from './chunks.js?v=243';
+import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=243';
+import { makeFinish } from './look.js?v=243';
+import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=243';
 export * from 'three/webgpu';
 export { ShaderChunk };
 const T = W.TSL;
@@ -119,4 +119,4 @@ R.render = (scene, camera) => { R._heed(); resize(); lazy = scene === world && d
   if (!t) { const tm = R.toneMapping, cs = R.outputColorSpace; R.toneMapping = W.NoToneMapping; R.outputColorSpace = W.LinearSRGBColorSpace; if (OFF) { OFF.setSize(c.x, c.y); R.setRenderTarget(OFF); } try { draw(scene, camera); } finally { if (OFF) R.setRenderTarget(null); R.toneMapping = tm; R.outputColorSpace = cs; R.autoClear = ac; } return; }
   // tiles of a sheet are counted from below in the game and from above here
   const vp = t.viewport, sc = t.scissor, tile = vp.w !== t.height || vp.y; if (tile) { v0.copy(vp); s0.copy(sc); vp.y = t.height - vp.y - vp.w; sc.y = t.height - sc.y - sc.w; }
-  try { draw(scene, camera); } finally { if (tile) { vp.copy(v0); sc.copy(s0); } R.autoClear = ac; } if (scene.isScene) finish.seen(R, t, camera); if (scene.isScene && t.samples > 1 && t.depthTexture) { world = scene; drawn++; } }; const v2 = new W.Vector2();
+  try { draw(scene, camera); } finally { if (tile) { vp.copy(v0); sc.copy(s0); } R.autoClear = ac; } if (scene.isScene) { if (scene.fog) fogU.fogColor.value.copy(scene.fog.color); /* the mist on the water takes this colour; it was never filled in and stayed white, a bright striped band along every night river */ finish.seen(R, t, camera); } if (scene.isScene && t.samples > 1 && t.depthTexture) { world = scene; drawn++; } }; const v2 = new W.Vector2();

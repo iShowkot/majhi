@@ -9,7 +9,7 @@ export function makeBank(THREE, { material, fineH, groundY, colorAt, bankD, inTi
   const mk = () => { const g = new THREE.BufferGeometry(); for (const [n, s] of [['position', 3], ['normal', 3], ['color', 3], ['uv', 2]]) { const a = new THREE.BufferAttribute(new Float32Array(V * V * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); }
     const I = new Uint32Array(N * N * 6); let k = 0; for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) { const a = z * V + x, b = a + V, c = b + 1, d = a + 1; I[k++] = a; I[k++] = b; I[k++] = d; I[k++] = b; I[k++] = c; I[k++] = d; }
     g.setIndex(new THREE.BufferAttribute(I, 1)); const m = new THREE.Mesh(g, material); m.receiveShadow = true; m.frustumCulled = false; m.visible = false; group.add(m); return m; };
-  const M = [mk(), mk()], col = new THREE.Color(), H = new Float32Array((V + 2) * (V + 2)); let front = 0, job = null, cx = 1e9, cz = 1e9;
+  const M = [mk(), mk()], col = new THREE.Color(), H = new Float32Array((V + 2) * (V + 2)); let front = 0, laid = 0, job = null, cx = 1e9, cz = 1e9;
 
   // ---- grass on the bank lip and fallen leaves
   let F = null; if (floor) {
@@ -54,10 +54,10 @@ export function makeBank(THREE, { material, fineH, groundY, colorAt, bankD, inTi
       for (let n = 0; (all || n < 12) && j.ph === 0; n++) { const iz = j.r, z = z0 + (iz - 1) * ST; for (let ix = 0; ix < W2; ix++) { const x = x0 + (ix - 1) * ST, e = HALF - Math.max(Math.abs(x - j.x), Math.abs(z - j.z)); let y = e > -ST ? fineH(x, z) : 0; if (e < 6) { const k = Math.max(0, Math.min(1, e / 6)), c = groundY(x, z); y = c + (y - c) * k; } H[iz * W2 + ix] = y; } if (++j.r >= W2) { j.ph = 1; j.r = 0; } }
       const m = M[1 - front], A = m.geometry.attributes, P = A.position.array, Nr = A.normal.array, C = A.color.array, T = A.uv.array;
       for (let n = 0; (all || n < 24) && j.ph === 1; n++) { const iz = j.r, z = z0 + iz * ST; for (let ix = 0; ix < V; ix++) { const x = x0 + ix * ST, i = iz * V + ix, h = (iz + 1) * W2 + ix + 1, y = H[h]; P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; const nx = H[h - 1] - H[h + 1], nz = H[h - W2] - H[h + W2], l = Math.hypot(nx, 2 * ST, nz); Nr[i * 3] = nx / l; Nr[i * 3 + 1] = 2 * ST / l; Nr[i * 3 + 2] = nz / l; colorAt(x, z, y, col); C[i * 3] = col.r; C[i * 3 + 1] = col.g; C[i * 3 + 2] = col.b; T[i * 2] = x / uBox.w + 0.5; T[i * 2 + 1] = 0.5 - z / uBox.h; } if (++j.r >= V) j.ph = 2; }
-      if (j.ph === 2) { for (const n in A) A[n].needsUpdate = true; M[front].visible = false; m.visible = true; front = 1 - front; cx = j.x; cz = j.z; uBox.value.set(cx, cz, HALF - 0.02); if (uBed) { const d = bed.image.data; for (let iz = 0; iz < V; iz++) for (let ix = 0; ix < V; ix++) d[iz * V + ix] = bedByte(H[(iz + 1) * W2 + ix + 1]); bed.needsUpdate = true; uBed.value = bed; } job = null; } }
+      if (j.ph === 2) { for (const n in A) A[n].needsUpdate = true; M[front].visible = false; m.visible = true; front = 1 - front; laid++; cx = j.x; cz = j.z; uBox.value.set(cx, cz, HALF - 0.02); if (uBed) { const d = bed.image.data; for (let iz = 0; iz < V; iz++) for (let ix = 0; ix < V; ix++) d[iz * V + ix] = bedByte(H[(iz + 1) * W2 + ix + 1]); bed.needsUpdate = true; uBed.value = bed; } job = null; } }
     floorStep(px, pz, all); };
   // the height of the patch as it is drawn now, or null outside it (the coarse ground shows there)
   const heightAt = (x, z) => { const m = M[front]; if (!m.visible) return null; const fx = (x - cx + HALF) / ST, fz = (z - cz + HALF) / ST, ix = Math.floor(fx), iz = Math.floor(fz); if (ix < 0 || iz < 0 || ix >= N || iz >= N) return null; const P = m.geometry.attributes.position.array, h = (a, b) => P[(b * V + a) * 3 + 1], u = fx - ix, v = fz - iz, b = h(ix, iz + 1), d = h(ix + 1, iz);
     if (u + v <= 1) { const a = h(ix, iz); return a + (d - a) * u + (b - a) * v; } const c = h(ix + 1, iz + 1); return c + (b - c) * (1 - u) + (d - c) * (1 - v); };
-  return { group, meshes: M, floor: F, step, heightAt };
+  return { group, meshes: M, floor: F, step, heightAt, get laid() { return laid; } }; // laid: counts up each time the fine ground moves, so whoever was set down once can be set down again
 }

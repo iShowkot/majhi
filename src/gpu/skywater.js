@@ -49,7 +49,7 @@ export function makeSkyWater({ fogU, look }) {
   k.hazeCol = Fn(([d]) => { const s = max(dot(d, k.sun), 0); return mix(k.cool, k.haze, s.mul(s).mul(s).mul(.6).add(pow(s, 24).mul(.4)).mul(k.gold)).mul(pow(s, 60).mul(.35).mul(k.gold).add(1)); });
   let wT = -1, skip = 0, clouds = null, waves = null, was = '', left = 0, skyU = null; const lkC = { value: 0 }, lkW = { value: 0 }, tCl = { value: null }, tWv = { value: null }, set = (n, v) => { if (Array.isArray(v) || ArrayBuffer.isView(v)) n.value.fromArray(v); else if (v.isColor) n.value.set(v.r, v.g, v.b); else n.value.copy(v); };
   const start = () => { if (clouds) return; clouds = makeClouds(k, noiseBlock()); waves = makeWaves(); tCl.value = clouds.tex; tWv.value = waves.tex; }; start();
-  return {
+  return { night: () => !!skyU && skyU.moon.value > .5,
     sky(m) { m._ls = true; skyU = m.uniforms; Object.assign(m.uniforms, { lkC, tCl }); let f = m.fragmentShader; f = swap(f, 'void main(){', 'uniform float lkC; uniform sampler2D tCl; vec4 cloudAt(vec3 d) { vec2 q = d.xz / (max(d.y, 0.0) + 1.0); return texture2D(tCl, q / 1.03 * 0.5 + 0.5); }\nvoid main(){');
       f = swap(f, 'vec2 q=d.xz/(up+.14)*.85', 'if(lkC>0.){c+=sunC*(pow(s,3200.)*30.+pow(s,420.)*.9);vec4 k=cloudAt(d);c=c*k.a+k.rgb;c+=sunC*pow(s,40.)*.1;c=mix(hazeCol(d),c,smoothstep(-.02,.13,y));gl_FragColor=vec4(c,0.);return;}\n    vec2 q=d.xz/(up+.14)*.85');
       f = swap(f, 'vec2 cp=d.xz/(y+.18)', 'if(lkC>0.&&moon<.5){c+=sunC*(pow(s,2200.)*30.+pow(s,60.)*.6+pow(s,6.)*.25);vec4 k=cloudAt(d);c=mix(c,c*k.a+k.rgb,smoothstep(.0,.1,y));c=mix(c,fogC,fogK*(1.-.4*smoothstep(.12,.8,y)));gl_FragColor=vec4(c,0.);return;}\n  vec2 cp=d.xz/(y+.18)'); m.fragmentShader = f; },
