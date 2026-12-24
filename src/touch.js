@@ -11,7 +11,6 @@ const ICON = {
   bail: '<svg viewBox="0 0 30 30"><path d="M4 12 H22 Q22 22 13 22 Q4 22 4 12Z"/><path d="M22 14 H27"/><path d="M9 7 Q10 4 12 6 M15 8 Q16 5 18 7"/></svg>',
   hand: '<svg viewBox="0 0 30 30"><path d="M10 17 V8.5 a1.7 1.7 0 0 1 3.4 0 V14 M13.4 13 V6.5 a1.7 1.7 0 0 1 3.4 0 V13.5 M16.8 13.5 V8 a1.7 1.7 0 0 1 3.4 0 V15 M20.2 13 a1.6 1.6 0 0 1 3.2 0 V18 Q23 26 16 26 Q11.5 26 9.5 22.5 L6 17.2 a1.7 1.7 0 0 1 2.8 -1.9 L10 17"/></svg>',
   shout: '<svg viewBox="0 0 30 30"><path d="M5 12 V18 H9 L17 23 V7 L9 12Z"/><path d="M21 11 Q24 15 21 19"/><path d="M24 8 Q29 15 24 22"/></svg>',
-  pause: '<svg viewBox="0 0 30 30"><path d="M11 8 V22 M19 8 V22"/></svg>',
   eng: '<svg viewBox="0 0 30 30"><path d="M8 10 H22 V26 H8Z"/><path d="M11 10 V6 H17 V10"/><path d="M11.5 14 L18.5 22 M18.5 14 L11.5 22" opacity=".45"/></svg>',
   lamp: '<svg viewBox="0 0 30 34"><path d="M10 7.5 Q15 1.5 20 7.5"/><path d="M11 7.6 H19 V10 H11Z"/><path d="M10.6 10.4 Q8.2 16.5 10.6 23.5 H19.4 Q21.8 16.5 19.4 10.4Z"/><path class="fl" d="M15 13 Q18 17.5 15 21 Q12 17.5 15 13Z"/><path d="M8.6 23.6 H21.4 L20.6 28.4 H9.4Z"/></svg>'
 };
@@ -34,7 +33,6 @@ export function touchText(s) {
 export function createTouch({ keys, actions }) {
   const root = document.createElement('div'); root.id = 'tc';
   root.innerHTML = '<div id="tZone"><div id="tStick"><i></i></div></div>' +
-    '<button id="tPause" aria-label="Pause">' + ICON.pause + '</button>' +
     '<div id="tBtns">' +
     '<button data-a="bail" hidden>' + ICON.bail + '<span>Bail</span>' + RING + '<b class="pc"></b></button>' +
     '<button data-a="shout" hidden>' + ICON.shout + '<span>Shout</span>' + RING + '<b class="pc"></b></button>' +
@@ -82,11 +80,6 @@ export function createTouch({ keys, actions }) {
     if (b.dataset.a === 'bail') { const up = () => { keys.bail = false; b.classList.remove('down'); b.parentNode.classList.remove('holding'); }; holds.push(up); b.addEventListener('pointerdown', e => { e.preventDefault(); keys.bail = true; b.classList.add('down'); b.parentNode.classList.add('holding'); }); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); return; }
     b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('down'); const f = actions[b.dataset.a]; f && f(); });
     const up = () => b.classList.remove('down'); holds.push(up); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); });
-  // Dec 24 (Shawon, iPad: "when i click on pause nothing appears"). A browser makes no click while another finger is on the glass, so pause did nothing with a thumb
-  // on the stick. It answers the lifted finger itself; preventDefault stops the click that would follow (it could land on the menu). click stays for mouse and keyboard.
-  const pause = root.querySelector('#tPause'), doPause = () => actions.pause && actions.pause();
-  pause.addEventListener('touchend', e => { e.preventDefault(); const t = e.changedTouches[0], r = pause.getBoundingClientRect(), m = 30; if (t.clientX > r.left - m && t.clientX < r.right + m && t.clientY > r.top - m && t.clientY < r.bottom + m) doPause(); }, { passive: false });
-  pause.addEventListener('click', doPause);
   root.addEventListener('contextmenu', e => e.preventDefault());
 
   let last = '', lastH = '';
