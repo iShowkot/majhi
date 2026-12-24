@@ -88,10 +88,14 @@ const suns = []; export class DirectionalLight extends W.DirectionalLight { cons
 W.Object3D.prototype.onBeforeShadow = function () { const d = this.customDepthMaterial, m = this.material; if (d && m && !m.castShadowPositionNode && !Array.isArray(m)) { const i = infoOf(d); m.castShadowPositionNode = i ? new ShadowMove(d, i) : T.positionLocal; if (R._cacheShadowNodes) R._cacheShadowNodes.delete(m); } };
 R.shadowMap.autoUpdate = true; R.shadowMap.needsUpdate = false;
 
+// a new shadow size: the picture is made again before anything of the frame is drawn, and every thing drawn with it takes up the new one (three.js would leave the unchanged ones holding the old picture)
+let epoch = 0; const FULL = 2; const resize = () => { for (const l of suns) { const m = l.shadow._own, z = l.shadow.mapSize; if (m && (m.width !== z.x || m.height !== z.y)) { m.setSize(z.x, z.y); l.shadow.needsUpdate = true; epoch++; } } };
+{ let on; R._heed = () => { const n = R._nodes; if (on === n || !n) return; on = n; const own = n.needsRefresh.bind(n), seen = new WeakMap(); n.needsRefresh = o => { const r = own(o); if ((seen.get(o) || 0) === epoch) return r; seen.set(o, epoch); return FULL; }; }; }
+
 let pend; const draw = R.render.bind(R), wipe = R.clear.bind(R), v0 = new W.Vector4(), s0 = new W.Vector4();
 R.clear = (...a) => { const t = R.getRenderTarget(); if (t && t.scissorTest && (t.scissor.x || t.scissor.y)) return; pend = t; }; // clearing is done as part of the next drawing, which is free; one tile of a sheet is never cleared by itself
 const finish = makeFinish({ ShaderMaterial, suns, fogU, fogText: () => '\n#define USE_FOG 1\n' + ShaderChunk.fog_pars_fragment.replace(/varying [^;]*;/g, '') }); dressed.fn = finish.dress;
-R.render = (scene, camera) => { if (scene.isMesh && scene.material.isShaderMaterial) finish.before(R, scene.material); const t = R.getRenderTarget(), ac = R.autoClear, sm = R.shadowMap; if (pend !== undefined) { if (pend === t) R.autoClear = true; pend = undefined; }
+R.render = (scene, camera) => { R._heed(); resize(); if (scene.isMesh && scene.material.isShaderMaterial) finish.before(R, scene.material); const t = R.getRenderTarget(), ac = R.autoClear, sm = R.shadowMap; if (pend !== undefined) { if (pend === t) R.autoClear = true; pend = undefined; }
   if (sm.enabled && (sm.autoUpdate || sm.needsUpdate)) { for (const l of suns) if (l.castShadow) l.shadow.needsUpdate = true; if (scene.isScene) sm.needsUpdate = false; }
   const c = R.getDrawingBufferSize(v2); pxOf.dpr = R.getPixelRatio(); pxOf.h = (t ? t.height : c.y) * .5;
   if (!t) { const tm = R.toneMapping, cs = R.outputColorSpace; R.toneMapping = W.NoToneMapping; R.outputColorSpace = W.LinearSRGBColorSpace; if (OFF) { OFF.setSize(c.x, c.y); R.setRenderTarget(OFF); } try { draw(scene, camera); } finally { if (OFF) R.setRenderTarget(null); R.toneMapping = tm; R.outputColorSpace = cs; R.autoClear = ac; } return; }
