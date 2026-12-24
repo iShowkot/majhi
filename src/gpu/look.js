@@ -40,7 +40,7 @@ export function makeFinish({ ShaderMaterial, suns, fogU, fogText }) {
     f = swap(f, 'gl_FragColor=vec4(c+(k>0.?', `if (lkOn.x > 0.0) { float z = lkN.x * lkN.y / max(lkN.y - texture2D(lkD, vUv).r * (lkN.y - lkN.x), 1e-5); vec3 g = vec3(0.0); float w = 1e-4; vec2 b = vUv / lkP - 0.5, i = floor(b), t = b - i;
       for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) { vec2 o = vec2(float(x), float(y)); vec4 q = texture2D(lkA, (i + o + 0.5) * lkP); float e = (x == 0 ? 1.0 - t.x : t.x) * (y == 0 ? 1.0 - t.y : t.y) * (1.0 / (0.02 + abs(q.a - z) / z)) + 1e-5; g += q.rgb * e; w += e; } g /= w;
       vec3 d = normalize(lkRot * vec3((vUv * 2.0 - 1.0) * lkRay, -1.0)); float s = max(dot(d, lkSun), 0.0);
-      c *= mix(1.0, pow(max(g.r, 0.001), 1.25), exp(-z * 0.016) * lkOn.x); float air = 1.0 - exp(-min(z * length(vec3((vUv * 2.0 - 1.0) * lkRay, 1.0)), 90.0) * 0.03); c = max(c + sunC * (g.g - 0.55 * air) * (s * s * s * 0.42 + 0.035) * lkOn.y, c * 0.45);
+      c *= mix(1.0, pow(max(g.r, 0.001), 1.25), exp(-z * 0.016) * lkOn.x); float air = 1.0 - exp(-min(z * length(vec3((vUv * 2.0 - 1.0) * lkRay, 1.0)), 90.0) * 0.03); c = max(c + sunC * (g.g - 0.88 * air) * (s * s * s * 0.5 + 0.05) * lkOn.y, c * 0.45);
       vec3 mc = gSun.w > 0.0 ? hazeCol(d) : fogColor; c = mix(c, mc * (pow(s, 6.0) * 0.35 + 0.92), g.b * lkOn.z); }
       gl_FragColor=vec4(c+(k>0.?(lkOn.x > 0.0 ? 0.55 : 1.0)*`); m.fragmentShader = f; m.needsUpdate = true; };
   // a crisper picture: the film grade reads its four neighbours and pulls away from them where there is room
