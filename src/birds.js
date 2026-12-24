@@ -5,7 +5,7 @@
 // At night the egrets roost and a few bats flit low over the water instead.
 // createBirds({ THREE, scene, bankD, bankN, height, inTile }) -> { update(dt, t, B, night), list }
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { mergeStatic } from './merge.js?v=242';
+import { mergeStatic } from './merge.js?v=244';
 export function createBirds({ THREE, scene, bankD, bankN, height, inTile }) {
   const lam = o => new THREE.MeshLambertMaterial(o);
   const white = lam({ color: '#f3f0e8', side: THREE.DoubleSide }), whiteS = lam({ color: '#e4e0d4' }), bill = lam({ color: '#1e1c18' }), legM = lam({ color: '#191714' }), feet = lam({ color: '#c9b13a' }), eye = lam({ color: '#e8c840' });
