@@ -905,7 +905,7 @@ const warmFwd = new THREE.Vector3();
 // Dec 24: "once" used to mean the whole map in full, 70-110 million triangles in one frame, and an iPad's graphics chip gave up. What is out of sight now draws one triangle of
 // one copy: enough to compile its shader and send its data. What is in sight is left as it is
 const warmFr = new THREE.Frustum(), warmPM = new THREE.Matrix4();
-function warmPre() { camera.getWorldDirection(warmFwd); for (const w of warmL) w.o.position.copy(camera.position).addScaledVector(warmFwd, -3);
+function warmPre() { camera.getWorldDirection(warmFwd); for (const w of warmL) { w.o.position.copy(camera.position).addScaledVector(warmFwd, -3); w.o.updateMatrixWorld(true); } // v242 works out all places before this line, so without the update a new model hung in the air for a moment
   if (warmN <= 0) return; camera.updateMatrixWorld(); warmFr.setFromProjectionMatrix(warmPM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const seen = new Set(), rest = [];
   const walk = (o, hid) => { if (o.isLOD) { warmHeld.push([o, 'lod', o.autoUpdate]); o.autoUpdate = false; for (const l of o.levels) if (!l.object.visible) { warmHeld.push([l.object, 'vis', false]); l.object.visible = true; l.object.userData.warmHid = true; } }
     if (o.userData.warmHid) { hid = true; delete o.userData.warmHid; } if (o.userData.warm && !o.visible) { warmHeld.push([o, 'vis', false]); o.visible = true; hid = true; }
