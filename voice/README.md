@@ -6,7 +6,7 @@ Cast: Majhi = Razzak (Casual) · Moual = Dipankar (Natural, Calm Conversations) 
 
 Dec 24: every line of Missions 14 to 30 and the ending is made with Google Gemini 3.8 Flash TTS (Google AI Studio, free), in place of the older free MMS voices. Many lines of one or two speakers were recorded in one take, cut at the silences, and each cut was read back by a speech reader and compared with its line. Same trimming and loudness; far calls get the echo of open water. The takes, scripts and cast plan are in the project files, `game/voice/gemini-raw/`.
 
-Cast (Gemini voices): Majhi = Finn · Old boatman = Jett · Merchant and Dhona = Algieba · Captain, Goda, Daroga, Monir, Dakshin Rai = Algenib · Chairman and Organiser = Arlo · Headman and Sareng = Cruz · old men = Neno · old women = Gacrux (pitched up a little) · Villager, Father, Farmer, Informer = Enzo · Honey collector and Fisherman = Rasalgethi · Scroll singer = Knox · Molangi = Umbriel · Passenger, Sona Mia = Enceladus · the Nishi = Achernar · Behula and the wives = Rina · Selim = Riko · Badal, Crewman, Drummer = Puck · Volunteer and young men = Iapetus · Bank manager = Zeno (pitched up) · Razakar, Raider, Guard = Fenrir · Mothers = Zali · children = Leda · Bonbibi and Neta = Sulafat · Tea seller = Gero · Schoolmaster = Sadaltager
+Cast (Gemini voices): Majhi = Finn · Old boatman = Jett · Merchant and Dhona = Algieba · Captain, Goda, Daroga, Monir, Dakshin Rai = Algenib · Chairman and Organiser = Arlo · Headman and Sareng = Cruz · old men = Neno · old women = Gacrux (pitched up a little) · Villager, Father, Farmer, Informer = Enzo · Honey collector and Fisherman = Rasalgethi · Scroll singer = Knox · Molangi = Umbriel · Passenger, Sona Mia = Enceladus · the Nishi = Achernar · Behula and the wives = Rina · Selim = Riko · Badal, Crewman, Drummer = Puck · Volunteer and young men = Iapetus · Bank manager = Zeno (pitched up) · Razakar, Raider, Guard = Fenrir · Officer of 1971 (speaks Urdu) = Charon · Mothers = Zali · children = Leda · Bonbibi and Neta = Sulafat · Tea seller = Gero · Schoolmaster = Sadaltager
 
 Dec 24 (v248): 19 lines of Missions 1 to 13 that had only a subtitle got a voice (rows at the end of the table; the majhi’s বনবিবি… after the tiger is q_o4). ElevenLabs had no credits left, so these few are Gemini voices next to the ElevenLabs ones.
 
@@ -447,6 +447,9 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_ek24 | Old boatman (Gemini) | তুমি রাইতে বাত্তি জ্বালাইয়া এই নদী বাও। কেউ গুলি করে না। এইটাই আমার ভাড়া। |
 | q_ek25 | Old boatman (Gemini) | না, না। এমন হয় নাই। আবার কই, শোনো। |
 | q_ek26 | Old boatman (Gemini) | এমন হইলে আমি আইজ এইখানে বইসা থাকি? আবার শোনো। |
+| q_ek27 | Officer, in Urdu (Gemini, Charon) | ইতনি রাত কো মছলি? পুছো ইস সে। |
+| q_ek28 | Officer, in Urdu (Gemini, Charon) | মছলি কে নিচে কেয়া হ্যায়? |
+| q_ek29 | Officer, in Urdu (Gemini, Charon) | ঠিক হ্যায়। জানে দো। |
 | q_ek3 | Majhi (Gemini) | তুমি তখন কী করতা, নানা? |
 | q_ek4 | Old boatman (Gemini) | নাও বাইতাম। বৈঠা ধরো, কইতাছি। |
 | q_ek5 | Selim (Gemini) | রেডিওতে পয়লা গান বাজছে কাইল। মানে, তৈয়ার হও। দ্বিতীয় গান বাজলে, আইজ রাইতেই। |
