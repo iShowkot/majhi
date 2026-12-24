@@ -1,6 +1,6 @@
 // The award at the end of the party (party31.js): one gold medal on a gamcha, the title, one line of the player's own numbers (tally.js). Shawon, Dec 24: it must feel like an award, "more celebrating and minimal".
 // It can be saved or shared as a picture. It asks for nothing: no name, no typing.
-import { tally, saveTally } from './tally.js?v=256';
+import { tally, saveTally } from './tally.js?v=257';
 const TITLE = 'মাঝি নাম্বার ওয়ান', BN = '"Hind Siliguri", sans-serif', EN = '"Barlow Condensed", "Hind Siliguri", sans-serif';
 const num = n => Math.round(n).toLocaleString('en-IN');
 export function awardLine(T) { const km = T.m / 1000; return ['30 missions', km >= 0.1 ? (km < 10 ? km.toFixed(1) : num(km)) + ' km rowed' : '1 golden boat', '0 taka']; }
