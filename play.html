@@ -299,7 +299,7 @@ body:has(#prompt.on) #hint,body:has(#prompt.on) #foot.amb,body:has(#alarm:not([h
 @media(min-width:1101px) and (max-width:1200px){body:not(.touch) #prompt{max-width:360px}}
 @media(min-width:1440px){body:not(.touch) #prompt strong{font-size:23px}body:not(.touch) #prompt span{font-size:18px}}
 body.touch:has(#prompt.on) .hint,body.touch:has(#sub.on) .hint{opacity:0!important}/* a phone has room for one line at a time */
-body.touch #prompt{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px));max-width:min(560px,80vw);padding:8px 40px;text-align:center}body.touch #prompt p{align-items:center}
+body.touch #prompt{bottom:auto;background:radial-gradient(closest-side,rgba(8,6,4,.42),rgba(8,6,4,.26) 55%,rgba(8,6,4,0));top:calc(104px + env(safe-area-inset-top,0px));max-width:min(560px,80vw);padding:8px 40px;text-align:center}body.touch #prompt p{align-items:center}
 @media(max-height:520px){body.touch #prompt{top:calc(70px + env(safe-area-inset-top,0px));max-width:46vw;padding:6px 30px}body.touch:has(#prompt.on) #obj>span{opacity:0}body.touch #prompt strong{font-size:17px}body.touch #prompt span{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#prompt.press b{animation:none}}
 #watch{position:fixed;left:50%;top:80px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;pointer-events:none;opacity:0;transition:opacity .25s}#watch.on{opacity:1}
