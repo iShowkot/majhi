@@ -8,6 +8,8 @@ Dec 24: every line of Missions 14 to 30 and the ending is made with Google Gemin
 
 Cast (Gemini voices): Majhi = Finn · Old boatman = Jett · Merchant and Dhona = Algieba · Captain, Goda, Daroga, Monir, Dakshin Rai = Algenib · Chairman and Organiser = Arlo · Headman and Sareng = Cruz · old men = Neno · old women = Gacrux (pitched up a little) · Villager, Father, Farmer, Informer = Enzo · Honey collector and Fisherman = Rasalgethi · Scroll singer = Knox · Molangi = Umbriel · Passenger, Sona Mia and the Nishi = Enceladus · Behula and the wives = Rina · Selim = Riko · Badal, Crewman, Drummer = Puck · Volunteer and young men = Iapetus · Bank manager = Zeno (pitched up) · Razakar, Raider, Guard = Fenrir · Mothers = Zali · children = Leda · Bonbibi and Neta = Sulafat · Tea seller = Gero · Schoolmaster = Sadaltager
 
+Dec 24 (v248): 19 lines of Missions 1 to 13 that had only a subtitle got a voice (rows at the end of the table; the majhi’s বনবিবি… after the tiger is q_o4). ElevenLabs had no credits left, so these few are Gemini voices next to the ElevenLabs ones.
+
 To replace with real recordings, save a file with the same name (mp3) here. The game plays whatever is at voice/<id>.mp3 when that line comes up.
 
 | id | who | line |
@@ -768,3 +770,22 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_zrow | Majhi (Gemini) | আর চাইও না। বাড়ি চলো। |
 | s_zscream | Nishi (Gemini) | an inhuman shriek |
 | s_zbreath | Nishi (Gemini) | wet breathing close to the ear |
+| q_g3w | Forest guard | পশ্চিমের খাল। |
+| s_eyes | Majhi (Gemini, Finn) | চুপ… চুপ… |
+| s_miss | Majhi (Gemini, Finn) | ইয়া আল্লাহ… |
+| s_pirates | Majhi (Gemini, Finn) | জলদস্যু… বাতি নেভাও। |
+| s_robbed | Majhi (Gemini, Finn) | সব নিয়ে গেল… |
+| s_wade | Joldossu (Gemini, Fenrir) | পানিতে নামছে! ধর ওরে! |
+| s_roar | Majhi (Gemini, Finn) | আল্লাহ! হাঁড়ি গেল! |
+| s_storm | Majhi (Gemini, Finn) | ঝড়! |
+| s_log | Majhi (ElevenLabs, Razzak; first word of s_nc1) | কুমির! |
+| s_crocHit | Majhi (Gemini, Finn) | হাঁড়ি ফাটল! |
+| s_spotted | Majhi (Gemini, Finn) | দেখে ফেলেছে! ইঞ্জিন চালাও! |
+| s_crack | Majhi (Gemini, Finn) | হাঁড়ি ফেটে গেল! |
+| s_spill | Majhi (Gemini, Finn) | পানিতে একটা হাঁড়ি ভাইসা গেল! |
+| s_herd | Forest guard (Gemini, Orus) | হরিণগুলা ভয় পাইছে। কাছেই মানুষ আছে। |
+| s_row | Rafiq (Gemini, Puck) | নাও চালাও! তেল বড় গাঙের লাইগা রাখো। |
+| s_can | Rafiq (Gemini, Puck) | ওগো ঘাট থেইকা এক টিন তেল আনছি। বড় গাঙে লাগবো। |
+| s_river | Rafiq (Gemini, Puck) | বড় গাঙ! ইঞ্জিন ছাড়ো, নাইলে ধইরা ফেলবো! |
+| s_cry | Forest guard (Gemini, Orus) | শোনো! হরিণ কানতেছে। আস্তে যাও। |
+| s_free | Forest guard (Gemini, Orus) | ছুইটা গেছে! এইবার জালটা গুটাই। |

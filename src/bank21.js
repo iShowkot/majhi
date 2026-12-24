@@ -2,7 +2,7 @@
 // It is land built out into the water in front of the map's own bank: two rows of twelve clay pieces, and firm ground behind them. Each piece is a solid block with a raw clay face,
 // grass on top and whatever stands on it (a house, a palm). A crack creeps down its face; when it touches the water the piece leans out, breaks off and goes under.
 // Local frame: u along the bank, d inland (negative = towards the river), y up. W(u, d) gives world x, z.
-import { createWake } from './wake.js?v=248';
+import { createWake } from './wake.js?v=249';
 export const COLS = 12, U0 = -50, CW = 100 / COLS, TOP = 2.35;
 const fr = v => v - Math.floor(v), h1 = n => fr(Math.sin(n * 127.1) * 43758.5453), n1 = x => { const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f); return (h1(i) * (1 - s) + h1(i + 1) * s) * 2 - 1; };
 const h2 = (a, b) => fr(Math.sin(a * 127.1 + b * 311.7) * 43758.5453), n2 = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, s = f * f * (3 - 2 * f), t = g * g * (3 - 2 * g); return ((h2(i, j) * (1 - s) + h2(i + 1, j) * s) * (1 - t) + (h2(i, j + 1) * (1 - s) + h2(i + 1, j + 1) * s) * t) * 2 - 1; };

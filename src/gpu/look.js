@@ -2,7 +2,7 @@
 //   sky and river: skywater.js
 //   finishing: soft shade where things meet, sunlight shafts read from the shadow picture, mist lying on the water, a crisper picture
 import * as W from 'three/webgpu';
-import { makeSkyWater } from './skywater.js?v=248';
+import { makeSkyWater } from './skywater.js?v=249';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 const Q = new URLSearchParams(location.search);
 export const look = { on: Q.get('look') === '0' ? 0 : 1, ao: 1, shaft: 1, mist: 1, sharp: 1, clouds: 1, water: 1 }; window._look = look;
