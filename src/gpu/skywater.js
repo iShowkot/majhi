@@ -47,7 +47,7 @@ function makeWaves() {
 export function makeSkyWater({ fogU, look }) {
   const c3 = () => uniform(new W.Vector3()), k = { sun: c3(), sunC: c3(), hor: c3(), top: c3(), haze: c3(), cool: c3(), gold: uniform(0) };
   k.hazeCol = Fn(([d]) => { const s = max(dot(d, k.sun), 0); return mix(k.cool, k.haze, s.mul(s).mul(s).mul(.6).add(pow(s, 24).mul(.4)).mul(k.gold)).mul(pow(s, 60).mul(.35).mul(k.gold).add(1)); });
-  let clouds = null, waves = null, was = '', left = 0, skyU = null; const lkC = { value: 0 }, lkW = { value: 0 }, tCl = { value: null }, tWv = { value: null }, set = (n, v) => { if (Array.isArray(v) || ArrayBuffer.isView(v)) n.value.fromArray(v); else if (v.isColor) n.value.set(v.r, v.g, v.b); else n.value.copy(v); };
+  let wT = -1, skip = 0, clouds = null, waves = null, was = '', left = 0, skyU = null; const lkC = { value: 0 }, lkW = { value: 0 }, tCl = { value: null }, tWv = { value: null }, set = (n, v) => { if (Array.isArray(v) || ArrayBuffer.isView(v)) n.value.fromArray(v); else if (v.isColor) n.value.set(v.r, v.g, v.b); else n.value.copy(v); };
   const start = () => { if (clouds) return; clouds = makeClouds(k, noiseBlock()); waves = makeWaves(); tCl.value = clouds.tex; tWv.value = waves.tex; }; start();
   return {
     sky(m) { m._ls = true; skyU = m.uniforms; Object.assign(m.uniforms, { lkC, tCl }); let f = m.fragmentShader; f = swap(f, 'void main(){', 'uniform float lkC; uniform sampler2D tCl; vec4 cloudAt(vec3 d) { vec2 q = d.xz / (max(d.y, 0.0) + 1.0); return texture2D(tCl, q / 1.03 * 0.5 + 0.5); }\nvoid main(){');
@@ -61,8 +61,8 @@ export function makeSkyWater({ fogU, look }) {
       f = swap(f, 'vec3 c=mix(base,refl,fr)+sunC*sp;', `if (lkW > 0.0) { vec3 S = normalize(sunDir), hv = normalize(v + S); float al2 = clamp(mix(0.0016, 0.02, smoothstep(8.0, 120.0, wd)) + wv.z * gk * gk * 2.0, 0.0012, 0.2), q = max(dot(n, hv), 0.0); q = max(q * q, 1e-4); // the sun on real slopes: sparks close by, a soft road far off
     sp = min(exp(-(1.0 - q) / q / al2) / (al2 * q * q * 3.1416) * (pow(1.0 - max(dot(v, hv), 0.0), 5.0) * 0.96 + 0.03) / max(v.y, 0.06) * 0.25, 40.0) * 0.9 * specK * (1.0 - 0.9 * smoothstep(0.15, 0.7, texture2DProj(tDiffuse, rp).a)); } // no blaze where the mirror shows trees in front of the sun
   vec3 c=mix(base,refl,fr)+sunC*sp;`); m.fragmentShader = f; },
-    // once a frame: a few more of the sky's 256 parts, the whole sky within four frames when the light has changed
-    step(r, time) { U.time.value = time; lkW.value = look.on && look.water ? 1 : 0; if (lkW.value) r.compute(waves.run); if (!skyU || !look.on || !look.clouds || skyU.moon.value > .5) { lkC.value = 0; was = ''; return; }
+    // once a frame, taking turns: the river's ripples (30 times a second are enough), or one more of the sky's 256 parts; the whole sky within four frames when the light has changed
+    step(r, time) { U.time.value = time; lkW.value = look.on && look.water ? 1 : 0; const turn = lkW.value && !(time - wT < .024 && time >= wT); if (turn) { wT = time; r.compute(waves.run); } if (!skyU || !look.on || !look.clouds || skyU.moon.value > .5) { lkC.value = 0; was = ''; return; }
       const gs = fogU.gSun && fogU.gSun.value, gold = gs ? gs[3] : 0; set(k.sun, skyU.sunDir.value); k.sun.value.normalize(); for (const n of ['sunC', 'hor', 'top']) set(k[n], skyU[n].value); set(k.cool, gold ? fogU.gCool.value : skyU.fogC.value); if (gold) set(k.haze, fogU.gHaze.value); k.gold.value = gold;
       const now = ['sun', 'sunC', 'hor', 'top', 'cool', 'haze'].map(n => k[n].value.toArray().map(x => x.toFixed(2)).join()).join('|'); if (now !== was) { left = Math.max(left, clouds.PH); if (!was) { for (let i = 0; i < clouds.PH; i++) clouds.step(r); left = 0; } was = now; }
-      lkC.value = 1; for (let i = left > 0 ? 64 : 1; i > 0; i--) { clouds.step(r); left--; } } }; }
+      lkC.value = 1; for (let i = left > 0 ? 64 : turn && skip++ < 2 ? 0 : 1; i > 0; i--) { clouds.step(r); left--; skip = 0; } } }; }
