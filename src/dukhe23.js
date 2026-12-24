@@ -3,7 +3,7 @@
 // You row the last of the seven. You cut the rope, go back alone against the tide, and find Dukhe before the tiger does.
 // What is from the old story: Dhona's seven boats, the bargain in a dream, the boy sent for firewood, the mother's advice to call Bonbibi, Rai's promise,
 // Seko the crocodile who carries Dukhe home, the mother who has gone blind with weeping. What is ours: the majhi who goes back.
-import { makeFire } from './fire.js?v=242';
+import { makeFire } from './fire.js?v=243';
 
 const D = 'Dhona', K = 'Dukhe', M = 'Majhi', R_ = 'Dakshin Rai', BB = 'Bonbibi', N = 'Old boatman', MA = 'Mother';
 export const K23_LN = {
@@ -169,7 +169,7 @@ export function makeDukhe23(C) {
     if (q.step === 7) return q.end ? undefined : U.moorAt(T.home, 'Take Dukhe home to his mother', P.dkhome, () => homeScene(q, res)); }
 
   // ---- the seven boats
-  function fleet(dt, t, q, B, env) { const vis = q.step <= 2 || q.step === 6; T.F.forEach((f, k) => { if (!f.b && window.boatModel) { const b = window.boatModel(); if (b) { f.b = b; f.g.add(b); } } f.g.visible = vis; if (!vis) return; f.f.visible = !(q.step === 0 && k === 0);
+  function fleet(dt, t, q, B, env) { const vis = q.step <= 2 || q.step === 6; T.F.forEach((f, k) => { if (!f.b && window.boatModel) { const b = window.boatModel(vis); if (b) { f.b = b; f.g.add(b); } } f.g.visible = vis; if (!vis) return; f.f.visible = !!f.b && !(q.step === 0 && k === 0); /* no boat yet, nobody sitting on the water */
       if (q.step === 0) { const [x, z] = shXZ(-7 - k * 5.2, -6 - (k % 2) * 4); f.x = x; f.z = z; f.psi = Math.PI / 2 + 0.2 + rnd(k) * 0.3; }
       else if (q.step === 1) { const [sx, sz] = [TH[1], -TH[0]], d = 11.5 + k * 11, o = k ? (k % 2 ? 6 : -6) : 0; f.x = B.x + TH[0] * d + sx * o; f.z = B.z + TH[1] * d + sz * o; f.psi = psiOf(...TH); f.v = 2.6; }
       else if (q.step === 2) { if (f.v == null || Math.hypot(f.x, f.z) < 1) { f.x = B.x + TH[0] * (60 + k * 11); f.z = B.z + TH[1] * (60 + k * 11); } f.v = 3.4; if (bankD(f.x + TH[0] * 8, f.z + TH[1] * 8) < -4) { f.x += TH[0] * f.v * dt; f.z += TH[1] * f.v * dt; } }
