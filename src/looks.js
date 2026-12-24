@@ -13,7 +13,7 @@ export const NOTES = {
 export function pickTable(QLEV, touch) {
   const T = { low: { lev: 3, q: QLEV[3] }, medium: { lev: 2, q: QLEV[2] }, hd: { lev: 1, q: QLEV[1] }, hdr: touch ? { lev: 1, q: { ...QLEV[1], hdr: 1 } } : { lev: 0, q: { ...QLEV[0], hdr: 1 } } };
   // not on phones and tablets: an iPad closes a game that takes this much of its graphics chip
-  if (!touch) T.ultra = { lev: 0, q: { ...QLEV[0], dpr: 2, refl: 0.75, shadow: 4096, span: 80, cull: 140, view: 460, far: 1.2, near: 42, people: 1.8, mirror: 230, hdr: 1, ao: 1 } };
+  if (!touch) T.ultra = { lev: 0, q: { ...QLEV[0], dpr: 2, least: 1.25, refl: 0.7, shadow: 4096, span: 80, cull: 140, view: 460, far: 1.2, near: 42, people: 1.8, mirror: 230, hdr: 1, ao: 1 } };
   return T; }
 
 /* The two extra steps between the drawn scene and the glow. Both read the scene once, at a fraction of its size. */

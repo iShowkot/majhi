@@ -1423,9 +1423,9 @@ function useLevel() {
   try { WU.fogF.value = scene.fog.far = farOf(TIMES[state.time]); } catch (e) {} }
 function setQuality(l) { qLev = autoLev = Math.max(0, Math.min(QLEV.length - 1, l)); QUAL = QLEV[qLev]; try { localStorage.setItem('majhi-q2', String(qLev)); } catch (e) {} useLevel(); }
 // Settings, Graphics: no argument tells the choice, a name makes it. The menu stands over a still picture, so that is drawn again at once
-window.majhiGfx = v => { if (v !== undefined && !SAFE && (v === 'auto' || GFX[v])) { gfx = v; sharp = 1; sharpLow = sharpFail = false; sharpWas = 0; qAcc = qN = qGood = qBad = qProbe = 0; qDrop = null; qWait = 4; qHold = 0; try { localStorage.setItem('majhi-gfx', v); } catch (e) {}
+window.majhiGfx = v => { if (v !== undefined && !SAFE && (v === 'auto' || GFX[v])) { gfx = v; sharp = 1; sharpLow = sharpFail = false; sharpFrom = 0; qAcc = qN = qGood = qBad = qProbe = 0; qDrop = null; qWait = 2; qHold = 0; try { localStorage.setItem('majhi-gfx', v); } catch (e) {}
     if (v === 'auto') { qFail = -1; batOK = false; setQuality(autoLev); } else { qLev = GFX[v].lev; QUAL = GFX[v].q; useLevel(); } redraw(); }
-  return { pick: SAFE ? 'low' : gfx, now: ['hd', 'hd', 'medium', 'low'][qLev], safe: SAFE, dpr: +dpr.toFixed(2), sharp: +sharp.toFixed(2), list: ['auto', ...Object.keys(GFX)] }; };
+  return { pick: SAFE ? 'low' : gfx, now: ['hd', 'hd', 'medium', 'low'][qLev], safe: SAFE, dpr: +dpr.toFixed(2), sharp: +sharp.toFixed(2), full: gfx !== 'auto' && (sharp < 1 || sharpLow), list: ['auto', ...Object.keys(GFX)] }; };
 window.majhiQuality = l => l === undefined ? qLev : (gfx = 'auto', setQuality(l));
 let shF = 0, qAcc = 0, qN = 0, qWait = 8; // seconds of play to ignore (shader warm-up), then 3 s windows
 // while people models are being fetched and unpacked every machine stutters: that says nothing about how well it can draw. Counting starts 3 s after the last one (or 15 s after the last one started, if it never arrives)
@@ -1436,16 +1436,16 @@ const qLoading = () => performance.now() - (window._castT || 0) < (window._castB
 // A laptop on battery gets one more check: if the level in use takes more than half the chip, the game steps one level down (and looks again there), for less heat and a longer charge.
 let onBat = false, batOK = false, qpDown = false; try { navigator.getBattery && navigator.getBattery().then(b => { const f = () => { onBat = !b.charging; if (onBat) batOK = false; }; f(); b.addEventListener('chargingchange', f); }).catch(() => {}); } catch (e) {}
 let qProbe = 0, qpAcc = 0, qpN = 0, qK = 1; // qK: the pace the game is held at, against 60 (120 Hz screens, an idle window)
-// a level chosen by name keeps its look. Where the machine cannot hold it, the picture gives up a little sharpness at a time, never below one pixel per point;
-// if a step brings no speed (the processor is the slow part) it is taken back and that is the end of it
-let sharpWas = 0, sharpLow = false, sharpFail = false;
-function sharpWatch(fps) { if (sharpWas) { const w = sharpWas; sharpWas = 0; if (fps < w * 1.04 && fps < 52) { sharp /= 0.86; sharpFail = true; qWait = 3; useLevel(); return; } }
+// a level chosen by name keeps its look. Where the machine cannot hold it, the picture gives up some sharpness, in proportion to what is missing and never below QUAL.least (pixels per point).
+// If that brings no speed (the processor is the slow part, or the window is held at 30) all of it comes back and that is the end of it. While it is given up, Ultra also refreshes shadows and mirror every second frame
+let sharpFrom = 0, sharpFail = false, sharpLow = false; // the speed before the first step; giving up sharpness did not help; there is no more to give
+function sharpWatch(fps) { if (sharpFrom && fps < sharpFrom * 1.08 && fps < 52) { sharp = 1; sharpFrom = 0; sharpFail = true; useLevel(); return; }
   qBad = fps < 50 ? qBad + 1 : 0; if (sharpFail || sharpLow || !(qBad > 1 || fps < 40)) return;
-  const was = dpr; sharp *= 0.86; if (dprOf(QUAL) >= was - 0.01) { sharp /= 0.86; sharpLow = true; return; } sharpWas = fps; qBad = 0; qWait = 3; useLevel(); }
+  const was = dpr, s0 = sharp; sharp *= Math.max(0.6, Math.min(0.9, Math.sqrt(fps / 54))); sharp = Math.max(sharp, (QUAL.least || 1) / Math.min(devicePixelRatio || 1, QUAL.dpr)); if (sharp >= s0 || dprOf(QUAL) >= was - 0.01) { sharp = s0; sharpLow = true; return; } sharpFrom = sharpFrom || fps; qBad = 0; qWait = 1.5; useLevel(); }
 function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) { qProbe = 0; return; } if (qLoading()) { qAcc = qN = qGood = qProbe = 0; return; }
   if (qProbe) { if (++qProbe < 12) return; qpAcc += raw; qpN++; if (qpAcc < 1.5) return; const f = qpN / qpAcc * qK; qProbe = 0; qAcc = qN = qGood = 0; qWait = 4; if (qpDown) { if (f > 57 || qLev >= QLEV.length - 1) batOK = true; else { qFail = Math.max(qFail, qLev); setQuality(qLev + 1); } } else if (f > 57) setQuality(qLev - 1); else qFail = qLev - 1; return; }
   if ((qWait -= raw) > 0) return; qAcc += raw; qN++;
-  if (qAcc >= 3) { const fps = qN / qAcc * qK; qAcc = 0; qN = 0; if (gfx !== 'auto') { sharpWatch(fps); return; } qHold -= 3;
+  if (qAcc >= 3 || (gfx !== 'auto' && qAcc >= 1.5 && qN < 45)) { const fps = qN / qAcc * qK; qAcc = 0; qN = 0; if (gfx !== 'auto') { sharpWatch(fps); return; } qHold -= 3;
     // a step down has to pay: where it brings less than an eighth more frames (the iMac: 50 fps at High, 40-59 at the lowest), the better picture comes back and stays. Under 40 fps it keeps stepping down: at dusk by the bank the iMac made 25 at High, 28 a step lower, 40 at the lowest
     if (qDrop) { const D = qDrop; qDrop = null; if (D.fps >= 40 && fps < 55 && fps < D.fps * 1.125) { setQuality(D.lev); qFail = Math.max(-1, D.lev - 1); qWait = 4; qGood = 0; qHold = 180; return; } }
     qBad = fps < 48 ? qBad + 1 : 0; // one short dip (a model arriving, a cut) is no reason for a softer picture: two slow windows in a row, or one under 40
@@ -1541,7 +1541,7 @@ const menuLabels = () => { const sOn = /on/i.test(document.getElementById('snd')
   for (const [b, r, n, on, k] of [['mSnd', 'vSnd', 'vSndN', sOn, 's'], ['mMus', 'vMus', 'vMusN', mOn, 'm']]) { const B = document.getElementById(b), R = document.getElementById(r), N = document.getElementById(n); if (!B || !R) continue;
     B.textContent = on ? 'On' : 'Off'; B.classList.toggle('off', !on); B.setAttribute('aria-pressed', on); const v = Math.round((Sound.uvol[k] ?? 1) * 100); R.value = v; R.parentNode.style.setProperty('--p', v + '%'); R.disabled = !on; if (N) N.textContent = v; }
   const G = window.majhiGfx(); document.querySelectorAll('#gfx button').forEach(b => { const on = b.dataset.g === G.pick; b.hidden = !G.list.includes(b.dataset.g); b.disabled = G.safe && !on; b.setAttribute('aria-pressed', on); });
-  document.getElementById('gfxN').textContent = G.safe ? 'This device ran out of room, so the game stays on its lightest picture for now.' : G.pick === 'auto' ? `The game finds the best picture that still runs smoothly. Now ${GFXN[G.now]}.` : GFXT[G.pick]; };
+  document.getElementById('gfxN').textContent = G.safe ? 'This device ran out of room, so the game stays on its lightest picture for now.' : G.pick === 'auto' ? `The game finds the best picture that still runs smoothly. Now ${GFXN[G.now]}.` : GFXT[G.pick] + (G.full && G.pick !== 'low' ? ' This device is at its limit here: a lower level runs smoother.' : ''); };
 document.getElementById('gfx').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) { window.majhiGfx(b.dataset.g); menuLabels(); } });
 document.querySelectorAll('#menu [data-tab]').forEach(t => t.addEventListener('click', () => { document.querySelectorAll('#menu [data-tab]').forEach(x => { x.classList.toggle('sel', x === t); x.setAttribute('aria-selected', x === t); }); document.querySelectorAll('#menu .pane').forEach(p => p.hidden = p.dataset.p !== t.dataset.tab); if (t.dataset.tab === 'mis') menuMarks(); }));
 for (const [r, k] of [['vSnd', 's'], ['vMus', 'm']]) { const R = document.getElementById(r); if (R) R.addEventListener('input', () => { const v = R.value / 100; Sound.setVol(k, v); R.parentNode.style.setProperty('--p', R.value + '%'); const N = document.getElementById(r + 'N'); if (N) N.textContent = R.value; }); }
@@ -1657,7 +1657,7 @@ let frameNo = 0, frameCount = 0; { const P = THREE.Skeleton.prototype, up = P.up
   // Dec 23: it is drawn before the picture, not from inside it. three.js keeps a second set of lights for a drawing inside a drawing, and then every material was
   // set up anew twice a frame, hundreds of them: on the iMac about 10 ms of the processor's time.
   water.onBeforeRender = nothing; drawMirror = (r, sc, cam) => { if (!water.visible) return; cam.updateMatrixWorld(); cam.getWorldDirection(mv); const jump = mP.distanceToSquared(cam.position) > 1 || mv.dot(mD) < 0.97; // a cut to another camera: the last picture in the mirror belongs to another place
-    if (SEA.on) water.updateMatrixWorld(); if (qLev >= 1 && (rf++ & 1) && !jump && !still) return; mP.copy(cam.position); mD.copy(mv); // below the top quality: refresh the mirror every second frame
+    if (SEA.on) water.updateMatrixWorld(); if ((qLev >= 1 || sharp < 1) && (rf++ & 1) && !jump && !still) return; mP.copy(cam.position); mD.copy(mv); // below the top quality: refresh the mirror every second frame
     const ghosts = (window._noMirror || []).filter(o => o.visible); ghosts.forEach(o => o.visible = false); /* the boat without a reflection (Mission 17) */ const vis = reflHide.map(o => o.visible); reflHide.forEach(o => o.visible = false); const R2 = Math.pow(QUAL.mirror || (qLev >= 2 ? 110 : 170), 2), cx = cam.position.x, cz = cam.position.z, cv = [];
     for (const c of chunks) if (c.visible) { const dx = Math.max(0, Math.abs(c.userData.cx - cx) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - cz) - CH / 2); if (dx * dx + dz * dz > (c.userData.range === 180 ? 900 : R2)) { c.visible = false; cv.push(c); } }
     if (FOREST) FOREST.mirror(true); const sh = r.shadowMap.needsUpdate; r.shadowMap.needsUpdate = false; const sA = skyU.stA.value, sx = sA.x; if (sx) sA.x = 0; /* the river has its own stars (stars18.js) */ try { ob(r, sc, cam); } finally { sA.x = sx; r.shadowMap.needsUpdate = sh; if (FOREST) FOREST.mirror(false); reflHide.forEach((o, i) => o.visible = vis[i]); ghosts.forEach(o => o.visible = true); for (const c of cv) c.visible = true; } }; }
@@ -2049,7 +2049,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   camera.getWorldDirection(fwdV); const facing = Math.max(0, fwdV.dot(sunDir));
   const onScreen = 1 - Math.min(1, Math.max(0, Math.max(Math.abs(tmp.x), Math.abs(tmp.y)) - 1) * 1.5);
   rays.uniforms.strength.value = TIMES[state.time].rays * Math.pow(facing, 2) * (tmp.z < 1 ? onScreen : 0) * (document.body.classList.contains('cine') ? 0.4 : 1); // softer in close-ups: a face against the sun must not wash out
-  pfm('occlusion'); shF = (shF + 1) & 1023; renderer.shadowMap.needsUpdate = (shF & 1) === 0 || !!QUAL.ao; // the shadows are redrawn every second frame; every frame on Ultra
+  pfm('occlusion'); shF = (shF + 1) & 1023; renderer.shadowMap.needsUpdate = (shF & 1) === 0 || (!!QUAL.ao && sharp === 1); // the shadows are redrawn every second frame; every frame on Ultra
   grade.uniforms.time.value = t;
   warmPre(); drawWorld(dt); pfm('render'); warmPost(); PT && PT.afterDraw(); pfm('after');
 }
