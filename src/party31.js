@@ -208,7 +208,7 @@ export function makeParty31(C) {
       portrait(6.4, 1.7)
     ], T.g, () => { there(); if (Z.pic && Z.pic.getContext) finish(); else runScene([portrait(0.6, 0.12)], T.g, finish); /* skipped: the certificate still gets its picture */ }); }
   function finish() { Z.end = 1; Z.loud = 0; sfx.cheer && sfx.cheer(0); sfx.scene && sfx.scene('relief'); try { const D = new Set(JSON.parse(localStorage.getItem('majhi-done') || '[]')); D.add('party'); localStorage.setItem('majhi-done', JSON.stringify([...D])); } catch (e) {}
-    const res = Z.res; openCert({ pic: Z.pic && Z.pic.getContext ? Z.pic : null, taka: C.taka ? C.taka() : null, onClose: () => { const m = getMoor(); if (m && !m.release) m.release = true; Z.leave = 1; res.quiet(); hide(); } }); }
+    const res = Z.res; openCert({ pic: Z.pic && Z.pic.getContext ? Z.pic : null, onLand: () => { sfx.bell && sfx.bell(1); sfx.cheer && sfx.cheer(1.8); for (let i = 0; i < 14; i++) setTimeout(() => dhol(1 - i * 0.03, i % 4 === 3), i < 8 ? i * 95 : 760 + (i - 8) * 190); setTimeout(() => sfx.cheer && sfx.cheer(0), 5200); }, onClose: () => { sfx.cheer && sfx.cheer(0); const m = getMoor(); if (m && !m.release) m.release = true; Z.leave = 1; res.quiet(); hide(); } }); }
 
   // ---------- frame by frame
   function resume() { build(); const F = field(P.bazar); let b = null, bs = 1e9; for (let x = -170; x <= 170; x += 5) for (let z = -170; z <= 170; z += 5) { const mx = P.bazar[0] + x, mz = P.bazar[1] + z, v = F(mx, mz); if (v == null || v < 105 || v > 150) continue; const k = bankD(mx - OX, mz - OZ) + Math.abs(v - 125) * 0.05; if (k < bs) { bs = k; b = [mx, mz]; } } b = b || P.bazar; const n = C.stepOn(F, b[0], b[1], 12) || P.bazar; return { x: b[0], z: b[1], psi: Math.atan2(-(n[0] - b[0]), -(n[1] - b[1])) }; }
