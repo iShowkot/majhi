@@ -106,7 +106,7 @@ export function makeParty31(C) {
     T.palm = palm(5.0); g.add(T.palm);
     // the painters' things
     T.can = new THREE.Group(); T.can.add(mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.24, 16, 1, true), std({ color: '#8a8f94', roughness: 0.4, metalness: 0.4, side: THREE.DoubleSide }), 0, 0.12, 0), mesh(new THREE.CircleGeometry(0.122, 16).rotateX(-Math.PI / 2), std({ color: '#f0a81c', roughness: 0.15 }), 0, 0.2, 0)); g.add(T.can); T.brush = [T.who.rafiq, T.who.kid].map(f => { const b = new THREE.Group(); b.add(mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.26, 7), wood), mesh(new THREE.BoxGeometry(0.075, 0.1, 0.03), std({ color: '#f0a81c', roughness: 0.3 }), 0, 0.17, 0)); b.userData.keep = true; b.visible = false; f.add(b); return [f, b]; });
-    fetch('monkey.txt?v=244').then(r => r.text()).then(t => C.gltf(t)).then(q => { M = makeMonkey(THREE, q); M.g.visible = false; g.add(M.g); window.warmObj && window.warmObj(M.g); }).catch(e => console.warn('bank manager', e));
+    fetch('monkey.txt?v=244').then(r => r.text()).then(t => C.gltf(t).then(q => { M = makeMonkey(THREE, q); M.g.visible = false; g.add(M.g); return window.warmObj && C.gltf(t).then(q => window.warmObj(makeMonkey(THREE, q).g)); /* a throwaway copy: warmObj moves what it is given */ })).catch(e => console.warn('bank manager', e));
     away(); return T; }
   const away = () => { T.g.position.y = -60; T.deco.visible = false; T.bank.visible = T.sack.visible = T.palm.visible = T.can.visible = false; T.all.forEach(f => { f.position.set(f.userData.at31[0], 0, f.userData.at31[1]); f.rotation.y = Math.PI; }); }; // the guests load far under the ghat, so that nobody is seen before the drum
   const s = () => Z.s || 1;
