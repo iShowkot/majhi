@@ -91,8 +91,10 @@ const OFF = window._gpuOff ? new W.RenderTarget(4, 4, { depthBuffer: false }) : 
 
 // A lamp's light is exactly zero beyond its distance, and a face turned away from the sun gets none of it: there the sum, and the look into the shadow picture, are left out. The WebGL
 // game has had this since Dec 23 as an edit of three.js's GLSL (main.js, "lamp skip"), which does nothing here. Not one pixel changes. `?lamps=0` = every lamp for every pixel.
-if (!/[?&]lamps=0/.test(location.search)) { const L = W.LightsNode.prototype, own = L.setupDirectLight;
-  L.setupDirectLight = function (b, n, data) { const l = n.light, go = () => own.call(this, b, n, data);
+if (!/[?&]lamps=0/.test(location.search)) { const L = W.LightsNode.prototype, own = L.setupDirectLight, begun = new WeakSet();
+  L.setupDirectLight = function (b, n, data) { const sum = b.context.reflectedLight; // three.js sets a sum to zero where it is first used: that has to be here, before the first `if`, else every lamp wipes out the ones before it
+    if (!begun.has(sum)) { begun.add(sum); sum.directDiffuse.addAssign(T.vec3(0)); sum.directSpecular.addAssign(T.vec3(0)); }
+    const l = n.light, go = () => own.call(this, b, n, data);
     if (l && l.isPointLight && n.cutoffDistanceNode) { const v = n.getLightVector(b), d = n.cutoffDistanceNode, c = n.baseColorNode || n.colorNode; T.If(c.r.greaterThan(0).and(d.lessThanEqual(0).or(v.dot(v).lessThan(d.mul(d)))), go); }
     else if (l && l.isDirectionalLight) T.If(T.normalView.dot(data.lightDirection).greaterThan(0), go); else go(); }; }
 
