@@ -93,6 +93,7 @@ R.shadowMap.autoUpdate = true; R.shadowMap.needsUpdate = false;
 
 // a new shadow size: the picture is made again before anything of the frame is drawn, and every thing drawn with it takes up the new one (three.js would leave the unchanged ones holding the old picture)
 let epoch = 0; const FULL = 2; const resize = () => { for (const l of suns) { const m = l.shadow._own, z = l.shadow.mapSize; if (m && (m.width !== z.x || m.height !== z.y)) { m.setSize(z.x, z.y); l.shadow.needsUpdate = true; epoch++; } } };
+{ const X = R._textures, up = X.updateTexture.bind(X); X.updateTexture = (t, o) => { if (t.version > 0 && t.image === null && !t.isRenderTargetTexture && !t.isDepthTexture) t.version = 0; return up(t, o); }; } // a picture still on its way counts as not there yet
 { let on; R._heed = () => { const n = R._nodes; if (on === n || !n) return; on = n; const own = n.needsRefresh.bind(n), seen = new WeakMap(); n.needsRefresh = o => { const r = own(o); if ((seen.get(o) || 0) === epoch) return r; seen.set(o, epoch); return FULL; }; }; }
 
 let pend; const draw = R.render.bind(R), wipe = R.clear.bind(R), v0 = new W.Vector4(), s0 = new W.Vector4();
