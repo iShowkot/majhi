@@ -4,6 +4,8 @@
 // loose lines; others stand on the mud at the water's edge, pecking, and lift off when the boat comes close.
 // At night the egrets roost and a few bats flit low over the water instead.
 // createBirds({ THREE, scene, bankD, bankN, height, inTile }) -> { update(dt, t, B, night), list }
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeStatic } from './merge.js?v=241';
 export function createBirds({ THREE, scene, bankD, bankN, height, inTile }) {
   const lam = o => new THREE.MeshLambertMaterial(o);
   const white = lam({ color: '#f3f0e8', side: THREE.DoubleSide }), whiteS = lam({ color: '#e4e0d4' }), bill = lam({ color: '#1e1c18' }), legM = lam({ color: '#191714' }), feet = lam({ color: '#c9b13a' }), eye = lam({ color: '#e8c840' });
@@ -25,11 +27,13 @@ export function createBirds({ THREE, scene, bankD, bankN, height, inTile }) {
   const handGeo = new THREE.ShapeGeometry(new THREE.Shape(handPts.map(([x, y]) => new THREE.Vector2(x, y)))).rotateX(Math.PI / 2);
   function wing(side) { const sh = new THREE.Group(), arm = new THREE.Mesh(armGeo, white), wr = new THREE.Group(), hand = new THREE.Mesh(handGeo, white);
     wr.position.x = 0.36; wr.add(hand); sh.add(arm, wr); sh.scale.set(side * 0.72, 1, 0.8); sh.position.set(0.05 * side, 0.03, -0.05); return { sh, wr }; }
-  function egret() { const g = new THREE.Group(), body = new THREE.Mesh(bodyGeo, whiteS), neck = new THREE.Mesh(neckGeo, whiteS), head = new THREE.Mesh(headGeo, whiteS);
+  let eG = null; function egretBody() { const g = new THREE.Group(), body = new THREE.Mesh(bodyGeo, whiteS), neck = new THREE.Mesh(neckGeo, whiteS), head = new THREE.Mesh(headGeo, whiteS);
     head.position.set(0, 0.095, -0.4); const b = new THREE.Mesh(billGeo, bill); b.position.set(0, 0.09, -0.49); const e = new THREE.Mesh(new THREE.SphereGeometry(0.008, 5, 4), eye); e.position.set(0.025, 0.105, -0.41); const e2 = e.clone(); e2.position.x = -0.025;
     const tail = new THREE.Mesh(tailGeo, white); tail.position.set(0, 0.01, 0.17);
     const legs = new THREE.Group(); for (const s of [-1, 1]) { const l = new THREE.Mesh(legGeo, legM); l.position.set(0.018 * s, -0.03, 0.12); l.rotation.x = 0.06; const f = new THREE.Mesh(footGeo, feet); f.position.set(0.018 * s, -0.05, 0.48); legs.add(l, f); }
-    const L = wing(1), R = wing(-1); g.add(body, neck, head, b, e, e2, tail, legs, L.sh, R.sh);
+    g.add(body, neck, head, b, e, e2, tail, legs); mergeStatic(THREE, mergeGeometries, g); eG = g.children.filter(m => m.isMesh).map(m => { m.updateMatrix(); return [m.geometry.clone().applyMatrix4(m.matrix), m.material]; }); return eG; }
+  function egret() { const g = new THREE.Group(); for (const [a, m] of eG || egretBody()) g.add(new THREE.Mesh(a, m)); // everything but the wings, joined once and shared by all of them
+    const L = wing(1), R = wing(-1); g.add(L.sh, R.sh);
     g.traverse(o => { if (o.isMesh) o.castShadow = false; });
     return { g, L, R, ph: Math.random() * 6.28, rate: 2.4 + Math.random() * 0.5, glide: 0, flapT: 2 + Math.random() * 3 }; }
   // a standing egret: tall S-neck, dagger bill, long black legs, wings folded along the back

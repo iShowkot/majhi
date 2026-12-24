@@ -1,6 +1,9 @@
 // Dec 23: Bonbibi's thaan. A mud plinth washed with rice paste, bamboo posts, woven walls behind, a heavy four-sided golpata roof with ragged ends,
 // marigold strings, red pennants, brass and clay lamps, and the offerings of the people who go into the forest.
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeStatic } from './merge.js?v=241';
 export function makeThaan(THREE, { flame }) {
+  const alone = []; // what moves by itself: the flames and the pennants
   const g = new THREE.Group(), H = window._hutM, std = o => new THREE.MeshStandardMaterial({ roughness: 0.9, ...o });
   let cl, sd = 11; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const cv = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -45,12 +48,13 @@ export function makeThaan(THREE, { flame }) {
   for (const [x, z] of [[-0.95, -0.35], [-0.88, -0.08], [0.95, -0.3]]) add(new THREE.SphereGeometry(0.1, 14, 10).scale(1, 1.15, 1), std({ color: '#5a3f28', roughness: 1 }), x, T + 0.1, z);
   add(new THREE.LatheGeometry([[0, 0], [0.08, 0], [0.13, 0.07], [0.12, 0.14], [0.06, 0.19], [0.055, 0.22], [0.09, 0.25]].map(p => new THREE.Vector2(...p)), 20), brass, 0.92, T, 0.1); for (let k = 0; k < 5; k++) { const o = add(new THREE.SphereGeometry(0.06, 6, 4).scale(0.5, 1.5, 0.14), std({ color: '#3f6b2c' }), 0.92 + Math.cos(k * 1.26) * 0.05, T + 0.3, 0.1 + Math.sin(k * 1.26) * 0.05); o.rotation.set(Math.sin(k * 1.26) * 0.5, -k * 1.26, 0); }
   for (let k = 0; k < 3; k++) { const o = add(new THREE.CylinderGeometry(0.0035, 0.0035, 0.3, 4), std({ color: '#3a2417' }), -0.12 + k * 0.03, T + 0.16, -0.62); o.rotation.z = (k - 1) * 0.12; const e = add(new THREE.SphereGeometry(0.007, 5, 4), new THREE.MeshBasicMaterial({ color: '#ff7a30' }), -0.12 + k * 0.03 - (k - 1) * 0.018, T + 0.31, -0.62); e.castShadow = false; }
-  for (const [x, z] of [[-0.75, -0.8], [-0.25, -0.86], [0.25, -0.86], [0.75, -0.8]]) { add(new THREE.LatheGeometry([[0, 0], [0.035, 0], [0.06, 0.03], [0.055, 0.032], [0.03, 0.012], [0, 0.01]].map(p => new THREE.Vector2(...p)), 14), clay, x, T, z); flame && flame(g, x, T + 0.03, z, Math.abs(x) < 0.5 ? 1.5 : 1.2); }
+  for (const [x, z] of [[-0.75, -0.8], [-0.25, -0.86], [0.25, -0.86], [0.75, -0.8]]) { add(new THREE.LatheGeometry([[0, 0], [0.035, 0], [0.06, 0.03], [0.055, 0.032], [0.03, 0.012], [0, 0.01]].map(p => new THREE.Vector2(...p)), 14), clay, x, T, z); if (flame) alone.push(flame(g, x, T + 0.03, z, Math.abs(x) < 0.5 ? 1.5 : 1.2)); }
   const idol = new THREE.Group(); add(new THREE.BoxGeometry(0.95, 0.24, 0.55), std({ map: cloth }), 0, 0.12, 0, idol); add(new THREE.BoxGeometry(1.0, 0.04, 0.6), std({ color: '#c9a03c', roughness: 0.6 }), 0, 0.25, 0, idol); idol.position.set(0, T, 0.5); g.add(idol);
   let done = false, t = 0;
   const tick = dt => { t += dt; for (const f of flags) { const P = f.geometry.attributes.position, a = f.userData.p0; for (let i = 0; i < P.count; i++) { const x = a[i * 3]; P.setZ(i, Math.sin(x * 9 - t * 6) * 0.09 * x / 0.62 + Math.sin(x * 4 - t * 3.1) * 0.05 * x / 0.62); P.setY(i, a[i * 3 + 1] - x * x * 0.25); } P.needsUpdate = true; }
     if (!done && window.castClone) { const R = window.castClone('bonbibi'); if (R) { done = true; // the clay image: her own figure, small, painted and still
       R.play('idle', 0); R.mix.update(0.6); R.g.rotation.y = Math.PI; R.g.scale.multiplyScalar(0.62); R.g.position.y = 0.27; R.g.traverse(o => { if (o.isMesh) { const m = o.material = o.material.clone(); m.metalness = 0; m.metalnessMap = null; m.roughness = 0.42; m.roughnessMap = null; m.color.set('#ffe2c4'); m.emissive = new THREE.Color('#ffb870'); m.emissiveMap = m.map; m.emissiveIntensity = 0.32; /* the lamps at her feet */ o.castShadow = o.receiveShadow = true; } }); idol.add(R.g); const i = window._castAll ? window._castAll.indexOf(R) : -1; if (i >= 0) window._castAll.splice(i, 1); } } };
   let last = 0; cl.onBeforeRender = () => { const n = performance.now(); if (n - last < 12) return; const dt = Math.min(0.05, (n - last) / 1000); last = n; queueMicrotask(() => tick(dt)); }; // only while it is on screen
+  mergeStatic(THREE, mergeGeometries, g, { skip: [...alone, ...flags, idol] }); // Dec 24: about 90 small parts that never move, now some 20 meshes
   return { g, tick, idol };
 }

@@ -11,9 +11,9 @@ const cache = {}, live = []; let scan = null, T3 = null;
 const MS = 1.2; // scan scale, so it matches the old size
 function useScan(L) { if (!scan || L.done) return; L.done = true; const lod = new T3.LOD(); L.g.add(lod); // the scan only up close; the light hand-built one beyond 14 m
   const s = scan.clone(true); s.scale.setScalar(MS); s.traverse(o => { if (!o.isMesh) return; o.castShadow = false;
-    if (/glass/i.test(o.material.name)) { o.material = L.globe; o.castShadow = false; o.renderOrder = 3; } }); lod.addLevel(s, 0); lod.addLevel(L.proc, 14); L.fl.position.y = 0.03; L.fl.userData.fs = 0.8; }
+    if (/glass/i.test(o.material.name)) { o.material = L.globe; o.castShadow = false; o.renderOrder = 3; } }); lod.addLevel(s, 0); s.traverse(o => { if (o.material === L.globe) o.onBeforeRender = L.watch; }); lod.addLevel(L.proc, 14); L.fl.position.y = 0.03; L.fl.userData.fs = 0.8; }
 function loadScan(THREE) { if (T3) return; T3 = THREE;
-  fetch('lantern.txt?v=240').then(r => r.text()).then(t => { const b = Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0));
+  fetch('lantern.txt?v=241').then(r => r.text()).then(t => { const b = Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0));
     new GLTFLoader().parse(b.buffer, '', g => { scan = g.scene; scan.traverse(o => { if (o.isMesh && !/glass/i.test(o.material.name)) { o.material.envMapIntensity = 0.5; o.material.color.set('#8f8476'); o.material.roughness = Math.min(1, (o.material.roughness ?? 1) * 1.25); /* weathered, less shiny copper */ } }); live.forEach(useScan); }, e => console.warn('lantern scan', e)); }).catch(e => console.warn('lantern scan', e)); }
 export function makeHurricane(THREE, { tone = 'red', rust = 0.5, own = false } = {}) {
   const key = tone + rust;
@@ -43,9 +43,12 @@ export function makeHurricane(THREE, { tone = 'red', rust = 0.5, own = false } =
   const g = new THREE.Group(), proc = new THREE.Group(); g.add(proc);
   const flame = new THREE.MeshStandardMaterial({ color: '#fff0c8', emissive: '#ffb347', emissiveIntensity: 2.2, toneMapped: false });
   const glass = new THREE.MeshStandardMaterial({ color: '#2a2018', emissive: '#ffa040', emissiveIntensity: 0.5, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
-  if (!C.joined) { const Y = (g, ry, y = 0, z = 0) => g.clone().rotateY(ry).translate(0, y, z), PI = Math.PI; // one mesh per material: three orders to the graphics card instead of thirteen
-    C.joined = [[mergeGeometries([C.fount, C.cap, C.vent, C.tube, Y(C.tube, PI)]), C.paint], [mergeGeometries([C.chim, ...[0, 1, 2, 3].map(k => Y(C.guard, PI / 4 + k * PI / 2)), Y(C.ring, 0, 0.145), Y(C.bail, PI / 2)]), C.wire], [mergeGeometries([C.burner, Y(C.knob, PI / 2, 0.08, 0.036)]), C.brass]]; }
-  for (const [geo, mat] of C.joined) proc.add(M(geo, mat));
+  if (!C.joined) { const strip = new Uint8Array(12), P3 = [C.paint, C.wire, C.brass], Y = (g, ry, y = 0, z = 0) => g.clone().rotateY(ry).translate(0, y, z), PI = Math.PI; // one mesh per material: three orders to the graphics card instead of thirteen
+    const parts = [[mergeGeometries([C.fount, C.cap, C.vent, C.tube, Y(C.tube, PI)]), C.paint], [mergeGeometries([C.chim, ...[0, 1, 2, 3].map(k => Y(C.guard, PI / 4 + k * PI / 2)), Y(C.ring, 0, 0.145), Y(C.bail, PI / 2)]), C.wire], [mergeGeometries([C.burner, Y(C.knob, PI / 2, 0.08, 0.036)]), C.brass]];
+    // Dec 24: and those three as one. The colour goes into the vertices; how rough and how metallic each part is, into a strip of three dots
+    parts.forEach(([geo, m], i) => { const n = geo.attributes.position.count, c = new Float32Array(n * 3), uv = new Float32Array(n * 2); for (let k = 0; k < n; k++) { m.color.toArray(c, k * 3); uv[k * 2] = (i + 0.5) / 3; uv[k * 2 + 1] = 0.5; } geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); strip.set([0, Math.round(P3[i].roughness * 255), Math.round(P3[i].metalness * 255), 255], i * 4); });
+    const tx = new THREE.DataTexture(strip, 3, 1); tx.needsUpdate = true; C.body = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, roughnessMap: tx, metalnessMap: tx }); C.joined = mergeGeometries(parts.map(p => p[0])); }
+  proc.add(M(C.joined, C.body));
   const globe = M(C.globeG, glass); globe.renderOrder = 3; proc.add(globe);
   const fl = M(C.flameG, flame); g.add(fl);
   // the flame breathes and the globe glow follows whatever the flame is set to (0 = put out)
@@ -53,8 +56,8 @@ export function makeHurricane(THREE, { tone = 'red', rust = 0.5, own = false } =
   fl.onBeforeRender = () => { const t = performance.now() * 0.001 + ph, on = lit();
     const f = on ? 1 + Math.sin(t * 17) * 0.06 + Math.sin(t * 7.3) * 0.05 : 0.001; const fs = fl.userData.fs || 1; fl.scale.set(on ? fs / Math.sqrt(f) : 0.001, on ? f * fs : 0.001, on ? fs / Math.sqrt(f) : 0.001); fl.rotation.z = Math.sin(t * 3.1) * 0.06;
     glass.emissiveIntensity = (on ? flame.emissiveIntensity : 0) * 0.35 * (0.92 + 0.08 * Math.sin(t * 11)); };
-  globe.onBeforeRender = () => { if (!lit()) glass.emissiveIntensity = 0; };
+  const watch = globe.onBeforeRender = () => { const on = lit(); if (!on) glass.emissiveIntensity = 0; fl.visible = on; }; // a flame that is out is not drawn; its glass always is, and looks each time
   proc.traverse(o => { if (o.isMesh && o !== globe) o.castShadow = true; });
-  const L = { g, proc, globe: glass, fl, done: false }; live.push(L); useScan(L);
+  const L = { g, proc, globe: glass, fl, watch, done: false }; live.push(L); useScan(L);
   return { g, glass: flame, globe: glass, flame };
 }

@@ -1,31 +1,33 @@
-import { makeWounded } from './wounded.js?v=240';
-import { hangMan } from './hang.js?v=240';
-import { makeThaan } from './shrine.js?v=240';
-import { makeKantha } from './share.js?v=240';
-import { makeFire } from './fire.js?v=240';
-import { makeWoodWork } from './wood.js?v=240';
-import { makePatrol } from './patrol.js?v=240';
-import { makeBundle } from './jetty.js?v=240';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=240';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=240';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=240';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=240';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=240';
-import { makeOil20, O20_AT } from './oil20.js?v=240';
-import { makeSalt30 } from './salt30.js?v=240';
-import { makeGazi26, G26_AT } from './gazi26.js?v=240';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=240';
-import { makeDinga25, D25_AT } from './dinga25.js?v=240';
-import { makeTemple29 } from './temple29.js?v=240';
-import { makeKana18, K18_AT } from './kana18.js?v=240';
-import { makeDukhe23 } from './dukhe23.js?v=240';
-import { makeRaft24 } from './raft24.js?v=240';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=240';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=240';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=240';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=240';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=240';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=240';
+import { makeWounded } from './wounded.js?v=241';
+import { hangMan } from './hang.js?v=241';
+import { makeThaan } from './shrine.js?v=241';
+import { mergeStatic } from './merge.js?v=241';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { makeKantha } from './share.js?v=241';
+import { makeFire } from './fire.js?v=241';
+import { makeWoodWork } from './wood.js?v=241';
+import { makePatrol } from './patrol.js?v=241';
+import { makeBundle } from './jetty.js?v=241';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=241';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=241';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=241';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=241';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=241';
+import { makeOil20, O20_AT } from './oil20.js?v=241';
+import { makeSalt30 } from './salt30.js?v=241';
+import { makeGazi26, G26_AT } from './gazi26.js?v=241';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=241';
+import { makeDinga25, D25_AT } from './dinga25.js?v=241';
+import { makeTemple29 } from './temple29.js?v=241';
+import { makeKana18, K18_AT } from './kana18.js?v=241';
+import { makeDukhe23 } from './dukhe23.js?v=241';
+import { makeRaft24 } from './raft24.js?v=241';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=241';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=241';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=241';
+import { makeEkattor27, K27_AT } from './ekattor27.js?v=241';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=241';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=241';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -262,7 +264,7 @@ export function makeQuests(C) {
   const sThaanFig = {};
   P.thaan = snap(767, -157); // narrowAt(field(bawali), 520..800), fixed for the forest clearing
   const sThaan = site(P.thaan, 3, [], (j, g) => { const TH = makeThaan(THREE, { flame }), hut = TH.g; hut.position.set(0, 0.5, 8.0); g.add(hut); // on the flat ground behind the bank, with a plank way up from the jetty
-    { const w = lam({ color: '#7d6242' }), a = new THREE.Vector3(0, 0.0, 1.2), b = new THREE.Vector3(0, 0.36, 5.0), L = a.distanceTo(b), rp = new THREE.Group(); rp.position.copy(a); rp.rotation.x = -Math.atan2(b.y - a.y, b.z - a.z); g.add(rp); for (let k = 0; k < 3; k++) { const o = new THREE.Mesh(new THREE.BoxGeometry(0.325, 0.05, L), w); o.position.set((k - 1) * 0.33, 0.015 + (k % 2) * 0.01, L / 2); o.castShadow = o.receiveShadow = true; rp.add(o); } for (let k = 0; k < 9; k++) { const o = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.03, 0.05), w); o.position.set(0, 0.055, 0.2 + k * L / 9); rp.add(o); } for (const z of [1.7, 3.2]) for (const x of [-0.45, 0.45]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 2.6, 6), lam({ color: '#8a7a52' })); p.position.set(x, -1.3, z); g.add(p); }
+    { const w = lam({ color: '#7d6242' }), a = new THREE.Vector3(0, 0.0, 1.2), b = new THREE.Vector3(0, 0.36, 5.0), L = a.distanceTo(b), rp = new THREE.Group(); rp.position.copy(a); rp.rotation.x = -Math.atan2(b.y - a.y, b.z - a.z); const pg = new THREE.Group(); g.add(rp, pg); for (let k = 0; k < 3; k++) { const o = new THREE.Mesh(new THREE.BoxGeometry(0.325, 0.05, L), w); o.position.set((k - 1) * 0.33, 0.015 + (k % 2) * 0.01, L / 2); o.castShadow = o.receiveShadow = true; rp.add(o); } for (let k = 0; k < 9; k++) { const o = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.03, 0.05), w); o.position.set(0, 0.055, 0.2 + k * L / 9); rp.add(o); } for (const z of [1.7, 3.2]) for (const x of [-0.45, 0.45]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 2.6, 6), lam({ color: '#8a7a52' })); p.position.set(x, -1.3, z); pg.add(p); } mergeStatic(THREE, mergeGeometries, rp); mergeStatic(THREE, mergeGeometries, pg);
       (window._decks || (window._decks = [])).push({ g, w: 0.55, z0: 1.0, z1: 5.0, y: 1.1 }); } sThaanFig.TH = TH;
     sThaanFig.g = g; sThaanFig.hut = hut; });
   // the pilgrims: grandfather (a free community model, Dec 23) and two women (community sari models)

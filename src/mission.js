@@ -4,17 +4,17 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=240';
-import { makeBazar, STALLS } from './bazar.js?v=240';
-import { makeJetty } from './jetty.js?v=240';
-import { createJourney } from './journey.js?v=240';
-import { makeHurricane } from './lantern.js?v=240';
-import { mergeStatic } from './merge.js?v=240';
+import { makeKantha } from './share.js?v=241';
+import { makeBazar, STALLS } from './bazar.js?v=241';
+import { makeJetty } from './jetty.js?v=241';
+import { createJourney } from './journey.js?v=241';
+import { makeHurricane } from './lantern.js?v=241';
+import { mergeStatic } from './merge.js?v=241';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=240';
-import { tieWrists } from './hang.js?v=240';
-import { createLife } from './life.js?v=240';
-import { makeQuests, QUESTS } from './quests.js?v=240';
+import { makeMashal, mashalsLit } from './fire.js?v=241';
+import { tieWrists } from './hang.js?v=241';
+import { createLife } from './life.js?v=241';
+import { makeQuests, QUESTS } from './quests.js?v=241';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -155,9 +155,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   // a lit hurricane lantern at a local point (glass + cap + halo + optional water streak)
   function litLantern(parent, x, y, z, size = 1.6, streak = false) { const lt = lantern(); lt.position.set(x, y, z); parent.add(lt); glow(parent, x, y, z, size, 1, streak); return lt; }
   // a bamboo pole with a lantern hanging from a short arm
-  function lampPole(parent, x, z, h = 2.8, streak = true) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.055, h, 6), bamboo); p.position.set(x, h / 2 - 0.4, z); parent.add(p);
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 5), bamboo); arm.rotation.z = Math.PI / 2; arm.position.set(x + 0.22, h - 0.45, z); parent.add(arm);
-    const lt = litLantern(parent, x + 0.42, h - 0.68, z, 2.2, streak); poles.push({ p, o: [p, arm, lt, glows[glows.length - 1].s], off: false }); return lt; }
+  function lampPole(parent, x, z, h = 2.8, streak = true) { const p = new THREE.Mesh(mergeGeometries([new THREE.CylinderGeometry(0.04, 0.055, h, 6), new THREE.CylinderGeometry(0.025, 0.025, 0.5, 5).rotateZ(Math.PI / 2).translate(0.22, h / 2 - 0.05, 0)]), bamboo); p.position.set(x, h / 2 - 0.4, z); parent.add(p); // pole and arm, one mesh
+    const lt = litLantern(parent, x + 0.42, h - 0.68, z, 2.2, streak); poles.push({ p, o: [p, lt, glows[glows.length - 1].s], off: false }); return lt; }
   // Dec 23: a lamp post right in front of the lens is moved out of the shot (decided once, as each shot of a scene begins)
   const poles = [], _pv = new THREE.Vector3();
   function clearLens(cam) { if (scn && scn.t > 0.2) return; for (const L of poles) { let off = false; if (scn) { L.p.getWorldPosition(_pv); off = Math.hypot(_pv.x - cam.position.x, _pv.z - cam.position.z) < 2.1; } if (off !== L.off) { L.off = off; for (const o of L.o) o.visible = !off; } } }
