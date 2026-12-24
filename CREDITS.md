@@ -55,6 +55,9 @@ Downloaded from Meshy's free community library (CC0), then remeshed, rigged and 
 The shushuk (Ganges river dolphin, `shushuk.txt`) was modelled for this game in Blender with code.
 
 
+## The majhi's boat
+The majhi's own boat (`majhiboat.txt`) was modelled for this game in Blender with code.
+
 ## Pirate boat
 The pirates' boat (`pirateboat.txt`) was modelled for this game in Blender with code.
 ## The temple in the forest (Mission 29)

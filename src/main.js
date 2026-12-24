@@ -53,7 +53,7 @@ const MAP = await loadMap('map/'); stampKali(MAP);
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js?v=233';
 import { createHud } from './hud.js?v=233';
-import { buildNouka } from './nouka.js?v=233';
+import { buildNouka, dressNouka } from './nouka.js?v=233';
 import { mergeStatic } from './merge.js?v=233';
 import { createScore } from './score.js?v=233';
 import { R16_CLEAR } from './race16.js?v=233';
@@ -990,7 +990,7 @@ const boat = new THREE.Group();
   m.add(lungi, torso, head, gam); boat.add(m);
   // real majhi model: sits on a plank at the stern working the haal
   const mPivot = new THREE.Group(); mPivot.position.set(0, 0.02, 2.5); boat.add(mPivot); boat.userData.majhi = mPivot;
-  { const sZ = 2.5, sY = NK.sheerAt(sZ / NK.L) - 0.16; boat.userData.seatY = sY; const pl = new THREE.Mesh(new THREE.BoxGeometry(NK.wAt(sZ / NK.L) * 1.9, 0.05, 0.42), new THREE.MeshStandardMaterial({ color: '#5a4430', roughness: 0.9 })); pl.position.set(0, sY - 0.03, sZ + 0.05); pl.castShadow = pl.receiveShadow = true; boat.add(pl); boat.userData.floorY = NK.keelAt ? NK.keelAt(sZ / NK.L) + 0.12 : 0; }
+  { const sZ = 2.5, sY = NK.sheerAt(sZ / NK.L) - 0.16; boat.userData.seatY = sY; const pl = new THREE.Mesh(new THREE.BoxGeometry(NK.wAt(sZ / NK.L) * 1.9, 0.05, 0.42), new THREE.MeshStandardMaterial({ color: '#5a4430', roughness: 0.9 })); pl.position.set(0, sY - 0.03, sZ + 0.05); pl.castShadow = pl.receiveShadow = true; boat.add(pl); boat.userData.seatPlank = pl; boat.userData.floorY = NK.keelAt ? NK.keelAt(sZ / NK.L) + 0.12 : 0; }
   // Dec 20 (Shawon: "no lip movement"): the Meshy faces have no mouth rig, so each head gets a jaw morph target made here.
   // The face profile (front-most points near the middle line) gives the nose tip; the mouth is the dip just below it.
   // Lower-face points in front rotate down and back about a pivot behind the mouth, so the lips part when the morph is driven.
@@ -1167,6 +1167,8 @@ const boat = new THREE.Group();
       const k = c.name.split('_')[0].toLowerCase(); A[k] = mix.clipAction(new THREE.AnimationClip(k, c.duration, tr)); A[k].play(); A[k].setEffectiveWeight(k === 'idle' ? 1 : 0); }
     return { g, mix, A }; };
   boat.userData.oar = NK.haal;
+  // the boat from Blender (nouka.js, dressNouka) replaces the hand-built one as soon as it is here; without it the old one stays
+  fetch('majhiboat.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, 'majhi', g => { dressNouka(THREE, NK, g.scene, { keep: [boat.userData.eng], old: [boat.userData.seatPlank] }); boat.userData.dressed = true; }, e => console.warn('majhi boat model', e)); }).catch(e => console.warn('majhi boat model', e));
   // the majhi's own boat and the majhi once more (Mission 17). pairs: every moving part and its copy. No lights in it, so nothing has to recompile
   window._cloneBoat = () => { if (!window._majhiG) return null; const keep = [], off = []; boat.traverse(o => { keep.push([o, o.userData]); o.userData = {}; if (o.isLight) off.push([o, o.parent]); }); off.forEach(([o]) => o.removeFromParent());
     const inner = skClone(boat), pairs = []; keep.forEach(([o, u]) => { o.userData = u; }); (function walk(a, b) { if (a !== boat) pairs.push([a, b]); a.children.forEach((c, i) => b.children[i] && walk(c, b.children[i])); })(boat, inner); off.forEach(([o, p]) => p.add(o));

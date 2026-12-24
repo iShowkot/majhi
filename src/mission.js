@@ -287,7 +287,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     warmLight(j.g.localToWorld(new THREE.Vector3(1.0, 3.4, -6.4)), 9, 40); warmLight(g.localToWorld(new THREE.Vector3(0, 2.6, 3.5)), 9, 34);
   }
   // pots carried in the boat (forward of the chhoi)
-  const boatPots = []; for (let k = 0; k < POTS; k++) { const p = makePot(); p.position.set((k % 2 ? 0.2 : -0.2), -0.36, -1.0 - Math.floor(k / 2) * 0.42); p.visible = false; boat.add(p); boatPots.push(p); }
+  const boatPots = []; for (let k = 0; k < POTS; k++) { const p = makePot(); p.position.set((k % 2 ? 1 : -1) * (0.2 - Math.floor(k / 2) * 0.012), -0.36 + Math.floor(k / 2) * 0.03, -1.0 - Math.floor(k / 2) * 0.42); p.visible = false; boat.add(p); boatPots.push(p); }
   const showPots = () => boatPots.forEach((p, k) => { p.visible = k < S.pots && (S.stage === 'carry' || ((S.stage === 'cutscene' || S.stage === 'arrive') && k < loadedN)); });
 
   // ---------- flow ----------

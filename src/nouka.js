@@ -132,3 +132,19 @@ export function buildNouka(THREE, { canvasTex, rng, vnoise }) {
   outer.receiveShadow = inner.receiveShadow = true;
   return { boat, haal, lamp, glass, lantern, sheerAt, keelAt, wAt, L };
 }
+
+// Dec 24: the same boat modelled in Blender (project files: blender-majhi-boat), to the measures above, takes the place of the hand-built parts once it has loaded.
+// Its pieces: `boat` (all that stands still) and tarp, drum, kolshi, netCoil, haal, each around the same pivot as the part of that name, so the missions go on moving, hiding
+// and tinting the very same objects. NK: what buildNouka gave; keep: parts added later that stay (the engine); old: other parts it replaces.
+export function dressNouka(THREE, NK, model, { keep = [], old = [] } = {}) {
+  const M = {}; model.updateMatrixWorld(true); model.traverse(o => { if (o.isMesh) M[o.name || o.parent.name] = o; });
+  if (!M.boat) return false; const mat = M.boat.material; mat.roughness = 0.68; mat.metalness = 0; mat.side = THREE.FrontSide;
+  const stay = new Set([NK.haal, NK.lantern, NK.lamp, ...keep]), swap = (o, m, material) => { const g = m.geometry.clone(); g.applyMatrix4(m.matrixWorld); o.geometry = g; o.material = material; };
+  for (const o of [...NK.boat.children]) { if (stay.has(o)) continue; const m = o.name && M[o.name];
+    if (m && o.isMesh) { const cloth = o.name === 'tarp', q = cloth ? mat.clone() : mat; if (cloth) { q.side = THREE.DoubleSide; q.roughness = 0.5; q.color.copy(o.material.color); } swap(o, m, q); o.scale.set(1, 1, 1); o.receiveShadow = true; }
+    else if (!o.name) NK.boat.remove(o); }
+  for (const o of old) o.visible = false;
+  const add = (to, m) => { const o = new THREE.Mesh(undefined, mat); swap(o, m, mat); o.castShadow = o.receiveShadow = true; to.add(o); return o; };
+  add(NK.boat, M.boat); if (M.haal) { NK.haal.clear(); add(NK.haal, M.haal); }
+  return true;
+}
