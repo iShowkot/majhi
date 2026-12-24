@@ -16,6 +16,19 @@ export function createLife({ THREE, boat, camera, cast }) {
   // turn a limb so that it points along dir, by weight w
   const aim = (b, child, g, dir, w) => { if (!b || !child) return; qOf(b, g, _w); _a.copy(child.position).normalize().applyQuaternion(_w); _b.set(dir[0], dir[1], dir[2]).normalize(); _r.setFromUnitVectors(_a, _b); _w.premultiply(_r); if (b.parent === g) _p.identity(); else qOf(b.parent, g, _p); _w.premultiply(_p.invert()); b.quaternion.slerp(_w, w); };
 
+  // the hand of a gesture (Dec 24, Shawon on the crab catcher's hand: "little better"): the forearm and wrist roll until the palm looks along dir, the wrist
+  // comes in line with the forearm and the fingers open. Which side is the palm: the side the resting fingers curl to, and, for flat hands, the side the thumb tells
+  const _f = new V3(), _t = new V3(), _n = new V3(), _c = new V3(), DIGIT = /Hand(Index|Middle|Ring|Pinky)[12]$/;
+  const roll = (b, g, axis, ang) => { qOf(b.parent, g, _p); _r.setFromAxisAngle(axis, ang); b.quaternion.premultiply(_p).premultiply(_r).premultiply(_p.invert()); };
+  const digits = (H, side) => H.userData.digits || (H.userData.digits = (() => { const o = { mid: null, thumb: null, all: [] }; H.traverse(b => { if (/HandMiddle1$/.test(b.name)) o.mid = b; else if (/HandThumb1$/.test(b.name)) o.thumb = b; if (DIGIT.test(b.name) && b.children[0]) o.all.push(b); }); if (!o.mid || !o.thumb) return o;
+    const f = o.mid.position.clone().normalize(), t = o.thumb.position.clone().normalize(), n = new V3(); if (side === 'Right') n.crossVectors(t, f); else n.crossVectors(f, t); n.normalize().multiplyScalar(0.3);
+    const q = new Q4(), d = new V3(); for (let b = o.mid; b.children[0]; b = b.children[0]) { q.multiply(b.quaternion); d.copy(b.children[0].position).normalize().applyQuaternion(q); n.add(d.addScaledVector(f, -d.dot(f))); } o.palm = n.normalize(); return o; })());
+  const hand = (L, F, H, g, side, dir, w) => { const D = digits(H, side); if (!D.mid || !D.thumb) return; keep(L, H); for (const b of D.all) keep(L, b);
+    qOf(F, g, _w); _c.copy(H.position).normalize().applyQuaternion(_w); aim(H, D.mid, g, [_c.x, _c.y, _c.z], w * 0.7); // the wrist in line
+    qOf(H, g, _w); _n.copy(D.palm).applyQuaternion(_w); // where the palm looks now
+    _t.set(dir[0], dir[1], dir[2]).addScaledVector(_c, -_c.dot(_t)); _n.addScaledVector(_c, -_c.dot(_n)); if (_t.lengthSq() > 0.02 && _n.lengthSq() > 0.02) { _t.normalize(); _n.normalize(); const an = clamp(Math.atan2(_f.crossVectors(_n, _t).dot(_c), _n.dot(_t)), -1.7, 1.7) * w; roll(F, g, _c, an * 0.55); roll(H, g, _c, an * 0.45); }
+    for (const b of D.all) { _f.copy(b.children[0].position).normalize().applyQuaternion(b.quaternion); _t.copy(b.position).normalize(); _r.setFromUnitVectors(_f, _t); _q.identity().slerp(_r, 0.45 * w); b.quaternion.premultiply(_q); } };
+
   // ---------- gestures. Each gives the right arm [upper, fore] and the left arm [upper, fore]; x is written for that arm's own side (+ = outward)
   const s = Math.sin;
   const ACTS = {
@@ -26,26 +39,26 @@ export function createLife({ THREE, boat, camera, cast }) {
     chin: { R: t => [[0.02, -0.8, 0.6], [-0.66, 0.74, 0.12 + 0.05 * s(t * 5)]], L: () => [[0.2, -0.86, 0.4], [-0.86, 0.12, 0.45]], hold: [3, 6] },
     neck: { R: t => [[0.8, 0.02, 0.3], [-0.8, 0.5 + 0.08 * s(t * 9), -0.5]], hold: [1.6, 2.6] }, // rubs the back of the neck
     brow: { R: () => [[0.74, 0.12, 0.6], [-0.72, 0.6, 0.12]], hold: [2.5, 4.5] }, // shades the eyes and looks out over the water
-    chest: { R: () => [[0.3, -0.84, 0.42], [-0.74, 0.5, 0.42]], hold: [1.4, 2.4] },
-    open: { R: t => [[0.34, -0.8, 0.46], [0.2 + 0.18 * s(t * 3.1), 0.1 + 0.16 * s(t * 4.3), 0.95]], hold: [1.6, 3] },
-    both: { R: t => [[0.34, -0.78, 0.44], [0.16 + 0.2 * s(t * 2.7), 0.14 + 0.16 * s(t * 3.9), 0.92]], L: t => [[0.34, -0.78, 0.44], [0.16 + 0.2 * s(t * 2.7), 0.14 + 0.16 * s(t * 3.9 + 0.5), 0.92]], hold: [1.6, 3] },
-    beat: { R: t => [[0.28, -0.74, 0.56], [-0.1, 0.42 + 0.36 * s(t * 6.5), 0.86]], hold: [1.4, 2.4] },
-    shrug: { R: () => [[0.42, -0.86, 0.2], [0.5, 0.42, 0.72]], L: () => [[0.42, -0.86, 0.2], [0.5, 0.42, 0.72]], hold: [0.9, 1.4] },
-    count: { R: t => [[0.2, -0.76, 0.58], [-0.5, 0.36, 0.72]], L: t => [[0.2, -0.78, 0.56], [-0.42 + 0.1 * s(t * 5), 0.28 + 0.14 * s(t * 5), 0.8]], hold: [1.6, 2.6] },
-    wave: { R: t => [[0.62, 0.5, 0.42], [0.1 + 0.45 * s(t * 7), 0.95, 0.12]], hold: [1.8, 2.6] },
-    beckon: { R: t => [[0.3, 0.05, 0.92], [-0.05, 0.5 + 0.5 * s(t * 5.5), 0.72]], hold: [2, 2.8] },
+    chest: { palm: [0.1, -0.3, -1], R: () => [[0.3, -0.84, 0.42], [-0.74, 0.5, 0.42]], hold: [1.4, 2.4] },
+    open: { palm: [-0.5, 0.85, 0.15], R: t => [[0.34, -0.8, 0.46], [0.2 + 0.18 * s(t * 3.1), 0.1 + 0.16 * s(t * 4.3), 0.95]], hold: [1.6, 3] },
+    both: { palm: [-0.5, 0.85, 0.15], R: t => [[0.34, -0.78, 0.44], [0.16 + 0.2 * s(t * 2.7), 0.14 + 0.16 * s(t * 3.9), 0.92]], L: t => [[0.34, -0.78, 0.44], [0.16 + 0.2 * s(t * 2.7), 0.14 + 0.16 * s(t * 3.9 + 0.5), 0.92]], hold: [1.6, 3] },
+    beat: { palm: [-0.95, 0.3, 0], R: t => [[0.28, -0.74, 0.56], [-0.1, 0.42 + 0.36 * s(t * 6.5), 0.86]], hold: [1.4, 2.4] },
+    shrug: { palm: [-0.1, 0.95, 0.25], R: () => [[0.42, -0.86, 0.2], [0.5, 0.42, 0.72]], L: () => [[0.42, -0.86, 0.2], [0.5, 0.42, 0.72]], hold: [0.9, 1.4] },
+    count: { palm: [-0.35, 0.7, -0.6], R: t => [[0.2, -0.76, 0.58], [-0.5, 0.36, 0.72]], L: t => [[0.2, -0.78, 0.56], [-0.42 + 0.1 * s(t * 5), 0.28 + 0.14 * s(t * 5), 0.8]], hold: [1.6, 2.6] },
+    wave: { palm: [0, 0.1, 1], R: t => [[0.62, 0.5, 0.42], [0.1 + 0.45 * s(t * 7), 0.95, 0.12]], hold: [1.8, 2.6] },
+    beckon: { palm: [-0.3, -0.9, 0.2], R: t => [[0.3, 0.05, 0.92], [-0.05, 0.5 + 0.5 * s(t * 5.5), 0.72]], hold: [2, 2.8] },
     salaam: { R: () => [[0.5, -0.12, 0.72], [-0.52, 0.84, -0.06]], hold: [1.0, 1.4], nod: 1 },
     salute: { R: () => [[0.86, 0.06, 0.42], [-0.8, 0.6, 0.02]], hold: [1.6, 2.2] },
-    pray: { R: () => [[0.26, -0.8, 0.46], [-0.52, 0.62, 0.56]], L: () => [[0.26, -0.8, 0.46], [-0.52, 0.62, 0.56]], hold: [4, 8] },
-    plead: { R: t => [[0.26, -0.55, 0.74], [-0.12, 0.3 + 0.12 * s(t * 4), 0.92]], L: t => [[0.26, -0.55, 0.74], [-0.12, 0.3 + 0.12 * s(t * 4), 0.92]], hold: [2, 3.4] },
-    calm: { R: t => [[0.34, -0.5, 0.78], [0.05, 0.12 + 0.3 * s(t * 4), 0.95]], L: t => [[0.34, -0.5, 0.78], [0.05, 0.12 + 0.3 * s(t * 4), 0.95]], hold: [2, 3.4] },
-    help: { R: t => [[0.5, 0.8, 0.2], [0.05 + 0.5 * s(t * 6), 0.95, 0.1]], L: t => [[0.5, 0.8, 0.2], [0.05 - 0.5 * s(t * 6), 0.95, 0.1]], hold: [3, 5] },
+    pray: { palm: [-1, 0, 0], R: () => [[0.26, -0.8, 0.46], [-0.52, 0.62, 0.56]], L: () => [[0.26, -0.8, 0.46], [-0.52, 0.62, 0.56]], hold: [4, 8] },
+    plead: { palm: [-0.35, 0.92, 0], R: t => [[0.26, -0.55, 0.74], [-0.12, 0.3 + 0.12 * s(t * 4), 0.92]], L: t => [[0.26, -0.55, 0.74], [-0.12, 0.3 + 0.12 * s(t * 4), 0.92]], hold: [2, 3.4] },
+    calm: { palm: [-0.15, -0.9, 0.4], R: t => [[0.34, -0.5, 0.78], [0.05, 0.12 + 0.3 * s(t * 4), 0.95]], L: t => [[0.34, -0.5, 0.78], [0.05, 0.12 + 0.3 * s(t * 4), 0.95]], hold: [2, 3.4] },
+    help: { palm: [0, 0.1, 1], R: t => [[0.5, 0.8, 0.2], [0.05 + 0.5 * s(t * 6), 0.95, 0.1]], L: t => [[0.5, 0.8, 0.2], [0.05 - 0.5 * s(t * 6), 0.95, 0.1]], hold: [3, 5] },
     fist: { R: t => [[0.6, 0.35, 0.55], [-0.05, 0.92, 0.12 + 0.4 * s(t * 8)]], hold: [1.6, 2.8] },
     shock: { R: () => [[0.5, -0.62, 0.55], [-0.4, 0.9, 0.0]], L: () => [[0.5, -0.62, 0.55], [-0.4, 0.9, 0.0]], hold: [1.4, 2.4] },
     tend: { R: t => [[0.16, -0.62, 0.72], [-0.2, -0.34 + 0.1 * s(t * 1.8), 0.9]], hold: [3, 6] },
     hug: { R: () => [[0.18, -0.92, 0.3], [-0.92, 0.12, 0.34]], L: () => [[0.18, -0.92, 0.3], [-0.92, 0.02, 0.38]], hold: [4, 8] },
-    give: { R: (t, a) => { const k = Math.min(1, a / 1.1); return [[0.16, -0.95 + 0.4 * k, 0.4 + 0.5 * k], [-0.16, -0.5 + 0.55 * k, 0.8]]; }, L: (t, a) => { const k = Math.min(1, a / 1.1); return [[0.16, -0.95 + 0.4 * k, 0.4 + 0.5 * k], [-0.16, -0.5 + 0.55 * k, 0.8]]; }, hold: [1.3, 1.5] }, // hands a pot over
-    point: { point: 1, hold: [1.6, 2.8] },
+    give: { palm: [-0.5, 0.85, 0], R: (t, a) => { const k = Math.min(1, a / 1.1); return [[0.16, -0.95 + 0.4 * k, 0.4 + 0.5 * k], [-0.16, -0.5 + 0.55 * k, 0.8]]; }, L: (t, a) => { const k = Math.min(1, a / 1.1); return [[0.16, -0.95 + 0.4 * k, 0.4 + 0.5 * k], [-0.16, -0.5 + 0.55 * k, 0.8]]; }, hold: [1.3, 1.5] }, // hands a pot over
+    point: { palm: [-0.85, -0.5, 0], point: 1, hold: [1.6, 2.8] },
     // small things people do while they wait
     wipe: { R: t => [[0.34, -0.42, 0.84], [-0.62, 0.72 + 0.1 * s(t * 6), 0.1 + 0.05 * s(t * 6)]], hold: [1.6, 2.6] }, // sweat off the face
     scratch: { R: t => [[0.86, 0.3, 0.3], [-0.72, 0.62 + 0.05 * s(t * 14), -0.2]], hold: [1.4, 2.4] }, // the head
@@ -79,7 +92,7 @@ export function createLife({ THREE, boat, camera, cast }) {
     spin(b.Head, g, FWD, L.tilt);
     // small steps while the body turns
     if (L.step > 0.05 && !R.sitQ) { const u = s(L.sph) * 0.3 * L.step; for (const [U, D, k] of [[b.LeftUpLeg, b.LeftLeg, Math.max(0, u)], [b.RightUpLeg, b.RightLeg, Math.max(0, -u)]]) { keep(L, U); keep(L, D); spin(U, g, RIGHT, -k); spin(D, g, RIGHT, k * 1.7); } }
-    if (L.act && L.aw > 0.002 && (!R.arms || L.one)) { const w = L.aw * L.aw * (3 - 2 * L.aw), A = L.act, arm = (sd, a) => { const x = sd === 'Right' ? -1 : 1, U = b[sd + 'Arm'], F = b[sd + 'ForeArm'], H = b[sd + 'Hand']; if (!U || !F || !H) return; keep(L, U); keep(L, F); aim(U, F, g, [a[0][0] * x, a[0][1], a[0][2]], w); aim(F, H, g, [a[1][0] * x, a[1][1], a[1][2]], w); };
+    if (L.act && L.aw > 0.002 && (!R.arms || L.one)) { const w = L.aw * L.aw * (3 - 2 * L.aw), A = L.act, arm = (sd, a) => { const x = sd === 'Right' ? -1 : 1, U = b[sd + 'Arm'], F = b[sd + 'ForeArm'], H = b[sd + 'Hand']; if (!U || !F || !H) return; keep(L, U); keep(L, F); aim(U, F, g, [a[0][0] * x, a[0][1], a[0][2]], w); aim(F, H, g, [a[1][0] * x, a[1][1], a[1][2]], w); if (A.palm) hand(L, F, H, g, sd, [A.palm[0] * x, A.palm[1], A.palm[2]], w); };
       if (A.point) { const d = L.dir || [0.3, 0.05, 1], sd = L.one || (d[0] > 0 ? 'Left' : 'Right'), x = sd === 'Right' ? -1 : 1; arm(sd, [[d[0] * x + 0.08, d[1] - 0.1, d[2]], [d[0] * x, d[1] + 0.05 * s(t * 5), d[2]]]); }
       else if (L.one) arm(L.one, A.R(t, L.at)); // the other hand holds something
       else if (L.side > 0) { arm('Right', A.R(t, L.at)); A.L && arm('Left', A.L(t, L.at)); } else arm('Left', A.R(t, L.at)); } };
