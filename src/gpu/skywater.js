@@ -59,7 +59,7 @@ export function makeSkyWater({ fogU, look }) {
       f = swap(f, 'hx*=.75+gust*.7;hz*=.75+gust*.7;', 'hx*=.75+gust*.7;hz*=.75+gust*.7;vec3 wv=waveAt(p);float gk=(gust*.75+.4)*(.55+.45*chop);if(lkW>0.){hx=wv.x*gk*2./max(chop,.05);hz=wv.y*gk*2./max(chop,.05);}');
       f = swap(f, 'float fr=mix(.05,mirror,pow(1.-ndv,2.6));', 'float fr=lkW>0.?pow(1.-ndv,4.2)*min(mirror+.22,.93)+.035:mix(.05,mirror,pow(1.-ndv,2.6));'); f = swap(f, '*.9*rp.w*.06', '*.9*rp.w*(lkW>0.?.11:.06)');
       f = swap(f, 'vec3 c=mix(base,refl,fr)+sunC*sp;', `if (lkW > 0.0) { vec3 S = normalize(sunDir), hv = normalize(v + S); float al2 = clamp(mix(0.0016, 0.02, smoothstep(8.0, 120.0, wd)) + wv.z * gk * gk * 2.0, 0.0012, 0.2), q = max(dot(n, hv), 0.0); q = max(q * q, 1e-4); // the sun on real slopes: sparks close by, a soft road far off
-    sp = min(exp(-(1.0 - q) / q / al2) / (al2 * q * q * 3.1416) * (pow(1.0 - max(dot(v, hv), 0.0), 5.0) * 0.96 + 0.03) / max(v.y, 0.06) * 0.25, 40.0) * 0.9 * specK; }
+    sp = min(exp(-(1.0 - q) / q / al2) / (al2 * q * q * 3.1416) * (pow(1.0 - max(dot(v, hv), 0.0), 5.0) * 0.96 + 0.03) / max(v.y, 0.06) * 0.25, 40.0) * 0.9 * specK * (1.0 - 0.9 * smoothstep(0.15, 0.7, texture2DProj(tDiffuse, rp).a)); } // no blaze where the mirror shows trees in front of the sun
   vec3 c=mix(base,refl,fr)+sunC*sp;`); m.fragmentShader = f; },
     // once a frame: a few more of the sky's 256 parts, the whole sky within four frames when the light has changed
     step(r, time) { U.time.value = time; lkW.value = look.on && look.water ? 1 : 0; if (lkW.value) r.compute(waves.run); if (!skyU || !look.on || !look.clouds || skyU.moon.value > .5) { lkC.value = 0; was = ''; return; }
