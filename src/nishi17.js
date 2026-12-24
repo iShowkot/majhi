@@ -2,8 +2,8 @@
 // Folk belief: the Nishi calls a person by name at night, never more than twice; a living voice calls a third time. So the majhi waits for the third call before he answers.
 // Dec 24 (Shawon: "this mission can be more fearsome so that it can create more fear for the players"): the Nishi is seen now, though never for long and never clearly while it matters.
 // It stands on the bank, walks inside the ghost light, takes hold of the boat, passes in front of him in the dark, and at the end it runs after the two men. The scares are in haunt17.js, its body in nishiform.js, its sounds in dread.js.
-import { makeCalls } from './calls17.js?v=249';
-import { makeHaunt, handShape } from './haunt17.js?v=249';
+import { makeCalls } from './calls17.js?v=250';
+import { makeHaunt, handShape } from './haunt17.js?v=250';
 export const N17_LN = {
   z1: ['q_z1', 'Sona Mia’s wife', 'মাঝি, তিন রাইত হইলো। সোনা মিয়া মধু ভাঙতে গিয়া আর ফিরে নাই।', 'Majhi, it’s been three nights. Sona Mia went for honey and never came back.'],
   z2: ['q_z2', 'Sona Mia’s wife', 'এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান।', 'This gamcha is his. And remember this song, it’s his own.'],
@@ -175,7 +175,7 @@ export function makeNishi17(C) {
       if (d < 24) { adv(3, q, B); } }
     else if (q.step === 3) { q.lap = q.lap || 0; U.tgt(null); loopTick(B, K, q); const dT = Math.hypot(T.tree.x - B.x, T.tree.z - B.z), free = !calls.cur && !Z.line && !Z.jump;
       if (free && q.lap === 0 && K.s > 30 && !q.c5) { q.c5 = 1; const [x, z] = woods(K.s + 6, 1, 34); callSet({ who: 'nishi', n: 1 + (Math.random() < 0.7 ? 1 : 0), voice: 'o', x, z }); }
-      if (q.lap >= 1 && dT < 24 && !q.s1) { q.s1 = 1; sayNow(SAY.ztree1, 3.4); sfx.hush && sfx.hush(true); treeStand(B, q); return; }
+      if (q.lap >= 1 && dT < 24 && !q.s1 && !q.tied) { q.s1 = 1; sayNow(SAY.ztree1, 3.4); sfx.hush && sfx.hush(true); treeStand(B, q); return; }
       if (q.tied && q.lap === q.tl && !q.gd && (q.gr != null || (K.s > TREE + 16 && !Z.jump))) return gripped(dt, t, B, q, U, hold);
       if (q.s1 && !q.tied && dT < 8.5 && !HT.seen) { if (spd > 1.5) { U.ask('slow'); ui.objective('Stop by the bent tree', Math.round(dT) + ' m', null); } else if (hold('ti', 'Tie', 2.2) >= 1) { q.tied = 1; q.tl = q.lap; sfx.creak && sfx.creak(0.5); mark(q, B); } else ui.objective('Mark the bent tree with a strip of gamcha', q.ti > 0.02 ? 'tying it ' + Math.round(q.ti * 100) + '%' : press('Tie', 'tie the strip'), null); }
       else if (q.tied && q.lap > q.tl && dT < 22) { sayNow(SAY.ztree2, 3.4); const f = K.s; adv(4, q, B); q.al = f + 30; q.ao = 0; q.ch = 0; q.lt = 0; }
