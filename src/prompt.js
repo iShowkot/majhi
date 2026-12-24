@@ -1,11 +1,11 @@
-// The big instruction on the screen: what to press, how, and why, at the moment it is needed (Dec 23, Shawon: "there should be hints that what to
+// The instruction on the screen: what to press, how, and why, at the moment it is needed (Dec 23, Shawon: "there should be hints that what to
 // press and how to press"; the only instruction used to be the tiny text at the top left).
 // Missions do not draw anything. They set, on every frame it applies:
 //   window._handsWant = label  a hold on E (its own button on a phone)      -> HOLD
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=253';
+import { RING } from './touch.js?v=254';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -187,26 +187,32 @@ const ASK = {
   slow: { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to slow the boat down', on: 1 }
 };
 
+// Dec 24 (Shawon: "The way instructions come now, disturbs the view"): the whole sentence is read once, READ seconds, then only the key and a word or two stay;
+// the same moment later in the mission starts short. While he holds the key only the ring and its number are left (on a phone the button shows both by itself).
+const READ = 6;
 const SHOW = 9, REST = 18; // an instruction that can wait shows for 9 s, then rests 18 s, until the player has done it once
 export function createPrompt({ touch }) {
   const el = document.createElement('div'); el.id = 'prompt'; el.setAttribute('role', 'status');
   el.innerHTML = '<div class="k">' + RING + '<b></b></div><p><strong></strong><span></span></p>'; document.body.appendChild(el);
   const kk = el.querySelector('.k'), key = el.querySelector('b'), how = el.querySelector('strong'), why = el.querySelector('span'), put = (e, s) => { if (e.textContent !== s) e.textContent = s; };
-  let done = new Set(), cur = '', t = 0, used = 0, gone = 9, was = '';
+  let done = new Set(), cur = '', t = 0, rd = 0, used = 0, gone = 9, was = '';
+  const read = new Set(); // instructions already read once in this mission
   try { done = new Set(JSON.parse(sessionStorage.getItem('majhi-knows') || '[]')); } catch (e) {} // the map reloads in the middle of a mission
   const learnt = id => { if (done.has(id)) return; done.add(id); try { sessionStorage.setItem('majhi-knows', JSON.stringify([...done])); } catch (e) {} };
   // s: { quest, want, held, ring: { v, txt, hi, full } | null, ask, first: the ask beats any hold, count, off }
   return function tick(dt, s) { if (s.want === 'Row!') s.want = ''; /* tapped on the beat, never held */ const T = touch(), A0 = ASK[s.ask], ask1 = A0 && (!s.want || s.first || (!s.held && !(s.ring && (s.ring.hi || s.ring.full)) && (A0.hi || A0.on))), id = s.off ? '' : ask1 ? s.ask : s.want ? 'h:' + s.want : '' /* an ask the mission needs beats a hold that can wait */, kn = (s.quest || '') + '/' + id;
     if (!id) { gone += dt; if (gone > 0.3) { el.classList.remove('on'); if (gone > 1.5) cur = ''; } return; }
-    gone = 0; if (id !== cur) { cur = id; t = 0; used = 0; } t += dt;
+    gone = 0; if (id !== cur) { cur = id; t = 0; used = 0; rd = read.has(kn) || done.has(kn) ? READ : 0; } t += dt;
     const H = !ask1 ? HOLD[s.want] || ['', 1] : null, A = H ? null : ASK[id]; if (!H && !A) { el.classList.remove('on'); return; }
     const r = s.ring, hi = !!(r && r.hi) || !!(A && A.hi);
     if (H && s.held) { used += dt; if (used > 1) learnt(kn); }
-    const wait = t % (SHOW + REST) < SHOW, on = H ? H[1] || hi || s.held || (r && r.full) || (!done.has(kn) && wait) : hi || A.on || t < SHOW;
+    const wait = t % (SHOW + REST) < SHOW; let on = H ? H[1] || hi || s.held || (r && r.full) || (!done.has(kn) && wait) : hi || A.on || t < SHOW;
+    const full = !!(r && r.full), hold = !!(H && s.held && !full);
+    if (T && H && (s.held || full || (rd > READ && !hi))) on = false; // on a phone the lit button already says it
     el.classList.toggle('on', !!on); if (!on) return;
-    const full = !!(r && r.full); el.classList.toggle('hi', hi && !full); el.classList.toggle('full', full); el.classList.toggle('press', !s.held && !full);
+    if ((rd += dt) > READ) read.add(kn); const short = rd > READ; el.classList.toggle('hi', hi && !full); el.classList.toggle('full', full); el.classList.toggle('press', !s.held && !full);
     const cap = H ? 'E' : A.k, num = !T && r && (s.held || full) && r.txt; kk.classList.toggle('rg', !!r && !T); kk.classList.toggle('wide', cap.length > 1 && !num);
     kk.hidden = T; el.style.setProperty('--p', r ? Math.max(0, Math.min(1, r.v)).toFixed(3) : 0); put(key, num || cap);
-    put(how, H ? (full ? 'Done' : s.held ? 'Keep holding' : T ? 'Press and hold ' + s.want : 'Press and hold E') : T ? A.t : A.how);
-    put(why, full ? '' : (H ? H[0] : A.why) + (s.count ? ' · ' + s.count : '')); };
+    put(how, H ? (full ? 'Done' : hold ? (r ? '' : 'Keep holding') : T ? 'Hold ' + s.want : 'Hold E' + (short ? ' · ' + s.want : '')) : T ? A.t : A.how);
+    put(why, full || (hold && r) ? '' : short ? s.count || '' : (H ? H[0] : A.why) + (s.count ? ' · ' + s.count : '')); };
 }
