@@ -1,9 +1,9 @@
 // What the game gets when it asks for three.js where it draws with WebGPU (index.html chooses): the WebGPU build, with the few things it lacks filled in, so the game's own files stay as they are.
 import * as W from 'three/webgpu';
-import { ShaderChunk } from './chunks.js?v=239';
-import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=239';
-import { makeFinish } from './look.js?v=239';
-import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=239';
+import { ShaderChunk } from './chunks.js?v=240';
+import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=240';
+import { makeFinish } from './look.js?v=240';
+import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=240';
 export * from 'three/webgpu';
 export { ShaderChunk };
 const T = W.TSL;
@@ -67,6 +67,9 @@ export class Points extends W.Mesh { constructor(geo = new W.BufferGeometry(), m
 const toGL = async why => { console.warn('WebGPU: ' + why + ', going on with WebGL'); try { localStorage.setItem('majhi-gl', Date.now()); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('gpu'); u.searchParams.set('gl', '1'); location.replace(u); await new Promise(() => {}); };
 if (!navigator.gpu || !(await navigator.gpu.requestAdapter().catch(() => null))) await toGL('no graphics chip');
 const canvas = document.getElementById('c'), R = new W.WebGPURenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }); try { await R.init(); } catch (e) { await toGL(e.message); } window._gpu = R;
+// An object's numbers went to the graphics card in several small pieces (850 a frame); here one piece from the first changed number to the last (200 a frame). The copy on this side always holds them all
+{ const B = R.backend, U = B.bindingUtils, old = U.updateBinding; U.updateBinding = function (b) { const L = b.updateRanges, a = b.buffer; if (L.length < 2 || a.BYTES_PER_ELEMENT !== 4) return old.call(U, b);
+  let s = Infinity, e = 0; for (const r of L) { if (r.start < s) s = r.start; if (r.start + r.count > e) e = r.start + r.count; } B.device.queue.writeBuffer(B.get(b).buffer, s * 4, a, s, e - s); }; }
 { let n = 0; const D = R.backend.device; if (D) { D.lost.then(i => { if (i.reason !== 'destroyed') toGL('graphics lost'); }); D.addEventListener('uncapturederror', () => { if (++n === 300) toGL('too many errors'); }); } else await toGL('no device'); }
 // the main picture keeps its depth, for the new look (look.js)
 export class WebGLRenderTarget extends W.RenderTarget { constructor(w, h, o = {}) { super(w, h, o); if (o.samples > 1 && 'resolveDepthBuffer' in o && !this.depthTexture) this.depthTexture = new W.DepthTexture(w, h, W.UnsignedIntType); } }
@@ -85,6 +88,15 @@ const OFF = window._gpuOff ? new W.RenderTarget(4, 4, { depthBuffer: false }) : 
 { // light from the sky as the game is painted for it: no sheen of the sky on matt things, and shade that is only shade (three.js added both after 0.170)
   const L = W.PhysicalLightingModel.prototype, own = L.indirectDiffuse; L.indirectRadiance = () => {};
   L.indirectDiffuse = function (b) { const c = b.context, { irradiance: i, ambientOcclusion: a } = c; if (!a) return own.call(this, b); c.irradiance = i.mul(a); c.ambientOcclusion = T.float(1); try { own.call(this, b); } finally { c.irradiance = i; c.ambientOcclusion = a; } }; }
+
+// A lamp's light is exactly zero beyond its distance, and a face turned away from the sun gets none of it: there the sum, and the look into the shadow picture, are left out. The WebGL
+// game has had this since Dec 23 as an edit of three.js's GLSL (main.js, "lamp skip"), which does nothing here. Not one pixel changes. `?lamps=0` = every lamp for every pixel.
+if (!/[?&]lamps=0/.test(location.search)) { const L = W.LightsNode.prototype, own = L.setupDirectLight, begun = new WeakSet();
+  L.setupDirectLight = function (b, n, data) { const sum = b.context.reflectedLight; // three.js sets a sum to zero where it is first used: that has to be here, before the first `if`, else every lamp wipes out the ones before it
+    if (!begun.has(sum)) { begun.add(sum); sum.directDiffuse.addAssign(T.vec3(0)); sum.directSpecular.addAssign(T.vec3(0)); }
+    const l = n.light, go = () => own.call(this, b, n, data);
+    if (l && l.isPointLight && n.cutoffDistanceNode) { const v = n.getLightVector(b), d = n.cutoffDistanceNode, c = n.baseColorNode || n.colorNode; T.If(c.r.greaterThan(0).and(d.lessThanEqual(0).or(v.dot(v).lessThan(d.mul(d)))), go); }
+    else if (l && l.isDirectionalLight) T.If(T.normalView.dot(data.lightDirection).greaterThan(0), go); else go(); }; }
 
 // shadows: the game says on the renderer when they are to be drawn again; here each light keeps that itself
 const suns = []; export class DirectionalLight extends W.DirectionalLight { constructor(...a) { super(...a); this.shadow.autoUpdate = false; Object.defineProperty(this.shadow, 'map', { get: () => null, set(v) { this._own = v; } }); /* a new shadow size is taken up by itself: the game must not throw the old one away */ suns.push(this); } }
