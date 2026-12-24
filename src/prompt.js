@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=258';
+import { RING } from './touch.js?v=259';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -207,12 +207,12 @@ export function createPrompt({ touch }) {
     const r = s.ring, hi = !!(r && r.hi) || !!(A && A.hi);
     if (H && s.held) { used += dt; if (used > 1) learnt(kn); }
     const wait = t % (SHOW + REST) < SHOW; let on = H ? H[1] || hi || s.held || (r && r.full) || (!done.has(kn) && wait) : hi || A.on || t < SHOW;
-    const full = !!(r && r.full), hold = !!(H && s.held && !full);
+    const full = !!(r && r.full), hold = !!(H && s.held && !full), low = hold && /^(Lie low|Under leaves)$/.test(s.want);
     if (T && H && (s.held || full || (rd > READ && !hi))) on = false; // on a phone the lit button already says it
     el.classList.toggle('on', !!on); if (!on) return;
     if ((rd += dt) > READ) read.add(kn); const short = rd > READ; el.classList.toggle('hi', hi && !full); el.classList.toggle('full', full); el.classList.toggle('press', !s.held && !full);
     const cap = H ? 'E' : A.k, num = !T && r && (s.held || full) && r.txt; kk.classList.toggle('rg', !!r && !T); kk.classList.toggle('wide', cap.length > 1 && !num);
     kk.hidden = T; el.style.setProperty('--p', r ? Math.max(0, Math.min(1, r.v)).toFixed(3) : 0); put(key, num || cap);
-    put(how, H ? (full ? 'Done' : hold ? (r ? '' : 'Keep holding') : T ? 'Hold ' + s.want : 'Hold E' + (short ? ' · ' + s.want : '')) : T ? A.t : A.how);
-    put(why, full || (hold && r) ? '' : short ? s.count || '' : (H ? H[0] : A.why) + (s.count ? ' · ' + s.count : '')); };
+    put(how, H ? (full ? 'Done' : hold ? (low ? 'Lying flat' : r ? '' : 'Keep holding') : T ? 'Hold ' + s.want : 'Hold E' + (short ? ' · ' + s.want : '')) : T ? A.t : A.how);
+    put(why, low ? 'let go to get up' : full || (hold && r) ? '' : short ? s.count || '' : (H ? H[0] : A.why) + (s.count ? ' · ' + s.count : '')); };
 }

@@ -1,35 +1,35 @@
-import { makeWounded } from './wounded.js?v=258';
-import { hangMan } from './hang.js?v=258';
-import { makeThaan } from './shrine.js?v=258';
-import { mergeStatic } from './merge.js?v=258';
+import { makeWounded } from './wounded.js?v=259';
+import { hangMan } from './hang.js?v=259';
+import { makeThaan } from './shrine.js?v=259';
+import { mergeStatic } from './merge.js?v=259';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeKantha } from './share.js?v=258';
-import { makeFire } from './fire.js?v=258';
-import { makeWoodWork } from './wood.js?v=258';
-import { makePatrol } from './patrol.js?v=258';
-import { makeBundle } from './jetty.js?v=258';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=258';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=258';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=258';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=258';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=258';
-import { makeOil20, O20_AT } from './oil20.js?v=258';
-import { makeParty31 } from './party31.js?v=258';
-import { makeGolden } from './goldboat.js?v=258';
-import { makeSalt30 } from './salt30.js?v=258';
-import { makeGazi26, G26_AT } from './gazi26.js?v=258';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=258';
-import { makeDinga25, D25_AT } from './dinga25.js?v=258';
-import { makeTemple29 } from './temple29.js?v=258';
-import { makeKana18, K18_AT } from './kana18.js?v=258';
-import { makeDukhe23 } from './dukhe23.js?v=258';
-import { makeRaft24 } from './raft24.js?v=258';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=258';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=258';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=258';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=258';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=258';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=258';
+import { makeKantha } from './share.js?v=259';
+import { makeFire } from './fire.js?v=259';
+import { makeWoodWork } from './wood.js?v=259';
+import { makePatrol } from './patrol.js?v=259';
+import { makeBundle } from './jetty.js?v=259';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=259';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=259';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=259';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=259';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=259';
+import { makeOil20, O20_AT } from './oil20.js?v=259';
+import { makeParty31 } from './party31.js?v=259';
+import { makeGolden } from './goldboat.js?v=259';
+import { makeSalt30 } from './salt30.js?v=259';
+import { makeGazi26, G26_AT } from './gazi26.js?v=259';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=259';
+import { makeDinga25, D25_AT } from './dinga25.js?v=259';
+import { makeTemple29 } from './temple29.js?v=259';
+import { makeKana18, K18_AT } from './kana18.js?v=259';
+import { makeDukhe23 } from './dukhe23.js?v=259';
+import { makeRaft24 } from './raft24.js?v=259';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=259';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=259';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=259';
+import { makeEkattor27, K27_AT } from './ekattor27.js?v=259';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=259';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=259';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -639,7 +639,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       if (q.step === 0) moorAt(sFish, 'Collect the shutki at the jele camp', P.fish, () => scene2(sFish, [[LN.f1, 0], [LN.f2, 1], [LN.f3], [LN.f4, 0]], () => { go(1); setupBlock(); }));
       else if (q.step >= 1 && q.step <= 2) { if (!dak[0].g.visible) setupBlock(); const lampOn = !res.lampOff(), eng = res.engine(); let near = 1e9;
         for (const D of dak) { const d = Math.hypot(mx - D.x, mz - D.z); near = Math.min(near, d); if (D.beam) D.beam.rotation.z = Math.sin(env.t * 0.6 + D.ph) * 0.5; }
-        const low = q.step === 1 && near < 170 && !busy; if (low) { window._handsWant = 'Lie low'; if (window._hands) { const k = Math.max(0, 1 - dt * 0.6); B.vx *= k; B.vz *= k; } }
+        const low = q.step === 1 && near < 170 && !busy; if (low) { window._handsWant = 'Lie low'; if (window._hands) { window._lie = 1; const k = Math.max(0, 1 - dt * 0.6); B.vx *= k; B.vz *= k; } }
         if (q.step === 1) { const R = ((lampOn ? 85 : 30) + (eng ? 45 : 0)) * (low && window._hands ? 0.45 : 1); if (low) { const v = Math.max(0, Math.min(1, 1 - (near - R) / (170 - R))); window._holdLv = { v, txt: Math.round(near) + ' m', hi: v > 0.7 }; } /* full = they see him */ if (near < R) { go(2); sayNow(SAY.seen, 3); sfx.duck && sfx.duck(0.4, 2); } }
         else { for (const D of dak) { const d = Math.hypot(mx - D.x, mz - D.z); if (d < 220) moveTo(D, mx, mz, 6.4, dt); }
           if (near < 7) { go(5); setupCaught(B, res); return; } if (near > 170 && q.t > 4) { sayNow(SAY.lost, 3); for (const D of dak) place(D, D.hx, D.hz, D.psi); go(1); } }

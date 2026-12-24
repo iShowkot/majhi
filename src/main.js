@@ -16,29 +16,29 @@ const gltfLoader = () => { const L = new GLTFLoader().setMeshoptDecoder(MeshoptD
 function lessTex(root, sharp) { const done = new Set(); root.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) for (const k of ['map', 'normalMap', 'metalnessMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = m[k], im = t && t.image; if (!im || done.has(t.source)) continue; done.add(t.source);
   const cap = k === 'map' && (m.name === 'head' || sharp) ? 1024 : 512, w = im.width, h = im.height; if (!w || Math.max(w, h) <= cap) continue; const c = document.createElement('canvas'), s = cap / Math.max(w, h); c.width = Math.round(w * s); c.height = Math.round(h * s);
   const g = c.getContext('2d'); if (!g) continue; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; if (im.close) im.close(); } }); }
-import { makeDeerRig } from './deer.js?v=258';
-import { turnedClips, turnedArms } from './share.js?v=258';
-import { makeForest } from './forest.js?v=258';
+import { makeDeerRig } from './deer.js?v=259';
+import { turnedClips, turnedArms } from './share.js?v=259';
+import { makeForest } from './forest.js?v=259';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { tally } from './tally.js?v=258';
-import { makeCheats } from './cheats.js?v=258'; // test only, for now
-import { goldOwned, goldWanted, setGold } from './goldboat.js?v=258';
-import { S30_CLEAR } from './salt30.js?v=258';
-import { G26_CLEAR } from './gazi26.js?v=258';
-import { R24_CLEAR } from './raft24.js?v=258';
-import { B21_CLEAR } from './bhangon21.js?v=258';
-import { stampKali, kaliK, kaliOn } from './kalidaha.js?v=258';
-import { J_CLEAR } from './temple29.js?v=258';
-import { K18_CLEAR } from './kana18.js?v=258';
-import { K23_CLEAR } from './dukhe23.js?v=258';
-import { H28_CLEAR } from './harmad28.js?v=258';
-import { fireBare } from './bon22.js?v=258';
-import { burnLook } from './blaze22.js?v=258';
-import { K27_CLEAR } from './ekattor27.js?v=258';
-import { N17_CLEAR } from './nishi17.js?v=258';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=258';
-import { createTouch, touchText, RING } from './touch.js?v=258';
-import { createPrompt } from './prompt.js?v=258';
+import { tally } from './tally.js?v=259';
+import { makeCheats } from './cheats.js?v=259'; // test only, for now
+import { goldOwned, goldWanted, setGold } from './goldboat.js?v=259';
+import { S30_CLEAR } from './salt30.js?v=259';
+import { G26_CLEAR } from './gazi26.js?v=259';
+import { R24_CLEAR } from './raft24.js?v=259';
+import { B21_CLEAR } from './bhangon21.js?v=259';
+import { stampKali, kaliK, kaliOn } from './kalidaha.js?v=259';
+import { J_CLEAR } from './temple29.js?v=259';
+import { K18_CLEAR } from './kana18.js?v=259';
+import { K23_CLEAR } from './dukhe23.js?v=259';
+import { H28_CLEAR } from './harmad28.js?v=259';
+import { fireBare } from './bon22.js?v=259';
+import { burnLook } from './blaze22.js?v=259';
+import { K27_CLEAR } from './ekattor27.js?v=259';
+import { N17_CLEAR } from './nishi17.js?v=259';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed } from './physics.js?v=259';
+import { createTouch, touchText, RING } from './touch.js?v=259';
+import { createPrompt } from './prompt.js?v=259';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -48,38 +48,38 @@ const NEWF = !/[?&]forest=0/.test(location.search), GARJ = []; // Dec 23: the ne
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // Dec 23 (Shawon: "On my iPad mini I couldnt play the game at all"): an iPad or iPhone closes a page that takes too much memory and opens it again, without a word to the page.
 // guard.js notices that (the last visit ended without a goodbye) and the game then opens in a lighter form: SAFE.
-import { createGuard } from './guard.js?v=258'; import { NAMES as GFXN, NOTES as GFXT, pickTable, makeLooks, LOOK_U, LOOK_HEAD, LOOK_BODY, hdrGrade } from './looks.js?v=258';
+import { createGuard } from './guard.js?v=259'; import { NAMES as GFXN, NOTES as GFXT, pickTable, makeLooks, LOOK_U, LOOK_HEAD, LOOK_BODY, hdrGrade } from './looks.js?v=259';
 const GUARD = createGuard(TOUCH), SAFE = GUARD.safe, TABLET = TOUCH && Math.min(screen.width, screen.height) >= 700;
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=258'; import { makeSea, seaShader } from './sea.js?v=258';
+import { loadMap } from './worldmap.js?v=259'; import { makeSea, seaShader } from './sea.js?v=259';
 const MAP = await loadMap('map/'); stampKali(MAP);
 window.majhiMapHalf = MAP.half;
-import { createWake } from './wake.js?v=258';
-import { createHud } from './hud.js?v=258';
-import { buildNouka, dressNouka } from './nouka.js?v=258';
-import { mergeStatic } from './merge.js?v=258';
-import { createScore } from './score.js?v=258';
-import { R16_CLEAR } from './race16.js?v=258';
-import { createMission } from './mission.js?v=258';
-import { createBirds } from './birds.js?v=258';
-import { makeMeadows, makeUnder } from './meadow.js?v=258';
-import { makeHurricane } from './lantern.js?v=258';
-import { createPlaytest } from './playtest.js?v=258';
-import { makeFloats } from './flora.js?v=258';
-import { makeHifi, loadHifiModels } from './hifi.js?v=258';
-import { makeBank, bedByte } from './bank.js?v=258'; import { makeLogs } from './logs.js?v=258'; import { makeFresh } from './fresh.js?v=258';
-import { makeEngine } from './engine.js?v=258';
-import { lateTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=258'; // the late afternoon look
-import { oilUniforms, oilWater, oilGround } from './oil.js?v=258';
-import { createShushuk } from './shushuk.js?v=258';
-import { createPirateBoat } from './pirateboat.js?v=258';
+import { createWake } from './wake.js?v=259';
+import { createHud } from './hud.js?v=259';
+import { buildNouka, dressNouka } from './nouka.js?v=259';
+import { mergeStatic } from './merge.js?v=259';
+import { createScore } from './score.js?v=259';
+import { R16_CLEAR } from './race16.js?v=259';
+import { createMission } from './mission.js?v=259';
+import { createBirds } from './birds.js?v=259';
+import { makeMeadows, makeUnder } from './meadow.js?v=259';
+import { makeHurricane } from './lantern.js?v=259';
+import { createPlaytest } from './playtest.js?v=259';
+import { makeFloats } from './flora.js?v=259';
+import { makeHifi, loadHifiModels } from './hifi.js?v=259';
+import { makeBank, bedByte } from './bank.js?v=259'; import { makeLogs } from './logs.js?v=259'; import { makeFresh } from './fresh.js?v=259';
+import { makeEngine } from './engine.js?v=259';
+import { lateTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=259'; // the late afternoon look
+import { oilUniforms, oilWater, oilGround } from './oil.js?v=259';
+import { createShushuk } from './shushuk.js?v=259';
+import { createPirateBoat } from './pirateboat.js?v=259';
 goldenFog(THREE);
 // Mission 22 burns part of the forest: the shared fog then also blackens and lights what the fire has reached. Every mission starts on a fresh page, so no other one pays for it
 const FIRE22 = (() => { try { const m = JSON.parse(sessionStorage.getItem('majhi-mission') || 'null'); return !!(m && m.stage === 'quest' && m.q && m.q.id === 'fire'); } catch (e) { return false; } })(); if (FIRE22) burnLook(THREE);
-import { makeJetty } from './jetty.js?v=258';
-import { makeStars, starSky, starWater } from './stars18.js?v=258';
-import { makeBigMap } from './bigmap.js?v=258';
-import { makeHold, held } from './hush.js?v=258';
+import { makeJetty } from './jetty.js?v=259';
+import { makeStars, starSky, starWater } from './stars18.js?v=259';
+import { makeBigMap } from './bigmap.js?v=259';
+import { makeHold, held } from './hush.js?v=259';
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -896,7 +896,7 @@ south(true); if (underS.length) scene.add(...makeUnder(THREE, { pts: underS, rng
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=258' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=259' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -1094,7 +1094,7 @@ const boat = new THREE.Group();
   // person at about 3,000 triangles (gltfpack -si 0.1), without pictures or clips: its geometry is put on the full model's own mesh and skeleton beyond ~35 m (castCull).
   const LOD_N = new Set(['batik', 'bawali', 'bepari', 'boatman', 'bonbibi', 'bride', 'captive1', 'captive2', 'chairman', 'crab', 'crew1', 'crew2', 'crew3', 'dancer', 'doctor', 'elder', 'farmer', 'fishseller', 'fruitman', 'gbeard', 'gbrown', 'ggrey', 'gjeans', 'gshawl', 'gvest', 'guard', 'jamal', 'kashem', 'kid', 'mom', 'monir', 'nana', 'nani', 'pak1', 'pak2', 'pcrew', 'razakar', 'sardar', 'sareew', 'villager', 'wood1', 'wood2']), castLod = window._castLod = new Map();
   const LIGHT = !/[?&]light=0/.test(location.search); // far-away people use lighter models (Shawon, Dec 23: "Good to go"); ?light=0 shows the full ones everywhere
-  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=258').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=259').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(L => { const F = [], Lm = []; G.scene.traverse(o => { if (o.isSkinnedMesh) F.push(o); }); L.scene.traverse(o => { if (o.isSkinnedMesh) Lm.push(o); });
       F.forEach((f, k) => { const l = Lm.find(x => x.material.name === f.material.name) || Lm[k]; if (!l) return; const g = l.geometry, si = g.attributes.skinIndex, map = l.skeleton.bones.map(b => f.skeleton.bones.findIndex(x => x.name === b.name)); if (map.some(i => i < 0)) return;
         const arr = new Uint16Array(si.count * 4); for (let i = 0; i < arr.length; i++) arr[i] = map[si.array[i]]; g.setAttribute('skinIndex', new THREE.BufferAttribute(arr, 4)); g.boundingSphere = f.geometry.boundingSphere; g.boundingBox = f.geometry.boundingBox; castLod.set(f.geometry, g); }); }).catch(e => console.warn('cast lod ' + n, e)); };
@@ -1104,7 +1104,7 @@ const boat = new THREE.Group();
   const castFrame = () => new Promise(r => { const id = setTimeout(r, 60); requestAnimationFrame(() => { clearTimeout(id); r(); }); });
   const castTex = async g => { const T = new Set(); g.scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap']) if (m[k] && m[k].isTexture && m[k].image) T.add(m[k]); });
     for (const t of T) { try { renderer.initTexture(t); } catch (e) {} await castFrame(); } return g; };
-  const castGet = n => fetch('cast/' + n + '.txt?v=258').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); })).then(g => TOUCH ? castTex(g) : g);
+  const castGet = n => fetch('cast/' + n + '.txt?v=259').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); })).then(g => TOUCH ? castTex(g) : g);
   const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castTurn = f => { const p = (castTurn.q || Promise.resolve()).then(f), rest = t => new Promise(r => setTimeout(r, t)); castTurn.q = Promise.race([p.catch(() => {}), rest(12000)]).then(() => rest(TOUCH ? 150 : 0)); return p; } /* a phone unpacks one person at a time; one that fails or hangs does not hold up the others */, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = (TOUCH ? castTurn(() => castGet(n)) : castGet(n).then(g => castTurn(() => castTex(g))))
     .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (FACES.has(n)) window.addJaw(g.scene); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); else if (n !== 'rowboat') window.addJaw(g.scene); castSrc[n] = g; castLodLoad(n, g); setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)).then(castDone));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
@@ -1139,14 +1139,17 @@ const boat = new THREE.Group();
     R.play = (k, fade) => { R.asked = k; raw(R.chat && k === 'idle' ? 'talk' : k, fade); }; R.redo = () => { if (R.asked === 'idle' || !R.asked) raw(R.chat ? 'talk' : 'idle', 0.6); }; // R.chat: life.js gives him the word in a chat
     R.play(A.idle ? 'idle' : 'dog', 0);
     // sitting on the boat's floor with the knees up: legs and arms are aimed bone by bone (absolute, so the running idle clip never piles up on it)
-    R.sit = (bench, low) => { if (R.sitQ) return; g.updateMatrixWorld(true); const inv = g.getWorldQuaternion(new THREE.Quaternion()).invert(), P = (b) => g.worldToLocal(b.getWorldPosition(new THREE.Vector3())), hip = P(bn.Hips).y, Q = [];
+    R.sit = (bench, low) => { if (R.sitQ) return; g.updateMatrixWorld(true); const inv = g.getWorldQuaternion(new THREE.Quaternion()).invert(), P = (b) => g.worldToLocal(b.getWorldPosition(new THREE.Vector3())), hip = P(bn.Hips).y; let Q = [];
       const aim = (a, b, dir) => { if (!bn[a] || !bn[b]) return; const f = P(bn[b]).sub(P(bn[a])).normalize(), r = new THREE.Quaternion().setFromUnitVectors(f, new THREE.Vector3(...dir).normalize()), gq = inv.clone().multiply(bn[a].getWorldQuaternion(new THREE.Quaternion())), pq = inv.clone().multiply(bn[a].parent.getWorldQuaternion(new THREE.Quaternion())); bn[a].quaternion.copy(pq.invert().multiply(r.multiply(gq))); g.updateMatrixWorld(true); Q.push([bn[a], bn[a].quaternion.clone()]); };
+      // flat on the planks, face down, arms over the head (R.lie): worked out from the standing body, before he sits
+      if (!R.lieQ) { const was = Object.values(bn).map(b => [b, b.quaternion.clone()]); for (const [s, x] of [['Left', 1], ['Right', -1]]) { aim(s + 'UpLeg', s + 'Leg', [x * 0.09, -1, 0]); aim(s + 'Leg', s + 'Foot', [x * 0.03, -1, -0.04]); aim(s + 'Foot', s + 'ToeBase', [x * 0.2, -0.9, 0.4]); aim(s + 'Arm', s + 'ForeArm', [x * 0.9, 0.3, 0.16]); aim(s + 'ForeArm', s + 'Hand', [-x * 0.5, 0.85, 0.1]); } R.lieQ = new Map(Q); Q = []; for (const [b, q] of was) b.quaternion.copy(q); g.updateMatrixWorld(true); }
       // Dec 24: on the floor the feet stand ON it, knees up, worked out from each body's own legs (one pose for all put the shins through boat floors and the ground). low: a rower's thwart, his feet are deeper down
       const k = g.scale.y, len = (a, b) => bn[a] && bn[b] ? P(bn[a]).distanceTo(P(bn[b])) * k : 0.4, fl = !bench && !low && bn.LeftFoot && bn.LeftToeBase && bn.LeftUpLeg ? (() => { const sh = len('LeftLeg', 'LeftFoot'), th = len('LeftUpLeg', 'LeftLeg'), a = Math.max(0.05, Math.min(0.12, P(bn.LeftFoot).y * k)), h0 = 0.13 + (P(bn.LeftUpLeg).y - hip) * k, up = Math.max(0.3, Math.min(0.86, (a + 0.92 * sh - h0) / th)), dn = Math.max(0.3, Math.min(0.97, (h0 + th * up - a) / sh)), tl = len('LeftFoot', 'LeftToeBase'); return { up, dn, toe: Math.max(-0.7, Math.min(0, (P(bn.LeftToeBase).y - P(bn.LeftFoot).y) * k / tl)) }; })() : null;
       for (const [s, x] of [['Left', 1], ['Right', -1]]) { if (fl) { aim(s + 'UpLeg', s + 'Leg', [x * 0.26, fl.up, Math.sqrt(Math.max(0.05, 0.93 - fl.up * fl.up))]); aim(s + 'Leg', s + 'Foot', [-x * 0.08, -fl.dn, Math.sqrt(Math.max(0.01, 0.99 - fl.dn * fl.dn))]); } else if (bench) { aim(s + 'UpLeg', s + 'Leg', [x * 0.16, -0.05, 1]); aim(s + 'Leg', s + 'Foot', [0, -1, 0.06]); } else { aim(s + 'UpLeg', s + 'Leg', [x * 0.3, 0.42, 0.86]); aim(s + 'Leg', s + 'Foot', [-x * 0.12, -0.97, 0.22]); } aim(s + 'Foot', s + 'ToeBase', fl ? [x * 0.15, fl.toe, Math.sqrt(1 - fl.toe * fl.toe)] : [x * 0.15, -0.25, 1]); aim(s + 'Arm', s + 'ForeArm', [x * 0.28, -0.72, 0.62]); aim(s + 'ForeArm', s + 'Hand', [-x * 0.45, 0.12, 0.88]); }
-      let own = 0; if (fl) for (let q = g.parent; q; q = q.parent) if (q === boat) own = 0.05; /* the majhi's own boat rises toward the bow: a little higher keeps toes inside the planks */ R.sitQ = Q; R.sitY = hip * g.scale.y - (bench ? 0.55 : 0.13) - own; /* hip is in the model's own size: women and elders are scaled down and used to sink through the floor */ g.position.y -= R.sitY; }; R.stand = () => { if (!R.sitQ) return; R.sitQ = null; g.position.y += R.sitY; };
+      let own = 0; if (fl) for (let q = g.parent; q; q = q.parent) if (q === boat) own = 0.05; /* the majhi's own boat rises toward the bow: a little higher keeps toes inside the planks */ R.sitQ = Q; R.sitY = hip * g.scale.y - (bench ? 0.55 : 0.13) - own; /* hip is in the model's own size: women and elders are scaled down and used to sink through the floor */ g.position.y -= R.sitY; }; R.stand = () => { if (!R.sitQ) return; R.lie(0); R.sitQ = null; g.position.y += R.sitY; };
+    R.lie = k => { if (!R.sitQ || k === (R.lieK || 0)) return; g.position.y += (k - (R.lieK || 0)) * R.sitY; R.lieK = k; }; // 0 sitting, 1 stretched out; his mission turns the whole figure over
     { const up = mix.update.bind(mix); const _f = new THREE.Vector3(), _d = new THREE.Vector3(), _r = new THREE.Quaternion(), _w = new THREE.Quaternion(), _p2 = new THREE.Quaternion(), _i = new THREE.Quaternion();
-      mix.update = dt => { const LF = R.life && window._life; if (LF) LF.undo(R); up(dt); if (R.sitQ) for (const [b, q] of R.sitQ) b.quaternion.copy(q); if (LF) LF.pose(R, dt);
+      mix.update = dt => { const LF = R.life && window._life; if (LF) LF.undo(R); up(dt); if (R.sitQ) for (const [b, q] of R.sitQ) { b.quaternion.copy(q); if (R.lieK) b.quaternion.slerp(R.lieQ.get(b) || q, R.lieK); } if (LF) LF.pose(R, dt);
         if (R.arms) { g.updateWorldMatrix(true, false); g.getWorldQuaternion(_i); for (const [a, b, dir] of R.arms) { const A1 = bn[a], B1 = bn[b]; if (!A1 || !B1) continue; A1.updateWorldMatrix(true, true); _f.setFromMatrixPosition(B1.matrixWorld).sub(_d.setFromMatrixPosition(A1.matrixWorld)).normalize(); _d.set(...dir).normalize().applyQuaternion(_i); _r.setFromUnitVectors(_f, _d); A1.getWorldQuaternion(_w); A1.parent.getWorldQuaternion(_p2); A1.quaternion.copy(_p2.invert().multiply(_r.multiply(_w))); A1.updateWorldMatrix(false, true); } } // arms held up: a stick, a gun, a pole on the shoulder
         return mix; }; }
     if (n === 'boatman') addGlasses(g, R.head); // his photo has clear glasses; the 3D model lost them
@@ -1590,7 +1593,7 @@ addEventListener('resize', () => { if (paused) menuMarks(); });
 // after all 30 a 31st stop appears on the path, with no word about what waits there; it is not counted as a mission (party31.js)
 const allDone = () => { const D = doneSet(); return MISSIONS.every(m => D.has(m)); };
 function partyStop() { const box = document.querySelector('#menu .ms'), has = box.querySelector('[data-q="party"]'), on = allDone() || doneSet().has('party'); if (has) { if (!on) has.remove(); else has.querySelector('.t').textContent = doneSet().has('party') ? 'মাঝি নাম্বার ওয়ান' : 'মধু বাজারের ডাক'; return; } if (!on) return;
-  const b = document.createElement('button'); b.dataset.q = 'party'; b.innerHTML = '<img src="tex/mis/31.webp?v=258" alt="" width="480" height="300" decoding="async"><b>★</b><span class="x"><span class="t" lang="bn"></span><span class="d">Word came from Modhu Bazar. They want you there. Nobody says why.</span><i class="tm">Afternoon</i><i class="ok" aria-label="done">✓</i></span>'; b.addEventListener('click', () => { setPaused(false); startQuest('party'); }); box.append(b); partyStop(); }
+  const b = document.createElement('button'); b.dataset.q = 'party'; b.innerHTML = '<img src="tex/mis/31.webp?v=259" alt="" width="480" height="300" decoding="async"><b>★</b><span class="x"><span class="t" lang="bn"></span><span class="d">Word came from Modhu Bazar. They want you there. Nobody says why.</span><i class="tm">Afternoon</i><i class="ok" aria-label="done">✓</i></span>'; b.addEventListener('click', () => { setPaused(false); startQuest('party'); }); box.append(b); partyStop(); }
 function goldRow() { let r = document.getElementById('goldR'); const on = goldOwned(); if (!r && on) { const p = document.getElementById('gfx').closest('.vr'); r = document.createElement('div'); r.id = 'goldR'; r.className = 'vr gq'; r.innerHTML = '<span class="vl">Boat</span><div class="gr" role="group" aria-label="Your boat"><button data-b="1">Golden, with goat</button><button data-b="0">Plain</button></div><span class="cn">For free rowing. Missions always use the plain boat.</span>'; { const c = document.createElement('style'); c.textContent = '#goldR[hidden]{display:none}#goldR .gr{display:flex;flex-wrap:wrap;gap:0 10px;margin-left:-9px}#goldR button{min-height:44px;padding:0 9px;font:700 21px/1 var(--hud-f);letter-spacing:.03em;opacity:.6;filter:url(#chalk)}#goldR button.sel{opacity:1;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;text-decoration-color:var(--amber)}#goldR button:hover{opacity:1;color:var(--amber)}'; document.head.append(c); } p.after(r); r.addEventListener('click', e => { const b = e.target.dataset && e.target.dataset.b; if (b) { setGold(b === '1'); goldRow(); } }); } if (!r) return; r.hidden = !on; r.querySelectorAll('[data-b]').forEach(b => { const s = (b.dataset.b === '1') === goldWanted(); b.classList.toggle('sel', s); b.setAttribute('aria-pressed', s); }); }
 const menuMarks = () => { partyStop(); goldRow(); const D = doneSet(), cur = mission && mission.quest ? mission.quest : (mission && mission.stage && mission.stage !== 'done' && mission.stage !== 'explore' ? 'honey' : null); let n = 0;
   document.querySelectorAll('#menu .ms [data-q]').forEach(b => { const d = D.has(b.dataset.q); if (d && b.dataset.q !== 'party') n++; b.classList.toggle('done', d); b.classList.toggle('cur', b.dataset.q === cur); b.classList.toggle('tried', !d && b.dataset.q !== cur && triedSet().has(b.dataset.q)); });
@@ -1768,7 +1771,17 @@ function ik2(A, B, C, target, pole) {
   const knee = _a.clone().addScaledVector(_d, x).addScaledVector(_e, h); aimBone(A, B, knee); aimBone(B, C, target); }
 function turnBone(bone, axisW, ang) { _q.setFromAxisAngle(axisW, ang); bone.getWorldQuaternion(_q2); _q2.premultiply(_q); bone.parent.getWorldQuaternion(_q3); bone.quaternion.copy(_q3.invert().multiply(_q2)); bone.updateMatrixWorld(true); }
 const L2W = (x, y, z, out) => boat.localToWorld(out.set(x, y, z));
+// lying low (hold E when a mission offers it): a mission sets window._lie each frame; window._lieK runs 0..1 for everyone in the boat
+let lieK = 0; window._lieK = 0; let lieOn = false; const LIE = { p: null, r: null, q: null };
+function lieTick(dt) { const w = window._lie && !foot ? 1 : 0; window._lie = 0; lieK += Math.max(-dt / 0.75, Math.min(dt / 0.5, w - lieK)); window._lieK = lieK * lieK * (3 - 2 * lieK); if ((lieK > 0.2) !== lieOn) document.body.classList.toggle('lie', lieOn = !lieOn); } // body.lie: the ring moves off the man on the planks
+// stretched out on the floorboards ahead of his plank, face down, arms over his head
+function lieQuats(ud) { const R = ud.rig, pv = ud.majhi, q = new Map(); for (const [b, a] of ud.bind) b.quaternion.copy(a); pv.updateMatrixWorld(true); const pq = pv.getWorldQuaternion(new THREE.Quaternion()), a0 = new THREE.Vector3(), b0 = new THREE.Vector3(), w = new THREE.Quaternion(), u = new THREE.Quaternion();
+  const aim = (A, B, d) => { if (!A || !B) return; A.getWorldPosition(a0); B.getWorldPosition(b0).sub(a0).normalize(); a0.set(...d).normalize().applyQuaternion(pq); A.getWorldQuaternion(w).premultiply(u.setFromUnitVectors(b0, a0)); A.quaternion.copy(A.parent.getWorldQuaternion(u).invert().multiply(w)); A.updateMatrixWorld(true); };
+  for (const [s, x] of [['Left', -1], ['Right', 1]]) { aim(R[s + 'UpLeg'], R[s + 'Leg'], [x * 0.09, -1, 0]); aim(R[s + 'Leg'], R[s + 'Foot'], [x * 0.03, -1, 0.04]); aim(R[s + 'Foot'], R[s + 'ToeBase'], [x * 0.2, -0.9, -0.4]); aim(R[s + 'Arm'], R[s + 'ForeArm'], [x * 0.9, 0.3, -0.16]); aim(R[s + 'ForeArm'], R[s + 'Hand'], [-x * 0.5, 0.85, -0.1]); }
+  for (const [b] of ud.bind) q.set(b, b.quaternion.clone()); return q; }
+function lieDown(ud, k) { const pv = ud.majhi; for (const [b] of ud.bind) b.quaternion.slerp(LIE.q.get(b), k); pv.position.set(LIE.p.x + 0.2 * k, LIE.p.y + (ud.floorY + 0.15 - LIE.p.y) * k + Math.sin(k * Math.PI) * 0.1, LIE.p.z + (2.62 - LIE.p.z) * k); pv.rotation.x = -(Math.PI / 2 + 0.1) * k; pv.updateMatrixWorld(true); }
 function poseMajhi(dt, t, oar) {
+  { const ud = boat.userData, pv = ud.majhi; lieTick(dt); if (LIE.p) { pv.position.copy(LIE.p); pv.rotation.x = 0; LIE.p = null; } if (window._lieK > 0) { if (!LIE.q) LIE.q = lieQuats(ud); LIE.p = pv.position.clone(); } }
   const ud = boat.userData, R = ud.rig, rowing = window._rowing = strokeS.phase !== 'idle' && !(eng && eng.t > 0);
   ud.rowW = (ud.rowW || 0) + ((rowing ? 1 : 0) - (ud.rowW || 0)) * Math.min(1, dt * 2.2); const rw = ud.rowW;
   for (const [b, q] of ud.bind) b.quaternion.copy(q);
@@ -1778,8 +1791,8 @@ function poseMajhi(dt, t, oar) {
   boat.updateMatrixWorld(true);
   // stroke: a slow, round loop of the grip in front of his right hip (u = 0 reach forward, 0.5 pulled in)
   const u = strokeS.p01 * 6.2832, sY = ud.seatY, st = steerS;
-  const gx = 0.3 - st * 0.08, gz = 2.27 + (-0.15 * Math.cos(u)) * rw, gy = sY + 0.34 + (0.05 * Math.max(0, -Math.sin(u))) * rw + Math.sin(t * 0.7) * 0.006;
-  L2W(gx, gy, gz, mH); L2W(0.62 - st * 0.35, 0.18, 3.05, mF); mAx.subVectors(mF, mH).normalize();
+  const gx = 0.3 - st * 0.08, gz = 2.27 + (-0.15 * Math.cos(u)) * rw, gy = sY + 0.34 + (0.05 * Math.max(0, -Math.sin(u))) * rw + Math.sin(t * 0.7) * 0.006 - 0.2 * window._lieK;
+  L2W(gx + 0.3 * window._lieK, gy, gz, mH); L2W(0.62 - st * 0.35, 0.18, 3.05, mF); mAx.subVectors(mF, mH).normalize();
   // the haal: grip in the right hand, loom over the fulcrum, blade feathers on the way back
   boat.worldToLocal(_e.copy(mH)); _b.copy(mF); boat.worldToLocal(_b); _d.subVectors(_b, _e).normalize(); oar.position.copy(_e).addScaledVector(_d, -0.1); oar.quaternion.setFromUnitVectors(downV, _d);
   feather += ((rowing && strokeS.phase === 'recover' ? 1.0 : 0) - feather) * Math.min(1, dt * 5); oar.rotateY(feather); oar.scale.y = 0.85;
@@ -1807,6 +1820,7 @@ function poseMajhi(dt, t, oar) {
   if (ud.talkW > 0.01) { L2W(-0.46 + Math.sin(t * 2.3) * 0.05, sY + 0.25 + Math.sin(t * 3.7) * 0.05, 2.16 + Math.sin(t * 2.9) * 0.05, _e); mL.lerp(_e, ud.talkW * (0.75 + 0.25 * Math.sin(t * 0.9))); } // he talks with his free hand
   R.LeftArm.getWorldPosition(_c); L2W(-0.45, -0.6, 0.1, _e); mP.copy(_c).add(_e.sub(boat.getWorldPosition(_b)));
   ik2(R.LeftArm, R.LeftForeArm, R.LeftHand, mL, mP);
+  if (LIE.p) lieDown(ud, window._lieK);
 }
 const FRESH = /[?&]fresh=0/.test(location.search) ? null : makeFresh(THREE, scene, { keep: [boat, sky, water, floatG, terrain, ...(FOREST ? [FOREST.group, LOGS.group] : []), ...(bankPatch ? [bankPatch.group] : [])], far: () => camera.far }); window._fresh = FRESH;
 let tallyT = 0, bumpAt = -9; // for the count of knocks: one long scrape is one knock
@@ -1924,6 +1938,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   const st = !foot && !held && !(mission && mission.pilot) ? stickDir() : null, bs = st && stickBoat(st, dt); if (bs) { fwd = bs.dir > 0; back = !fwd; }
   window._hands = !!((!foot || window._footHold) && !held && (keys.e || keys.bail));
   if (mission && !foot && !held && (keys.e || keys.bail) && mission.bail(dt)) fwd = back = false; // bailing: both hands on the scoop
+  if (window._lieK > 0.1 && !foot) fwd = back = false; // nobody rows lying down
   window._rowing = !!(!foot && (fwd || back || autoRow)); // Mission 7: a boat he keeps rowing is not caught in the khal
   const pil = mission && mission.pilot; if (pil) ({ fwd, back, left, right } = pil); // the majhi rows himself in to the jetty
   if (!!foot !== footWas) { footWas = !!foot; document.body.classList.toggle('onfoot', footWas); }
@@ -2052,9 +2067,9 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   fovKick *= 1 - Math.min(1, dt * 2.5); { const fast = Math.max(0, Math.min(1, (spd - 6.5) / 7)), fv = 50 + Math.min(3, spd * 0.6) + fast * 13 + fovKick; speedK = fast; if (Math.abs(camera.fov - fv) > 0.05) { camera.fov = fv; camera.updateProjectionMatrix(); } }
   // cinematic help from the story: turn to frame the boat and what matters (look), or crane up and back (crane)
   const lk = mission && mission.look, cr = mission ? mission.crane : 0; if (lk) lookP.copy(lk); lookW += ((lk ? 1 : 0) - lookW) * Math.min(1, dt * (lk ? 1.2 : 0.6));
-  let a = B.psi + yawOff + (window._viewSide || 0) /* a mission turns the view round the boat */; const dist = ((7.5 + 3 * openK) + Math.min(spd, 4.5) * 0.7 - speedK * 2.2) * (1 + 0.45 * cr) + (window._race ? window._race.back : 0); shake *= 1 - Math.min(1, dt * 5); if (window._shake) { shake = Math.max(shake, window._shake); window._shake = 0; }
+  let a = B.psi + yawOff + (window._viewSide || 0) /* a mission turns the view round the boat */; const dist = ((7.5 + 3 * openK) + Math.min(spd, 4.5) * 0.7 - speedK * 2.2) * (1 + 0.45 * cr) + (window._race ? window._race.back : 0) - 0.6 * window._lieK; shake *= 1 - Math.min(1, dt * 5); if (window._shake) { shake = Math.max(shake, window._shake); window._shake = 0; }
   if (lookW > 0.01) { let la = Math.atan2(B.x - lookP.x, B.z - lookP.z), da = la - a; da = Math.atan2(Math.sin(da), Math.cos(da)); da -= Math.sign(da) * Math.min(Math.abs(da), 0.55); if (bs) da = Math.max(-0.9, Math.min(0.9, da)); /* while he steers by stick the view never turns so far that left becomes right */ a += da * lookW * 0.9; } // keep the subject a little off-centre
-  camPos.set(B.x + Math.sin(a) * dist, tide + 3.7 - speedK * 1.3 + (speedK > 0 ? Math.sin(t * 23) * 0.025 * speedK : 0) + pitchOff * 8 + Math.sin(t * 0.5) * 0.08 + cr * 2.6 + (window._race ? window._race.up : 0), B.z + Math.cos(a) * dist);
+  camPos.set(B.x + Math.sin(a) * dist, tide + 3.7 - speedK * 1.3 + (speedK > 0 ? Math.sin(t * 23) * 0.025 * speedK : 0) + pitchOff * 8 + Math.sin(t * 0.5) * 0.08 + cr * 2.6 + (window._race ? window._race.up : 0) + 1.5 * window._lieK /* lying low: the view looks down into the boat */, B.z + Math.cos(a) * dist);
   const cf = mission && mission.cine; if (cf) { const ca = Math.atan2(B.x - cf.x, B.z - cf.z) + 0.9 + Math.sin(t * 0.05) * 0.3, mx = (B.x + cf.x) / 2, mz = (B.z + cf.z) / 2; camPos.set(mx + Math.sin(ca) * 11, tide + 2.4, mz + Math.cos(ca) * 11); }
   if (posterMode) { if (posterA === null) { const base = Math.atan2(-sunDir.x, -sunDir.z); let best = -1e9; for (let k = -7; k <= 7; k++) { const a = base + k * 0.14; let m = 1e9; for (const r of [3, 6, 9, 12, 15, 18, 22]) m = Math.min(m, -bankD(B.x + Math.sin(a) * r, B.z + Math.cos(a) * r)); const sc2 = Math.min(m, 9) - Math.abs(k) * 0.3; if (sc2 > best) { best = sc2; posterA = a; } } } const pa = posterA + Math.sin(t * 0.05) * 0.1; const pd = posterD(); camPos.set(B.x + Math.sin(pa) * pd, tide + 2.3 + Math.sin(t * 0.2) * 0.15, B.z + Math.cos(pa) * pd); }
   { const cd = bankD(camPos.x, camPos.z); if (cd > -2.5) { const [nx, nz] = bankN(camPos.x, camPos.z); camPos.x -= nx * (cd + 2.5); camPos.z -= nz * (cd + 2.5); camPos.y += sstep(-2.5, 6, cd) * 3; } }
@@ -2069,6 +2084,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   if (posterMode) { // the title stands in the middle of the screen: the boat waits to the right of it, with the open river on the left, or below it on an upright screen
     const dx = B.x - camera.position.x, dz = B.z - camera.position.z, wide = camera.aspect > 1.2, k = Math.tan(camera.fov * Math.PI / 360) * (wide ? POSTER_X * camera.aspect : 0); camTarget.set(B.x + dz * k, tide + (wide ? 2.9 : 5.2), B.z - dx * k); }
   if (foot && !sc) camTarget.set(foot.x - Math.sin(foot.yaw + yawOff + (window._footSide || 0)) * 2.2, foot.y + 1.3, foot.z - Math.cos(foot.yaw + yawOff + (window._footSide || 0)) * 2.2);
+  if (window._lieK > 0 && !foot && !sc) camTarget.lerp(_c.set(B.x, tide + 0.3, B.z), 0.3 * window._lieK);
   camera.lookAt(camTarget); if (window.majhiDebug && majhiDebug.camOv) majhiDebug.camOv(camera, boat);
   if (sc && sc.cut) { camera.updateMatrixWorld(); cullChunks(0.016); } // a cut looks somewhere new: choose the trees for this view now, or its first frame shows bare land where the forest stands
   sky.position.copy(camera.position);

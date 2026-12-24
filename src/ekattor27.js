@@ -4,7 +4,7 @@
 // (Operation Jackpot, the night of 15 August 1971). The people here, the fish over the mines and the three questions are the tale's own.
 // There is no game over: when it goes wrong the old man stops, says "no, it was not like that", and tells that part again.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeFloats } from './flora.js?v=258';
+import { makeFloats } from './flora.js?v=259';
 
 export const K27_LN = {
   e1: ['q_ek1', 'Old boatman', 'তখন আমার বয়স তোমার সমান।', 'I was your age then.'],
@@ -221,7 +221,7 @@ export function makeEkattor27(C) {
   const B0 = { x: 0, z: 0 };
 
   // ---------- frame by frame
-  function update(dt, B, spd, env, res, U) { const q = S.q, { hold, press, moorAt, busy } = U, t = env.t, touch = document.body.classList.contains('touch'), mx = B.x + OX, mz = B.z + OZ, d = p => Math.hypot(p[0] - mx, p[1] - mz); B0.x = B.x; B0.z = B.z; build(); W = sea.position.y = env.tide || 0;
+  function update(dt, B, spd, env, res, U) { const q = S.q, { hold, press, moorAt, busy } = U, t = env.t, touch = document.body.classList.contains('touch'), mx = B.x + OX, mz = B.z + OZ, d = p => Math.hypot(p[0] - mx, p[1] - mz); B0.x = B.x; B0.z = B.z; build(); lieAll(); W = sea.position.y = env.tide || 0;
     if (!live) { live = true; C.lampOff = res.lampOff; C.setLamp = res.setLamp; window._noEng = true; if (setWeather) { if (q.step === 1) setWeather('dawn'); else if (q.step > 1 && q.step < 7) setWeather('night'); else if (q.step === 7) setWeather('dawn'); } sky(q.step === 5 ? 0.05 : q.step === 6 ? 0.42 : 0); if (q.step === 1 && q.tale) { if (q.tale < 2) q.tale = 0; else { place(B, q.mp, q.mp[2]); Z.pin = [B.x, B.z, B.psi]; } } if (q.step === 6) q.gx = Math.min(q.gx || 0, mx - 80); if (q.sc === 1 || q.sc === 5) q.sc = q.step === 4 ? 0 : 4; }
     window._noEng = true; document.body.classList.add('k27'); cloudTick(dt); fx(dt, t); const st = q.step, dark = !!Z.cloud || !!Z.wr, free = !busy && !dark, tale = st >= 1 && st <= 7;
     // what stands where
@@ -258,14 +258,17 @@ export function makeEkattor27(C) {
   // how much they see. The light finds him, the hyacinth hides him, and flat on the planks he is only a log
   function eyes(dt, t, q, B, spd, U, res, low, hid) { const G = T.gb, gd = Math.hypot(G.x - B.x, G.z - B.z), inn = clamp(1.25 - Math.hypot(G.lx - B.x, G.lz - B.z) / (9 + gd * 0.045), 0, 1), lamp = !res.lampOff(), row = window._rowing && !low; let v = 0;
     if (inn > 0) v = inn * 0.75 * (hid ? 0.4 : 1) * (low ? 0.3 : 1); if (hid && low) v = 0; if (row && gd < 55) v += 0.14 * (1 - gd / 55) * (hid ? 0.5 : 1); if (gd < 10) v += 0.9; if (lamp && gd < 210) v += 0.55; Z.seen = clamp(Z.seen + (v > 0.02 ? v : -0.16) * dt, 0, 1); Z.inn = inn; { const o = { v: Z.seen, txt: Math.round(Z.seen * 100) + '%', hi: Z.seen > 0.5 }; if (window._handsWant === 'Lie low') window._holdLv = o; if (!lamp && (Z.seen > 0.02 || gd < 150)) U.watch(Z.seen > 0.6 ? 'They see something' : inn > 0 && v > 0 ? 'In the light' : 'Gunboat', Z.seen, Math.round(gd) + ' m', o.hi); } if (gd < 22 && !G.near) { G.near = 1; Z.dv += 0.5; } if (gd > 40) G.near = 0; return gd; }
-  const lieLow = B => { window._handsWant = 'Lie low'; const h = !!window._hands; if (h) { const k = 0.985; B.r *= k; } return h; };
+  const lieLow = B => { window._handsWant = 'Lie low'; const h = !!window._hands; if (h) { window._lie = 1; const k = 0.985; B.r *= k; } return h; };
+  // flat on the planks under the chhoi, side by side, for as long as he holds it: [x, z of the feet]
+  const FLAT = [[-0.4, 0.62], [0.02, 0.2], [0.42, 0.66]];
+  function lieAll() { const k = window._lieK || 0; if (k === T.lk) return; T.lk = k; T.sit.forEach((f, i) => { const R = f.userData.real, x0 = i === 1 ? 0.12 : i ? -0.1 : 0; f.position.set(x0 + (FLAT[i][0] - x0) * k, -0.42 + 0.27 * k, SEAT[i] + (FLAT[i][1] - SEAT[i]) * k); f.rotation.order = 'YXZ'; f.rotation.x = Math.PI / 2 * k; if (R) R.lie(k); }); }
   function seenIt(q, B, back) { boom(0.8); if (T.gb.gm) T.gb.fire = 1; again(q, B, back); }
 
   function stretch(dt, t, q, B, spd, U, res, free, mx, mz, d) { const G = T.gb; if (!q.gs) { q.gs = 1; q.gx = q.gx || 70; q.gd = 1; } if (!G.g.visible && !Z.wr) { gun(true); G.psi = -Math.PI / 2 * q.gd; } q.ht3 = (q.ht3 || 0) + dt;
     if (!Z.wr) { if (q.gx > 345) q.gd = -1; if (q.gx < 45) q.gd = 1; q.gx += q.gd * 3.1 * dt; gunMove(dt, t, B, q.gx, q.gd, 3.1); G.sw += dt; const a = Math.sin(G.sw * 0.55) * 1.0 + Math.sin(G.sw * 0.21) * 0.35, l = 52 + 20 * Math.sin(G.sw * 0.37); light(G.x - Math.sin(G.psi + a) * l, G.z - Math.cos(G.psi + a) * l); }
     if (q.ht3 > 3 && !q.k3) { q.k3 = 1; sayNow(SAY.ekgun, 3.6); } if (q.ht3 > 8.5 && !q.k4) { q.k4 = 1; sayNow(SAY.ekplan, 5); } if (q.ht3 > 18 && !q.k5) { q.k5 = 1; sayNow(SAY.ekfirst, 4.6); } if (!free) return; const lamp = !res.lampOff(), gd0 = Math.hypot(G.x - B.x, G.z - B.z);
     if (lamp && q.ht3 > 3.5) U.watch('Lantern out!', Z.seen, '', true); const low = gd0 < 120 || Z.inn > 0 ? lieLow(B) : false, hid = cover(B) < 5.4, gd = eyes(dt, t, q, B, spd, U, res, low, hid); q.cp = q.cp || 420; if (mx < q.cp - 110 && gd > 90 && Z.seen < 0.05) q.cp = Math.max(170, mx);
-    U.tgt(P.ekstakes); ui.objective('Slip past the gunboat to the fishing stakes', lamp ? 'Put the lantern out first' : hid && low ? 'Hidden. Let the light go over you' : hid ? 'In the hyacinth · ' + U.dist(P.ekstakes) : gd < 100 ? 'Get in among the hyacinth, or lie low' : U.dist(P.ekstakes), null);
+    U.tgt(P.ekstakes); ui.objective('Slip past the gunboat to the fishing stakes', lamp ? 'Put the lantern out first' : hid && low ? 'Hidden. Let the light go over you' : low ? 'Flat on the planks, drifting' : hid ? 'In the hyacinth · ' + U.dist(P.ekstakes) : gd < 100 ? 'Get in among the hyacinth, or lie low' : U.dist(P.ekstakes), null);
     if (Z.seen >= 1) { seenIt(q, B, () => { const m = midAt(q.cp); place(B, [q.cp, m.z + (m.w - 7) * (q.bad % 2 ? 1 : -1)], Math.atan2(1, m.dz)); q.gx = q.cp > 230 ? 60 : 340; q.gd = q.cp > 230 ? 1 : -1; res.setLamp(true); }); return; }
     if (d(P.ekstakes) < 9) { Z.seen = 0; q.sc = 0; q.gx = Math.max(q.gx, 200); go(4); } }
 
