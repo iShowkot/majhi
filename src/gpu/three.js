@@ -1,0 +1,91 @@
+// What the game gets when it asks for three.js on the WebGPU page (gpu.html): the WebGPU build, with the few things it lacks filled in, so the game's own files stay as they are.
+import * as W from 'three/webgpu';
+import { ShaderChunk } from './chunks.js?v=1';
+import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=1';
+import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=1';
+export * from 'three/webgpu';
+export { ShaderChunk };
+const T = W.TSL;
+export const PCFSoftShadowMap = W.PCFShadowMap;
+export const ShaderLib = { all: { uniforms: Object.assign(fogU, { fogColor: { value: new W.Color() }, fogNear: { value: 1 }, fogFar: { value: 1000 } }) } };
+export const UniformsUtils = { clone(src) { const o = {}; for (const k in src) { const v = src[k].value; o[k] = { value: v && v.clone && !v.isTexture && !v.isRenderTargetTexture ? v.clone() : Array.isArray(v) ? v.slice() : v }; } return o; }, merge(L) { return Object.assign({}, ...L.map(UniformsUtils.clone)); } };
+
+// ---------- the game's own shaders ----------
+export class ShaderMaterial extends W.NodeMaterial {
+  static get type() { return 'ShaderMaterial'; }
+  constructor(o) { super(); this.fog = false; this.isShaderMaterial = true; const own = { uniforms: {}, vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }', defines: {} };
+    for (const k in own) Object.defineProperty(this, k, { value: own[k], writable: true, enumerable: false, configurable: true }); this.gpMark = { isNode: true, getCacheKey: () => 0 }; if (o) this.setValues(o); }
+  copy(s) { for (const k of ['transparent', 'side', 'depthWrite', 'depthTest', 'blending', 'blendSrc', 'blendDst', 'blendSrcAlpha', 'blendDstAlpha', 'blendEquation', 'blendEquationAlpha', 'opacity', 'alphaToCoverage', 'colorWrite', 'visible']) this[k] = s[k]; this.uniforms = UniformsUtils.clone(s.uniforms); this.vertexShader = s.vertexShader; this.fragmentShader = s.fragmentShader; this.defines = { ...s.defines }; return this; }
+  customProgramCacheKey() { return 'gs' + hashOf(this.vertexShader + '|' + this.fragmentShader + '|' + JSON.stringify(this.defines)) + Object.keys(this.uniforms).map(k => k + idOf(this.uniforms[k]) + (this.uniforms[k].value && this.uniforms[k].value.isDepthTexture ? 'd' : '')).join(); }
+  setup(b) { const defs = { ...this.defines, ...(b.object.isInstancedMesh ? { USE_INSTANCING: '' } : {}) }, U = this.uniforms, pts = b.object.isGpuPoints;
+    this.vertexNode = T.Fn(() => { const V = stageCall(b, this.vertexShader, { stage: 'vertex', tag: 'v', defs, known: V_KNOWN, uniforms: U, env: vEnv(b), attr: attrOf(b), each: true, out: { n: 'gl_Position', ty: 'vec4' } }), p = V.call.toVar(); passOn(V); if (!pts) return p;
+      const c = T.attribute('gpCorner', 'vec2'), s = V.get('gl_PointSize', 'float'); T.varyingProperty('vec2', 'gv_pointCoord').assign(T.vec2(c.x.add(.5), T.float(.5).sub(c.y))); return T.vec4(p.xy.add(c.mul(s).mul(2).div(T.screenSize).mul(p.w)), p.z, p.w); })();
+    this.fragmentNode = T.Fn(() => stageCall(b, this.fragmentShader, { stage: 'fragment', tag: 'f', defs, known: F_KNOWN, uniforms: U, env: fEnv, each: true, out: { n: 'gl_FragColor', ty: 'vec4' } }).call)();
+    return super.setup(b); }
+  setupOutput(b, o) { return o; } }
+export const RawShaderMaterial = ShaderMaterial;
+
+// ---------- points: WebGPU draws them one pixel wide, so each becomes a small square that faces the eye ----------
+const CORNER = new W.BufferAttribute(new Float32Array([-.5, -.5, .5, -.5, .5, .5, -.5, .5]), 2), QUAD = new W.BufferAttribute(new Uint16Array([0, 1, 2, 0, 2, 3]), 1);
+const PV = `uniform float size, px; uniform mat3 uvT; varying vec3 vC; varying float vA;
+#ifdef VC
+attribute vec3 color;
+#endif
+void main() { vC = vec3(1.0); vA = 1.0;
+#ifdef VC
+vC = color;
+#endif
+vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = size;
+#ifdef ATT
+gl_PointSize *= px / -mv.z;
+#endif
+}`, PF = `uniform vec3 col; uniform float op, aT; uniform mat3 uvT; varying vec3 vC; varying float vA;
+#ifdef MAP
+uniform sampler2D map;
+#endif
+void main() { vec4 c = vec4(col * vC, op);
+#ifdef MAP
+c *= texture2D(map, (uvT * vec3(gl_PointCoord.x, 1.0 - gl_PointCoord.y, 1.0)).xy);
+#endif
+if (aT > 0.0 && c.a < aT) discard;
+gl_FragColor = c;
+#ifdef FOG
+{ vec3 q = gl_FragColor.rgb; gl_FragColor.rgb = q; }
+#endif
+}`;
+const pxOf = { h: 1 }, soft = new WeakMap(), pointsMat = m => { let s = soft.get(m); if (s) return s; const g = f => ({ get value() { return f(); } }); s = new ShaderMaterial({ vertexShader: PV, fragmentShader: PF, defines: { ...(m.vertexColors ? { VC: '' } : {}), ...(m.sizeAttenuation ? { ATT: '' } : {}), ...(m.map ? { MAP: '' } : {}) },
+    uniforms: { size: g(() => m.size * (m.sizeAttenuation ? 1 : pxOf.dpr)), px: g(() => pxOf.h), col: g(() => m.color), op: g(() => m.opacity), aT: g(() => m.alphaTest), map: g(() => m.map), uvT: g(() => { if (!m.map) return new W.Matrix3(); m.map.updateMatrix(); return m.map.matrix; }) } }); soft.set(m, s); return s; };
+const LOOK = ['transparent', 'side', 'depthWrite', 'depthTest', 'blending', 'blendSrc', 'blendDst', 'blendSrcAlpha', 'blendDstAlpha', 'blendEquation', 'blendEquationAlpha', 'visible', 'colorWrite'];
+export class Points extends W.Mesh { constructor(geo = new W.BufferGeometry(), mat = new W.PointsMaterial()) { const g = new W.InstancedBufferGeometry(); g.index = QUAD; g.setAttribute('gpCorner', CORNER); super(g, mat); this.isGpuPoints = true; this.src = geo; this._mat = mat; this.link(); }
+  link() { const g = this.geometry, a = this.src.attributes; for (const n in a) if (g.attributes[n] !== a[n]) { a[n].isInstancedBufferAttribute = true; a[n].meshPerAttribute = 1; g.setAttribute(n, a[n]); } const r = this.src.drawRange, c = a.position ? a.position.count : 0; g.instanceCount = Math.min(c, r.count === Infinity ? c : r.start + r.count); }
+  get material() { const m = this._mat; if (!m || !m.isPointsMaterial) return m; const s = pointsMat(m); for (const k of LOOK) if (s[k] !== m[k]) s[k] = m[k]; return s; } set material(m) { this._mat = m; } }
+
+// ---------- the renderer ----------
+if (!navigator.gpu || !(await navigator.gpu.requestAdapter().catch(() => null))) { location.replace('index.html' + location.search); await new Promise(() => {}); }
+const canvas = document.getElementById('c'), R = new W.WebGPURenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }); await R.init(); window._gpu = R;
+export class WebGLRenderer { constructor() { return R; } }
+const OFF = window._gpuOff ? new W.RenderTarget(4, 4, { depthBuffer: false }) : null; window._gpuShot = OFF; // the test browser cannot show a WebGPU canvas: there the finished picture goes into a target that can be read back
+
+{ // materials: the game's edits of three.js's own shaders are found here
+  const L = R.library, plain = L.fromMaterial.bind(L); L.fromMaterial = m => { const i = infoOf(m), K = i && L.getMaterialNodeClass(m.type); return K ? patchedNode(m, i, K) : plain(m); };
+  const N = R._nodes, key = N.getCustomProgramCacheKey.bind(N); N.getCustomProgramCacheKey = (m, s) => { const i = m === s.overrideMaterial ? null : infoOf(m); return i ? i.key : key(m, s); };
+  // haze: the words of the game's own fog, with the late afternoon and the smoke in it
+  let fk = '', fnode = null; const fog = f => { const k = ShaderChunk.fog_pars_fragment + ShaderChunk.fog_fragment, id = hashOf(k) + idOf(f); if (id === fk) return fnode; fk = id; const g = q => ({ get value() { return f[q]; } });
+    const U = { ...fogU, fogColor: g('color'), fogNear: g('near'), fogFar: g('far') }, src = fogPars() + 'void main() { gl_FragColor = gpIn;' + ShaderChunk.fog_fragment + '}';
+    return fnode = T.Fn((_, b) => stageCall(b, src, { stage: 'fragment', tag: 'g', defs: { USE_FOG: '' }, known: { ...F_KNOWN, gpIn: 'vec4', vFogDepth: 'float', vFogW: 'vec3' }, uniforms: U, env: n => n === 'gpIn' ? T.output : n === 'vFogDepth' ? T.positionView.z.negate() : n === 'vFogW' ? relEye : fEnv(n), each: false, out: { n: 'gl_FragColor', ty: 'vec4' } }).call)(); };
+  const uf = N.updateFog.bind(N); N.updateFog = s => { uf(s); if (s.fog && s.fog.isFog) N.get(s).fogNode = fog(s.fog); }; }
+
+// shadows: the game says on the renderer when they are to be drawn again; here each light keeps that itself
+const suns = []; export class DirectionalLight extends W.DirectionalLight { constructor(...a) { super(...a); this.shadow.autoUpdate = false; suns.push(this); } }
+W.Object3D.prototype.onBeforeShadow = function () { const d = this.customDepthMaterial, m = this.material; if (d && m && !m.castShadowPositionNode && !Array.isArray(m)) { const i = infoOf(d); m.castShadowPositionNode = i ? new ShadowMove(d, i) : T.positionLocal; if (R._cacheShadowNodes) R._cacheShadowNodes.delete(m); } };
+R.shadowMap.autoUpdate = true; R.shadowMap.needsUpdate = false;
+
+let pend; const draw = R.render.bind(R), wipe = R.clear.bind(R), v0 = new W.Vector4(), s0 = new W.Vector4();
+R.clear = (...a) => { const t = R.getRenderTarget(); if (t && t.scissorTest && (t.scissor.x || t.scissor.y)) return; pend = t; }; // clearing is done as part of the next drawing, which is free; one tile of a sheet is never cleared by itself
+R.render = (scene, camera) => { const t = R.getRenderTarget(), ac = R.autoClear, sm = R.shadowMap; if (pend !== undefined) { if (pend === t) R.autoClear = true; pend = undefined; }
+  if (sm.enabled && (sm.autoUpdate || sm.needsUpdate)) { for (const l of suns) if (l.castShadow) l.shadow.needsUpdate = true; if (scene.isScene) sm.needsUpdate = false; }
+  const c = R.getDrawingBufferSize(v2); pxOf.dpr = R.getPixelRatio(); pxOf.h = (t ? t.height : c.y) * .5;
+  if (!t) { const tm = R.toneMapping, cs = R.outputColorSpace; R.toneMapping = W.NoToneMapping; R.outputColorSpace = W.LinearSRGBColorSpace; if (OFF) { OFF.setSize(c.x, c.y); R.setRenderTarget(OFF); } try { draw(scene, camera); } finally { if (OFF) R.setRenderTarget(null); R.toneMapping = tm; R.outputColorSpace = cs; R.autoClear = ac; } return; }
+  // tiles of a sheet are counted from below in the game and from above here
+  const vp = t.viewport, sc = t.scissor, tile = vp.w !== t.height || vp.y; if (tile) { v0.copy(vp); s0.copy(sc); vp.y = t.height - vp.y - vp.w; sc.y = t.height - sc.y - sc.w; }
+  try { draw(scene, camera); } finally { if (tile) { vp.copy(v0); sc.copy(s0); } R.autoClear = ac; } }; const v2 = new W.Vector2();
