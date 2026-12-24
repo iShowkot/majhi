@@ -510,7 +510,11 @@ body.touch #menu .kh,body.touch #menu .mf #mNotes{display:none}
     <div class="small">Best with headphones</div>
   </div></div>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="application/json" id="maps">{"gl":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"},"gpu":{"three":"./src/gpu/three.js?v=238","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three/addons/objects/Reflector.js":"./src/gpu/Reflector.js?v=238","three/addons/postprocessing/OutputPass.js":"./src/gpu/OutputPass.js?v=238"}}</script>
+<script id="engine">/* Which drawing engine: WebGPU in Chrome, Edge and the like on a computer, WebGL everywhere else. ?gl asks for WebGL, ?gpu for WebGPU. Where WebGPU has failed (src/gpu/three.js writes majhi-gl) or the game has fallen back to its lighter form, WebGL is used for 14 days */
+{ const q = location.search, day = k => { try { return Date.now() - (+localStorage.getItem(k) || 0) < 14 * 864e5; } catch (e) { return false; } };
+  const gpu = !!navigator.gpu && !/[?&]gl\b/.test(q) && (/[?&]gpu\b/.test(q) || (/ (Chrome|Chromium)\//.test(navigator.userAgent) && !/Android|Mobile/.test(navigator.userAgent) && !matchMedia('(pointer:coarse)').matches && !day('majhi-gl') && !day('majhi-safe2') && !/[?&]safe\b/.test(q)));
+  const m = document.createElement('script'); m.type = 'importmap'; m.textContent = JSON.stringify({ imports: JSON.parse(document.getElementById('maps').textContent)[gpu ? 'gpu' : 'gl'] }); document.currentScript.after(m); }</script>
 <script>/* one file that fails to arrive (GitHub answered 503 once, Dec 23) would leave the loading screen up for ever: try again by itself, three times at most */
 function majhiRetry() { let n = 0; try { n = +(sessionStorage.getItem('majhi-retry') || 0); if (n >= 3) return; sessionStorage.setItem('majhi-retry', n + 1); } catch (e) { return; } setTimeout(() => location.reload(), 1500 * (n + 1)); }</script>
 <script>/* Android offers the install early; src/install.js picks it up */ addEventListener('beforeinstallprompt', e => { e.preventDefault(); window._bip = e; });</script>

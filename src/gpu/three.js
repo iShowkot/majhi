@@ -1,9 +1,9 @@
-// What the game gets when it asks for three.js on the WebGPU page (gpu.html): the WebGPU build, with the few things it lacks filled in, so the game's own files stay as they are.
+// What the game gets when it asks for three.js where it draws with WebGPU (index.html chooses): the WebGPU build, with the few things it lacks filled in, so the game's own files stay as they are.
 import * as W from 'three/webgpu';
-import { ShaderChunk } from './chunks.js?v=1';
-import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=1';
-import { makeFinish } from './look.js?v=1';
-import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=1';
+import { ShaderChunk } from './chunks.js?v=238';
+import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=238';
+import { makeFinish } from './look.js?v=238';
+import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=238';
 export * from 'three/webgpu';
 export { ShaderChunk };
 const T = W.TSL;
@@ -63,8 +63,11 @@ export class Points extends W.Mesh { constructor(geo = new W.BufferGeometry(), m
   get material() { const m = this._mat; if (!m || !m.isPointsMaterial) return m; const s = pointsMat(m); for (const k of LOOK) if (s[k] !== m[k]) s[k] = m[k]; return s; } set material(m) { this._mat = m; } }
 
 // ---------- the renderer ----------
-if (!navigator.gpu || !(await navigator.gpu.requestAdapter().catch(() => null))) { location.replace('index.html' + location.search); await new Promise(() => {}); }
-const canvas = document.getElementById('c'), R = new W.WebGPURenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }); await R.init(); window._gpu = R;
+// WebGPU missing or failing: the page is opened again with WebGL, and stays with it for 14 days
+const toGL = async why => { console.warn('WebGPU: ' + why + ', going on with WebGL'); try { localStorage.setItem('majhi-gl', Date.now()); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('gpu'); u.searchParams.set('gl', '1'); location.replace(u); await new Promise(() => {}); };
+if (!navigator.gpu || !(await navigator.gpu.requestAdapter().catch(() => null))) await toGL('no graphics chip');
+const canvas = document.getElementById('c'), R = new W.WebGPURenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }); try { await R.init(); } catch (e) { await toGL(e.message); } window._gpu = R;
+{ let n = 0; const D = R.backend.device; if (D) { D.lost.then(i => { if (i.reason !== 'destroyed') toGL('graphics lost'); }); D.addEventListener('uncapturederror', () => { if (++n === 300) toGL('too many errors'); }); } else await toGL('no device'); }
 // the main picture keeps its depth, for the new look (look.js)
 export class WebGLRenderTarget extends W.RenderTarget { constructor(w, h, o = {}) { super(w, h, o); if (o.samples > 1 && 'resolveDepthBuffer' in o && !this.depthTexture) this.depthTexture = new W.DepthTexture(w, h, W.UnsignedIntType); } }
 export class WebGLRenderer { constructor() { return R; } }
