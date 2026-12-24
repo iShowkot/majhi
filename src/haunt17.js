@@ -1,0 +1,58 @@
+// What haunts Mission 17 (Dec 24, Shawon: "this mission can be more fearsome so that it can create more fear for the players").
+// The rule of all of it: fear is built by what is nearly seen. The figure stands still, far off, and is gone at a blink; it comes close only when the player has done something wrong, or at the very end.
+import { makeForm } from './nishiform.js?v=248';
+import { makeDread } from './dread.js?v=248';
+
+// a hand: palm in the x-y plane, fingers along +y, closing towards -z. arm: which way the forearm leaves the wrist
+export function handShape(THREE, m, arm) { const h = new THREE.Group(), fin = [];
+  const bone = (p, l, r0, r1) => { const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10, kn = Math.exp(-(((u - 0.02) * 9) ** 2)) * 0.22 + Math.exp(-(((u - 0.98) * 9) ** 2)) * 0.16; pts.push(new THREE.Vector2((r0 + (r1 - r0) * u) * (0.86 + kn), u * l)); } pts.push(new THREE.Vector2(0, l + r1 * 0.7)); const o = new THREE.Mesh(new THREE.LatheGeometry(pts, 10), m); p.add(o); p.add(new THREE.Mesh(new THREE.SphereGeometry(r0 * 1.06, 10, 8), m)); return o; };
+  { const S = new THREE.Shape(); S.moveTo(-0.034, -0.16); S.bezierCurveTo(-0.045, -0.09, -0.088, -0.06, -0.082, 0.03); S.lineTo(-0.074, 0.075); S.quadraticCurveTo(0, 0.105, 0.072, 0.062); S.bezierCurveTo(0.078, -0.03, 0.045, -0.08, 0.036, -0.16); const p = new THREE.Mesh(new THREE.ExtrudeGeometry(S, { depth: 0.012, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.014, bevelSegments: 3 }), m); p.position.z = -0.01; h.add(p); const w = bone(h, 0.8, 0.04, 0.055); w.position.y = -0.14; if (arm) w.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...arm).normalize()); else w.rotation.z = Math.PI; }
+  for (let k = 0; k < 5; k++) { const a = new THREE.Group(), th = k === 4; a.position.set(th ? -0.07 : -0.066 + k * 0.044, th ? -0.05 : 0.082 - Math.abs(k - 1.4) * 0.009, 0); a.rotation.z = th ? 0.85 : [0.17, 0.05, -0.06, -0.2][k]; h.add(a); const l = th ? 0.095 : [0.13, 0.15, 0.142, 0.112][k]; bone(a, l, 0.0165, 0.0135); const b = new THREE.Group(); b.position.y = l; a.add(b); bone(b, l * 0.78, 0.0135, 0.0105); const c = new THREE.Group(); c.position.y = l * 0.78; b.add(c); bone(c, l * 0.72, 0.0105, 0.0035); fin.push([a, b, c]); }
+  return { h, fin }; }
+
+export function makeHaunt(C) { const { THREE, scene, boat, sfx, ui, floorY, bankD, bankN, few, camera } = C, V3 = THREE.Vector3, dread = makeDread(sfx), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const H = { dread, want: 0, lampK: 1, seen: null }; let F = null, scare = null, blink = 0, grips = null, stood = null;
+  const veil = document.createElement('div'); veil.id = 'fear17'; { const s = document.createElement('style'); s.textContent = 'body.f17 :is(#prompt,#watch,#obj,#hud,#mini,#miniRing,#cmp,#sub,#gs,.hint){opacity:0!important;transition:none!important}#fear17{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;background:radial-gradient(ellipse at 50% 48%,rgba(2,4,7,0) 34%,rgba(2,4,7,.62) 74%,rgba(1,2,4,.96) 100%)}#black17{position:fixed;inset:0;pointer-events:none;z-index:7;background:#010203;display:none}body.poster #fear17{opacity:0!important}'; document.head.appendChild(s); document.body.appendChild(veil); } const cut = document.createElement('div'); cut.id = 'black17'; document.body.appendChild(cut);
+
+  // ---------- the figure. Made once, when the mission begins, so that nothing has to load at the moment it is seen
+  H.form = () => { if (F) return F; const R = window.castClone && window.castClone('farmer'); if (!R) return null; makeForm(THREE, R, few); F = { R, g: R.body, clip: '' }; F.g.visible = true; (window._noMirror || (window._noMirror = [])).push(F.g); window.warmObj && window.warmObj(F.g); return F; };
+  // glow: how much of it can be seen without any light on it. stretch: taller still
+  const put = (x, y, z, yaw, clip = 'idle', glow = 0.05, stretch = 1) => { if (!H.form()) return false; if (F.g.parent !== scene) scene.add(F.g); F.g.visible = true; F.g.position.set(x, y, z); F.g.rotation.set(0, yaw, 0); F.g.scale.set(0.93, 1.13 * stretch, 0.93); if (F.clip !== clip) { F.clip = clip; F.R.play(clip, F.clip ? 0.25 : 0); } for (const m of F.R.meshes) m.material.emissiveIntensity = glow; return true; };
+  const tilt = (a, b = 0) => { if (F) F.tilt = [a, b]; }; const q0 = new THREE.Quaternion(), e0 = new THREE.Euler();
+  const pose = (dt, rate) => { if (!F) return; F.R.mix.update(dt * rate); if (F.tilt) F.R.head.quaternion.multiply(q0.setFromEuler(e0.set(F.tilt[1], 0, F.tilt[0]))); };
+  const gone = () => { if (F) { F.g.visible = false; F.tilt = null; } H.seen = null; }; H.put = put; H.pose = pose; H.tilt = tilt; H.gone = gone;
+  const yawTo = (x, z, p) => Math.atan2(p.x - x, p.z - z);
+
+  // it stands there until it has been looked at for a moment, or somebody comes near. Then the light dips, and it is gone
+  H.see = o => { if (!H.form()) return false; H.seen = { t: 0, look: 0, near: 9, max: 14, gaze: 1.5, glow: 0.05, ...o }; return true; };
+  const seeTick = (dt, B) => { const s = H.seen; if (!s) return; s.t += dt; const c = camera(), dx = s.x - c.position.x, dz = s.z - c.position.z, b = C.bearingOf(s.x, s.z); put(s.x, s.y == null ? floorY(s.x, s.z) - 0.03 : s.y, s.z, yawTo(s.x, s.z, c.position), 'idle', s.glow, s.stretch || 1); tilt(s.tilt == null ? 0.22 : s.tilt); pose(dt, 0.12); if (Math.abs(b) < 0.42) { if (!s.look && !s.quiet) dread.glimpse(1); s.look += dt; }
+    if (!s.out && (s.look > s.gaze || s.t > s.max || Math.hypot(s.x - B.x, s.z - B.z) < s.near)) { s.out = s.t; blink = 0.34; } if (s.out && s.t > s.out + 0.17) { gone(); s.then && s.then(); } };
+
+  // a place on the bank, a metres ahead of the boat, on the side where the bank is nearer
+  H.bankAhead = (B, a, deep = 0.9) => { let x = B.x - Math.sin(B.psi) * a, z = B.z - Math.cos(B.psi) * a; for (let i = 0; i < 160 && bankD(x, z) < deep; i++) { const [nx, nz] = bankN(x, z); x += nx * 0.5; z += nz * 0.5; } return bankD(x, z) > 0.3 ? [x, z] : null; };
+
+  // ---------- the fright itself: it is in front of the eyes, all at once, and then the dark
+  H.fright = then => { if (scare) return; H.form(); scare = { t: 0, then }; document.body.classList.add('f17'); dread.sting(1, 1.6); if (navigator.vibrate) try { navigator.vibrate([60, 40, 220]); } catch (e) {} };
+  const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frightTick = dt => { const s = scare; if (!s) return; if (grips) H.grip(false); s.t += dt; const c = camera(), d = new V3(); c.getWorldDirection(d); const up = new V3(0, 1, 0).applyQuaternion(c.quaternion);
+    if (s.t < 0.62 && F) { const k = clamp(s.t / 0.24, 0, 1), e = 1 - (1 - k) ** 3, r = calm ? 1.15 : 1.9 - 1.2 * e, yaw = Math.atan2(-d.x, -d.z), to = c.position.clone().addScaledVector(d, r).addScaledVector(up, -0.09); put(c.position.x, 0, c.position.z, yaw, 'idle', 0.62); F.g.rotation.order = 'YXZ'; F.g.rotation.x = Math.asin(clamp(d.y, -1, 1)); /* square to the eye, also when he looks down on the boat from above */ tilt(0.3 * (1 - e) - 0.16 + (calm ? 0 : Math.sin(s.t * 46) * 0.035), -0.1); pose(dt, 0.3); F.g.updateMatrixWorld(true); F.g.position.add(to.sub(F.R.head.getWorldPosition(new V3()))); }
+    if (s.t >= 0.62 && !s.dark) { s.dark = 1; document.body.classList.remove('f17'); gone(); cut.style.display = 'block'; cut.style.opacity = 1; } if (s.t > 1.15 && !s.done) { s.done = 1; s.then && s.then(); } if (s.t > 1.15) { cut.style.opacity = clamp(1 - (s.t - 1.15) / 0.8, 0, 1).toFixed(3); if (s.t > 1.95) { cut.style.display = 'none'; scare = null; } } };
+  Object.defineProperty(H, 'scaring', { get: () => !!scare });
+
+  // ---------- it takes hold of the side of the boat. s: +1 / -1 which side, k 0..1: first the hands come over the edge, then the head; w 0..1 how tight it holds
+  H.edge = [0.86, 0.35, 1.35]; // the gunwale just in front of the majhi, in the boat's own space
+  const ARMS = [1, -1].flatMap(x => { const S = x > 0 ? 'Left' : 'Right'; return [[S + 'Arm', S + 'ForeArm', [x * 0.45, 0, 0.4]], [S + 'ForeArm', S + 'Hand', [-x * 0.05, 0.4, 0.7]], [S + 'Hand', S + 'HandMiddle1', [0, -0.3, 1]]]; }), hands = clamp01 => clamp(clamp01, 0, 1); let gripT = 0;
+  // both arms are bent so that the hands lie on the edge, wherever the body is
+  const _s = new V3(), _t = new V3(), _e = new V3(), _p = new V3(), _i = new THREE.Quaternion(); const reach = (s, h) => { boat.updateMatrixWorld(true); F.R.g.getWorldQuaternion(_i).invert(); for (const [i, S, x] of [[0, 'Left', 1], [3, 'Right', -1]]) { const A = F.R.bn[S + 'Arm'], B = F.R.bn[S + 'ForeArm'], C2 = F.R.bn[S + 'Hand']; A.getWorldPosition(_s); const a = B.getWorldPosition(_p).distanceTo(_s), b = C2.getWorldPosition(_t).distanceTo(_p); boat.localToWorld(_t.set(s * (H.edge[0] + 0.07), H.edge[1] + 0.07 - 0.5 * (1 - h), H.edge[2] + s * x * 0.25));
+    const d = _t.sub(_s), l = Math.min(d.length(), (a + b) * 0.995), n = d.normalize(), c = clamp((a * a + l * l - b * b) / (2 * a * l), -1, 1); _e.set(x, -0.5, -0.2).applyQuaternion(_p2.copy(_i).invert()); _e.addScaledVector(n, -_e.dot(n)).normalize().multiplyScalar(a * Math.sqrt(1 - c * c)).addScaledVector(n, a * c); const f = n.multiplyScalar(l).sub(_e).normalize().applyQuaternion(_i), u = _e.normalize().applyQuaternion(_i); ARMS[i][2] = u.toArray(); ARMS[i + 1][2] = f.toArray(); } }, _p2 = new THREE.Quaternion();
+  H.grip = (on, s, k, w, dt = 0) => { if (!on) { if (grips) { grips = null; F.R.arms = null; F.g.removeFromParent(); gone(); } return; } if (!H.form()) return; gripT += dt; const h = hands(k / 0.3), head = hands((k - 0.38) / 0.62), rise = head * head * (3 - 2 * head), y = H.edge[1] - 1.98 - 0.5 * (1 - h) + 0.46 * rise + Math.sin(gripT * 7) * 0.006 * w; H.seen = null; grips = true;
+    put(0, 0, 0, 0, 'idle', 0.1); boat.add(F.g); F.g.position.set(s * (H.edge[0] + 0.36), y, H.edge[2]); F.g.rotation.set(0, -s * Math.PI / 2, 0); F.R.arms = ARMS; reach(s, h); tilt(0.22 * head, -0.12 * head); pose(dt || 0.016, 0.2);
+    for (const S of ['Left', 'Right']) for (const [i, f] of ['Index', 'Middle', 'Ring', 'Pinky'].entries()) for (const [j, a] of [[1, 0.5], [2, 0.75], [3, 0.6]]) { const b = F.R.bn[S + 'Hand' + f + j]; if (!b) continue; if (!b.userData.q17) b.userData.q17 = b.quaternion.clone(); b.quaternion.copy(b.userData.q17).multiply(q0.setFromEuler(e0.set((0.12 + a * w) * (0.85 + i * 0.09), 0, 0))); } };
+
+  // steps that go on for a moment after his own have stopped
+  const echoTick = (dt, fp) => { if (!fp) { stood = null; return; } const v = Math.abs(fp.spd || 0); stood = stood || { go: 0, cool: 4 }; stood.cool -= dt; if (v > 0.6) stood.go += dt; else if (v < 0.25) { if (stood.go > 1.3 && stood.cool <= 0 && H.echo) { stood.cool = 7; const b = C.bearingOf(fp.x + Math.sin(fp.yaw) * 5, fp.z + Math.cos(fp.yaw) * 5); dread.steps(2, Math.sin(b), 1, 0.5); H.want = Math.max(H.want, 0.7); H.hold = 2.5; } stood.go = 0; } };
+
+  H.fear = k => { if (k > (H.next || 0)) H.next = k; };
+  H.tick = (dt, B, fp) => { if (H.hold > 0) H.hold -= dt; H.want = Math.max(H.next || 0, H.hold > 0 ? H.want : 0); H.next = 0; const l = dread.set(H.want, dt); veil.style.opacity = clamp(l * 1.05, 0, 0.95).toFixed(3); if (blink > 0) blink -= dt; H.lampK = blink > 0 ? 0.12 : 1; seeTick(dt, fp || B); echoTick(dt, fp); frightTick(dt); };
+  H.hide = () => { gone(); document.body.classList.remove('f17'); scare = null; blink = 0; stood = null; H.hold = H.next = H.want = 0; H.lampK = 1; H.echo = false; dread.stop(); veil.style.opacity = 0; cut.style.display = 'none'; H.grip(false); window._dip = null; };
+  return H; }

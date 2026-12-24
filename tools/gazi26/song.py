@@ -1,32 +1,24 @@
-# The scroll singer's tune of Mission 26: words and tune by Claude for Majhi. Instruments computed, voice = free MMS voice sung with WORLD (helpers from song16/song.py).
-# python3 song.py <game> <mms model dir> <out.mp3>   a loop of 24 bars
-import sys,unicodedata,subprocess,numpy as np,onnxruntime as ort,pyworld as pw
+# The scroll singer's tune of Mission 26: words and tune by Claude for Majhi. Instruments computed, voice = Gemini (Knox) sung lines, set on the beat and the tune with WORLD (helpers from song16/song.py).
+# python3 song.py <out.mp3>   a loop of 24 bars The sung takes and sungwords.py are in the project files, game/voice/gemini-raw.
+import sys,subprocess,numpy as np,pyworld as pw
 from scipy.signal import resample_poly,butter,sosfilt,fftconvolve
-G,MD,OUT=sys.argv[1:4]; SR=44100; BT=.66; BARS=24; rng=np.random.default_rng(7); N=int((BARS*4*BT)*SR); L=np.zeros((N,2),np.float32)
-T={}
-for l in open(MD+'/tokens.txt',encoding='utf8').read().split('\n'):
-    if l: k,v=l.rsplit(' ',1); T[k if k else ' ']=int(v)
-S=ort.InferenceSession(MD+'/model.onnx'); np.random.seed(2)
-def tts(t,ls=1.25):
-    t=unicodedata.normalize('NFC',t).replace('\u09dc','\u09a1\u09bc').replace('\u09df','\u09af\u09bc'); ids=[0]
-    for c in t:
-        if c in T: ids+=[T[c],0]
-    f=lambda v:np.array([v],np.float32); x=S.run(None,{'x':np.array([ids],np.int64),'x_length':np.array([len(ids)],np.int64),'noise_scale':f(.4),'length_scale':f(ls),'noise_scale_w':f(.4)})[0].ravel()
-    e=np.convolve(np.abs(x),np.ones(320)/320,'same'); w=np.where(e>e.max()*.06)[0]; return x[max(0,w[0]-160):w[-1]+160].astype(np.float64)
+OUT=sys.argv[1]; SR=44100; BT=.66; BARS=24; rng=np.random.default_rng(7); N=int((BARS*4*BT)*SR); L=np.zeros((N,2),np.float32)
+sys.path.insert(0,'/tmp/vo'); from sungwords import W as WORDS # words cut out of lines sung by Gemini 3.8 Flash TTS
 hz=lambda m:440*2**((m-69)/12)
 NT={'D':50,'E':52,'F':54,'G':55,'A':57,'B':59,'C':60,"D'":62,"E'":64}
 memo={}
-def sing(word,dur,notes,shift=1.0,det=0.0,vib=.012):
-    if word not in memo:
-        x=tts(word); f0,t=pw.harvest(x,16000,f0_floor=60,f0_ceil=420); memo[word]=(f0,pw.cheaptrick(x,f0,t,16000),pw.d4c(x,f0,t,16000))
-    f0,sp,ap=memo[word]; n=len(f0); m=int(dur*200)
+def sing(word,dur,notes,shift=1.0,det=0.0,vib=.012,who='knox',take=0):
+    key=(who,word,take)
+    if key not in memo:
+        q=WORDS[who,word]; x=np.ascontiguousarray(q[take%len(q)]); f0,t=pw.harvest(x,24000,f0_floor=60,f0_ceil=520); memo[key]=(f0,pw.cheaptrick(x,f0,t,24000),pw.d4c(x,f0,t,24000))
+    f0,sp,ap=memo[key]; n=len(f0); m=int(dur*200)
     # the first consonant keeps its own speed, the vowels are held
     head=min(int(.09*200),n//4,m//3); u=np.concatenate([np.arange(head),np.linspace(head,n-1,m-head)]) if m>head else np.linspace(0,n-1,m)
     i=np.clip(u.round().astype(int),0,n-1); v=f0[i]>0; seg=np.minimum((np.arange(m)/m*len(notes)).astype(int),len(notes)-1); pit=np.array([NT[k] for k in notes],float)[seg]
-    pit=np.convolve(np.pad(pit,8,'edge'),np.ones(9)/9,'same')[8:-8]; t=np.arange(m)/200; pit=pit+det+vib*12*np.sin(2*np.pi*5.3*t)*np.clip(t*3-.4,0,1); F=np.where(v,hz(pit),0.)
+    pit=np.convolve(np.pad(pit,8,'edge'),np.ones(9)/9,'same')[8:-8]; t=np.arange(m)/200; pit=pit+det+vib*12*np.sin(2*np.pi*5.3*t)*np.clip(t*3-.4,0,1); own=np.interp(np.arange(m),np.where(v)[0],12*np.log2(f0[i][v]/np.median(f0[f0>0]))) if v.any() else 0*pit; own=np.clip(own-np.convolve(np.pad(own,20,'edge'),np.ones(41)/41,'valid'),-1,1); F=np.where(v,hz(pit+.6*own),0.)
     s=sp[i]
     if shift!=1: k=np.clip(np.arange(s.shape[1])/shift,0,s.shape[1]-1); s=np.stack([np.interp(k,np.arange(s.shape[1]),r) for r in s])
-    y=pw.synthesize(np.ascontiguousarray(F),np.ascontiguousarray(s),np.ascontiguousarray(ap[i]),16000); y/=np.abs(y).max()+1e-9; e=np.ones(len(y)); a=int(.012*16000); b=int(.05*16000); e[:a]=np.linspace(0,1,a); e[-b:]=np.linspace(1,0,b); return resample_poly(y*e,441,160)
+    y=pw.synthesize(np.ascontiguousarray(F),np.ascontiguousarray(s),np.ascontiguousarray(ap[i]),24000); y/=np.abs(y).max()+1e-9; e=np.ones(len(y)); a=int(.012*24000); b=int(.05*24000); e[:a]=np.linspace(0,1,a); e[-b:]=np.linspace(1,0,b); return resample_poly(y*e,147,80)
 def put(y,t,g=1.,pan=0.):
     i=int(t*SR); 
     if i<0 or i>=N: return
