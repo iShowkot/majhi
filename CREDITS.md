@@ -9,6 +9,7 @@ Majhi is a free, non-commercial game.
 ## Voices
 - Character voices in `voice/` were generated with ElevenLabs (elevenlabs.io), free plan, used non-commercially with attribution. Voices from the ElevenLabs voice library: Razzak, Dipankar, Mahmudul Hasan, Rayhan, Hasan, Deb, Nawwab, Kupjoler Manush, Morsalin, Binod, Habib, Subhajit, Dhrubo, Swati S, Mahika M, Rakib, Nayeem.
 - The voices of Missions 14 (except the Majhi’s) to 30 and of the ending, the river song of Mission 17, and the singing in the boat-race song (`music/race.mp3`) and in the scroll singer’s song (`music/gazi.mp3`) were generated with Google Gemini 3.8 Flash TTS in Google AI Studio. The words, tunes and instruments of these songs were made for this game.
+- The officer's Urdu lines in Mission 27 were generated the same way.
 
 ## Map
 - River layout derived from Copernicus Sentinel-2 data (2026), processed with `tools/build_map.py`.
