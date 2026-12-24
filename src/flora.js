@@ -3,7 +3,6 @@
 //  - kochuripana (water hyacinth): rosettes of glossy, upturned, spoon-shaped leaves with swollen bases, and lavender flower spikes
 //  - shapla (water lily, the national flower): flat notched pads with veins and a red rim, white and pink flowers that sit open on the water, closed buds
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const tex = (size, draw) => { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 
@@ -87,13 +86,19 @@ export function makeFloats(pts, rng, opt = {}) {
   buds.forEach(([x, z], i) => { d.position.set(x, 0.0, z); d.rotation.set((rng() - 0.5) * 0.3, rng() * 6, (rng() - 0.5) * 0.3); d.scale.setScalar(0.8 + rng() * 0.5); d.updateMatrix(); budI.setMatrixAt(i, d.matrix); });
   G.add(budI);
   G.traverse(o => { if (o.isInstancedMesh) { o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; o.receiveShadow = true; o.computeBoundingSphere(); } });
-  // a drifting raft of 2-4 hyacinth plants torn loose: one merged mesh each, so forty rafts are forty draws
-  const LG = leafGeo(); G.userData.raft = () => { const parts = [], m = new THREE.Matrix4(), n = 2 + Math.floor(rng() * 3);
-    for (let p = 0; p < n; p++) { const px = (rng() - 0.5) * 0.7, pz = (rng() - 0.5) * 0.7, s = 0.7 + rng() * 0.5, a0 = rng() * 6.283;
-      for (let k = 0; k < LPP; k++) { const a = a0 + k / LPP * 6.283, h = (0.16 + rng() * 0.12) * s; d.position.set(px, 0, pz); d.rotation.set(0, a, 0); d.rotateX(0.45 + rng() * 0.45); d.scale.set(h * 0.9, h, h); d.updateMatrix(); parts.push(LG.clone().applyMatrix4(d.matrix)); } }
-    const mesh = new THREE.Mesh(mergeGeometries(parts), leafM); parts.forEach(g => g.dispose()); const g = new THREE.Group(); g.add(mesh);
-    if (rng() < 0.5) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.3, 4).translate(0, 0.15, 0), stemM); g.add(st); for (let k = 0; k < FPS; k++) { const f = new THREE.Mesh(fls.geometry, flM); const a = k * 2.4; f.position.set(Math.sin(a) * 0.025, 0.16 + k * 0.02, Math.cos(a) * 0.025); f.rotation.set(-0.3, a, 0); f.scale.setScalar(0.07); g.add(f); } }
-    return g; };
+  // drifting rafts of 2-4 hyacinth plants torn loose. Forty of them were up to 230 of the 400 draws of a river picture (every flower was one): now all rafts together are three (Dec 24).
+  // raft() gives an empty group that says where a raft is; ride() moves its leaves, stem and flowers there
+  G.userData.rafts = N => { const LG = leafGeo(), at = [], L = [], S = [], F = [], hold = [], ims = [];
+    const put = (list, i) => { d.updateMatrix(); list.push([i, d.matrix.clone()]); };
+    for (let i = 0; i < N; i++) { const n = 2 + Math.floor(rng() * 3), g = new THREE.Group(); hold.push(g);
+      for (let p = 0; p < n; p++) { const px = (rng() - 0.5) * 0.7, pz = (rng() - 0.5) * 0.7, s = 0.7 + rng() * 0.5, a0 = rng() * 6.283;
+        for (let k = 0; k < LPP; k++) { const a = a0 + k / LPP * 6.283, h = (0.16 + rng() * 0.12) * s; d.position.set(px, 0, pz); d.rotation.set(0, a, 0); d.rotateX(0.45 + rng() * 0.45); d.scale.set(h * 0.9, h, h); put(L, i); } }
+      if (rng() < 0.5) { d.position.set(0, 0, 0); d.rotation.set(0, 0, 0); d.scale.setScalar(1); put(S, i); for (let k = 0; k < FPS; k++) { const a = k * 2.4; d.position.set(Math.sin(a) * 0.025, 0.16 + k * 0.02, Math.cos(a) * 0.025); d.rotation.set(-0.3, a, 0); d.scale.setScalar(0.07); put(F, i); } }
+      at.push(NaN, NaN, NaN); }
+    const all = new THREE.Group(); for (const [geo, mat, list] of [[LG, leafM, L], [new THREE.CylinderGeometry(0.008, 0.012, 0.3, 4).translate(0, 0.15, 0), stemM, S], [fls.geometry, flM, F]]) { const m = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((e, k) => m.setMatrixAt(k, e[1])); m.frustumCulled = false; all.add(m); ims.push([m, list]); }
+    const ride = () => { let moved = false; for (let i = 0; i < N; i++) { const p = hold[i].position; if (at[i * 3] !== p.x || at[i * 3 + 1] !== p.y || at[i * 3 + 2] !== p.z) { at[i * 3] = p.x; at[i * 3 + 1] = p.y; at[i * 3 + 2] = p.z; moved = true; } } if (!moved) return;
+      for (const [m, list] of ims) { const a = m.instanceMatrix.array; for (let k = 0; k < list.length; k++) { const i = list[k][0] * 3, e = list[k][1].elements; a[k * 16 + 12] = e[12] + at[i]; a[k * 16 + 13] = e[13] + at[i + 1]; a[k * 16 + 14] = e[14] + at[i + 2]; } m.instanceMatrix.needsUpdate = true; } };
+    return { all, hold, ride }; };
   G.userData.counts = { hyacinthPlants: plants.length, spikes: spikes.length, lilyPads: pads.length, lilyFlowers: flowers.length, buds: buds.length };
   return G;
 }

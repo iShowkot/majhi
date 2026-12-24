@@ -947,7 +947,7 @@ const floatG = new THREE.Group(); scene.add(floatG);
 // Dec 20: real kochuripana rosettes with flower spikes, and shapla (water lily) patches with pads, flowers and buds (src/flora.js)
 const flora = makeFloats(hyac, rng); floatG.add(flora); window._flora = flora.userData.counts; { const ims = []; flora.traverse(o => { if (o.isInstancedMesh && o.count > 64) ims.push(o); }); for (const m of ims) { const par = m.parent; par.remove(m); par.add(chunkify(m)); } } // water plants span the whole map: draw only the chunks near the camera
 // drifting hyacinth rafts: they ride the tidal current, so the player can read the flow
-{ for (let i = 0; i < 40; i++) { const c = flora.userData.raft(); const w = waterNear(SX, SZ, 110) || [SX, SZ]; c.position.set(w[0], 0.02, w[1]); c.userData.fl = 1; floatG.add(c); } }
+const rafts = flora.userData.rafts(40); for (const c of rafts.hold) { const w = waterNear(SX, SZ, 110) || [SX, SZ]; c.position.set(w[0], 0.02, w[1]); c.userData.fl = 1; floatG.add(c); } floatG.add(rafts.all); rafts.ride();
 
 // mist
 const mistTex = canvasTex(128, (g, S) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
@@ -2016,7 +2016,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   { camera.getWorldDirection(_cdir); const head = (Math.atan2(_cdir.x, -_cdir.z) * 180 / Math.PI + 360) % 360; // compass strip: where the camera looks
     if ((cmpT -= dt) < 0) { cmpT = 0.3; cmpList = compassMarks(); } hud.compass(head, cmpList); }
   // hyacinth and leaves drift with the tide, so the current is visible
-  floatG.children.forEach(o => { if (!o.userData.fl) return; const w = flow(o.position.x, o.position.z, tidePh, t, TUNE.current); o.position.x += w.vx * dt; o.position.z += w.vz * dt; if (Math.hypot(o.position.x - B.x, o.position.z - B.z) > 130 || bankD(o.position.x, o.position.z) > -0.5) { const p = waterNear(B.x, B.z, 110); if (p) o.position.set(p[0], 0.02, p[1]); } });
+  floatG.children.forEach(o => { if (!o.userData.fl) return; const w = flow(o.position.x, o.position.z, tidePh, t, TUNE.current); o.position.x += w.vx * dt; o.position.z += w.vz * dt; if (Math.hypot(o.position.x - B.x, o.position.z - B.z) > 130 || bankD(o.position.x, o.position.z) > -0.5) { const p = waterNear(B.x, B.z, 110); if (p) o.position.set(p[0], 0.02, p[1]); } }); rafts.ride();
   U.time.value = t; WU.time.value = t; WU.boat.value.copy(boat.position); WU.speed.value += (Math.min(1, spd / 3) - WU.speed.value) * dt * 2;
   if (flies.visible) { flyBase.forEach(([x, y, z, ph], i) => { flyPos[i * 3] = x + Math.sin(t * 0.7 + ph) * 0.7; flyPos[i * 3 + 1] = y + Math.sin(t * 1.1 + ph * 2) * 0.35; flyPos[i * 3 + 2] = z + Math.cos(t * 0.5 + ph) * 0.7; }); flyGeo.attributes.position.needsUpdate = true; flyMat.opacity = 0.55 + 0.45 * Math.sin(t * 2.7); }
   mists.forEach(m => { m.position.x += Math.sin(t * 0.05 + m.userData.p) * 0.01; if (m.visible) m.material.opacity = mistK * Math.min(1, Math.max(0.12, (m.position.distanceTo(camera.position) - 8) / 30)); }); // a bank of mist right at the lens would wash the picture out
