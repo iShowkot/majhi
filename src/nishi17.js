@@ -2,8 +2,8 @@
 // Folk belief: the Nishi calls a person by name at night, never more than twice; a living voice calls a third time. So the majhi waits for the third call before he answers.
 // Dec 24 (Shawon: "this mission can be more fearsome so that it can create more fear for the players"): the Nishi is seen now, though never for long and never clearly while it matters.
 // It stands on the bank, walks inside the ghost light, takes hold of the boat, passes in front of him in the dark, and at the end it runs after the two men. The scares are in haunt17.js, its body in nishiform.js, its sounds in dread.js.
-import { makeCalls } from './calls17.js?v=247';
-import { makeHaunt, handShape } from './haunt17.js?v=247';
+import { makeCalls } from './calls17.js?v=248';
+import { makeHaunt, handShape } from './haunt17.js?v=248';
 export const N17_LN = {
   z1: ['q_z1', 'Sona Mia’s wife', 'মাঝি, তিন রাইত হইলো। সোনা মিয়া মধু ভাঙতে গিয়া আর ফিরে নাই।', 'Majhi, it’s been three nights. Sona Mia went for honey and never came back.'],
   z2: ['q_z2', 'Sona Mia’s wife', 'এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান।', 'This gamcha is his. And remember this song, it’s his own.'],
