@@ -86,6 +86,13 @@ const OFF = window._gpuOff ? new W.RenderTarget(4, 4, { depthBuffer: false }) : 
   const L = W.PhysicalLightingModel.prototype, own = L.indirectDiffuse; L.indirectRadiance = () => {};
   L.indirectDiffuse = function (b) { const c = b.context, { irradiance: i, ambientOcclusion: a } = c; if (!a) return own.call(this, b); c.irradiance = i.mul(a); c.ambientOcclusion = T.float(1); try { own.call(this, b); } finally { c.irradiance = i; c.ambientOcclusion = a; } }; }
 
+// A lamp's light is exactly zero beyond its distance, and a face turned away from the sun gets none of it: there the sum, and the look into the shadow picture, are left out. The WebGL
+// game has had this since Dec 23 as an edit of three.js's GLSL (main.js, "lamp skip"), which does nothing here. Not one pixel changes. `?lamps=0` = every lamp for every pixel.
+if (!/[?&]lamps=0/.test(location.search)) { const L = W.LightsNode.prototype, own = L.setupDirectLight;
+  L.setupDirectLight = function (b, n, data) { const l = n.light, go = () => own.call(this, b, n, data);
+    if (l && l.isPointLight && n.cutoffDistanceNode) { const v = n.getLightVector(b), d = n.cutoffDistanceNode, c = n.baseColorNode || n.colorNode; T.If(c.r.greaterThan(0).and(d.lessThanEqual(0).or(v.dot(v).lessThan(d.mul(d)))), go); }
+    else if (l && l.isDirectionalLight) T.If(T.normalView.dot(data.lightDirection).greaterThan(0), go); else go(); }; }
+
 // shadows: the game says on the renderer when they are to be drawn again; here each light keeps that itself
 const suns = []; export class DirectionalLight extends W.DirectionalLight { constructor(...a) { super(...a); this.shadow.autoUpdate = false; Object.defineProperty(this.shadow, 'map', { get: () => null, set(v) { this._own = v; } }); /* a new shadow size is taken up by itself: the game must not throw the old one away */ suns.push(this); } }
 W.Object3D.prototype.onBeforeShadow = function () { const d = this.customDepthMaterial, m = this.material; if (d && m && !m.castShadowPositionNode && !Array.isArray(m)) { const i = infoOf(d); m.castShadowPositionNode = i ? new ShadowMove(d, i) : T.positionLocal; if (R._cacheShadowNodes) R._cacheShadowNodes.delete(m); } };
