@@ -20,6 +20,7 @@ window.__boot = async (sha, page = 'gpu.html', { store = {}, qs = 'pace=0', hold
     let q = [], id = 0; const ch = new MessageChannel(); window.__hold = ${hold}; const run = () => { const l = q; q = []; const t = performance.now(); for (const e of l) try { e.f(t); } catch (x) { __err.push('F ' + x.message); } };
     window.requestAnimationFrame = f => { q.push({ f, i: ++id }); if (!__hold) ch.port2.postMessage(0); return id; }; window.cancelAnimationFrame = i => { q = q.filter(e => e.i !== i); }; ch.port1.onmessage = () => { if (!__hold && q.length) run(); };
     window.__pump = async n => { __hold = true; for (let i = 0; i < n; i++) run(); }; window.__free = () => { __hold = false; ch.port2.postMessage(0); }; })();</script>`;
-  html = html.replace(/<script type="importmap">.*?<\/script>/s, () => shim + '<script type="importmap">' + JSON.stringify({ imports: map }) + '</script>').replace(/(<script type="module" src=")([^"?]+)[^"]*"/g, (m, a, f) => a + url[f] + '"');
+  html = html.replace(/<script type="importmap">.*?<\/script>/s, () => '<script type="importmap">' + JSON.stringify({ imports: map }) + '</script>').replace(/(<script type="module" src=")([^"?]+)[^"]*"/g, (m, a, f) => a + url[f] + '"').replace(/<head>/, () => '<head>' + shim);
+  if (!html.includes('__pump')) throw new Error('no shim');
   history.replaceState(null, '', '/majhi/release.json?' + qs); document.open(); document.write(html); document.close(); return Object.keys(url).length;
 };
