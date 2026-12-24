@@ -15,7 +15,7 @@ export function makeCrowdBaker(THREE) {
   function make(name, N, pose, props = [], opt = {}) {
     const R = window.castClone && window.castClone(name); if (!R) return null; const lite = window._castLod, src = R.meshes.filter(m => m.isSkinnedMesh)[0]; if (!src) return null;
     const geo = lite && lite.get(src.geometry); if (!geo && lite && !(R.tries > 9) && (make.wait = (make.wait || 0) + 1) < 240) return null; // the light body is on its way
-    const G = geo || src.geometry, g0 = new THREE.Group(); g0.add(R.g); if (opt.sit) R.sit(false); const nB = G.attributes.position.count; let nV = nB; const list = props.map(p => { const g = p.geo, o = { ...p, at0: nV, n: g.attributes.position.count }; nV += o.n; return o; });
+    const G = geo || src.geometry, g0 = new THREE.Group(); g0.add(R.g); if (opt.sit) R.sit(false, true); const nB = G.attributes.position.count; let nV = nB; const list = props.map(p => { const g = p.geo, o = { ...p, at0: nV, n: g.attributes.position.count }; nV += o.n; return o; });
     const rows = Math.ceil(nV / W), data = new Float32Array(W * rows * N * 4), T = tools(R), was = src.geometry; src.geometry = G;
     const pos = G.attributes.position, nor = G.attributes.normal; if (!G.boundingSphere) G.computeBoundingSphere(); const eps = Math.max(1e-6, G.boundingSphere.radius * 0.01); const p0 = new Float32Array(nV * 3), n0 = new Float32Array(nV * 3), box = new THREE.Box3();
     const oct = v => { const s = Math.abs(v.x) + Math.abs(v.y) + Math.abs(v.z) || 1; let x = v.x / s, y = v.y / s; if (v.z < 0) { const x1 = x; x = (1 - Math.abs(y)) * (x1 < 0 ? -1 : 1); y = (1 - Math.abs(x1)) * (y < 0 ? -1 : 1); } return Math.round((x * 0.5 + 0.5) * 2047) * 2048 + Math.round((y * 0.5 + 0.5) * 2047); };
@@ -43,6 +43,8 @@ export function makeCrowdBaker(THREE) {
     // people: [{ x, y, z, ry, s, ph, rate, turn, col }]
     return { uT, tris: I.length / 3, put(people, shadow = true) { const g = out.clone(), n = people.length, aI = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), aCol = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), m = new THREE.InstancedMesh(g, mat, n), cc = new THREE.Color(); g.boundingBox = box.clone(); g.boundingSphere = out.boundingSphere.clone();
       g.setAttribute('aI', aI); g.setAttribute('aCol', aCol); m.customDepthMaterial = dep; m.castShadow = shadow; m.receiveShadow = true; people.forEach((p, i) => { aI.setXYZ(i, p.ph || 0, p.rate || 0, p.turn || 0); cc.set(p.col || '#c8281e'); aCol.setXYZ(i, cc.r, cc.g, cc.b); }); m.userData.people = people; m.userData.aI = aI;
-      m.userData.place = i => { const p = people[i]; q.setFromAxisAngle(UP, p.ry || 0); d.setScalar(p.s || 1); m.setMatrixAt(i, new THREE.Matrix4().compose(a.set(p.x, p.y, p.z), q, d)); }; people.forEach((p, i) => m.userData.place(i)); m.computeBoundingSphere(); return m; } }; }
+      m.userData.place = i => { const p = people[i]; q.setFromAxisAngle(UP, p.ry || 0); d.setScalar(p.s || 1); m.setMatrixAt(i, new THREE.Matrix4().compose(a.set(p.x, p.y, p.z), q, d)); }; people.forEach((p, i) => m.userData.place(i)); m.computeBoundingSphere();
+      // Dec 24 (Shawon: the people at the boat race sank into the bank): they were set down once, on the coarse ground that is drawn far away, and the fine ground near the camera lies up to 1.2 m off it. Call this each time that ground moves
+      m.userData.reseat = yAt => { const A = m.instanceMatrix.array; let on = false; people.forEach((p, i) => { const y = yAt(p.x, p.z); if (Math.abs(y - p.y) < 0.004) return; p.y = y; if (A[i * 16 + 5] !== 0) { A[i * 16 + 13] = y; on = true; } }); if (on) m.instanceMatrix.needsUpdate = true; }; return m; } }; }
   return { make };
 }

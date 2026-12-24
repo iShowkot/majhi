@@ -111,7 +111,7 @@ export function createLife({ THREE, boat, camera, cast }) {
   const _m = new THREE.Matrix4();
   const afloat = (R, f) => { for (let q = f; q; q = q.parent) { if (q === boat) return q; if (q.userData.hull || q.userData.hullOf) return q.userData.hullOf || q; for (const c of q.children) if (c.userData.hull) return c; if (!q.parent || q.parent.isScene) break; } return null; };
   const plant = (R, f, dt) => { const L = R.life, m = f.matrixWorld.elements, w = R.g.matrixWorld.elements; if ((L.ft = (L.ft || 0) - dt) < 0) { L.ft = 1.5; L.fl = afloat(R, f); }
-    let t = 0; if (!L.fl && !R.sitQ && window.standY) { const y = window.standY(w[12], w[14]), d = y - m[13]; if (d > (L.ox || L.oz ? -1.2 : -0.55) && d < (L.ox || L.oz ? 1.2 : 0.7)) t = d + 0.02; }
+    let t = 0; if (!L.fl && !R.sitQ && window.standY) { const y = window.standY(w[12], w[14]), d = y - m[13]; if (d > 0 && d < 1.4 && window.deckY(w[12], w[14]) == null) t = d + 0.02; /* put down from far away, where the ground is drawn lower: nobody stays buried */ else if (d > (L.ox || L.oz ? -1.2 : -0.55) && d < (L.ox || L.oz ? 1.2 : 0.7)) t = d + 0.02; }
     else if (L.fl && L.fl !== boat && !R.sitQ) { const h = L.fl.matrixWorld, y = _a.set(m[12], m[13], m[14]).applyMatrix4(_m.copy(h).invert()).setY(L.fl.userData.floor ?? 0.2).applyMatrix4(h).y, d = y - m[13]; if (Math.abs(d) < 0.45) t = d + 0.02; } // on the boards of another boat (FLOOR_Y in main.js) if (R.sitQ && !L.gy) return; // the soles hang 2 cm under the model's zero
     const g = L.gy === undefined ? t : L.gy + (t - L.gy) * Math.min(1, dt * 10); R.g.position.y += (g - (L.gy || 0)) / (m[5] || 1); L.gy = g; };
   const shift = (R, x, z) => { const L = R.life; R.g.position.x += x - (L.ox || 0); R.g.position.z += z - (L.oz || 0); L.ox = x; L.oz = z; };
@@ -134,6 +134,8 @@ export function createLife({ THREE, boat, camera, cast }) {
     for (let k = 0; k < 7; k++) { const a = rnd(0, 6.283), r = rnd(0.7, deck ? 1.1 : 1.9), x = s(a) * r, z = Math.cos(a) * r, wx = m[0] * x + m[8] * z + m[12], wz = m[2] * x + m[10] * z + m[14]; let ok = true;
       for (const u of [0.35, 0.7, 1, 1.25]) { const X = w[12] + (wx - w[12]) * u, Z = w[14] + (wz - w[14]) * u; if (Math.abs(window.standY(X, Z) - y0) > 0.22 || (window.deckY(X, Z) != null) !== deck || solidAt(X, Z)) { ok = false; break; } }
       if (ok) for (const o of near) { if (o === R) continue; const e = o.g.matrixWorld.elements, dx = wx - w[12], dz = wz - w[14], q = clamp(((e[12] - w[12]) * dx + (e[14] - w[14]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(w[12] + dx * q - e[12], w[14] + dz * q - e[14]) < 0.75) { ok = false; break; } }
+      // nor where someone stands when he comes home, nor where he is walking to: two of them used to end up inside each other
+      if (ok) for (const o of near) { const p = o.g.parent; if (o === R || !p) continue; const h = p.matrixWorld.elements, G = o.life && o.life.go; if (Math.hypot(wx - h[12], wz - h[14]) < 0.75 || (G && Math.hypot(wx - (h[0] * G[0] + h[8] * G[1] + h[12]), wz - (h[2] * G[0] + h[10] * G[1] + h[14])) < 0.75)) { ok = false; break; } }
       if (ok) return [x, z]; } return null; };
   const stroll = (R, f, dt, env) => { const L = R.life, U = L.U, home = !L.ox && !L.oz, W = R.A.walking; if (home && !L.go && !L.can) return false;
     if (env.scene || !L.can) { if (!L.go && !home) L.go = [0, 0]; if (L.go) L.go = [0, 0]; }
