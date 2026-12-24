@@ -2,9 +2,13 @@
 // one of them before each drawing (the picture, the water's mirror, the light shafts), also of those hidden or a kilometre away. Here it is done once per frame, for what can be seen.
 export function makeFresh(THREE, scene, { keep, far }) {
   const kept = new Set(keep), sleepers = [], box = new THREE.Box3(), sph = new THREE.Sphere(); let fr = 0, si = 0, known = -1, hid = [];
-  const calc = (o, force) => { if (!o.visible) return;
+  const calc = (o, force) => { if (!o.visible) { if (force) o.matrixWorldNeedsUpdate = true; return; } // moved while hidden: put right when it is shown
     if (o.userData.cx !== undefined && o.userData._pl && !force) return; // a chunk of plants never moves by itself
-    if (o.matrixAutoUpdate) o.updateMatrix();
+    // Most things never move. Their place is worked out again only when a number has changed, or the parent is another one (Dec 24)
+    if (o.matrixAutoUpdate) { const p = o.position, q = o.quaternion, s = o.scale; let l = o._at;
+      if (l === undefined) l = o._at = [NaN, 0, 0, 0, 0, 0, 0, 0, 0, 0, null];
+      if (l[0] !== p.x || l[1] !== p.y || l[2] !== p.z || l[3] !== q.x || l[4] !== q.y || l[5] !== q.z || l[6] !== q.w || l[7] !== s.x || l[8] !== s.y || l[9] !== s.z || l[10] !== o.parent) {
+        l[0] = p.x; l[1] = p.y; l[2] = p.z; l[3] = q.x; l[4] = q.y; l[5] = q.z; l[6] = q.w; l[7] = s.x; l[8] = s.y; l[9] = s.z; l[10] = o.parent; o.updateMatrix(); } }
     if (o.matrixWorldNeedsUpdate || force) { if (o.parent === null) o.matrixWorld.copy(o.matrix); else o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); o.matrixWorldNeedsUpdate = false; force = true; o.userData._pl = 1; }
     if (o.isSkinnedMesh || o.isCamera || o.isBone || o.isLight) { if (o.isSkinnedMesh) { o.updateMatrixWorld(true); return; } if (o.isCamera) { o.updateMatrixWorld(true); return; } }
     const c = o.children; for (let i = 0, l = c.length; i < l; i++) calc(c[i], force); };
