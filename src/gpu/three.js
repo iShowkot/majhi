@@ -75,8 +75,12 @@ const OFF = window._gpuOff ? new W.RenderTarget(4, 4, { depthBuffer: false }) : 
     return fnode = T.Fn((_, b) => stageCall(b, src, { stage: 'fragment', tag: 'g', defs: { USE_FOG: '' }, known: { ...F_KNOWN, gpIn: 'vec4', vFogDepth: 'float', vFogW: 'vec3' }, uniforms: U, env: n => n === 'gpIn' ? T.output : n === 'vFogDepth' ? T.positionView.z.negate() : n === 'vFogW' ? relEye : fEnv(n), each: false, out: { n: 'gl_FragColor', ty: 'vec4' } }).call)(); };
   const uf = N.updateFog.bind(N); N.updateFog = s => { uf(s); if (s.fog && s.fog.isFog) N.get(s).fogNode = fog(s.fog); }; }
 
+{ // light from the sky as the game is painted for it: no sheen of the sky on matt things, and shade that is only shade (three.js added both after 0.170)
+  const L = W.PhysicalLightingModel.prototype, own = L.indirectDiffuse; L.indirectRadiance = () => {};
+  L.indirectDiffuse = function (b) { const c = b.context, { irradiance: i, ambientOcclusion: a } = c; if (!a) return own.call(this, b); c.irradiance = i.mul(a); c.ambientOcclusion = T.float(1); try { own.call(this, b); } finally { c.irradiance = i; c.ambientOcclusion = a; } }; }
+
 // shadows: the game says on the renderer when they are to be drawn again; here each light keeps that itself
-const suns = []; export class DirectionalLight extends W.DirectionalLight { constructor(...a) { super(...a); this.shadow.autoUpdate = false; suns.push(this); } }
+const suns = []; export class DirectionalLight extends W.DirectionalLight { constructor(...a) { super(...a); this.shadow.autoUpdate = false; Object.defineProperty(this.shadow, 'map', { get: () => null, set() {} }); /* a new shadow size is taken up by itself: the game must not throw the old one away */ suns.push(this); } }
 W.Object3D.prototype.onBeforeShadow = function () { const d = this.customDepthMaterial, m = this.material; if (d && m && !m.castShadowPositionNode && !Array.isArray(m)) { const i = infoOf(d); m.castShadowPositionNode = i ? new ShadowMove(d, i) : T.positionLocal; if (R._cacheShadowNodes) R._cacheShadowNodes.delete(m); } };
 R.shadowMap.autoUpdate = true; R.shadowMap.needsUpdate = false;
 
