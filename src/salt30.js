@@ -4,7 +4,7 @@
 // Ours: the people, and the daroga who tastes the water in the boat.
 // Salt melts and salt is heavy; everything follows from that. Fan the fire but hide its glow, keep the boat dry, get past the guard boats
 // (dark and unseen, or with the lantern lit and a good answer), wash the salt taste out before the chauki, and throw baskets away if you must run.
-import { makeVillage } from './village.js?v=250';
+import { makeVillage } from './village.js?v=251';
 
 export const S30_LN = {
   o1: ['q_nun1', 'Old boatman', 'মাঝি, একটু বইসা যাও। পান্তা খাইবা?', 'Sit with me a while, majhi. Will you eat some panta rice?'],
