@@ -162,7 +162,7 @@ if (SAFE) { qLev = 3; QUAL = QLEV[3]; }
 // the level the player chose by name (Settings, Graphics); 'auto' = the game finds it by itself. "Cool running" was here until Dec 24: whoever had it on gets Low
 const GFX = pickTable(QLEV, TOUCH); let gfx = (() => { try { if (localStorage.getItem('majhi-cool')) { if (localStorage.getItem('majhi-cool') === '1' && !localStorage.getItem('majhi-gfx')) localStorage.setItem('majhi-gfx', 'low'); localStorage.removeItem('majhi-cool'); } return localStorage.getItem('majhi-gfx'); } catch (e) { return null; } })() || 'auto';
 if (SAFE || !GFX[gfx]) gfx = 'auto'; let autoLev = qLev, sharp = 1; if (GFX[gfx]) { qLev = GFX[gfx].lev; QUAL = GFX[gfx].q; }
-const dprOf = Q => Math.min(devicePixelRatio || 1, Math.max(Math.min(1, Q.dpr), Q.dpr * sharp) * (SAFE ? 1.25 : TOUCH ? 1.6 : 1)); // Dec 22 (iPhone 17 Pro looked blocky at 1 pixel per point on a 3x screen): phones draw 1.3-2.4x
+const dprOf = Q => { const full = Math.min(devicePixelRatio || 1, Q.dpr * (SAFE ? 1.25 : TOUCH ? 1.6 : 1)); return sharp < 1 ? Math.max(Math.min(full, Q.least || 1), full * sharp) : full; }; // Dec 22 (iPhone 17 Pro looked blocky at 1 pixel per point on a 3x screen): phones draw 1.3-2.4x
 dpr = dprOf(QUAL);
 renderer.setPixelRatio(dpr); GUARD.watch(canvas);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1441,7 +1441,7 @@ let qProbe = 0, qpAcc = 0, qpN = 0, qK = 1; // qK: the pace the game is held at,
 let sharpFrom = 0, sharpFail = false, sharpLow = false; // the speed before the first step; giving up sharpness did not help; there is no more to give
 function sharpWatch(fps) { if (sharpFrom && fps < sharpFrom * 1.08 && fps < 52) { sharp = 1; sharpFrom = 0; sharpFail = true; useLevel(); return; }
   qBad = fps < 50 ? qBad + 1 : 0; if (sharpFail || sharpLow || !(qBad > 1 || fps < 40)) return;
-  const was = dpr, s0 = sharp; sharp *= Math.max(0.6, Math.min(0.9, Math.sqrt(fps / 54))); sharp = Math.max(sharp, (QUAL.least || 1) / Math.min(devicePixelRatio || 1, QUAL.dpr)); if (sharp >= s0 || dprOf(QUAL) >= was - 0.01) { sharp = s0; sharpLow = true; return; } sharpFrom = sharpFrom || fps; qBad = 0; qWait = 1.5; useLevel(); }
+  const was = dpr, s0 = sharp; sharp *= Math.max(0.6, Math.min(0.9, Math.sqrt(fps / 54))); if (dprOf(QUAL) >= was - 0.01) { sharp = s0; sharpLow = true; return; } sharpFrom = sharpFrom || fps; qBad = 0; qWait = 1.5; useLevel(); }
 function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) { qProbe = 0; return; } if (qLoading()) { qAcc = qN = qGood = qProbe = 0; return; }
   if (qProbe) { if (++qProbe < 12) return; qpAcc += raw; qpN++; if (qpAcc < 1.5) return; const f = qpN / qpAcc * qK; qProbe = 0; qAcc = qN = qGood = 0; qWait = 4; if (qpDown) { if (f > 57 || qLev >= QLEV.length - 1) batOK = true; else { qFail = Math.max(qFail, qLev); setQuality(qLev + 1); } } else if (f > 57) setQuality(qLev - 1); else qFail = qLev - 1; return; }
   if ((qWait -= raw) > 0) return; qAcc += raw; qN++;
