@@ -1,7 +1,7 @@
 // Mission 29 "জঙ্গলের মন্দির" (Dec 24): an old boatman tells what his grandfather did. A road of old bricks under the mud, a temple whose open door a tigress never leaves,
 // and another door that somebody bricked up. The place is real (Shekher Tek; people there call it the tiger's house); that Raja Pratapaditya built it is only what people say.
 // The lamp, the rhyme, the bricked-up west door and the cubs are ours. The tigress is never the enemy: he is in her house, and he leaves it to her.
-import { makeTemple, TM } from './temple.js?v=244';
+import { makeTemple, TM } from './temple.js?v=252';
 export const J_LN = {
   a1: ['q_jm1', 'Old boatman', 'শেখের টেকের নাম শুনছ, মাঝি? জঙ্গলের ভিতরে একখান মন্দির আছে। কে বানাইছে, কেউ ঠিক জানে না।', 'Have you heard of Shekher Tek, majhi? There’s a temple in the forest there. Nobody knows for certain who built it.'],
   a2: ['q_jm2', 'Majhi', 'লোকে তো কয় রাজা প্রতাপাদিত্যের।', 'People say it was Raja Pratapaditya’s.'],

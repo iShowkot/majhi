@@ -1,8 +1,14 @@
 # Voices
 
-Dec 22: all character voices are made with ElevenLabs (free plan, model Eleven v4, Bengali voices from the ElevenLabs voice library). The free plan is non-commercial, so the game credits ElevenLabs. Files are trimmed and loudness-matched (ffmpeg loudnorm I=-18); the far-away `call` is filtered with a river echo (I=-24). Raw downloads: `elevenlabs-raw/`. The older MMS placeholder voices are kept in `old-mms/`, the Gemini tries in `gemini/`.
+Dec 22: the voices of Missions 1 to 13, and the Majhi in Mission 14, are made with ElevenLabs (free plan, model Eleven v4, Bengali voices from the ElevenLabs voice library). The free plan is non-commercial, so the game credits ElevenLabs. Files are trimmed and loudness-matched (ffmpeg loudnorm I=-18); the far-away `call` is filtered with a river echo (I=-24). Raw downloads: `elevenlabs-raw/`.
 
 Cast: Majhi = Razzak (Casual) · Moual = Dipankar (Natural, Calm Conversations) · helper without glasses = Mahmudul Hasan (Narration) · Rafiq = Rayhan (Engaging & Excitement) · Bepari = Hasan (Warm Bangla Storyteller) · Monir Joldossu = Deb (Dark Suspense Bengali Narrator, with fierce delivery tags) · joldossu = Nawwab · jele elder = Kupjoler Manush · bawali = Morsalin · forest guard and crab catcher = Binod · grandfather = Habib (Mellow and Grounded, with "[frail old man]") · jele and Jamal = Subhajit · Kashem = Dhrubo · bride = Swati S. · mother (Mission 12) = Mahika M (Natural Bengali Conversation) · sick girl = Swati S (Young Sweet) · doctor = Morsalin
+
+Dec 24: every line of Missions 14 to 30 and the ending is made with Google Gemini 3.8 Flash TTS (Google AI Studio, free), in place of the older free MMS voices. Many lines of one or two speakers were recorded in one take, cut at the silences, and each cut was read back by a speech reader and compared with its line. Same trimming and loudness; far calls get the echo of open water. The takes, scripts and cast plan are in the project files, `game/voice/gemini-raw/`.
+
+Cast (Gemini voices): Majhi = Finn · Old boatman = Jett · Merchant and Dhona = Algieba · Captain, Goda, Daroga, Monir, Dakshin Rai = Algenib · Chairman and Organiser = Arlo · Headman and Sareng = Cruz · old men = Neno · old women = Gacrux (pitched up a little) · Villager, Father, Farmer, Informer = Enzo · Honey collector and Fisherman = Rasalgethi · Scroll singer = Knox · Molangi = Umbriel · Passenger, Sona Mia and the Nishi = Enceladus · Behula and the wives = Rina · Selim = Riko · Badal, Crewman, Drummer = Puck · Volunteer and young men = Iapetus · Bank manager = Zeno (pitched up) · Razakar, Raider, Guard = Fenrir · Mothers = Zali · children = Leda · Bonbibi and Neta = Sulafat · Tea seller = Gero · Schoolmaster = Sadaltager
+
+Dec 24 (v248): 19 lines of Missions 1 to 13 that had only a subtitle got a voice (rows at the end of the table; the majhi’s বনবিবি… after the tiger is q_o4). ElevenLabs had no credits left, so these few are Gemini voices next to the ElevenLabs ones.
 
 To replace with real recordings, save a file with the same name (mp3) here. The game plays whatever is at voice/<id>.mp3 when that line comes up.
 
@@ -208,194 +214,580 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_vsteady | Forest guard | আলো নড়াইও না… আরেকটু… |
 | s_vback | Forest guard | পিছে আসো! আস্তে! |
 | s_vstir | Forest guard | নড়তেছে! ভিজা গামছাটা চোখে দাও! |
-| q_a1 | Headman (free voice, MMS) | আসো মাঝি, ঠিক সময়ে আইছো। পুব আকাশটা ভালা ঠেকতেছে না। |
+| q_a1 | Headman (Gemini) | আসো মাঝি, ঠিক সময়ে আইছো। পুব আকাশটা ভালা ঠেকতেছে না। |
 | q_a2 | Majhi (ElevenLabs, Razzak; one take, raw in batch-m14) | মাছ তো সব বাইরে, চাচা! |
-| q_a3 | Headman (free voice, MMS) | হ, হাত লাগাও। তিনটা ঝুড়ি গুদামে তুইলা দেও। |
-| q_a4 | Volunteer (free voice, MMS) | বিপদ সংকেত! বিপদ সংকেত! ঘূর্ণিঝড় আসতেছে! সবাই আশ্রয়কেন্দ্রে চলেন! |
-| q_a5 | Headman (free voice, MMS) | আমার পাঁচটা নাও অহনও সাগরে! ওগো কাছে রেডিও নাই! |
+| q_a3 | Headman (Gemini) | হ, হাত লাগাও। তিনটা ঝুড়ি গুদামে তুইলা দেও। |
+| q_a4 | Volunteer (Gemini) | বিপদ সংকেত! বিপদ সংকেত! ঘূর্ণিঝড় আসতেছে! সবাই আশ্রয়কেন্দ্রে চলেন! |
+| q_a5 | Headman (Gemini) | আমার পাঁচটা নাও অহনও সাগরে! ওগো কাছে রেডিও নাই! |
 | q_a6 | Majhi (ElevenLabs, Razzak; one take, raw in batch-m14) | আমি যাইতেছি, চাচা। একটারেও ফালাইয়া আসমু না। |
-| q_a7 | Headman (free voice, MMS) | পাঁচটাই ফিরছে! আল্লাহ তোমার ভালা করুক! অহন সবাইরে নিয়া আশ্রয়কেন্দ্রে চলো। |
-| q_a8 | Headman (free voice, MMS) | নাও গেলে নাও পামু, মাঝি। মানুষ গেলে আর পামু না। |
+| q_a7 | Headman (Gemini) | পাঁচটাই ফিরছে! আল্লাহ তোমার ভালা করুক! অহন সবাইরে নিয়া আশ্রয়কেন্দ্রে চলো। |
+| q_a8 | Headman (Gemini) | নাও গেলে নাও পামু, মাঝি। মানুষ গেলে আর পামু না। |
 | q_a9 | Majhi (ElevenLabs, Razzak; one take, raw in batch-m14) | সবাই আছে, চাচা। কেউ বাদ নাই। |
 | s_dwarn1 | Majhi (ElevenLabs, Razzak; one take, raw in batch-m14) | ঝড় আসতেছে! নাও নিয়া পাড়ে যান! জলদি! |
 | s_dwarn2 | Majhi (ElevenLabs, Razzak; one take, raw in batch-m14) | লাল পতাকা! ফিরা যান! |
-| s_dgo | Fisherman (free voice, MMS) | ঠিক আছে মাঝি, আমরা ফিরতেছি! |
-| s_dnet | Fisherman (free voice, MMS) | জাল ফালাইয়া যামু না! সারা বছরের কামাই! |
-| s_dnet2 | Fisherman (free voice, MMS) | জাল উঠছে! চলো, চলো! |
-| s_ddoubt | Old fisherman (free voice, MMS) | কিসের ঝড়? আকাশ তো এহনও ফর্সা! |
-| s_ddoubt2 | Old fisherman (free voice, MMS) | হায় হায়, দুই পতাকা! ঘুরাও নাও! |
-| s_dfar | Fisherman (free voice, MMS) | কী কও? শুনি না! কাছে আসো! |
+| s_dgo | Fisherman (Gemini) | ঠিক আছে মাঝি, আমরা ফিরতেছি! |
+| s_dnet | Fisherman (Gemini) | জাল ফালাইয়া যামু না! সারা বছরের কামাই! |
+| s_dnet2 | Fisherman (Gemini) | জাল উঠছে! চলো, চলো! |
+| s_ddoubt | Old fisherman (Gemini) | কিসের ঝড়? আকাশ তো এহনও ফর্সা! |
+| s_ddoubt2 | Old fisherman (Gemini) | হায় হায়, দুই পতাকা! ঘুরাও নাও! |
+| s_dfar | Fisherman (Gemini) | কী কও? শুনি না! কাছে আসো! |
 | s_dlast | Majhi (ElevenLabs, Razzak; one take, raw in batch-m14) | চাইরটা গেল। আরেকটা ওই যে! |
-| s_deng | Fisherman (free voice, MMS) | ইঞ্জিন বন্ধ হইয়া গেছে! রশি দেও, মাঝি! |
-| s_dsnap | Fisherman (free voice, MMS) | রশি ছিঁড়ছে! আবার দেও! |
-| s_dold | Grandfather (free voice, MMS) | আমার পা চলে না বাবা… তোমরা যাও। |
+| s_deng | Fisherman (Gemini) | ইঞ্জিন বন্ধ হইয়া গেছে! রশি দেও, মাঝি! |
+| s_dsnap | Fisherman (Gemini) | রশি ছিঁড়ছে! আবার দেও! |
+| s_dold | Grandfather (Gemini) | আমার পা চলে না বাবা… তোমরা যাও। |
 | s_dold2 | Majhi (ElevenLabs, Razzak; one take, raw in batch-m14) | আমারে ধরেন, নানা। একলগে যামু। |
-| q_b1 | Grandmother (free voice, MMS) | মাঝি! আমার পোলা আর নাতিরা ভোরে ওই চরে নামছে। জোয়ার আইতেছে, অহনও ফিরে নাই! |
-| q_b2 | Grandmother (free voice, MMS) | ওই দেখো, কাপড় নাড়তেছে! |
-| q_b3 | Majhi (free voice, MMS) | ডরাইয়েন না, নানি। আমি আনতেছি। |
-| q_b4 | Father (free voice, MMS) | মাঝি! আমাগো নাও ভাইসা গেছে! চর ডুবতেছে! |
-| q_b5 | Majhi (free voice, MMS) | আমার নাওয়ে একবারে তিনজন। কারা আগে যাইবেন? |
-| q_b6 | Grandfather (free voice, MMS) | পোলাপান আগে নেও, বাবা। আমরা সবুর করি। |
-| q_b7 | Father (free voice, MMS) | আমাগো নাওডা ওই দক্ষিণে ভাসতেছে। কেউ যদি টাইনা আনতো! |
-| q_b8 | Grandmother (free voice, MMS) | সবাইরে ফিরাইয়া দিলা, বাবা। আল্লাহ তোমার ভালা করুক। |
-| q_b9 | Child (free voice, MMS) | আমার ছাগলডাও আইছে! |
-| q_b0 | Majhi (free voice, MMS) | চর ডুবে, চর আবার জাগে। মানুষ গেলে আর ফিরে না, নানি। |
-| s_cmom | Mother (free voice, MMS) | আয় বাবা, আস্তে আস্তে! হাত ধর! |
-| s_cold | Grandfather (free voice, MMS) | ধরো বাবা, পা পিছলায়। |
-| s_cwait | Father (free voice, MMS) | আমি শ্যাষে যামু। আগে ওগো নেও! |
-| s_cknee | Father (free voice, MMS) | পানি হাঁটু পর্যন্ত উঠছে! জলদি! |
-| s_cgoat | Father (free voice, MMS) | ছাগলডা ডরাইছে, পানিতে নামে না! |
-| s_cgoat2 | Majhi (free voice, MMS) | আয়, আয়। আমি ধরছি তোরে। |
-| s_cboat | Father (free voice, MMS) | আমাগো নাও! আমাগো নাও আনছে! |
-| s_cback | Majhi (free voice, MMS) | আবার আইতেছি! একটু সবুর করেন! |
-| s_cbye | Mother (free voice, MMS) | জলদি যাও, মাঝি! ওরা অহনও চরে! |
-| q_race1 | Organiser (free voice, MMS) | মাঝি! মধু বাজারের হালের মাঝির জ্বর। তুমি হাল ধরবা? |
-| q_race2 | Majhi (free voice, MMS) | বাইচের নাও বাতাসের লাহান ছুটে। আমি কি পারুম? |
-| q_race3 | Drummer (free voice, MMS) | আমি ঢোল বাজামু। আপনে তালে তালে বৈঠার ডাক দিবেন, ভাই! |
-| q_race4 | Organiser (free voice, MMS) | এই লাল গামছা মাথায় বান্ধো। মধু বাজারের মান তোমার হাতে! |
-| q_race5 | Organiser (free voice, MMS) | মধু বাজার জিতছে! আমাগো মাঝি জিতছে! |
-| q_race6 | Drummer (free voice, MMS) | এমন হাল ধরা আমি জীবনে দেহি নাই, ভাই! |
-| q_race7 | Majhi (free voice, MMS) | নাও একলা চলে না। চৌদ্দজনের হাত, এক তাল। |
-| q_race8 | Organiser (free voice, MMS) | হার-জিত বড় কথা না, মাঝি। দেখো, পুরা বাজার হাসতাছে! |
-| q_race9 | Majhi (free voice, MMS) | আবার আসুম। তালডা শিখা ফেলছি। |
-| s_rtry | Drummer (free voice, MMS) | ঢোল শোনেন! আওয়াজের লগে বৈঠা! |
-| s_rset | Organiser (free voice, MMS) | নাও সাজাও! এক, দুই, তিন! |
-| s_rgo | Organiser (free voice, MMS) | ছাড়ো! ছাড়ো! |
-| s_rgood | Drummer (free voice, MMS) | সাবাস! এই তালেই চলেন! |
-| s_rmiss | Drummer (free voice, MMS) | তাল কাইটা গেছে! ঢোল শোনেন! |
-| s_rbend | Drummer (free voice, MMS) | সামনে মোড়! হাল ধরেন! |
-| s_rbump | Drummer (free voice, MMS) | সাবধান! লাইগা গেল! |
-| s_rlead | Drummer (free voice, MMS) | আমরা আগে! আমরা আগে! |
-| s_rback | Drummer (free voice, MMS) | ওরা আগে যায়! জোরে মারেন! |
-| s_rlast | Drummer (free voice, MMS) | ওই যে বাজার! আর একটু! |
-| q_z1 | Sona Mia’s wife (free voice, MMS + pyworld, tools/say17.py) | মাঝি, তিন রাইত হইলো। সোনা মিয়া মধু ভাঙতে গিয়া আর ফিরে নাই। |
-| q_z2 | Sona Mia’s wife (free voice, MMS + pyworld, tools/say17.py) | এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান। |
-| q_z3 | Sona Mia’s wife (free voice, MMS + pyworld, tools/say17.py) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি… |
-| q_z4 | Old man (free voice, MMS + pyworld, tools/say17.py) | রাইতে কেউ ডাকলে তিন ডাকের আগে সাড়া দিও না। নিশি দুইবারের বেশি ডাকে না। |
-| q_z5 | Majhi (free voice, MMS + pyworld, tools/say17.py) | তিন ডাক। মনে থাকবো, চাচা। |
-| q_z6 | Majhi (free voice, MMS + pyworld, tools/say17.py) | ভাত এহনও গরম… মানুষটা গেল কই? |
-| q_z7 | Sona Mia (free voice, MMS + pyworld, tools/say17.py) | তিনবার ডাকছি, মাঝি… তিনবার! |
-| q_z8 | Majhi (free voice, MMS + pyworld, tools/say17.py) | হাত ধরো ভাই। বাড়ি চলো। |
-| q_z9 | Sona Mia’s wife (free voice, MMS + pyworld, tools/say17.py) | আইছো! তুমি আইছো! |
-| q_z10 | Old man (free voice, MMS + pyworld, tools/say17.py) | রাইতের ডাক আর শুইনো না, বাবা। ভোর হইছে। |
-| s_zwait | Majhi (free voice, MMS + pyworld, tools/say17.py) | একবার… দুইবার… আরেকবার ডাকুক। |
-| s_zno | Majhi (free voice, MMS + pyworld, tools/say17.py) | আর ডাকে না। মানুষ না ওইটা। |
-| s_zans | Majhi (free voice, MMS + pyworld, tools/say17.py) | কে? কই তুমি? |
-| s_zhere | Sona Mia (free voice, MMS + pyworld, tools/say17.py) | এইদিকে! খালের ভিতরে! |
-| s_zhere2 | Sona Mia (free voice, MMS + pyworld, tools/say17.py) | পাড়ে উঠো! আমি গাছের মধ্যে! |
-| s_ztree1 | Majhi (free voice, MMS + pyworld, tools/say17.py) | এই গাছ তো একবার পার হইছি। |
-| s_ztree2 | Majhi (free voice, MMS + pyworld, tools/say17.py) | এইটা তো আমার বান্ধা গামছা! |
-| s_zlight | Majhi (free voice, MMS + pyworld, tools/say17.py) | আলেয়া… ওর পিছে যাইতে নাই। |
-| s_zleaf | Majhi (free voice, MMS + pyworld, tools/say17.py) | পাতা ভাইসা যায়। পানি যেদিকে, পথ সেইদিকে। |
-| s_ztwin | Majhi (free voice, MMS + pyworld, tools/say17.py) | ওই নাওয়ে… ওইটা কে? |
-| s_ztwin2 | Majhi (free voice, MMS + pyworld, tools/say17.py) | পানিতে ওর ছায়া নাই… |
-| s_zgone | Majhi (free voice, MMS + pyworld, tools/say17.py) | গেছে গা। |
-| s_zlamp | Majhi (free voice, MMS + pyworld, tools/say17.py) | বাতি নিভা গেল… গানটা শুনি। |
-| s_ztwo | Majhi (free voice, MMS + pyworld, tools/say17.py) | দুইজন? সোনা মিয়া তো একজন! |
-| s_zask | Majhi (free voice, MMS + pyworld, tools/say17.py) | গানটা গাও দেখি। |
-| s_zsong1 | Sona Mia? (free voice, MMS + pyworld, tools/say17.py) | নাও আমার চেনে বাড়ি… |
-| s_zsong2 | Sona Mia? (free voice, MMS + pyworld, tools/say17.py) | নাও আমার ভোলে বাড়ি… |
-| s_zcs1 | Sona Mia, calling (free voice, MMS + pyworld, tools/say17.py) | মাঝি… |
-| s_zcs2 | Sona Mia, calling (free voice, MMS + pyworld, tools/say17.py) | ও মাঝি… |
-| s_zcw1 | his wife, calling (free voice, MMS + pyworld, tools/say17.py) | মাঝি… |
-| s_zcw2 | his wife, calling (free voice, MMS + pyworld, tools/say17.py) | ও মাঝি… |
-| s_zco1 | the old man, calling (free voice, MMS + pyworld, tools/say17.py) | মাঝি… |
-| s_zco2 | the old man, calling (free voice, MMS + pyworld, tools/say17.py) | ও মাঝি… |
-| s_zback | The Nishi (free voice, MMS + pyworld, tools/say17.py) | মাঝি। |
-| s_zsong0 | Sona Mia, singing (free voice, MMS + pyworld, tools/say17.py) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি (our own song) |
-| q_ya1 | Volunteer (free voice, MMS + pyworld, tools/say19.py) | মাঝি! বাঁধ ভাইঙ্গা গেছে! পুরা গেরাম পানির তলে! |
-| q_ya2 | Volunteer (free voice, MMS + pyworld, tools/say19.py) | মানুষ চালের উপরে উঠছে। দশজন, পাঁচ ঘরে। |
-| q_ya3 | Majhi (free voice, MMS + pyworld, tools/say19.py) | আমার নাওয়ে একবারে তিনজন। কারে আগে আনমু? |
-| q_ya4 | Volunteer (free voice, MMS + pyworld, tools/say19.py) | যার ঘর আগে ডুববো, তারে আগে। পানি দেইখা বুইঝো। |
-| q_yb1 | Mother (free voice, MMS + pyworld, tools/say19.py) | বাতাস থামলো? ঝড় কি শ্যাষ? |
-| q_yb2 | Volunteer (free voice, MMS + pyworld, tools/say19.py) | থামে নাই। এইডা ঝড়ের চোখ। একটু পরেই উল্টা দিক থেইকা আইবো। |
-| q_yb3 | Mother (free voice, MMS + pyworld, tools/say19.py) | রত্না কই? আমার বড় মাইয়া রত্না কই? |
-| q_yb4 | Villager (free voice, MMS + pyworld, tools/say19.py) | খড়ের চালডা ভাইসা গেছে। রত্না ওইডার উপরে আছিল! |
-| q_yb5 | Majhi (free voice, MMS + pyworld, tools/say19.py) | ওই যে বাতি দেখা যায়। আমি যাইতেছি। |
-| q_yc1 | Mother (free voice, MMS + pyworld, tools/say19.py) | রত্না! আমার মা! |
-| q_yc2 | Ratna (free voice, MMS + pyworld, tools/say19.py) | বাতি নিভা গেছিল, মা। মাঝি চাচা আমার গলা চিনছে। |
-| q_yc3 | Farmer (free voice, MMS + pyworld, tools/say19.py) | বইনের পোলা হইছে! রাইতের ঝড়ে জন্ম, নাম রাখছি তুফান। |
-| q_yc4 | Volunteer (free voice, MMS + pyworld, tools/say19.py) | এগারো জন আনতে গেছিলা, বারো জন হইছে, মাঝি। |
-| q_yc5 | Majhi (free voice, MMS + pyworld, tools/say19.py) | ঘর আবার উঠবো, চাচা। মানুষ আছে তো। |
-| s_ynani | Grandmother (free voice, MMS + pyworld, tools/say19.py) | বাবা গো! পানি চালে উঠছে! |
-| s_ymom | Mother (free voice, MMS + pyworld, tools/say19.py) | আমার পোলাপান! আগে ওগো নেও! |
-| s_ysis | Farmer (free voice, MMS + pyworld, tools/say19.py) | মাঝি! আমার বইন পোয়াতি, হের ব্যথা উঠছে! |
-| s_yold | Old man (free voice, MMS + pyworld, tools/say19.py) | আমার পোলা ওই টিনের ঘরে। তারে ফালাইয়া আমি যামু না! |
-| s_yold2 | Old man (free voice, MMS + pyworld, tools/say19.py) | আমার পোলা আইছে? তাইলে চলো বাবা। |
-| s_ymen | Villager (free voice, MMS + pyworld, tools/say19.py) | আমরা পারমু! আগে বুড়া আর পোলাপান নেও! |
-| s_yfull | Majhi (free voice, MMS + pyworld, tools/say19.py) | নাও ভরা! আবার আইতেছি! |
-| s_ysink | Villager (free voice, MMS + pyworld, tools/say19.py) | ডুইবা যাইতেছি! মাঝি! |
-| s_ywave | Majhi (free voice, MMS + pyworld, tools/say19.py) | ঢেউ! বড় ঢেউ আইতেছে! |
-| s_ymore | Volunteer (free voice, MMS + pyworld, tools/say19.py) | আরও মানুষ আছে, মাঝি! জলদি! |
-| s_ybless | Grandmother (free voice, MMS + pyworld, tools/say19.py) | আল্লাহ তোমারে বাঁচাইয়া রাখুক, বাবা। |
-| s_yratna | Majhi (free voice, MMS + pyworld, tools/say19.py) | রত্না! ও রত্না! |
-| s_yhere | Ratna (free voice, MMS + pyworld, tools/say19.py) | এই যে! আমি এইখানে! |
-| s_ydark | Ratna (free voice, MMS + pyworld, tools/say19.py) | বাতি নিভা গেছে! ডর লাগে! |
-| s_yhold | Majhi (free voice, MMS + pyworld, tools/say19.py) | ধরছি তোরে! শক্ত কইরা বইসা থাক! |
-| s_yback | Majhi (free voice, MMS + pyworld, tools/say19.py) | বাতাস ফিরা আইছে! ধইরা বস, রত্না! |
-| q_bh1 | Old boatman (free voice, MMS + pyworld, tools/say24.py) | বেহুলার ভেলা এই গাঙ দিয়াই গেছিল, মাঝি। |
-| q_bh2 | Majhi (free voice, MMS + pyworld, tools/say24.py) | একলা একটা মাইয়া, এত বড় গাঙে? |
-| q_bh3 | Old boatman (free voice, MMS + pyworld, tools/say24.py) | বাসর রাইতে সাপে কাটছে তার স্বামীরে। মনসার রাগ। কলার ভেলায় মরা স্বামী লইয়া ছয় মাস ভাসছে। |
-| q_bh4 | Old boatman (free voice, MMS + pyworld, tools/say24.py) | চোখ বন্ধ করো। মনে করো, তোমার নাও তার পাশে। |
-| q_bh5 | Behula (free voice, MMS + pyworld, tools/say24.py) | পথ ছাড়ো, মাঝি। আমার স্বামীরে আমি ফিরায়া আনমু। |
-| q_bh6 | Majhi (free voice, MMS + pyworld, tools/say24.py) | পথ আটকামু না, মা। পাশে পাশে থাকমু। |
-| q_bh7 | Behula (free voice, MMS + pyworld, tools/say24.py) | তাইলে এই প্রদীপটা দেইখো। এইটা নিভলে সব শেষ। |
-| q_bh8 | Goda (free voice, MMS + pyworld, tools/say24.py) | মরা মানুষ লইয়া কই যাও? আমার ঘাটে নামো। |
-| q_bh9 | Behula (free voice, MMS + pyworld, tools/say24.py) | আমি বেহুলা। মরা হউক, সে আমার স্বামী। পথ ছাড়ো। |
-| q_bh10 | Goda (free voice, MMS + pyworld, tools/say24.py) | রশি মারো! ভেলা টাইনা আনো! |
-| q_bh11 | Goda (free voice, MMS + pyworld, tools/say24.py) | যাও, মা। আমারে মাফ কইরো। |
-| q_bh12 | Neta (free voice, MMS + pyworld, tools/say24.py) | দুষ্টামি করিস না! কাপড় কাচতে দে! |
-| q_bh13 | Behula (free voice, MMS + pyworld, tools/say24.py) | মরা বাচ্চাডারে পানি ছিটায়া বাঁচাইলো! |
-| q_bh14 | Neta (free voice, MMS + pyworld, tools/say24.py) | আমি নেতা। দেবতাগো কাপড় ধুই। তোমার স্বামীরে মারছে মনসা, আমি বাঁচাইতে পারমু না। |
-| q_bh15 | Neta (free voice, MMS + pyworld, tools/say24.py) | আমার লগে চলো। দেবতাগো সামনে নাচো। দেখি, মন গলে কি না। |
-| q_bh16 | Behula (free voice, MMS + pyworld, tools/say24.py) | মাঝি, তোমার বাত্তির কথা মনে রাখমু। |
-| q_bh17 | Old boatman (free voice, MMS + pyworld, tools/say24.py) | বেহুলা নাচলো। দেবতারা কানলো। মনসা লখিন্দরের জান ফিরায়া দিলো। |
-| q_bh18 | Old boatman (free voice, MMS + pyworld, tools/say24.py) | চোখ খোলো, মাঝি। তোমার গলুইয়ে ওইটা কী? |
-| q_bh19 | Majhi (free voice, MMS + pyworld, tools/say24.py) | গাঁদা ফুলের মালা! এখনো ভিজা! |
-| s_bhsl | Majhi (free voice, MMS + pyworld, tools/say24.py) | বাঁ দিকে সাপ! |
-| s_bhsr | Majhi (free voice, MMS + pyworld, tools/say24.py) | ডাইন দিকে সাপ! |
-| s_bhs2 | Majhi (free voice, MMS + pyworld, tools/say24.py) | দুই দিক দিয়া আইতেছে! |
-| s_bhsg | Majhi (free voice, MMS + pyworld, tools/say24.py) | আলো দেইখা পালাইছে। |
-| s_bhsu | Behula (free voice, MMS + pyworld, tools/say24.py) | ভেলায় সাপ উঠছে! |
-| s_bhlow | Behula (free voice, MMS + pyworld, tools/say24.py) | প্রদীপ নিভা যায়, মাঝি! |
-| s_bhlit | Behula (free voice, MMS + pyworld, tools/say24.py) | আবার জ্বলছে। |
-| s_bhr1 | Behula (free voice, MMS + pyworld, tools/say24.py) | রশি কাটো, মাঝি! |
-| s_bhr2 | Goda (free voice, MMS + pyworld, tools/say24.py) | আবার মারো! দুইটা একলগে! |
-| s_bhcut | Majhi (free voice, MMS + pyworld, tools/say24.py) | কাটছি রশি! |
-| s_bhc0 | Behula (free voice, MMS + pyworld, tools/say24.py) | শরীর ক্ষয় হইয়া যায়। গন্ধে কুমির আসে। |
-| s_bhc1 | Majhi (free voice, MMS + pyworld, tools/say24.py) | কুমির! আমি মাঝখানে থাকমু! |
-| s_bhc2 | Majhi (free voice, MMS + pyworld, tools/say24.py) | আরেকটা আইতেছে! |
-| s_bhcg | Majhi (free voice, MMS + pyworld, tools/say24.py) | ভাগছে কুমির! |
-| s_bhch | Behula (free voice, MMS + pyworld, tools/say24.py) | ভেলা কামড়ায়া ধরছে! |
-| s_bhw0 | Behula (free voice, MMS + pyworld, tools/say24.py) | ছয় মাস হইলো, মাঝি। আর কত দূর? |
-| s_bhw1 | Majhi (free voice, MMS + pyworld, tools/say24.py) | তুফান আইতেছে। ভেলারে পাড়ে লাগতে দিমু না! |
-| s_bhwr | Majhi (free voice, MMS + pyworld, tools/say24.py) | বাতাস ডাইনে ঠেলতেছে! |
-| s_bhwl | Majhi (free voice, MMS + pyworld, tools/say24.py) | বাতাস বাঁয়ে ঠেলতেছে! |
-| s_bhwh | Behula (free voice, MMS + pyworld, tools/say24.py) | ভেলা ভাইঙ্গা যাইবো! |
-| s_bhd | Behula (free voice, MMS + pyworld, tools/say24.py) | ওই যে ঘাট। কে জানি কাপড় কাচে। |
-| q_jm1 | Old boatman (free voice, MMS + pyworld, tools/say29.py) | শেখের টেকের নাম শুনছ, মাঝি? জঙ্গলের ভিতরে একখান মন্দির আছে। কে বানাইছে, কেউ ঠিক জানে না। |
-| q_jm2 | Majhi (free voice, MMS + pyworld, tools/say29.py) | লোকে তো কয় রাজা প্রতাপাদিত্যের। |
-| q_jm3 | Old boatman (free voice, MMS + pyworld, tools/say29.py) | কইতেও পারে। চারশো বছর আগের কথা। রাজা গেছে মোগলের শিকলে, মানুষ গেছে, রইছে খালি ইট। |
-| q_jm4 | Old boatman (free voice, MMS + pyworld, tools/say29.py) | আমার দাদা একবার গেছিল। এক বুড়ি তারে কইছিল, ওই মন্দিরে একটা প্রদীপ জ্বালায়া দিতে। |
-| q_jm5 | Old woman (free voice, MMS + pyworld, tools/say29.py) | আমার দিদিমার দিদিমা ওইখানে সন্ধ্যা দিত, বাবা। আমার পায়ে আর জোর নাই। |
-| q_jm6 | Old woman (free voice, MMS + pyworld, tools/say29.py) | পুব পাড়ে নজর রাখো। যেইখানে পাড় ভাইঙ্গা পুরান ইট বাইর হইছে, সেই খাল। |
-| q_jm7 | Old woman (free voice, MMS + pyworld, tools/say29.py) | ইটের রাস্তা মাটির তলে। বৈঠা দিয়া ঠুইকা ঠুইকা যাও। ইট কথা কয়। |
-| q_jm8 | Old woman (free voice, MMS + pyworld, tools/say29.py) | দক্ষিণ দুয়ার যার, সে দুয়ার ছাড়ে না। সূর্য ডোবে যে দেয়ালে, সেই দেয়ালে হাত দিও। |
-| q_jm9 | Old woman (free voice, MMS + pyworld, tools/say29.py) | আর শোনো, মামারে পিঠ দেখাইও না। |
-| q_jm10 | Majhi (free voice, MMS + pyworld, tools/say29.py) | এত বড় জিনিস জঙ্গলে লুকায়া আছিল! |
-| q_jm11 | Majhi (free voice, MMS + pyworld, tools/say29.py) | দক্ষিণের দুয়ার খোলা। ভিতরে দুইটা চোখ। |
-| q_jm12 | Majhi (free voice, MMS + pyworld, tools/say29.py) | এই নেন মা, আপনার প্রদীপ। |
-| q_jm13 | Majhi (free voice, MMS + pyworld, tools/say29.py) | বাচ্চা! এর লাইগাই সে দুয়ার ছাড়ে না। |
-| q_jm14 | Majhi (free voice, MMS + pyworld, tools/say29.py) | রাজার ঘরে এখন রানি থাকে। আমি যাই, মা। |
-| q_jm15 | Old woman (free voice, MMS + pyworld, tools/say29.py) | প্রদীপ জ্বলছে, বাবা? |
-| q_jm16 | Majhi (free voice, MMS + pyworld, tools/say29.py) | জ্বলছে। ঘরটা খালি না, মা। ওইখানে মানুষ নাই, তবু সংসার আছে। |
-| q_jm17 | Old boatman (free voice, MMS + pyworld, tools/say29.py) | দাদা কইত, রাতে দূর থেইকা একটা আলো দেখছিল। নিভা যাওয়ার আগ পর্যন্ত বাঘিনী দুয়ারেই বইসা আছিল। |
-| q_jm18 | Old boatman (free voice, MMS + pyworld, tools/say29.py) | সত্য না মিছা, জানি না। মন্দিরটা কিন্তু এখনো আছে। |
-| s_jbrick | Majhi (free voice, MMS + pyworld, tools/say29.py) | ইট! নদীর পাড়ে পুরান ইট! |
-| s_jring | Majhi (free voice, MMS + pyworld, tools/say29.py) | টক কইরা উঠলো। এইখানেই রাস্তা। |
-| s_jmud | Majhi (free voice, MMS + pyworld, tools/say29.py) | নরম কাদা। এইখানে না। |
-| s_jpug | Majhi (free voice, MMS + pyworld, tools/say29.py) | টাটকা পায়ের ছাপ। মামা সামনেই গেছে। |
-| s_jback | Majhi (free voice, MMS + pyworld, tools/say29.py) | পিঠ দিলেই আগায়। চোখে চোখ রাখতে হইবো। |
-| s_jsolid | Majhi (free voice, MMS + pyworld, tools/say29.py) | নিরেট দেয়াল। |
-| s_jhollow | Majhi (free voice, MMS + pyworld, tools/say29.py) | ফাঁপা! এই দেয়ালের পিছে দুয়ার! |
-| s_jhush | Majhi (free voice, MMS + pyworld, tools/say29.py) | চুপ। মামা কান খাড়া করছে। |
+| q_b1 | Grandmother (Gemini) | মাঝি! আমার পোলা আর নাতিরা ভোরে ওই চরে নামছে। জোয়ার আইতেছে, অহনও ফিরে নাই! |
+| q_b2 | Grandmother (Gemini) | ওই দেখো, কাপড় নাড়তেছে! |
+| q_b3 | Majhi (Gemini) | ডরাইয়েন না, নানি। আমি আনতেছি। |
+| q_b4 | Father (Gemini) | মাঝি! আমাগো নাও ভাইসা গেছে! চর ডুবতেছে! |
+| q_b5 | Majhi (Gemini) | আমার নাওয়ে একবারে তিনজন। কারা আগে যাইবেন? |
+| q_b6 | Grandfather (Gemini) | পোলাপান আগে নেও, বাবা। আমরা সবুর করি। |
+| q_b7 | Father (Gemini) | আমাগো নাওডা ওই দক্ষিণে ভাসতেছে। কেউ যদি টাইনা আনতো! |
+| q_b8 | Grandmother (Gemini) | সবাইরে ফিরাইয়া দিলা, বাবা। আল্লাহ তোমার ভালা করুক। |
+| q_b9 | Child (Gemini) | আমার ছাগলডাও আইছে! |
+| q_b0 | Majhi (Gemini) | চর ডুবে, চর আবার জাগে। মানুষ গেলে আর ফিরে না, নানি। |
+| s_cmom | Mother (Gemini) | আয় বাবা, আস্তে আস্তে! হাত ধর! |
+| s_cold | Grandfather (Gemini) | ধরো বাবা, পা পিছলায়। |
+| s_cwait | Father (Gemini) | আমি শ্যাষে যামু। আগে ওগো নেও! |
+| s_cknee | Father (Gemini) | পানি হাঁটু পর্যন্ত উঠছে! জলদি! |
+| s_cgoat | Father (Gemini) | ছাগলডা ডরাইছে, পানিতে নামে না! |
+| s_cgoat2 | Majhi (Gemini) | আয়, আয়। আমি ধরছি তোরে। |
+| s_cboat | Father (Gemini) | আমাগো নাও! আমাগো নাও আনছে! |
+| s_cback | Majhi (Gemini) | আবার আইতেছি! একটু সবুর করেন! |
+| s_cbye | Mother (Gemini) | জলদি যাও, মাঝি! ওরা অহনও চরে! |
+| q_race1 | Organiser (Gemini) | মাঝি! মধু বাজারের হালের মাঝির জ্বর। তুমি হাল ধরবা? |
+| q_race2 | Majhi (Gemini) | বাইচের নাও বাতাসের লাহান ছুটে। আমি কি পারুম? |
+| q_race3 | Drummer (Gemini) | আমি ঢোল বাজামু। আপনে তালে তালে বৈঠার ডাক দিবেন, ভাই! |
+| q_race4 | Organiser (Gemini) | এই লাল গামছা মাথায় বান্ধো। মধু বাজারের মান তোমার হাতে! |
+| q_race5 | Organiser (Gemini) | মধু বাজার জিতছে! আমাগো মাঝি জিতছে! |
+| q_race6 | Drummer (Gemini) | এমন হাল ধরা আমি জীবনে দেহি নাই, ভাই! |
+| q_race7 | Majhi (Gemini) | নাও একলা চলে না। চৌদ্দজনের হাত, এক তাল। |
+| q_race8 | Organiser (Gemini) | হার-জিত বড় কথা না, মাঝি। দেখো, পুরা বাজার হাসতাছে! |
+| q_race9 | Majhi (Gemini) | আবার আসুম। তালডা শিখা ফেলছি। |
+| s_rtry | Drummer (Gemini) | ঢোল শোনেন! আওয়াজের লগে বৈঠা! |
+| s_rset | Organiser (Gemini) | নাও সাজাও! এক, দুই, তিন! |
+| s_rgo | Organiser (Gemini) | ছাড়ো! ছাড়ো! |
+| s_rgood | Drummer (Gemini) | সাবাস! এই তালেই চলেন! |
+| s_rmiss | Drummer (Gemini) | তাল কাইটা গেছে! ঢোল শোনেন! |
+| s_rbend | Drummer (Gemini) | সামনে মোড়! হাল ধরেন! |
+| s_rbump | Drummer (Gemini) | সাবধান! লাইগা গেল! |
+| s_rlead | Drummer (Gemini) | আমরা আগে! আমরা আগে! |
+| s_rback | Drummer (Gemini) | ওরা আগে যায়! জোরে মারেন! |
+| s_rlast | Drummer (Gemini) | ওই যে বাজার! আর একটু! |
+| q_z13 | Sona Mia’s wife | মাঝি, তিন রাইত আগে কে জানি সোনা মিয়ারে ডাইকা নিলো। আমার গলায়! আমি তো তহন ঘুমে। |
+| q_z2 | Sona Mia’s wife (Gemini) | এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান। |
+| q_z3 | Sona Mia’s wife (Gemini) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি… |
+| q_z4 | Old man (Gemini) | রাইতে কেউ ডাকলে তিন ডাকের আগে সাড়া দিও না। নিশি দুইবারের বেশি ডাকে না। |
+| q_z5 | Majhi (Gemini) | তিন ডাক। মনে থাকবো, চাচা। |
+| q_z14 | Majhi | তিন রাইত হইলো, বাত্তি এহনও জ্বলে… জ্বালাইলো কে? |
+| q_z11 | Old man | আপন মানুষের গলায় ডাকে সে, মুখও ধার কইরা আনে। তার নিজের মুখ যে দেখছে, সে আর ফিরে নাই। |
+| q_z12 | Sona Mia | আমার বউয়ের গলায় ডাকছিলো। এক ডাকেই বাইর হইয়া গেছি… |
+| q_z7 | Sona Mia (Gemini) | তিনবার ডাকছি, মাঝি… তিনবার! |
+| q_z8 | Majhi (Gemini) | হাত ধরো ভাই। বাড়ি চলো। |
+| q_z9 | Sona Mia’s wife (Gemini) | আইছো! তুমি আইছো! |
+| q_z10 | Old man (Gemini) | রাইতের ডাক আর শুইনো না, বাবা। ভোর হইছে। |
+| s_zwait | Majhi (Gemini) | একবার… দুইবার… আরেকবার ডাকুক। |
+| s_zno | Majhi (Gemini) | আর ডাকে না। মানুষ না ওইটা। |
+| s_zans | Majhi (Gemini) | কে? কই তুমি? |
+| s_zhere | Sona Mia (Gemini) | এইদিকে! খালের ভিতরে! |
+| s_zhere2 | Sona Mia (Gemini) | পাড়ে উঠো! আমি গাছের মধ্যে! |
+| s_ztree1 | Majhi (Gemini) | এই গাছ তো একবার পার হইছি। |
+| s_ztree2 | Majhi (Gemini) | এইটা তো আমার বান্ধা গামছা! |
+| s_zlight | Majhi (Gemini) | আলেয়া… ওর পিছে যাইতে নাই। |
+| s_zleaf | Majhi (Gemini) | পাতা ভাইসা যায়। পানি যেদিকে, পথ সেইদিকে। |
+| s_ztwin | Majhi (Gemini) | ওই নাওয়ে… ওইটা কে? |
+| s_ztwin2 | Majhi (Gemini) | পানিতে ওর ছায়া নাই… |
+| s_zgone | Majhi (Gemini) | গেছে গা। |
+| s_zlamp | Majhi (Gemini) | বাতি নিভা গেল… গানটা শুনি। |
+| s_ztwo | Majhi (Gemini) | দুইজন? সোনা মিয়া তো একজন! |
+| s_zask | Majhi (Gemini) | গানটা গাও দেখি। |
+| s_zsong1 | Sona Mia? (Gemini) | নাও আমার চেনে বাড়ি… |
+| s_zsong2 | Sona Mia? (Gemini) | নাও আমার ভোলে বাড়ি… |
+| s_zcs1 | Sona Mia, calling (Gemini) | মাঝি… |
+| s_zcs2 | Sona Mia, calling (Gemini) | ও মাঝি… |
+| s_zcw1 | his wife, calling (Gemini) | মাঝি… |
+| s_zcw2 | his wife, calling (Gemini) | ও মাঝি… |
+| s_zco1 | the old man, calling (Gemini) | মাঝি… |
+| s_zco2 | the old man, calling (Gemini) | ও মাঝি… |
+| s_zback | The Nishi (the wife’s call, lowered: she borrows voices) | মাঝি। |
+| s_zsong0 | Sona Mia, singing (Gemini) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি (our own song) |
+| q_ya1 | Volunteer (Gemini) | মাঝি! বাঁধ ভাইঙ্গা গেছে! পুরা গেরাম পানির তলে! |
+| q_ya2 | Volunteer (Gemini) | মানুষ চালের উপরে উঠছে। দশজন, পাঁচ ঘরে। |
+| q_ya3 | Majhi (Gemini) | আমার নাওয়ে একবারে তিনজন। কারে আগে আনমু? |
+| q_ya4 | Volunteer (Gemini) | যার ঘর আগে ডুববো, তারে আগে। পানি দেইখা বুইঝো। |
+| q_yb1 | Mother (Gemini) | বাতাস থামলো? ঝড় কি শ্যাষ? |
+| q_yb2 | Volunteer (Gemini) | থামে নাই। এইডা ঝড়ের চোখ। একটু পরেই উল্টা দিক থেইকা আইবো। |
+| q_yb3 | Mother (Gemini) | রত্না কই? আমার বড় মাইয়া রত্না কই? |
+| q_yb4 | Villager (Gemini) | খড়ের চালডা ভাইসা গেছে। রত্না ওইডার উপরে আছিল! |
+| q_yb5 | Majhi (Gemini) | ওই যে বাতি দেখা যায়। আমি যাইতেছি। |
+| q_yc1 | Mother (Gemini) | রত্না! আমার মা! |
+| q_yc2 | Ratna (Gemini) | বাতি নিভা গেছিল, মা। মাঝি চাচা আমার গলা চিনছে। |
+| q_yc3 | Farmer (Gemini) | বইনের পোলা হইছে! রাইতের ঝড়ে জন্ম, নাম রাখছি তুফান। |
+| q_yc4 | Volunteer (Gemini) | এগারো জন আনতে গেছিলা, বারো জন হইছে, মাঝি। |
+| q_yc5 | Majhi (Gemini) | ঘর আবার উঠবো, চাচা। মানুষ আছে তো। |
+| s_ynani | Grandmother (Gemini) | বাবা গো! পানি চালে উঠছে! |
+| s_ymom | Mother (Gemini) | আমার পোলাপান! আগে ওগো নেও! |
+| s_ysis | Farmer (Gemini) | মাঝি! আমার বইন পোয়াতি, হের ব্যথা উঠছে! |
+| s_yold | Old man (Gemini) | আমার পোলা ওই টিনের ঘরে। তারে ফালাইয়া আমি যামু না! |
+| s_yold2 | Old man (Gemini) | আমার পোলা আইছে? তাইলে চলো বাবা। |
+| s_ymen | Villager (Gemini) | আমরা পারমু! আগে বুড়া আর পোলাপান নেও! |
+| s_yfull | Majhi (Gemini) | নাও ভরা! আবার আইতেছি! |
+| s_ysink | Villager (Gemini) | ডুইবা যাইতেছি! মাঝি! |
+| s_ywave | Majhi (Gemini) | ঢেউ! বড় ঢেউ আইতেছে! |
+| s_ymore | Volunteer (Gemini) | আরও মানুষ আছে, মাঝি! জলদি! |
+| s_ybless | Grandmother (Gemini) | আল্লাহ তোমারে বাঁচাইয়া রাখুক, বাবা। |
+| s_yratna | Majhi (Gemini) | রত্না! ও রত্না! |
+| s_yhere | Ratna (Gemini) | এই যে! আমি এইখানে! |
+| s_ydark | Ratna (Gemini) | বাতি নিভা গেছে! ডর লাগে! |
+| s_yhold | Majhi (Gemini) | ধরছি তোরে! শক্ত কইরা বইসা থাক! |
+| s_yback | Majhi (Gemini) | বাতাস ফিরা আইছে! ধইরা বস, রত্না! |
+| q_bh1 | Old boatman (Gemini) | বেহুলার ভেলা এই গাঙ দিয়াই গেছিল, মাঝি। |
+| q_bh2 | Majhi (Gemini) | একলা একটা মাইয়া, এত বড় গাঙে? |
+| q_bh3 | Old boatman (Gemini) | বাসর রাইতে সাপে কাটছে তার স্বামীরে। মনসার রাগ। কলার ভেলায় মরা স্বামী লইয়া ছয় মাস ভাসছে। |
+| q_bh4 | Old boatman (Gemini) | চোখ বন্ধ করো। মনে করো, তোমার নাও তার পাশে। |
+| q_bh5 | Behula (Gemini) | পথ ছাড়ো, মাঝি। আমার স্বামীরে আমি ফিরায়া আনমু। |
+| q_bh6 | Majhi (Gemini) | পথ আটকামু না, মা। পাশে পাশে থাকমু। |
+| q_bh7 | Behula (Gemini) | তাইলে এই প্রদীপটা দেইখো। এইটা নিভলে সব শেষ। |
+| q_bh8 | Goda (Gemini) | মরা মানুষ লইয়া কই যাও? আমার ঘাটে নামো। |
+| q_bh9 | Behula (Gemini) | আমি বেহুলা। মরা হউক, সে আমার স্বামী। পথ ছাড়ো। |
+| q_bh10 | Goda (Gemini) | রশি মারো! ভেলা টাইনা আনো! |
+| q_bh11 | Goda (Gemini) | যাও, মা। আমারে মাফ কইরো। |
+| q_bh12 | Neta (Gemini) | দুষ্টামি করিস না! কাপড় কাচতে দে! |
+| q_bh13 | Behula (Gemini) | মরা বাচ্চাডারে পানি ছিটায়া বাঁচাইলো! |
+| q_bh14 | Neta (Gemini) | আমি নেতা। দেবতাগো কাপড় ধুই। তোমার স্বামীরে মারছে মনসা, আমি বাঁচাইতে পারমু না। |
+| q_bh15 | Neta (Gemini) | আমার লগে চলো। দেবতাগো সামনে নাচো। দেখি, মন গলে কি না। |
+| q_bh16 | Behula (Gemini) | মাঝি, তোমার বাত্তির কথা মনে রাখমু। |
+| q_bh17 | Old boatman (Gemini) | বেহুলা নাচলো। দেবতারা কানলো। মনসা লখিন্দরের জান ফিরায়া দিলো। |
+| q_bh18 | Old boatman (Gemini) | চোখ খোলো, মাঝি। তোমার গলুইয়ে ওইটা কী? |
+| q_bh19 | Majhi (Gemini) | গাঁদা ফুলের মালা! এখনো ভিজা! |
+| s_bhsl | Majhi (Gemini) | বাঁ দিকে সাপ! |
+| s_bhsr | Majhi (Gemini) | ডাইন দিকে সাপ! |
+| s_bhs2 | Majhi (Gemini) | দুই দিক দিয়া আইতেছে! |
+| s_bhsg | Majhi (Gemini) | আলো দেইখা পালাইছে। |
+| s_bhsu | Behula (Gemini) | ভেলায় সাপ উঠছে! |
+| s_bhlow | Behula (Gemini) | প্রদীপ নিভা যায়, মাঝি! |
+| s_bhlit | Behula (Gemini) | আবার জ্বলছে। |
+| s_bhr1 | Behula (Gemini) | রশি কাটো, মাঝি! |
+| s_bhr2 | Goda (Gemini) | আবার মারো! দুইটা একলগে! |
+| s_bhcut | Majhi (Gemini) | কাটছি রশি! |
+| s_bhc0 | Behula (Gemini) | শরীর ক্ষয় হইয়া যায়। গন্ধে কুমির আসে। |
+| s_bhc1 | Majhi (Gemini) | কুমির! আমি মাঝখানে থাকমু! |
+| s_bhc2 | Majhi (Gemini) | আরেকটা আইতেছে! |
+| s_bhcg | Majhi (Gemini) | ভাগছে কুমির! |
+| s_bhch | Behula (Gemini) | ভেলা কামড়ায়া ধরছে! |
+| s_bhw0 | Behula (Gemini) | ছয় মাস হইলো, মাঝি। আর কত দূর? |
+| s_bhw1 | Majhi (Gemini) | তুফান আইতেছে। ভেলারে পাড়ে লাগতে দিমু না! |
+| s_bhwr | Majhi (Gemini) | বাতাস ডাইনে ঠেলতেছে! |
+| s_bhwl | Majhi (Gemini) | বাতাস বাঁয়ে ঠেলতেছে! |
+| s_bhwh | Behula (Gemini) | ভেলা ভাইঙ্গা যাইবো! |
+| s_bhd | Behula (Gemini) | ওই যে ঘাট। কে জানি কাপড় কাচে। |
+| q_jm1 | Old boatman (Gemini) | শেখের টেকের নাম শুনছ, মাঝি? জঙ্গলের ভিতরে একখান মন্দির আছে। কে বানাইছে, কেউ ঠিক জানে না। |
+| q_jm2 | Majhi (Gemini) | লোকে তো কয় রাজা প্রতাপাদিত্যের। |
+| q_jm3 | Old boatman (Gemini) | কইতেও পারে। চারশো বছর আগের কথা। রাজা গেছে মোগলের শিকলে, মানুষ গেছে, রইছে খালি ইট। |
+| q_jm4 | Old boatman (Gemini) | আমার দাদা একবার গেছিল। এক বুড়ি তারে কইছিল, ওই মন্দিরে একটা প্রদীপ জ্বালায়া দিতে। |
+| q_jm5 | Old woman (Gemini) | আমার দিদিমার দিদিমা ওইখানে সন্ধ্যা দিত, বাবা। আমার পায়ে আর জোর নাই। |
+| q_jm6 | Old woman (Gemini) | পুব পাড়ে নজর রাখো। যেইখানে পাড় ভাইঙ্গা পুরান ইট বাইর হইছে, সেই খাল। |
+| q_jm7 | Old woman (Gemini) | ইটের রাস্তা মাটির তলে। বৈঠা দিয়া ঠুইকা ঠুইকা যাও। ইট কথা কয়। |
+| q_jm8 | Old woman (Gemini) | দক্ষিণ দুয়ার যার, সে দুয়ার ছাড়ে না। সূর্য ডোবে যে দেয়ালে, সেই দেয়ালে হাত দিও। |
+| q_jm9 | Old woman (Gemini) | আর শোনো, মামারে পিঠ দেখাইও না। |
+| q_jm10 | Majhi (Gemini) | এত বড় জিনিস জঙ্গলে লুকায়া আছিল! |
+| q_jm11 | Majhi (Gemini) | দক্ষিণের দুয়ার খোলা। ভিতরে দুইটা চোখ। |
+| q_jm12 | Majhi (Gemini) | এই নেন মা, আপনার প্রদীপ। |
+| q_jm13 | Majhi (Gemini) | বাচ্চা! এর লাইগাই সে দুয়ার ছাড়ে না। |
+| q_jm14 | Majhi (Gemini) | রাজার ঘরে এখন রানি থাকে। আমি যাই, মা। |
+| q_jm15 | Old woman (Gemini) | প্রদীপ জ্বলছে, বাবা? |
+| q_jm16 | Majhi (Gemini) | জ্বলছে। ঘরটা খালি না, মা। ওইখানে মানুষ নাই, তবু সংসার আছে। |
+| q_jm17 | Old boatman (Gemini) | দাদা কইত, রাতে দূর থেইকা একটা আলো দেখছিল। নিভা যাওয়ার আগ পর্যন্ত বাঘিনী দুয়ারেই বইসা আছিল। |
+| q_jm18 | Old boatman (Gemini) | সত্য না মিছা, জানি না। মন্দিরটা কিন্তু এখনো আছে। |
+| s_jbrick | Majhi (Gemini) | ইট! নদীর পাড়ে পুরান ইট! |
+| s_jring | Majhi (Gemini) | টক কইরা উঠলো। এইখানেই রাস্তা। |
+| s_jmud | Majhi (Gemini) | নরম কাদা। এইখানে না। |
+| s_jpug | Majhi (Gemini) | টাটকা পায়ের ছাপ। মামা সামনেই গেছে। |
+| s_jback | Majhi (Gemini) | পিঠ দিলেই আগায়। চোখে চোখ রাখতে হইবো। |
+| s_jsolid | Majhi (Gemini) | নিরেট দেয়াল। |
+| s_jhollow | Majhi (Gemini) | ফাঁপা! এই দেয়ালের পিছে দুয়ার! |
+| s_jhush | Majhi (Gemini) | চুপ। মামা কান খাড়া করছে। |
+| q_ag1 | Chairman (Gemini) | মাঝি! বনে আগুন লাগছে! দখিনা বাতাসে আগুন গ্রামের দিকে আইতেছে! |
+| q_ag2 | Majhi (Gemini) | তিন মাস বৃষ্টি নাই, চাচা। পাতা সব শুকাইয়া খড় হইয়া আছে। |
+| q_ag3 | Chairman (Gemini) | পানি দিয়া এই আগুন নিভবো না। গাঙ থিকা খাল পর্যন্ত ফাঁকা পথ কাটো, আগুন খাওনের কিছু পাইবো না। |
+| q_ag4 | Chairman (Gemini) | মাঝখানে হরিণের পথ। ওই মুখটা সবার শেষে কাইটো। ওরাও তো বাঁচতে চায়। |
+| q_ag5 | Honey collector (Gemini) | দোষ আমার, চেয়ারম্যান সাব। মধু কাইটা কাড়ুর আগুন ভালা কইরা নিভাই নাই। |
+| q_ag6 | Chairman (Gemini) | একটা ফুলকি, আর একশো বছরের বন ছাই। |
+| q_ag7 | Honey collector (Gemini) | মা বনবিবি, মাফ কইরো। এমন ভুল আর করমু না। |
+| q_ag8 | Majhi (Gemini) | বৃষ্টি আইলে বন আবার জাগবো, চাচা। হরিণগুলা তো বাঁচছে। |
+| q_ag9 | Majhi (Gemini) | বৃষ্টি আইলে বন আবার জাগবো। তয় ওই হরিণগুলা আর ফিরবো না। |
+| q_bv1 | Schoolmaster (Gemini) | মাঝি! রাইতে গাঙ তিন ঘর খাইছে। ওই পাড়ে অহনও তিন ঘর মানুষ! |
+| q_bv10 | Schoolmaster (Gemini) | ইস্কুল গাঙে গেছে, চাচা। ঘণ্টা আছে। |
+| q_bv11 | Grandfather (Gemini) | কাইল বিয়ানে আবার বাজামু। এইখানেই ইস্কুল। |
+| q_bv12 | Majhi (Gemini) | গাঙ পাড় খায়। মানুষের মন খাইতে পারে না। |
+| q_bv2 | Schoolmaster (Gemini) | পিছনে খাল, সাঁকোও ভাইসা গেছে। নাও ছাড়া পথ নাই। |
+| q_bv3 | Schoolmaster (Gemini) | ফাটল দেইখো, মাঝি। ফাটল নামতে নামতে পানি ছুঁইলেই পাড় ধসে। |
+| q_bv4 | Majhi (Gemini) | যার ফাটল বেশি নামছে, তার কাছে আগে যামু। |
+| q_bv5 | Child (Gemini) | নানা আসে নাই! নানা ইস্কুলে রইয়া গেছে! |
+| q_bv6 | Schoolmaster (Gemini) | চল্লিশ বছর ইস্কুলের ঘণ্টা বাজাইছে। ইস্কুল ছাইড়া হে আইবো না। |
+| q_bv7 | Grandfather (Gemini) | এই ইস্কুল আমি নিজের হাতে বানছি, বাবা। আমি কই যামু? |
+| q_bv8 | Majhi (Gemini) | ঘর আবার উঠবো, চাচা। ঘণ্টা না বাজলে পোলাপান আইবো কার ডাকে? |
+| q_bv9 | Grandfather (Gemini) | তয় ঘণ্টাডা লইলাম। চলো, জলদি! |
+| q_ek1 | Old boatman (Gemini) | তখন আমার বয়স তোমার সমান। |
+| q_ek10 | Razakar (Gemini) | নাওটা কার? |
+| q_ek11 | Razakar (Gemini) | মাছের তলে কী? দেখি। |
+| q_ek12 | Majhi (Gemini) | বড় ইলিশটা আপনের লাইগা, সাব। |
+| q_ek13 | Razakar (Gemini) | ভালো। যাও, জলদি যাও। |
+| q_ek14 | Badal (Gemini) | মাঝি ভাই, গামছাটা শক্ত কইরা বাইন্ধা দেন। |
+| q_ek15 | Selim (Gemini) | নাও থির রাখো। একজন একজন কইরা নামমু। |
+| q_ek16 | Harun (Gemini) | বাদল কই? ও তো আমার পিছনেই আছিলো! |
+| q_ek17 | Badal (Gemini) | পায়ে টান ধরছিলো, ভাই। ভাবছি আর পারমু না। |
+| q_ek18 | Selim (Gemini) | শুনছো, মাঝি? নদী কথা কইলো। |
+| q_ek19 | Harun (Gemini) | গানবোট আইতাছে! বাও, মাঝি, বাও! |
+| q_ek2 | Old boatman (Gemini) | একাত্তর সাল, শ্রাবণ মাস। রাইতে এই নদীতে বাত্তি জ্বালাইলে গুলি আইতো। |
+| q_ek20 | Selim (Gemini) | তোমার ভাড়া বাকি রইলো, মাঝি। দেশ স্বাধীন হইলে দিমু। |
+| q_ek21 | Badal (Gemini) | আমার গামছাটা রাখেন। ফিরা আইসা নিমু। |
+| q_ek22 | Old boatman (Gemini) | ষোলোই ডিসেম্বরের পরে দুইজন ফিরা আইছিলো। বাদল আর আহে নাই। |
+| q_ek23 | Majhi (Gemini) | আর তোমার ভাড়া, নানা? |
+| q_ek24 | Old boatman (Gemini) | তুমি রাইতে বাত্তি জ্বালাইয়া এই নদী বাও। কেউ গুলি করে না। এইটাই আমার ভাড়া। |
+| q_ek25 | Old boatman (Gemini) | না, না। এমন হয় নাই। আবার কই, শোনো। |
+| q_ek26 | Old boatman (Gemini) | এমন হইলে আমি আইজ এইখানে বইসা থাকি? আবার শোনো। |
+| q_ek3 | Majhi (Gemini) | তুমি তখন কী করতা, নানা? |
+| q_ek4 | Old boatman (Gemini) | নাও বাইতাম। বৈঠা ধরো, কইতাছি। |
+| q_ek5 | Selim (Gemini) | রেডিওতে পয়লা গান বাজছে কাইল। মানে, তৈয়ার হও। দ্বিতীয় গান বাজলে, আইজ রাইতেই। |
+| q_ek6 | Selim (Gemini) | বাজছে। আইজ রাইতেই। মাইনগুলা মাছের তলে রাখো। |
+| q_ek7 | Selim (Gemini) | পথে ধরলে তিনটা কথা মনে রাইখো। মাছ যাইবো মোংলার আড়তে। আমরা জাল টানি। নাওয়ের মালিক গফুর মিয়া। |
+| q_ek8 | Razakar (Gemini) | এত রাইতে মাছ লইয়া কই যাও? |
+| q_ek9 | Razakar (Gemini) | নাওয়ে এরা কারা? |
+| q_gz1 | Scroll singer (Gemini) | আসো মাঝি, বসো। এইটা গাজীর পট। আমার দাদার আমলের। |
+| q_gz2 | Scroll singer (Gemini) | বনের বাঘ গাজী পীরের কথা মানতো। তাই বনে যাওয়ার আগে মানুষ তাঁর নাম লয়। |
+| q_gz3 | Scroll singer (Gemini) | শেষের ঘরটা খালি। যে গল্পের ভিতরে যায়, সে-ই জানে ওইখানে কী। |
+| q_gz4 | Majhi (Gemini) | আমার হাতে তো বৈঠা ছাড়া কিছু নাই, চাচা। |
+| q_gz5 | Scroll singer (Gemini) | ওইটা তুলবা না। দৌড়াইবা না, চিল্লাইবা না। একটা বাঘেরও যেন কষ্ট না হয়। যাও। |
+| q_gz6 | Scroll singer (Gemini) | পট তো শেষ, মাঝি। চোখ খোলো। |
+| q_gz7 | Majhi (Gemini) | আমি কি ঘুমাইছিলাম, চাচা? |
+| q_gz8 | Scroll singer (Gemini) | শেষের ঘরটা দেখো। |
+| q_gz9 | Majhi (Gemini) | এইটা তো আমার নাও! |
+| q_hm1 | Old boatman (Gemini) | এই খালের নাম জানো, মাঝি? ফিরিঙ্গি খাল। |
+| q_hm10 | Elder (Gemini) | আমরা দুই পাড়ে মশাল নিয়া থাকমু। |
+| q_hm11 | Captain (Gemini) | তলা ঠেকছে! দাঁড় উল্টা মার! |
+| q_hm12 | Elder (Gemini) | ঢোল বাজাও! মশাল জ্বালাও! |
+| q_hm13 | Raider (Gemini) | পালা! পানিতে নাম! |
+| q_hm14 | Captive (Gemini) | বাঁইচা আছি… বাঁইচা আছি আমরা! |
+| q_hm15 | Old boatman (Gemini) | সব গ্রাম বাঁচে নাই, মাঝি। কত ঘাট খালি হইয়া বাঘের জঙ্গল হইলো। |
+| q_hm16 | Old boatman (Gemini) | কিন্তু এই ঘাট বাঁচছিল। তাই নামটা রইয়া গেছে। ফিরিঙ্গি খাল। |
+| q_hm17 | Majhi (Gemini) | আর ওই মাঝির নাম? |
+| q_hm18 | Old boatman (Gemini) | নাম কেউ মনে রাখে নাই। ঢোলটা মনে আছে। |
+| q_hm2 | Majhi (Gemini) | ফিরিঙ্গি? এইখানে ফিরিঙ্গি আইছিল? |
+| q_hm3 | Old boatman (Gemini) | সাড়ে তিনশ বছর আগের কথা। হার্মাদ আইতো সাগর থেইকা। গ্রামকে গ্রাম মানুষ ধইরা নিয়া বেচতো। |
+| q_hm4 | Old boatman (Gemini) | তখনও এক মাঝি আছিল। তোমার মতোই জোয়ান। একখান ঢোল আছিল তার নৌকায়। |
+| q_hm5 | Majhi (Gemini) | হার্মাদ! হার্মাদ আইতেছে! |
+| q_hm6 | Elder (Gemini) | বড় জাহাজ এই খালে ঢুকতে পারবো না। ছোট নৌকা নামাইতেছে! |
+| q_hm7 | Mother (Gemini) | আমার স্বামীরে নিয়া গেছে! সাগর ঘাটের বারোজন ওগো জাহাজে! |
+| q_hm8 | Elder (Gemini) | জাহাজের তলা গভীর। ভাটায় দক্ষিণের খালে ঢুকলে আর বাইর হইতে পারবো না। |
+| q_hm9 | Majhi (Gemini) | আমি ওগো ডাইকা আনমু। ঢোলটা দেন। |
+| q_kn1 | Tea seller (Gemini) | ঘাট তো খালি, মাঝি। একলাই যাইবা? |
+| q_kn10 | Majhi (Gemini) | আমি তো কাউরে নৌকায় তুলি নাই। |
+| q_kn11 | Tea seller (Gemini) | চাইর গেলাস হইলো, মাঝি। বাড়ি যাও। |
+| q_kn12 | Tea seller (Gemini) | আবার তুমি? চা তো ফুরায়া আইলো। |
+| q_kn13 | Tea seller (Gemini) | কইছি না? বৈঠা থামাও। পানির দিকে চাও। নদী মিছা কয় না। |
+| q_kn2 | Majhi (Gemini) | হ, চাচা। আর তো কেউ নাই। |
+| q_kn3 | Tea seller (Gemini) | এই মুড়ি কয়টা রাখো। দিক ভুল হইলে বৈঠা থামাইও। নদী মিছা কয় না। |
+| q_kn4 | Tea seller (Gemini) | আবার আইলা? এই নিয়া তিনবার। |
+| q_kn5 | Majhi (Gemini) | তিনবার? আমি তো একবারই আইছি! |
+| q_kn6 | Tea seller (Gemini) | দুই গেলাস চা তো খাইলা। গেলাস এখনো গরম। |
+| q_kn9 | Majhi (Gemini) | ভাড়াটা দেন, চাচা। |
+| q_nun1 | Old boatman (Gemini) | মাঝি, একটু বইসা যাও। পান্তা খাইবা? |
+| q_nun10 | Majhi (Gemini) | গাঁয়ের মানুষ তিন মাস নুন ছাড়া ভাত খায়। আমি যামু। |
+| q_nun11 | Daroga (Gemini) | কী নিয়া যাও, মাঝি? |
+| q_nun12 | Majhi (Gemini) | গোলপাতা, হুজুর। ঘর ছাইতে। |
+| q_nun13 | Daroga (Gemini) | নাওয়ের পানি আনো। চাইখা দেখি। |
+| q_nun14 | Daroga (Gemini) | হুম। মিঠা পানি। পাতার নিচে দেখো। |
+| q_nun15 | Daroga (Gemini) | নোনা! নদীর পানি মিঠা, তোমার নাওয়ের পানি নোনা ক্যান? |
+| q_nun16 | Peon (Gemini) | খালি পাতা, হুজুর। |
+| q_nun17 | Peon (Gemini) | আমার মায়ও নুন ছাড়া ভাত খায়, মাঝি। যাও। |
+| q_nun18 | Daroga (Gemini) | নুন রাইখা যাও। আবার পাইলে নাও যাইবো। |
+| q_nun19 | Grandmother (Gemini) | নুন আনছো, বাবা? সত্যি নুন? |
+| q_nun2 | Majhi (Gemini) | নুনটা একটু দেন, নানা। |
+| q_nun20 | Majhi (Gemini) | ভাগ কইরা নেন। সবাই পাইবো। |
+| q_nun21 | Grandmother (Gemini) | আহা! ভাতের স্বাদ ফিরা আইলো। |
+| q_nun22 | Majhi (Gemini) | আপনের দাদার দাদা ধরা পড়ে নাই? |
+| q_nun23 | Old boatman (Gemini) | ধরা পড়লে এই গল্প কে কইতো? লও, পান্তা খাও। |
+| q_nun3 | Old boatman (Gemini) | এই নুনের লাইগা মানুষ মরছে। কোম্পানির আমলে নিজের নুন বানানো আছিল অপরাধ। |
+| q_nun4 | Old boatman (Gemini) | আমার দাদার দাদাও মাঝি আছিল। এক রাইতে সে নাও ভইরা নুন আনছিল। শোনো। |
+| q_nun5 | Molangi (Gemini) | আস্তে কথা কও। খালে কোম্পানির পাহারা আছে। |
+| q_nun6 | Majhi (Gemini) | নুন কতদূর, চাচা? |
+| q_nun7 | Molangi (Gemini) | লোনা পানি ফুটতেছে। তুমি বাতাস দেও। বাত্তি দেখলে হাত থামাইও। |
+| q_nun8 | Molangi (Gemini) | নুনের শত্রু দুইটা: পানি আর চৌকি। নাওয়ের তলা শুকনা রাখবা। |
+| q_nun9 | Molangi (Gemini) | চৌকির দারোগা নাওয়ের পানি জিভে দিয়া দেখে। নোনা পাইলে ধরা। |
+| q_oil1 | Majhi (Gemini) | ইয়া আল্লাহ! কিয়ের শব্দ? |
+| q_oil10 | Fisherman (Gemini) | ইঞ্জিন চালাইও না, ডরাইবো। পিছন থিকা আস্তে আস্তে খেদাও। |
+| q_oil11 | Old fisherman (Gemini) | দেখো মাঝি, সারা গ্রাম নামছে। হাত দিয়া তেল তুলতেছে। |
+| q_oil12 | Child (Gemini) | শুশুকের বাচ্চাডা বাঁইচা আছে? |
+| q_oil13 | Majhi (Gemini) | আছে। পরিষ্কার পানিতে গিয়া দম নিছে। |
+| q_oil2 | Crewman (Gemini) | বাঁচাও! জাহাজ ডুবতেছে! বাঁচাও! |
+| q_oil3 | Majhi (Gemini) | ধইরা থাকেন! আমি আইতেছি! |
+| q_oil4 | Sareng (Gemini) | সাড়ে তিন লাখ লিটার তেল, মাঝি। সব নদীতে যাইতেছে। |
+| q_oil5 | Old fisherman (Gemini) | ভাটা শ্যাষ। জোয়ার আইলে এই তেল খালে খালে ঢুকবো। মাছ, গাছ, সব মরবো। |
+| q_oil6 | Majhi (Gemini) | জাল দেন, চাচা। খালের মুখ বান্ধুম। |
+| q_oil7 | Old fisherman (Gemini) | তিনটা খাল, তিনটা জাল। তেলের আগে পৌঁছাইতে হইবো। |
+| q_oil8 | Fisherman (Gemini) | জাল টিকছে, মাঝি! কিন্তু পশ্চিমের খালে একটা শুশুক আটকা পড়ছে। লগে বাচ্চা। |
+| q_oil9 | Majhi (Gemini) | ওরা তো চোখে দেখে না। তেলের মধ্যে দম নিবো ক্যামনে? |
+| q_sd1 | Old boatman (Gemini) | আইজ ভরা কটাল, মাঝি। এমন দিনে পানি সব থেইকা নিচে নামে। একখান কিসসা শুনবা? |
+| q_sd10 | Merchant (Gemini) | বাম হাত। হ, বাম হাতেই দিমু। ডাইন হাত শিবেরই থাউক। |
+| q_sd11 | Merchant (Gemini) | নেও, মনসা। আর ঝগড়া নাই। |
+| q_sd12 | Merchant (Gemini) | জোয়ার ঘুরছে! দৌড়াও, মাঝি! আমি মধুকরেই থাকুম। |
+| q_sd13 | Old boatman (Gemini) | মনসা ফুল পাইল, সওদাগর ডিঙা পাইল। আর মাঝি পাইল ভাড়া। |
+| q_sd14 | Majhi (Gemini) | কিসসাডা কি সত্যি, চাচা? |
+| q_sd15 | Old boatman (Gemini) | ভরা কটালে কান পাইতো, মাঝি। ঘণ্টা অহনও বাজে। |
+| q_sd16 | Old boatman (Gemini) | একদিন সওদাগর নিজেই আইল, তোমার মতন এক মাঝির কাছে। |
+| q_sd2 | Old boatman (Gemini) | চাঁদ সওদাগরের সাত ডিঙা এই কালীদহে ডুবছিল। মনসা ডুবাইছিল। |
+| q_sd3 | Merchant (Gemini) | মাঝি, আমারে কালীদহে নিয়া চলো। আমার সাতখান ডিঙা ওইখানে ঘুমায়। |
+| q_sd4 | Majhi (Gemini) | ওইখানে তো মনসার সাপ পাহারা দেয়, সওদাগর। |
+| q_sd5 | Merchant (Gemini) | এই হেঁতালের লাঠি দেখছ? সাপ আমি ডরাই না। |
+| q_sd6 | Majhi (Gemini) | আমার নাওয়ে বইসা সাপ মারা চলব না। |
+| q_sd7 | Merchant (Gemini) | পথ ছাড়! নাইলে এই লাঠি! |
+| q_sd8 | Majhi (Gemini) | লাঠি নামান, সওদাগর। এই ফুলডা নেন। |
+| q_sd9 | Merchant (Gemini) | ফুল দিমু? কোন হাতে দিমু, মাঝি? |
+| s_agboat | Honey collector (Gemini) | নাওয়ে আগুন পড়ছে! পানি মারো! |
+| s_agclose | Villager (Gemini) | সব পার হইছে! এইবার মুখটা বন্ধ করো! |
+| s_agcry | Honey collector (Gemini) | বাঁচাও! আমরা খালের মুখে আটকা পড়ছি! |
+| s_agcut | Villager (Gemini) | হাত চালাও ভাই! আগুন আইতেছে! |
+| s_agdeer | Villager (Gemini) | চুপ! হরিণ আইতেছে। সইরা খাড়াও! |
+| s_agemb | Chairman (Gemini) | ফুলকি উইড়া আইছে! পানি আনো, মাঝি! |
+| s_agemb2 | Villager (Gemini) | আরেকটা! ঘরের কাছে! |
+| s_aggo | Majhi (Gemini) | যাও, যাও! উত্তরে যাও! |
+| s_agheld | Villager (Gemini) | আগুন থামছে! আগুন থামছে! |
+| s_aghere | Honey collector (Gemini) | এই দিকে, মাঝি! এই দিকে! |
+| s_aglost | Villager (Gemini) | হরিণগুলা আগুনের দিকে ফিরা গেল… |
+| s_agme | Majhi (Gemini) | আমি নাও নিয়া যাইতেছি! |
+| s_agsafe | Honey collector (Gemini) | ধোঁয়ায় দম বন্ধ হইয়া গেছিল। আপনে না আইলে শ্যাষ হইয়া যাইতাম। |
+| s_bvback | Majhi (Gemini) | ডরাইয়েন না, আবার আইতেছি! |
+| s_bvclr | Majhi (Gemini) | পাড় ধসতেছে! সরো, সরো! |
+| s_bvfat | Father (Gemini) | পায়ের তলে মাটি কাঁপতেছে! জলদি! |
+| s_bvgo | Mother (Gemini) | এই দিকে, মাঝি! উঠান ফাইটা গেছে! |
+| s_bvgot | Majhi (Gemini) | ধরছি! হাত ছাইড়েন না! |
+| s_bvlast | Grandfather (Gemini) | ওই যে... ইস্কুলডা গেল। |
+| s_bvrun | Grandfather (Gemini) | দৌড় দেও, বাবা! পিছনে ধসতেছে! |
+| s_bvson | Son (Gemini) | আস্তে নামো, মা। আমি ধরছি। |
+| s_bvwat | Mother (Gemini) | বাঁচাও! মাঝি, বাঁচাও! |
+| s_ekans0 | Majhi (Gemini) | মোংলার আড়তে, সাব। |
+| s_ekans1 | Majhi (Gemini) | এরা জাল টানে, সাব। |
+| s_ekans2 | Majhi (Gemini) | গফুর মিয়ার নাও, সাব। |
+| s_ekcall | Badal (Gemini) | মাঝি ভাই! এই দিকে! |
+| s_ekfear | Old boatman (Gemini) | মাছের তলে মাইন, আর আমার বুকের তলে ভয়। |
+| s_ekfirst | Old boatman (Gemini) | আগে এঞ্জিনের আওয়াজ আইতো। আলো আইতো পরে। |
+| s_ekflag | Selim (Gemini) | নিশানটা বাইন্ধা দেও। দেখুক সবাই। |
+| s_ekgone | Selim (Gemini) | ভোর পর্যন্ত না ফিরলে, চইলা যাইও। |
+| s_ekgun | Selim (Gemini) | গানবোট! বাত্তি নিভাও, মাঝি! |
+| s_ekhalt | Razakar (Gemini) | এই নাও! ঘাটে ভিড়াও! |
+| s_ekkhal | Badal (Gemini) | ওই যে খাল! ওইখানে ওরা ঢুকতে পারবো না! |
+| s_eklong | Old boatman (Gemini) | ওই রাইত আর শেষ হয় না। |
+| s_ekplan | Selim (Gemini) | কচুরিপানার লগে ভাইসা যাও। আলো আইলে শুইয়া পড়ো। |
+| s_ekshell | Harun (Gemini) | গোলা আইতাছে! ঘুরাও, ঘুরাও! |
+| s_ektime | Selim (Gemini) | সময় নাই, মাঝি! মাইন ফাটবো! |
+| s_gback | Scroll singer (Gemini) | খাড়াও। এই ঘরটা আবার কই। |
+| s_gbow | Scroll singer (Gemini) | কেউ একটা কথাও কয় নাই। তবু সাত বাঘ মাথা নোয়াইলো। |
+| s_geasy | Majhi (Gemini) | আস্তে, রাজা। আমি খুইলা দিতেছি। |
+| s_geye | Scroll singer (Gemini) | বাঘ পিছন থিকা আসে। ঘুইরা চোখে চোখ রাখো, থাইমা যাইবো। |
+| s_gfree | Majhi (Gemini) | যাও রাজা। কেউ আর বান্ধবো না। |
+| s_ghit | Scroll singer (Gemini) | আহা! গাজীর বাঘের গায়ে লাগলো! |
+| s_gland | Scroll singer (Gemini) | এই ঘরে বন। পট পিঠে লও, নিশান ধইরা হাঁটো। |
+| s_gloud | Scroll singer (Gemini) | চুপ! শব্দে বাঘ ডরায়। |
+| s_gold | Scroll singer (Gemini) | বুড়া বাঘটা হাঁপাইয়া গেছে। নাও স্থির রাখো, একটু জিরাউক। |
+| s_griv | Scroll singer (Gemini) | এই ঘরে নদী। সাত বাঘ সাঁতরাইয়া পার হয়। |
+| s_gsnare | Scroll singer (Gemini) | এই ঘরে ফান্দে পড়া বাঘ। শিকারির তার, পায়ে কাইটা বইছে। |
+| s_gthan | Scroll singer (Gemini) | গাজীর থান। সাত বাঘ পাহারা দেয়। মাঝখান দিয়া যাও, আস্তে। |
+| s_gthx | Majhi (Gemini) | যাও চাচা। পাড় আর বেশি দূর না। |
+| s_gtwo | Scroll singer (Gemini) | এইবার দুইটা। একটারে দেখলে আরেকটা আগায়। |
+| s_hback | Raider (Gemini) | চল, জাহাজে ফির। ভাটা লাগবো। |
+| s_hcane | Captive (Gemini) | হাতে বেত। আস্তে, মাঝি। |
+| s_hcome | Majhi (Gemini) | ওই হার্মাদ! আমারে ধর দেখি! |
+| s_hget | Captain (Gemini) | ধর ওরে! দাঁড় টান! |
+| s_hguin | Raider (Gemini) | কিছু না। গুইসাপ। |
+| s_hgun | Majhi (Gemini) | কামান! নৌকা ঘোরাও! |
+| s_hin | Majhi (Gemini) | আয়! আরেকটু ভিতরে আয়! |
+| s_hkhal | Elder (Gemini) | উত্তরের খালে ঢুকো, মাঝি! বড় জাহাজ ওইখানে ঢুকতে পারবো না! |
+| s_hlate | Majhi (Gemini) | দেরি হইয়া গেল। ওরা ঘাটে উইঠা পড়ছে। |
+| s_hleaf | Elder (Gemini) | পাতা টাইনা ঢাকো! বাত্তি নাই, শব্দ নাই! |
+| s_hmaa | Child (Gemini) | মা, ভয় করে। |
+| s_hmove | Raider (Gemini) | পাতা নড়ে। কে ওইখানে? |
+| s_hquit | Captain (Gemini) | ছাইড়া দে। ফিরা চল। |
+| s_hrun | Majhi (Gemini) | পালাও! হার্মাদ! নৌকায় ওঠো! |
+| s_hseek | Raider (Gemini) | এই দিকে গেছে। খোঁজ! |
+| s_hson | Mother (Gemini) | আমার পোলারে ধরো! তাড়াতাড়ি! |
+| s_ka00 | Majhi (Gemini) | আমার বউ আর মাইয়া। |
+| s_ka01 | Majhi (Gemini) | আমার বুড়া মা। |
+| s_ka10 | Majhi (Gemini) | লাল বাত্তি। |
+| s_ka11 | Majhi (Gemini) | হলুদ বাত্তি। |
+| s_ka20 | Majhi (Gemini) | মানিক কইয়া ডাকে। |
+| s_ka21 | Majhi (Gemini) | খোকা কইয়া ডাকে। |
+| s_kcm0 | At the ghat (Gemini) | মানিক রে! আয় বাবা, ঘাটে আয়! |
+| s_kcm1 | At the ghat (Gemini) | খোকা রে! আয় বাবা, ঘাটে আয়! |
+| s_kcm2 | At the ghat (Gemini) | আয় বাবা, ঘাটে আয়! |
+| s_kcw0 | At the ghat (Gemini) | মানিক! ও মানিক! আইসা পড়ো! |
+| s_kcw1 | At the ghat (Gemini) | খোকা! ও খোকা! আইসা পড়ো! |
+| s_kcw2 | At the ghat (Gemini) | ও মাঝি! আইসা পড়ো! |
+| s_khere | ? (Gemini) | এই তো বাড়ি। নামো। |
+| s_khm | Passenger (Gemini) | ভালো। মনে রাখমু। |
+| s_khome | ? (Gemini) | বাড়ি তো আইসা পড়ছি, মাঝি। নামবা না? |
+| s_kmap | Majhi (Gemini) | নাও খাড়া, তাও বাড়ি সরে? |
+| s_kpass | Passenger (Gemini) | মাঝি, এই ঘাট তো পার হইছি। |
+| s_kq0 | Passenger (Gemini) | ঘাটে কে খাড়ায়া থাকে, মাঝি? |
+| s_kq1 | Passenger (Gemini) | ঘাটের বাত্তির রং কী? |
+| s_kq2 | Passenger (Gemini) | বাড়িতে তোমারে কী বইলা ডাকে? |
+| s_krice | Majhi (Gemini) | মুড়ি তো আলোর দিকে যায় না। |
+| s_kriver | Majhi (Gemini) | পানির তারা আর আসমানের তারা তো এক না! |
+| s_ksil | Passenger (Gemini) | কথা কও না ক্যান? |
+| s_kstar | Passenger (Gemini) | ধ্রুবতারা ধইরা যাও। বাড়ি ওই তারার নিচে। |
+| s_kstop1 | Passenger (Gemini) | থামলা ক্যান? |
+| s_kstop2 | Passenger (Gemini) | বৈঠা চালাও, মাঝি। |
+| s_kstop3 | Passenger (Gemini) | পানিতে কী দেখো? |
+| s_na0 | Majhi (Gemini) | গোলপাতা, ভাই। ঘর ছামু। |
+| s_na1 | Majhi (Gemini) | ভিজা পাতা, ভাই। ভিজলে ভারী হয়। |
+| s_na2 | Majhi (Gemini) | তেল ফুরাইয়া গেছে, ভাই। |
+| s_nflag | Majhi (Gemini) | সাদা কাপড় বান্ধা। এইখানে নুনের মানুষরে বাঘে নিছে। |
+| s_nflame | Molangi (Gemini) | বাত্তি! আগুন ঢাকো! |
+| s_ngno | Guard (Gemini) | মিছা কথা! দুই ঝুড়ি নুন! কোম্পানির মাল! |
+| s_ngok | Guard (Gemini) | যাও, যাও। |
+| s_ninf | Informer (Gemini) | হুজুর! ওই নাওয়ে নুন! আমি নিজের চোখে দেখছি! |
+| s_nlog | Peon (Gemini) | বাঁশ আটকাইয়া গেছে, হুজুর! |
+| s_nmelt | Majhi (Gemini) | এক ঝুড়ি নুন গইলা গেল! |
+| s_nnar | Guard (Gemini) | খাল সরু! আমাগো নাও ঢুকবো না! |
+| s_npat | Majhi (Gemini) | পাহারার নাও। আন্ধারে পাড় ঘেঁইষা যাই, নাইলে বাত্তি জ্বালাইয়া সোজা যাই। |
+| s_nq0 | Guard (Gemini) | কার নাও? কী নিয়া যাও? |
+| s_nq1 | Guard (Gemini) | নাও এত নিচু ক্যান? |
+| s_nq2 | Guard (Gemini) | বাত্তি নিভানো ক্যান? |
+| s_nraid | Molangi (Gemini) | আমাগো দেইখা ফালাইছে! এক ঝুড়ি থুইয়া লুকাও! |
+| s_nrin | Majhi (Gemini) | সামনে চৌকি। নাওয়ের পানি চাইখা দেখবো। তলাটা ধুইয়া লই। |
+| s_nthr | Majhi (Gemini) | নাও ভারী। এক ঝুড়ি ফালাইলে জোরে যাইবো। |
+| s_nwet | Majhi (Gemini) | পানি উঠতেছে! নুন গইলা যাইবো! |
+| s_obreak | Fisherman (Gemini) | জাল ছুটতেছে! প্রথম খালে আসো, মাঝি! |
+| s_ocalf | Majhi (Gemini) | বাচ্চাডা তেলের মধ্যে উঠছে! |
+| s_oclean | Majhi (Gemini) | যা, মা। বাচ্চা নিয়া যা। |
+| s_oebb | Majhi (Gemini) | ভাটা লাগছে! তেল ফিরা আইতেছে! |
+| s_oeng | Majhi (Gemini) | তেলের মধ্যে ইঞ্জিন চলবো না। |
+| s_ogood | Fisherman (Gemini) | খাল বাঁচলো! পরেরটায় যাও! |
+| s_ohail | Majhi (Gemini) | কই আছেন? আওয়াজ দেন! |
+| s_ohere | Crewman (Gemini) | এই যে! এই দিকে! |
+| s_ohere2 | Crewman (Gemini) | মাঝি! চোখে কিছু দেখি না! |
+| s_olost | Majhi (Gemini) | এই খাল আর নাই। তেল ঢুইকা গেছে। |
+| s_oout | Majhi (Gemini) | ওই যে, বড় নদী! আর একটু! |
+| s_osar | Sareng (Gemini) | আমারে পরে নেও! আগে আমার লোকগুলারে তোলো! |
+| s_osar2 | Sareng (Gemini) | জাহাজ শ্যাষ। চলো, মাঝি। |
+| s_oscare | Majhi (Gemini) | ডরাইছে! আস্তে, আস্তে। |
+| s_othank | Crewman (Gemini) | আল্লাহ তোমারে পাঠাইছে, ভাই। |
+| s_otide | Old fisherman (Gemini) | জোয়ার লাগছে! তেল আইতেছে! |
+| s_otie | Majhi (Gemini) | এক মাথা বান্ধা হইছে। এইবার ওই পাড়। |
+| s_sdbad | Majhi (Gemini) | বাড়ি মারলেন ক্যান! মনসা রাগ করতেছে! |
+| s_sdbell | Majhi (Gemini) | শুনছেন? পানির তলে ঘণ্টা বাজে। |
+| s_sdbye | Merchant (Gemini) | মাঝি! সাত ডিঙা ভাসছে! সাত ডিঙা! |
+| s_sdf1 | Merchant (Gemini) | শঙ্খচূড়! শাঁখ বোঝাই কইরা আনছিলাম সিংহল থেইকা। |
+| s_sdf2 | Merchant (Gemini) | রত্নাবতী! ওর ঘণ্টাই বাজতেছিল। |
+| s_sdf3 | Merchant (Gemini) | কাজলরেখা। নামডা রাখছিল আমার সনকা। |
+| s_sdf4 | Merchant (Gemini) | দুর্গাবর। দেখো, খালি পাঁজর কয়খান আছে। |
+| s_sdf5 | Merchant (Gemini) | উদয়তারা, মাঝখান দিয়া ভাঙ্গা। ওই ফাঁক দিয়াই পথ, মাঝি। |
+| s_sdf6 | Merchant (Gemini) | গুঞ্জাছড়ি। আর একটাই বাকি। মধুকর। |
+| s_sdlot | Majhi (Gemini) | পদ্মফুল। মনসার আরেক নাম তো পদ্মা। |
+| s_sdmad | Merchant (Gemini) | মধুকর! আমার মধুকর! |
+| s_sdmud | Majhi (Gemini) | পাঁচ হাত পানি। খালি কাদা। |
+| s_sdright | Merchant (Gemini) | ডাইন হাত? ওই হাত শিবের! কোনোদিন না! |
+| s_sdrise | Majhi (Gemini) | পানিতে বুদবুদ! ডিঙা উঠতেছে! |
+| s_sdst1 | Merchant (Gemini) | সরো মাঝি! এই লাঠিতে অনেক সাপ মারছি! |
+| s_sdst2 | Merchant (Gemini) | ছাড়ো! ঠিক আছে। যাউক। |
+| s_sdway1 | Merchant (Gemini) | পোলা জান ফিরা পাইছে। বউমা আনছে। খালি ডিঙাগুলা রইছে পানির তলে। |
+| s_sdway2 | Majhi (Gemini) | মনসারে একটা ফুল দিলেই তো হয়, সওদাগর। |
+| s_sdway3 | Merchant (Gemini) | যেই ডাইন হাতে শিবেরে পূজি, সেই হাতে মনসারে ফুল? কোনোদিন না! |
+| s_sdwood | Majhi (Gemini) | কাঠ! এইখানে কাঠ! |
+| q_dk1 | Old boatman (Gemini) | অনেক আগের কথা। ধোনাই মহাজনের সাত নাও গেছিলো মধু আনতে। |
+| q_dk2 | Old boatman (Gemini) | সাত নাও ভইরা মধু আইলো। তিন দিনে এক ফোঁটাও ছিলো না, এক রাইতে সব ভরলো। ক্যামনে? |
+| q_dk3 | Dhona (Gemini) | দুখে রে, যা তো বাবা। রান্ধনের লাইগা শুকনা কাঠ নিয়া আয়। |
+| q_dk4 | Dukhe (Gemini) | যাই, চাচা। আমারে থুইয়া যাইও না কিন্তু। |
+| q_dk5 | Dhona (Gemini) | নাও ছাড়ো! জলদি! জোয়ার ধরো! |
+| q_dk6 | Majhi (Gemini) | দুখে তো চরে রইয়া গেল! |
+| q_dk7 | Dhona (Gemini) | দক্ষিণ রায় স্বপ্নে আইছিলো। দুখেরে দিলে সাত নাও মধু। মুখ বন্ধ রাখো, মাঝি। |
+| q_dk8 | Dukhe (Gemini) | মাঝি ভাই! আমি জানতাম, কেউ একজন আইবো। |
+| q_dk9 | Dakshin Rai (Gemini) | ধোনাই কথা দিছে। এই পোলা আমার। |
+| q_dk10 | Majhi (Gemini) | দুখে, আমার পিছে থাক। আগুনরে বাঘে ডরায়। |
+| q_dk11 | Bonbibi (Gemini) | দক্ষিণ রায়, থামো। যে আমারে ডাকে, সে আমার। |
+| q_dk12 | Dakshin Rai (Gemini) | ক্ষমা দেও, বনবিবি। তোমার নামে যে আইবো, তারে আমি ছুঁমু না। |
+| q_dk13 | Bonbibi (Gemini) | লোভ নিয়া বনে আইসো না। যেটুক লাগে, সেটুক নিও। |
+| q_dk14 | Bonbibi (Gemini) | সেকো তোমাগো বাড়ি নিয়া যাইবো। |
+| q_dk15 | Dukhe (Gemini) | মা, আমি। আমি দুখে। |
+| q_dk16 | Mother (Gemini) | কে? দুখে? আমার চোখের আলো ফিরা আইলো! |
+| q_dk17 | Majhi (Gemini) | এই মধু কে থুইয়া গেল? |
+| q_dk18 | Old boatman (Gemini) | সেই থাইকা যে বনে যায়, সে আগে বনবিবির নাম নেয়। |
+| s_dkcall0 | Dukhe (Gemini) | মাঝি ভাই! আমারে থুইয়া যাইও না! |
+| s_dkcall1 | Dukhe (Gemini) | ও চাচা! নাও ফিরাও! |
+| s_dkcut | Majhi (Gemini) | পোলাডারে থুইয়া আমি বাড়ি যামু না। |
+| s_dkwarn | Dhona (Gemini) | কই যাও, মাঝি? বাঘে খাইবো তোমারে! |
+| s_dkheavy | Majhi (Gemini) | মধুর ভারে নাও চলে না। |
+| s_dksmoke | Majhi (Gemini) | ওই যে ধোঁয়া! দুখে আগুন জ্বালাইছে। |
+| s_dkwood | Majhi (Gemini) | দুখের হাতের কাঠ। এই পথেই গেছে। |
+| s_dkpug | Majhi (Gemini) | কাঠের উপরে বাঘের পাড়া। পিছে পিছে গেছে। |
+| s_dkback | Majhi (Gemini) | পিছা! আগুন দেখছস? |
+| s_dkbehind | Dukhe (Gemini) | মাঝি ভাই! ওই দিকে! |
+| s_dkout | Dukhe (Gemini) | আগুন নিভা গেল! |
+| s_dkma | Dukhe (Gemini) | মায় কইছে, বিপদে পড়লে বনবিবিরে ডাকিস। |
+| s_dkbb1 | Dukhe (Gemini) | বনবিবি! |
+| s_dkbb2 | Majhi (Gemini) | বনবিবি গো! |
+| s_dkbb3 | Dukhe (Gemini) | বনবিবি! আমাগো বাঁচাও! |
+| s_dkfly | Dukhe (Gemini) | আমরা তো উড়তাছি, মাঝি ভাই! |
+| s_dkfleet | Dhona (Gemini) | দুখে?! তুই বাঁইচা আছস? |
+| s_dkbye | Dukhe (Gemini) | ভালো থাইকো, সেকো! |
+| s_dklight | Majhi (Gemini) | অহন নাও হালকা। |
+| s_pt1 | Majhi (Gemini) | বাজার থেইকা খবর আইছে। যাইতে কইছে, ক্যান কইছে কয় নাই। |
+| q_pt1 | Majhi (Gemini) | বাজার আইজ এত চুপ ক্যান? |
+| q_pt2 | Majhi (Gemini) | কেউ নাই? ও ভাই? |
+| q_pt3 | Everyone (Gemini) | মাঝি নাম্বার ওয়ান! |
+| q_pt4 | Monir (Gemini) | আমি খালি পোলাও খাইতে আইছি। |
+| q_pt5 | Chairman (Gemini) | ভাই ও বোনেরা! এই মাঝি তিরিশটা কাম শেষ করছে! |
+| q_pt6 | Chairman (Gemini) | আমি একটা ছোট্ট বক্তৃতা দিমু। মাত্র বাইশ পাতা। |
+| q_pt7 | Chairman (Gemini) | প্রথম পাতা। আমার নিজের ছোটবেলা। |
+| q_pt8 | Chairman (Gemini) | আরে! আমার বক্তৃতা! ছাগলে খাইয়া ফালাইছে! |
+| q_pt9 | Majhi (Gemini) | ছাগলডা ভালো কাম করছে। |
+| q_pt10 | Chairman (Gemini) | তাইলে সোজা কথা! মাঝি জিতছে এক কোটি টাকা! |
+| q_pt11 | Majhi (Gemini) | এক কোটি? আমার নাওয়ের দামই তো তিন হাজার! |
+| q_pt12 | Chairman (Gemini) | টাকা দিবো সুন্দরবন ব্যাংক। ম্যানেজার সাব, আসেন! |
+| q_pt13 | Bank manager (Gemini) | সুন্দরবন ব্যাংক। লাইনে দাঁড়ান। |
+| q_pt14 | Bank manager (Gemini) | কোন ব্যাংকে টাকা রাখবেন? |
+| q_pt15 | Majhi (Gemini) | নদীর পাড়ে। ওইডাই আমার ব্যাংক। |
+| q_pt16 | Majhi (Gemini) | কাদায়। একবার ঢুকলে আর কেউ তুলতে পারে না। |
+| q_pt17 | Bank manager (Gemini) | সই করেন। |
+| q_pt18 | Majhi (Gemini) | এই লন আমার সই। কাদা একটু বেশি হইছে। |
+| q_pt19 | Bank manager (Gemini) | জামিনদার কে? |
+| q_pt20 | Majhi (Gemini) | ওই ছাগলডা। বক্তৃতা খাইছে, মানুষ ভালো। |
+| q_pt21 | Majhi (Gemini) | বাঘ মামা। ডাক দিমু? |
+| q_pt22 | Bank manager (Gemini) | না না! ছাগলই ভালো! |
+| q_pt23 | Bank manager (Gemini) | টাকা যাইতাছে। নড়বেন না। |
+| q_pt24 | Chairman (Gemini) | আরে! ম্যানেজার সাব! টাকা কই নেন? |
+| q_pt25 | Majhi (Gemini) | টাকা কই? সব তো কলা! |
+| q_pt26 | Chairman (Gemini) | খুক খুক। আইজ ব্যাংক বন্ধ। তার বদলে এই নাওডা নেন। |
+| q_pt27 | Majhi (Gemini) | এইডা তো আমারই নাও! |
+| q_pt28 | Child (Gemini) | হ। তয় এখন সোনার! |
+| q_pt29 | Rafiq (Gemini) | হাত দিও না! রঙ কাঁচা! |
+| q_pt30 | Majhi (Gemini) | দেরি হইয়া গেছে। |
+| q_pt31 | Majhi (Gemini) | এইডারে কেউ নামান! |
+| q_pt32 | Chairman (Gemini) | নামবো না। হের ভাড়া দেওয়া আছে। |
+| q_pt33 | Old boatman (Gemini) | সাবাশ, মাঝি। এই নদী তোমার নাম মনে রাখবো। |
+| s_zstand | Majhi (Gemini) | ওই গাছের তলে কে খাড়াইয়া আছে? |
+| s_zhand | Majhi (Gemini) | কে ধরছে নাওটা? ছাড়! |
+| s_zrun | Sona Mia (Gemini) | দৌড় দেও, মাঝি! পিছনে চাইও না! |
+| s_zlook | Nishi (Gemini, raised to a woman’s whisper) | ফিরা চাও, মাঝি… |
+| s_zrow | Majhi (Gemini) | আর চাইও না। বাড়ি চলো। |
+| s_zscream | Nishi (Gemini) | an inhuman shriek |
+| s_zbreath | Nishi (Gemini) | wet breathing close to the ear |
+| q_g3w | Forest guard | পশ্চিমের খাল। |
+| s_eyes | Majhi (Gemini, Finn) | চুপ… চুপ… |
+| s_miss | Majhi (Gemini, Finn) | ইয়া আল্লাহ… |
+| s_pirates | Majhi (Gemini, Finn) | জলদস্যু… বাতি নেভাও। |
+| s_robbed | Majhi (Gemini, Finn) | সব নিয়ে গেল… |
+| s_wade | Joldossu (Gemini, Fenrir) | পানিতে নামছে! ধর ওরে! |
+| s_roar | Majhi (Gemini, Finn) | আল্লাহ! হাঁড়ি গেল! |
+| s_storm | Majhi (Gemini, Finn) | ঝড়! |
+| s_log | Majhi (ElevenLabs, Razzak; first word of s_nc1) | কুমির! |
+| s_crocHit | Majhi (Gemini, Finn) | হাঁড়ি ফাটল! |
+| s_spotted | Majhi (Gemini, Finn) | দেখে ফেলেছে! ইঞ্জিন চালাও! |
+| s_crack | Majhi (Gemini, Finn) | হাঁড়ি ফেটে গেল! |
+| s_spill | Majhi (Gemini, Finn) | পানিতে একটা হাঁড়ি ভাইসা গেল! |
+| s_herd | Forest guard (Gemini, Orus) | হরিণগুলা ভয় পাইছে। কাছেই মানুষ আছে। |
+| s_row | Rafiq (Gemini, Puck) | নাও চালাও! তেল বড় গাঙের লাইগা রাখো। |
+| s_can | Rafiq (Gemini, Puck) | ওগো ঘাট থেইকা এক টিন তেল আনছি। বড় গাঙে লাগবো। |
+| s_river | Rafiq (Gemini, Puck) | বড় গাঙ! ইঞ্জিন ছাড়ো, নাইলে ধইরা ফেলবো! |
+| s_cry | Forest guard (Gemini, Orus) | শোনো! হরিণ কানতেছে। আস্তে যাও। |
+| s_free | Forest guard (Gemini, Orus) | ছুইটা গেছে! এইবার জালটা গুটাই। |

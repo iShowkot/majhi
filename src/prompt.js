@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=244';
+import { RING } from './touch.js?v=252';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -46,6 +46,7 @@ const HOLD = {
   'Pull in': ['to pull the empty boat alongside', 1],
   Tie: ['to tie a strip of gamcha to the tree', 1],
   Lift: ['to light the lantern and lift it'],
+  'Beat it off': ['to beat the hands off the boat', 1],
   'Take his hand': ['to take this man home'],
   Duck: ['to duck under the branch'],
   Fold: ['to fold the map away. It is wrong tonight'],
@@ -110,6 +111,8 @@ const ASK = {
   'Hold still': { k: '✋', how: 'Let go of every key', t: 'Hands off the screen', why: 'to stand still until it is gone', hi: 1 },
   'Sit still': { k: '✋', how: 'Don’t touch the oars', t: 'Hands off the stick', why: 'to stay unseen until it rows on', on: 1 },
   'Let the boat drift': { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to sit still in the dark', on: 1 },
+  run17: { k: 'Shift', how: 'Hold W and Shift', t: 'Push the stick all the way', why: 'to run to the boat. She is right behind you', hi: 1 },
+  ahead17: { k: 'W', how: 'Look ahead and run', t: 'Look ahead and run', why: 'she is faster while you look at her', hi: 1 },
   twin: { k: 'L', how: 'Press L', t: 'Tap Lantern', why: 'to put the lantern out, then sit still', on: 1 },
   'Rope too tight': { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to ease the rope before it snaps', hi: 1 },
   'Strike the water!': { k: 'W', how: 'Row hard: press W', t: 'Row hard: push the stick', why: 'to strike the water and scare the crocodile', hi: 1 },
