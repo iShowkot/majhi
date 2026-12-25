@@ -30,6 +30,7 @@ import { B21_CLEAR } from './bhangon21.js?v=259';
 import { stampKali, kaliK, kaliOn } from './kalidaha.js?v=259';
 import { J_CLEAR } from './temple29.js?v=259';
 import { K18_CLEAR } from './kana18.js?v=259';
+import { P11_CLEAR } from './pugs11.js?v=259'; // the lane through the trees where Mission 11's tiger walks
 import { K23_CLEAR } from './dukhe23.js?v=259';
 import { H28_CLEAR } from './harmad28.js?v=259';
 import { fireBare } from './bon22.js?v=259';
@@ -814,7 +815,7 @@ const nearLeaves = (() => { if (TOUCH || NEWF) return null;
 })();
 if (nearLeaves) { U.nearR.value = 30; scene.add(...nearLeaves.meshes); window._nearLeaves = nearLeaves; }
 // clearings only the new forest knows (the old placing order must stay as it was): the tiger's tracks (Mission 11), the pirates' lair, the hiding place, the bazar's stalls and its tea corner
-const CLEAR2 = [...J_CLEAR /* the temple and the road to it (Mission 29) */, ...K23_CLEAR /* the camp and the path on Dukhe's island (Mission 23) */, ...R24_CLEAR /* the three ghats of Behula's river (Mission 24) */, ...G26_CLEAR /* the way through the trees to Gazi's thaan (Mission 26) */, ...S30_CLEAR /* the salt makers' hut, the chauki, the village, the old boatman's ghat and the rags on the bank (Mission 30) */, ...B21_CLEAR /* the village on the falling bank (Mission 21) */, ...H28_CLEAR /* three ghats, the old boatman's place and the banks where the ship runs aground (Mission 28) */, ...K27_CLEAR /* the old boatman's ghat and the checkpost (Mission 27) */, ...K18_CLEAR /* the tea stall and two homes (Mission 18) */, ...N17_CLEAR /* the way in among the trees and the clearing (Mission 17) */, [-877, 442.6, 6, -90], [-871, 442.6, 5, -90], [-866, 442.6, 3.5, -90] /* the wounded tiger's glade (Mission 11) */, [-823, 440, 8, 0], [-823, 440, 6, 9], [-823, 440, 6, 17], [737, 921, 9, 3], [-760, 860, 8, 2], [400.5, 94, 14, -90], [390, 98, 7, -90], [-557.8, 354, 11, -90], [-565, 353, 7, -90], [-550, 351, 8, -90], [-559.6, 345, 9, -90] /* the forest guards' post */, ...VILC].map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; });
+const CLEAR2 = [...J_CLEAR /* the temple and the road to it (Mission 29) */, ...K23_CLEAR /* the camp and the path on Dukhe's island (Mission 23) */, ...R24_CLEAR /* the three ghats of Behula's river (Mission 24) */, ...G26_CLEAR /* the way through the trees to Gazi's thaan (Mission 26) */, ...S30_CLEAR /* the salt makers' hut, the chauki, the village, the old boatman's ghat and the rags on the bank (Mission 30) */, ...B21_CLEAR /* the village on the falling bank (Mission 21) */, ...H28_CLEAR /* three ghats, the old boatman's place and the banks where the ship runs aground (Mission 28) */, ...K27_CLEAR /* the old boatman's ghat and the checkpost (Mission 27) */, ...K18_CLEAR /* the tea stall and two homes (Mission 18) */, ...N17_CLEAR /* the way in among the trees and the clearing (Mission 17) */, ...P11_CLEAR, [-877, 442.6, 6, -90], [-871, 442.6, 5, -90], [-866, 442.6, 3.5, -90] /* the wounded tiger's glade (Mission 11) */, [-823, 440, 8, 0], [-823, 440, 6, 9], [-823, 440, 6, 17], [737, 921, 9, 3], [-760, 860, 8, 2], [400.5, 94, 14, -90], [390, 98, 7, -90], [-557.8, 354, 11, -90], [-565, 353, 7, -90], [-550, 351, 8, -90], [-559.6, 345, 9, -90] /* the forest guards' post */, ...VILC].map(([x, z, r, into]) => { let px = x - OX, pz = z - OZ; for (let k = 0; k < 160 && bankD(px, pz) < 2 + into; k++) { const [nx, nz] = bankN(px, pz); px += nx * 0.5; pz += nz * 0.5; } return [px, pz, r]; });
 const CLEARN = NEWF ? CLEAR.concat(CLEAR2) : CLEAR, bare = (x, z) => CLEARN.some(c => (x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < c[2] * c[2]) || beachK(x, z) > 0.12 || (FIRE22 && fireBare(x + OX, z + OZ));
 const bankPatch = TOUCH ? null : makeBank(THREE, { material: groundMat(true), fineH, groundY, colorAt: groundCol, bankD, inTile, ox: OX, oz: OZ, uBox: uBank.box, uBed: WU.tBedN, canvasTex, uTime: U.time, meadowK, floor: !HI, clear: bare, sand: (x, z) => beachK(x, z) > 0.4 });
 if (bankPatch) { scene.add(bankPatch.group); window._bankPatch = bankPatch; }
@@ -1054,8 +1055,9 @@ const boat = new THREE.Group();
     inner.updateMatrixWorld(true); const ear = inner.getObjectByName('head_02'), hb = ear ? ear.parent : inner;
     const eyeM = new THREE.MeshBasicMaterial({ color: '#ffd35a', transparent: true, opacity: 0 });
     for (const sx of [-0.048, 0.048]) { const p = new THREE.Vector3(sx, 0.655, 0.615).applyMatrix4(inner.matrixWorld); hb.worldToLocal(p); const e = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), eyeM); e.position.copy(p); hb.add(e); }
+    const eyeP = new THREE.Object3D(); eyeP.position.set(0, 0.655, 0.615); inner.add(eyeP); inner.updateMatrixWorld(true); hb.attach(eyeP); // between the eyes, +z along the nose, moves with the head: a cloth can lie there (Mission 11)
     const mix = new THREE.AnimationMixer(inner), A = {}; for (const c of tigerSrc.animations) { A[c.name] = mix.clipAction(c); A[c.name].play(); A[c.name].setEffectiveWeight(0); }
-    return { g, inner, mix, A, mats, eyeM }; };
+    return { g, inner, mix, A, mats, eyeM, eyeP }; };
   // the crocodile (Meshy Smart Rig, no clips): tail sway and jaw are posed in code; journey.js asks for copies
   let crocSrc = null;
   fetch('croc.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', g => { crocSrc = g; { const W = window.crocClone(); if (W) window.warmObj(W.g); } }, e => console.warn('croc model', e)); }).catch(e => console.warn('croc model', e));
@@ -1511,7 +1513,7 @@ function holdTick(want) { const h = holdUI, W = window, cut = !!(posterMode || (
   if (want) h.last = want;
   return { hold, shout: sh && { v: sh.p, txt: sh.txt || '', hi: sh.hi }, engine: eng.t > 0 ? eng.t / ENG_T : 0 }; }
 function touchTick() { const hw = window._handsWant, ho = holdTick(hw); window._handsWant = ''; if (!touchUI) return; touchUI.rings(ho); window._handsWant0 = hw || (ho.hold && ho.hold.full ? holdUI.last : ''); const al = mission && mission.alarm, busy = posterMode || (mission && (mission.hold || mission.cam || mission.pilot));
-  touchUI.update({ foot: !!foot, fKind: foot ? (Math.hypot(foot.x - B.x, foot.z - B.z) < 7.5 ? 'boat' : null) : (!busy && boatSpeed(B) < 1.3 && bankD(B.x, B.z) > -4.5 ? 'foot' : null),
+  touchUI.update({ foot: !!foot, fKind: foot ? (Math.hypot(foot.x - B.x, foot.z - B.z) < 7.5 ? 'boat' : null) : (!busy && !window._stay && boatSpeed(B) < 1.3 && bankD(B.x, B.z) > -4.5 ? 'foot' : null),
     shop: !!shopNear && eng.left < CAN_MAX, shout: !!(mission && mission.canShout), bail: mission && (!foot || window._footHold) ? (mission.quest && window._handsWant0 || (mission.bilge > 0.1 ? 'Bail' : window._handsWant0 || '')) : '', lamp: !(mission && mission.lampOff), lampAlert: !!(al && al.lamp), cans: eng.left, engOn: eng.t > 0, engAlert: !!(al && al.eng && eng.left > 0 && eng.t <= 0) }); }
 if (TOUCH) touchOn();
 const IPAD = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -1865,6 +1867,7 @@ function stepAshore() { if (window._race || window._noEng) return;
   if (foot) { const dd = window._land ? window._land.back(foot, B) : Math.hypot(foot.x - B.x, foot.z - B.z); if (dd > (window._wadeOut ? Math.max(13.5, +window._wadeOut) : 7.5)) { footMsg('Walk back to the boat to get in · <kbd>F</kbd>'); return; }
     const first = foot.intro; scene.remove(foot.g); foot = null; boat.userData.majhi.visible = true; footMsg(first ? '<kbd>W</kbd> row · <kbd>A</kbd> <kbd>D</kbd> steer with the haal' : 'Back in the boat', first ? 5 : 2); return; }
   if (posterMode || (mission && (mission.hold || mission.cam || mission.pilot))) return;
+  if (window._stay) return; // a mission wants him in the boat (Mission 11: the tiger lies in it)
   if (boatSpeed(B) > 1.3) { footMsg('Slow down to step ashore'); return; }
   const p = landNear(); if (!p) { footMsg('Row closer to the bank to step ashore'); return; }
   const W = window.makeWalker && window.makeWalker(); if (!W) { footMsg('The majhi is still getting ready…', 2); return; }
@@ -1945,7 +1948,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   touchTick();
   if (foot) { fwd = back = left = right = false; footStep(dt); }
   if (footHintT > 0 && (footHintT -= dt) <= 0) { const el = footEl(); if (el) el.style.opacity = 0; document.body.classList.remove('fmsg'); }
-  else if (!foot && !window._race && !window._noEng && footHintT <= 0 && !posterMode && !window._noEng && boatSpeed(B) < 1.0 && bankD(B.x, B.z) > -4.5 && !(mission && (mission.hold || mission.cam))) ambient('out', '<kbd>F</kbd> step ashore');
+  else if (!foot && !window._stay && !window._race && !window._noEng && footHintT <= 0 && !posterMode && !window._noEng && boatSpeed(B) < 1.0 && bankD(B.x, B.z) > -4.5 && !(mission && (mission.hold || mission.cam))) ambient('out', '<kbd>F</kbd> step ashore');
   if (autoRow && !held) { // #auto in the address: the majhi rows himself and follows the channel (demo and testing)
     fwd = true; stuckT = boatSpeed(B) < 0.25 ? stuckT + dt : 0; if (stuckT > 2.5) { unstickT = 1.8; stuckT = 0; autoWant = B.psi + Math.PI * 0.6; } if (unstickT > 0) { unstickT -= dt; fwd = false; back = true; } else if ((autoT -= dt) < 0) { autoT = 0.25; autoWant = pickHeading(); } let e = autoWant - B.psi; e = Math.atan2(Math.sin(e), Math.cos(e)); left = e > 0.06; right = e < -0.06;
     if (mission && mission.stage === 'carry') { const bx = mission.BAZAR[0] - (B.x + OX), bz = mission.BAZAR[1] - (B.z + OZ), bd = Math.hypot(bx, bz); if (bd < 55) { autoWant = Math.atan2(-bx, -bz); let e2 = autoWant - B.psi; e2 = Math.atan2(Math.sin(e2), Math.cos(e2)); left = e2 > 0.06; right = e2 < -0.06; fwd = boatSpeed(B) < (bd < 30 ? 0.9 : 2.2); back = false; } } }

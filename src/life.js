@@ -14,6 +14,7 @@ export function createLife({ THREE, boat, camera, cast }) {
   const qOf = (b, g, out) => { out.copy(b.quaternion); for (let p = b.parent; p && p !== g; p = p.parent) out.premultiply(p.quaternion); return out; };
   const spin = (b, g, axis, ang) => { if (!b || Math.abs(ang) < 1e-4) return; qOf(b.parent, g, _p); if (b.parent === g) _p.identity(); _r.setFromAxisAngle(axis, ang); b.quaternion.premultiply(_p).premultiply(_r).premultiply(_p.invert()); };
   // turn a limb so that it points along dir, by weight w
+  const FINGERS = new THREE.Vector3(0, 1, 0); // along the fingers of a hand bone
   const aim = (b, child, g, dir, w) => { if (!b || !child) return; qOf(b, g, _w); _a.copy(child.position).normalize().applyQuaternion(_w); _b.set(dir[0], dir[1], dir[2]).normalize(); _r.setFromUnitVectors(_a, _b); _w.premultiply(_r); if (b.parent === g) _p.identity(); else qOf(b.parent, g, _p); _w.premultiply(_p.invert()); b.quaternion.slerp(_w, w); };
 
   // the hand of a gesture (Dec 24, Shawon on the crab catcher's hand: "little better"): the forearm and wrist roll until the palm looks along dir, the wrist
@@ -200,7 +201,9 @@ export function createLife({ THREE, boat, camera, cast }) {
   function adopt(R, n) { R.n = n; state(R); } // f.userData.noStroll keeps someone on the spot; life.one = 'Left' | 'Right' says which hand is free
   // the majhi on foot: his head turns to whoever is near (his model looks along -z, turning left is the same way round)
   function walker(W, dt) { const T = api.majhiLook; W.bn = W.bn || (() => { const o = {}; W.g.traverse(b => { if (b.isBone) o[b.name.replace(/^mixamorig:?/, '')] = b; }); return o; })(); const L = state(W); let y = 0; if (T) { const a = Math.atan2(-(T.x - W.x), -(T.z - W.z)) - W.yaw; y = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(y) > 2) y = 0; } L.yaw += (clamp(y, -1.05, 1.05) - L.yaw) * Math.min(1, dt * 4); L.t = (L.t || 0) + dt;
-    for (const n of ['Spine1', 'Spine2', 'Neck', 'Head']) keep(L, W.bn[n]); const g = W.g; spin(W.bn.Spine2, g, UP, L.yaw * 0.2); spin(W.bn.Neck, g, UP, L.yaw * 0.3); spin(W.bn.Head, g, UP, L.yaw * 0.5); }
+    for (const n of ['Spine1', 'Spine2', 'Neck', 'Head']) keep(L, W.bn[n]); const g = W.g; spin(W.bn.Spine2, g, UP, L.yaw * 0.2); spin(W.bn.Neck, g, UP, L.yaw * 0.3); spin(W.bn.Head, g, UP, L.yaw * 0.5);
+    // W.pointAt = { x, y, z }: he points there with his right arm (Mission 11, the tracker shows the guard the tiger)
+    L.pw = (L.pw || 0) + ((W.pointAt ? 1 : 0) - (L.pw || 0)) * Math.min(1, dt * 7); if (W.pointAt) L.pAt = W.pointAt; if (L.pw > 0.01 && L.pAt && W.bn.RightArm && W.bn.RightHand) { const e = g.matrixWorld.elements, dx = L.pAt.x - W.x, dy = L.pAt.y - (W.g.position.y + 1.35), dz = L.pAt.z - W.z, d = [dx * e[0] + dy * e[1] + dz * e[2], dx * e[4] + dy * e[5] + dz * e[6], dx * e[8] + dy * e[9] + dz * e[10]], l = Math.hypot(...d) || 1, v = d.map(k => k / l); v[1] += 0.1; spin(W.bn.Spine2, g, UP, 0.3 * L.pw); spin(W.bn.Neck, g, UP, -0.26 * L.pw); /* the shoulder goes with the arm */ keep(L, W.bn.RightArm); keep(L, W.bn.RightHand); keep(L, W.bn.RightForeArm); aim(W.bn.RightArm, W.bn.RightForeArm, g, v, L.pw); aim(W.bn.RightForeArm, W.bn.RightHand, g, v, L.pw); aim(W.bn.RightHand, { position: FINGERS }, g, v, L.pw); } }
   const api = { blocked, tick, adopt, walker, start, pose, undo, ACTS, get groups() { return groups; }, get near() { return near; }, majhiLook: null, majhiTalks: false };
   return api;
 }

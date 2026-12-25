@@ -9,6 +9,8 @@ import { RING } from './touch.js?v=259';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
+  // Mission 11: the wounded tiger
+  'Show it': ['to point at the tiger, so the guard can aim. Let go when it looks up', 1],
   // Mission 23
   'Cut free': ['to cut the rope and go back for Dukhe', 1],
   'Throw honey': ['to throw a honey jar overboard. A light boat is faster'],
@@ -87,6 +89,13 @@ const HOLD = {
 };
 // id: { k: key(s), how, t: how on a phone, why, hi: urgent (red, always shown), on: always shown }
 const ASK = {
+  // Mission 11: the wounded tiger
+  stalk11: { k: 'W', how: 'Walk: hold W', t: 'Push the stick halfway', why: 'to get closer while its head is down' },
+  freeze11: { k: '✋', how: 'Let go of W', t: 'Hands off the stick', why: 'and stand still until its head is down again', hi: 1 },
+  letgo11: { k: 'E', how: 'Let go of E', t: 'Let go', why: 'until its head is down again', hi: 1 },
+  'Face it!': { k: 'A D', how: 'Turn to it with A or D', t: 'Turn to face it', why: 'never show a tiger your back', hi: 1 },
+  warn11: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'and the guard orders them to stop. It slows them for a while', hi: 1 },
+  poach11: { k: 'Shift', how: 'Press Shift', t: 'Tap Engine', why: 'to get away from the poachers', hi: 1 },
   brand23: { k: 'E', how: 'Hold E', t: 'Hold Brand', why: 'to wave the fire at him before he jumps', hi: 1 },
   left23: { k: 'A', how: 'Turn left: hold A', t: 'Push the stick left', why: 'to face the tiger', hi: 1 },
   right23: { k: 'D', how: 'Turn right: hold D', t: 'Push the stick right', why: 'to face the tiger', hi: 1 },
