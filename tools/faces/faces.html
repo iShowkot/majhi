@@ -1,0 +1,16 @@
+<!doctype html><body style="margin:0"><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">import * as THREE from 'three'; import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'; import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'; window.THREE=THREE;
+const r=window.R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.append(r.domElement); const s=window.S=new THREE.Scene(); s.background=new THREE.Color('#8a8f92');
+const h=new THREE.HemisphereLight('#ffffff','#8a7a6a',2.2),l=new THREE.DirectionalLight('#fff1dc',1.8); l.position.set(1.2,2,3); s.add(h,l);
+const cam=new THREE.OrthographicCamera(-.15,.15,.15,-.15,.01,20);
+function boyFace(R) { const m = R.meshes[0], g = m.geometry; if (g.userData.boy) return; g.userData.boy = 1; const P = g.attributes.position, I = g.attributes.skinIndex, W = g.attributes.skinWeight, h = m.skeleton.bones.findIndex(b => /Head$/.test(b.name)), CX = 7740, EY = 14950, Y0 = 13500, CZ = 1500, sm = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  for (let i = 0; i < P.count; i++) { let w = 0; for (const k of ['X', 'Y', 'Z', 'W']) if (I['get' + k](i) === h) w += W['get' + k](i); if (!(w > 0)) continue; w = Math.min(1, W.normalized || w <= 1 ? w : w / 255); let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const x0 = x, y0 = y, z0 = z, front = sm(1500, 2300, z);
+    x = CX + (x - CX) * (1 - 0.1 * sm(14450, 13800, y) + 0.05 * front * sm(14250, 14550, y) * sm(15100, 14700, y)); if (z > 2480 && Math.abs(x - CX) < 420) z = 2480 + (z - 2480) * (1 - 0.45 * sm(14200, 14420, y) * sm(15000, 14800, y)); if (y < EY) y = EY + (y - EY) * 0.84; else y = EY + (y - EY) * 1.03;
+    x = CX + (x - CX) * 1.13; y = Y0 + (y - Y0) * 1.1; z = CZ + (z - CZ) * 1.13; P.setXYZ(i, x0 + (x - x0) * w, y0 + (y - y0) * w, Math.max(0, z0 + (z - z0) * w)); }
+  (P.data || P).needsUpdate = true; }
+window.load=async n=>{const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);const g=await L.loadAsync('cast/'+n+'.b.glb'); window.G&&s.remove(window.G); window.G=g.scene; s.add(g.scene); g.scene.updateMatrixWorld(true);let H=null;
+ g.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material.metalness=0;o.material.roughness=.9} if(o.isBone&&/Head$/i.test(o.name))H=o});
+ const m=[];g.scene.traverse(o=>{if(o.isSkinnedMesh)m.push(o)});if(n==='dukhe')boyFace({meshes:m});const v=new THREE.Vector3();let top=0,zf=-9;const hp=new THREE.Vector3().setFromMatrixPosition(H.matrixWorld);
+ // height of the head from the bind pose
+ return {hp:hp.toArray(),n:m.map(o=>[o.name,o.geometry.attributes.position.count])}};
+window.shot=(cx,cy,half,px,side)=>{r.setSize(px,px);cam.left=-half;cam.right=half;cam.top=half;cam.bottom=-half;if(side){cam.position.set(5,cy,cx);cam.lookAt(0,cy,cx)}else{cam.position.set(cx,cy,5);cam.lookAt(cx,cy,0)}cam.updateProjectionMatrix();r.render(s,cam);return r.domElement.toDataURL('image/jpeg',.93)};window.ok=1</script>
