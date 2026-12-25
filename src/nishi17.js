@@ -3,9 +3,9 @@
 // Dec 24 (Shawon: "this mission can be more fearsome so that it can create more fear for the players"): the Nishi is seen now, though never for long and never clearly while it matters.
 // She stands on the bank, walks inside the ghost light, takes hold of the boat, passes in front of him in the dark, and at the end she runs after the two men. The scares are in haunt17.js, her body in nishiform.js, her sounds in dread.js.
 // Dec 24, later (Shawon): a woman, as people tell it, and a story that holds together: she called Sona Mia out in his sleeping wife's voice; he answered at the first call; she borrows faces, and nobody who saw her own came back.
-import { makeCalls } from './calls17.js?v=274';
-import { makeHaunt, handShape } from './haunt17.js?v=274';
-import { SIGNS, SEEN, COPIES, makeStrip, mark17 } from './signs17.js?v=274';
+import { makeCalls } from './calls17.js?v=275';
+import { makeHaunt, handShape } from './haunt17.js?v=275';
+import { SIGNS, SEEN, COPIES, makeStrip, mark17 } from './signs17.js?v=275';
 export const N17_LN = {
   z1: ['q_z13', 'Sona Mia’s wife', 'মাঝি, তিন রাইত আগে কে জানি সোনা মিয়ারে ডাইকা নিলো। আমার গলায়! আমি তো তহন ঘুমে।', 'Majhi, three nights ago something called Sona Mia away. In my voice! And I was asleep.'],
   z2: ['q_z2', 'Sona Mia’s wife', 'এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান।', 'This gamcha is his. And remember this song, it’s his own.'],
@@ -51,7 +51,7 @@ N17_SAY.zans1 = ['আমার বউয়ের গলা। কিন্ত�
 N17_SAY.zans2 = ['আমার বউ ডাকছে। চলো মাঝি, হে অহনও ডাকতাছে।', 'My wife called me. Come, majhi, she is calling still.', 'Sona Mia?', 's_zans2'];
 // places (map): the mouth of the khal and its far end, the empty boat, the shore and the way in among the trees to the clearing
 export const N17_AT = { mouth: [572, 752], end: [501, 509], empty: [400, 812], shore: [557, 583], trail: [[561, 585], [567, 584], [573, 580], [579, 580], [585, 584], [591, 588], [597, 588], [604, 586], [612, 588]] };
-export const N17_CLEAR = [[614, 588, 8.5, -90], ...N17_AT.trail.slice(0, -1).map(([x, z]) => [x, z, 3.6, -90])];
+export const N17_CLEAR = [[614, 588, 8.5, -90], [529, 670, 2.6, -90] /* the bent tree */, ...N17_AT.trail.slice(0, -1).map(([x, z]) => [x, z, 3.6, -90])];
 const TREE = 100, L0 = 58, L1 = 138, TWIN = 158, LAND = 268; // metres up the khal: the bent tree, the stretch that repeats, where the other boat comes, where the last call is heard
 
 export function makeNishi17(C) {
@@ -121,9 +121,9 @@ export function makeNishi17(C) {
       T.empty = { g, x, z, nx, nz, L, ph: 1 }; const F = []; for (let d = 1.2; d < 13; d += 1.5) F.push([x + nx * (d + 1) + nz * Math.sin(d * 0.5) * 0.7, z + nz * (d + 1) - nx * Math.sin(d * 0.5) * 0.7]); T.g.add(T.fp1 = prints(F.filter(p => bankD(...p) > 0.15))); }
     // the bent tree
     { const g = new THREE.Group(), s = 1; let [x, z] = off(TREE, s * 2); for (let k = 0; k < 60 && bankD(x, z) < 1.0; k++) { const p = at(TREE); x += -p.hz * s * 0.3; z += p.hx * s * 0.3; } const [nx, nz] = bankN(x, z), y0 = floorY(x, z) - 0.3; g.position.set(x, y0, z); g.rotation.y = Math.atan2(-nx, -nz); T.g.add(g); // +z = out over the water
-      const M = window._barkOf ? window._barkOf() : null, bark = new THREE.MeshStandardMaterial({ color: '#f1ecdf', roughness: 1, vertexColors: true, emissive: '#aab4a8', emissiveIntensity: 0.24, map: M && M.map || null, normalMap: M && M.normalMap || null }), limb = (pts, r0, r1) => { const cv = new THREE.CatmullRomCurve3(pts.map(p => new V3(...p))), G = new THREE.TubeGeometry(cv, 26, 1, 9, false), Q = G.attributes.position, c = new V3(), n = 10; for (let i = 0; i < Q.count; i++) { const u = Math.floor(i / n) / 26; cv.getPointAt(Math.min(1, u), c); const r = r0 + (r1 - r0) * u + Math.sin(i * 7.3) * 0.012; Q.setXYZ(i, c.x + (Q.getX(i) - c.x) * r, c.y + (Q.getY(i) - c.y) * r, c.z + (Q.getZ(i) - c.z) * r); } G.computeVertexNormals(); const nn = G.attributes.normal, col = new Float32Array(Q.count * 3); for (let i = 0; i < Q.count; i++) { const v = (0.62 + 0.38 * nn.getY(i)) * (0.8 + 0.2 * Math.sin(i * 12.9 + Math.floor(i / n) * 4.1)); col[i * 3] = v; col[i * 3 + 1] = v * 0.985; col[i * 3 + 2] = v * 0.94; } G.setAttribute('color', new THREE.BufferAttribute(col, 3)); const m = new THREE.Mesh(G, bark); m.castShadow = true; g.add(m); };
-      limb([[0, 0, -0.2], [0.1, 1.5, 0.1], [0.05, 2.7, 1.0], [-0.1, 3.0, 2.4], [0.1, 2.5, 3.7], [0.3, 2.35, 4.7]], 0.27, 0.05); limb([[0, 2.8, 1.2], [0.6, 3.7, 1.1], [0.8, 4.6, 1.6], [1.3, 5.0, 2.0]], 0.12, 0.02); limb([[-0.1, 2.98, 2.2], [-0.7, 3.6, 2.7], [-0.9, 3.7, 3.6]], 0.09, 0.015); limb([[0.02, 2.9, 1.8], [0.3, 3.8, 2.4], [0.1, 4.5, 3.2]], 0.08, 0.012); for (let k = 0; k < 6; k++) { const a = k * 1.05; limb([[Math.sin(a) * 0.1, 0.55, Math.cos(a) * 0.1], [Math.sin(a) * 0.45, 0.35, Math.cos(a) * 0.45], [Math.sin(a) * 0.95, -0.15, Math.cos(a) * 0.95]], 0.09, 0.04); }
-      const st = cloth(0.16, 0.85); st.position.set(0.0, 2.82, 3.0); st.visible = false; g.add(st); const kn = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.045, 6, 14), st.material); kn.position.set(0, 2.82, 3.0); kn.visible = false; g.add(kn);
+      // Dec 25 (Shawon: "Make the bended tree better and more realistic"): a dead tree modelled in Blender (tree.py: grain, drying cracks, knots, torn bark, buttress roots; 11,800 triangles, one picture), in place of smooth pipes. The trunk passes (0, 2.82, 3.0), where the strip is tied
+      if (window.bentTree) window.bentTree(m => m.traverse(o => { if (!o.isMesh) return; const M = o.material; M.metalness = 0; M.roughness = 0.88; M.normalScale.set(1.6, 1.6); M.emissive.set('#c9d6d8'); M.emissiveMap = M.map; M.emissiveIntensity = 0.24; o.castShadow = o.receiveShadow = true; }) || g.add(m));
+      const st = cloth(0.16, 0.85); st.position.set(0.0, 2.82, 3.0); st.visible = false; g.add(st); const kn = new THREE.Mesh(new THREE.TorusGeometry(0.195, 0.045, 6, 18), st.material); kn.position.set(0, 2.82, 3.0); kn.visible = false; g.add(kn);
       // Dec 25 (Shawon: "The bended tree should be highlighted so that player can identify"): a dead tree, white as bone, with fireflies in it, and a warm light on the bend where the strip goes
       const lit = glow(g, 0, 2.82, 3.0, 2.2, 0.9, false, '#ffb347'), cold = glow(g, 0, 2.6, 1.6, 6, 0.14, false, '#cfe6da'), fl = []; for (let i = 0; i < (few ? 8 : 14); i++) fl.push(glow(g, 0, 2.5, 2, 0.16, 0.9, false, '#e8ff9a')); T.tree = { lit, cold, fl, g, st, kn, x: x - nx * 3, z: z - nz * 3 }; }
     // the ghost light: a pale core and a wide halo, never a ball
