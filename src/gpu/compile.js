@@ -1,6 +1,6 @@
 // Joins the translated shader code (glsl.js) to three.js's WebGPU materials: values, attributes and textures go in, the game's own code runs unchanged in between.
 import * as W from 'three/webgpu';
-import { LIB, preprocess, translate } from './glsl.js?v=270';
+import { LIB, preprocess, translate } from './glsl.js?v=271';
 const T = W.TSL, lib = T.wgsl(LIB);
 export const WG = { float: 'f32', int: 'i32', bool: 'bool', vec2: 'vec2<f32>', vec3: 'vec3<f32>', vec4: 'vec4<f32>', mat2: 'mat2x2<f32>', mat3: 'mat3x3<f32>', mat4: 'mat4x4<f32>' };
 export const hashOf = s => { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b, 33) + c | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
