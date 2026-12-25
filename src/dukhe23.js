@@ -3,7 +3,7 @@
 // You row the last of the seven. You cut the rope, go back alone against the tide, and find Dukhe before the tiger does.
 // What is from the old story: Dhona's seven boats, the bargain in a dream, the boy sent for firewood, the mother's advice to call Bonbibi, Rai's promise,
 // Seko the crocodile who carries Dukhe home, the mother who has gone blind with weeping. What is ours: the majhi who goes back.
-import { makeFire } from './fire.js?v=273';
+import { makeFire } from './fire.js?v=274';
 
 const D = 'Dhona', K = 'Dukhe', M = 'Majhi', R_ = 'Dakshin Rai', BB = 'Bonbibi', N = 'Old boatman', MA = 'Mother';
 export const K23_LN = {
