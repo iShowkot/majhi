@@ -1,8 +1,8 @@
 // The game changes three.js's standard materials by editing their GLSL text (onBeforeCompile). Here the same edits are run on a small stand-in text that has the same marks in the
 // same order; the result is translated, and its colour, roughness, glow, normal and shade go into three.js's WebGPU lighting.
 import * as W from 'three/webgpu';
-import { ShaderChunk } from './chunks.js?v=275';
-import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf } from './compile.js?v=275';
+import { ShaderChunk } from './chunks.js?v=276';
+import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf } from './compile.js?v=276';
 const T = W.TSL, inc = L => L.map(n => `#include <${n}>\n`).join(''), NONE = W.Material.prototype.onBeforeCompile;
 const VS = '#include <common>\nvoid main() {\n' + inc(['uv_vertex', 'color_vertex', 'beginnormal_vertex', 'morphnormal_vertex', 'skinbase_vertex', 'skinnormal_vertex', 'defaultnormal_vertex', 'normal_vertex', 'begin_vertex', 'morphtarget_vertex', 'skinning_vertex', 'project_vertex', 'worldpos_vertex', 'shadowmap_vertex', 'fog_vertex']) + '}';
 const FS = '#include <common>\nvoid main() {\nvec4 diffuseColor = vec4(gpBase, 1.0);\nvec3 totalEmissiveRadiance = gpGlow;\n' + inc(['map_fragment', 'color_fragment', 'alphamap_fragment', 'alphatest_fragment', 'roughnessmap_fragment', 'metalnessmap_fragment', 'normal_fragment_begin', 'normal_fragment_maps', 'emissivemap_fragment', 'lights_fragment_begin', 'lights_fragment_maps', 'lights_fragment_end', 'aomap_fragment', 'opaque_fragment', 'fog_fragment']) + '}';
@@ -19,7 +19,7 @@ const FC = {
   normal_fragment_begin: '#ifdef GP_N\nfloat faceDirection = gl_FrontFacing ? 1.0 : -1.0; vec3 normal = normalize(vNormal);\n#ifdef GP_DOUBLE\nnormal *= faceDirection;\n#endif\n#endif\n',
   lights_fragment_end: 'gpCol = diffuseColor; gpEm = totalEmissiveRadiance; gpRo = roughnessFactor;\n#ifdef GP_N\ngpNo = normal;\n#endif\n' };
 const fill = (s, C) => s.replace(/#include <(\w+)>/g, (_, n) => C[n] || '');
-const VP = { ...V_KNOWN }, FP = { ...F_KNOWN, gpBase: 'vec3', gpGlow: 'vec3', gpRough: 'float', vColor: 'vec3', vViewPosition: 'vec3', vFogDepth: 'float', vFogW: 'vec3' };
+const VP = { ...V_KNOWN }, FP = { ...F_KNOWN, gpBase: 'vec3', gpGlow: 'vec3', gpRough: 'float', vColor: 'vec3', vViewPosition: 'vec3', vGpNormal: 'vec3' /* the finished normal, bones and picture worked in (nishiform.js) */, vFogDepth: 'float', vFogW: 'vec3' };
 
 export const fogU = {}; // the fog's own values (golden.js and blaze22.js add theirs through ShaderLib)
 export const fogPars = () => ShaderChunk.fog_pars_fragment.replace(/varying [^;]*;/g, '');
@@ -45,7 +45,7 @@ const kinds = new Map(), make = Base => class extends Base {
   setupModelViewProjection(b) { return this._gp.clip ? T.property('vec4', 'gpClipV') : super.setupModelViewProjection(b); }
   setupDiffuseColor(b) { const i = this._gp; if (i.plainF && !i.N) return super.setupDiffuseColor(b); const { object: o, geometry: g } = b, d = defsOf(i, this, b);
     let col = this.vertexColors && g.hasAttribute('color') ? T.vertexColor().rgb : null; if (o.instanceColor) { const c = T.varyingProperty('vec3', 'vInstanceColor'); col = col ? col.mul(c) : c; }
-    const env = n => n === 'gpBase' ? (this.color ? T.materialReference('color', 'color') : T.vec3(1)) : n === 'gpGlow' ? (this.emissive ? T.materialEmissive : T.vec3(0)) : n === 'gpRough' ? (this.roughness !== undefined ? T.materialRoughness : T.float(1)) : n === 'vColor' ? (col || T.vec3(1)) : n === 'vViewPosition' ? T.positionView.negate() : n === 'vFogDepth' ? T.positionView.z.negate() : n === 'vFogW' ? relEye : fEnv(n);
+    const env = n => n === 'gpBase' ? (this.color ? T.materialReference('color', 'color') : T.vec3(1)) : n === 'gpGlow' ? (this.emissive ? T.materialEmissive : T.vec3(0)) : n === 'gpRough' ? (this.roughness !== undefined ? T.materialRoughness : T.float(1)) : n === 'vColor' ? (col || T.vec3(1)) : n === 'vViewPosition' ? T.positionView.negate() : n === 'vGpNormal' ? T.normalView : n === 'vFogDepth' ? T.positionView.z.negate() : n === 'vFogW' ? relEye : fEnv(n);
     let src = (/burnAt|bnn\(/.test(i.f) ? fogPars() : '') + fill(i.f, FC).replace(/reflectedLight\.indirectDiffuse/g, 'gpAO'); if (/burnAt|bnn\(/.test(i.f)) src = src.replace(/uniform vec3 fogColor;/g, '');
     // what the game adds after the lights comes after the values are handed over: the shade is read at the very end
     const S = stageCall(b, src, { stage: 'fragment', tag: 'f', defs: d, known: FP, uniforms: { ...fogU, ...i.uniforms }, env, attr: null, each: false, tex: this.map ? { map: { node: T.materialReference('map', 'texture'), flip: i.flip } } : {}, out: { n: 'gpCol', ty: 'vec4' } });
