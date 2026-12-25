@@ -34,11 +34,12 @@ for n,o in out.items():
     D[n]=dict(o=[round(float(v),5) for v in o['org']],a=round(o['a'],4),s=round(s,4),h=round(hw,5),m=[round(float(v),6) for v in co],b=round(float(o['chin']/s),4),t=round(float(max(p[1] for B in b for p in B)),4),g=round(float(o['gap']/s),4),c=[round(float(v)*.62,3) for v in col],e=e,w=b)
 for q in ['crew1','elder']: D[q]['f']=1
 D['elder']['n']=.25;D['crew1']['n']=.5;del D['gjeans'];D['fishseller']['q']=.0045;D['fishseller']['n']=0
+D['mukti1']['j']=.0013 # open cracks beside the nose
 D['pak2']['u']=.013 # his helmet
 import os
 if os.path.exists('/tmp/w/fc/kr.json'):
     K=json.load(open('/tmp/w/fc/kr.json'))
     for n in D:
         if K.get(n): D[n]['k'],D[n]['r']=K[n][0],[float('%.6g'%v) if abs(v)>1e-12 else 0 for v in K[n][1]]
-js='// The points of every face (tools/faces/): o middle of the lips, a tilt, s size, h half width of the mouth, m curve of the lip line, b chin, t top of the brows, c colour of the lips, k which mesh holds the face, r from its units to the resting model, e eyes (upper lid, lower lid), w brows, g painted teeth, f something stands before the eyes (glasses, hair), q height of the lid skin, n strength of the brows, u room over the brows\nexport default '+json.dumps(D,default=float,separators=(',',':'))+';\n'
+js='// The points of every face (tools/faces/): o middle of the lips, a tilt, s size, h half width of the mouth, m curve of the lip line, b chin, t top of the brows, c colour of the lips, k which mesh holds the face, r from its units to the resting model, e eyes (upper lid, lower lid), w brows, g painted teeth, f something stands before the eyes (glasses, hair), q height of the lid skin, n strength of the brows, j how wide the cracks are that must be closed, u room over the brows\nexport default '+json.dumps(D,default=float,separators=(',',':'))+';\n'
 open('/home/user/majhi/src/facedata.js','w').write(js);print(len(js),D['majhi'])
