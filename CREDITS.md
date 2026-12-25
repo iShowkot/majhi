@@ -47,6 +47,7 @@ Downloaded from Meshy's free community library (CC0), then remeshed, rigged and 
 - Dirty Indian Farmer T-Pose, by Gale Studio 27
 - Graceful Elder in Floral Sarong, by fahruwdynazahri
 - Village Chief (Batik Elder), by azuredev.id
+- Badal (`badal.txt`, Mission 27): the Village Sentinel above, with new clothes and a younger face painted for this game
 - Dukhe (`dukhe.txt`, Mission 23): made for this game from two of the CC0 models above, the body of one of Monir's men and the face of the village child
 
 ## River dolphin
