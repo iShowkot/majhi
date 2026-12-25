@@ -6,8 +6,8 @@
 //   faces.chat(root, k)         chatter without a recording (life.js)
 //   faces.expect(roots)         people about to be seen close: their faces are made ahead
 // ?faces=0 switches all of it off
-import { SHAPES } from './face.js?v=272';
-import DATA from './facedata.js?v=272';
+import { SHAPES } from './face.js?v=273';
+import DATA from './facedata.js?v=273';
 const N = SHAPES.length, S = Object.fromEntries(SHAPES.map((s, i) => [s, i])), MOUTH = [S.aa, S.e, S.i, S.o, S.u, S.cons, S.press];
 // what a mood does to the face at full strength
 const MOODS = { h: { smile: 0.6, browUp: 0.18 }, g: { smile: 0.28, browUp: 0.1, worry: 0.06 }, s: { sad: 0.55, worry: 0.6, blink: 0.14 }, w: { worry: 0.65, browUp: 0.2, sad: 0.12 }, f: { browUp: 0.8, worry: 0.5 }, a: { frown: 0.85, sad: 0.12 }, q: { browUp: 0.42, smile: 0.08 }, t: { frown: 0.25 } };
@@ -26,14 +26,14 @@ export function createFaces({ THREE, camera, boat, touch, warm }) {
   if (/[?&]faces=0/.test(location.search)) return { tick() {}, say() {}, speaker() {}, chat() {}, expect() {}, off: true };
   const FULL = new Map(), people = new Map(), made = new Map(), warmed = new Set(), _v = new THREE.Vector3(), LEAD = 0.03;
   let talk = null, worker, jobN = 0, busy = false, scanT = 0, now = 0, line = null, root = null, expected = [], expectT = 0;
-  fetch('voice/talk.json?v=272').then(r => r.json()).then(j => { talk = j; }).catch(e => console.warn('talk', e));
+  fetch('voice/talk.json?v=273').then(r => r.json()).then(j => { talk = j; }).catch(e => console.warn('talk', e));
   const jobs = new Map();
 
   // ---------- making a face
   const raw = a => { const d = a.isInterleavedBufferAttribute ? a.data : a; return { a: d.array.slice(), n: a.count, s: a.itemSize, st: d.stride || a.itemSize, o: a.offset || 0, z: !!a.normalized }; }; // the numbers as they are stored; the worker unpacks them
-  const plain = () => import('./face.js?v=272').then(M => (g, rest, p) => { try { return M.buildFace(M.unpack(g), rest, p); } catch (e) { console.warn('face', e); return null; } });
+  const plain = () => import('./face.js?v=273').then(M => (g, rest, p) => { try { return M.buildFace(M.unpack(g), rest, p); } catch (e) { console.warn('face', e); return null; } });
   function build(g, rest, p) { const A = g.attributes, d = { pos: raw(A.position), nor: raw(A.normal), uv: raw(A.uv), bones: raw(A.skinIndex), weights: raw(A.skinWeight), index: g.index.array.slice() };
-    if (worker === undefined) { try { worker = new Worker(new URL('./faceworker.js?v=272', import.meta.url), { type: 'module' }); worker.onmessage = e => { const f = jobs.get(e.data.id); jobs.delete(e.data.id); f && f(e.data.f); };
+    if (worker === undefined) { try { worker = new Worker(new URL('./faceworker.js?v=273', import.meta.url), { type: 'module' }); worker.onmessage = e => { const f = jobs.get(e.data.id); jobs.delete(e.data.id); f && f(e.data.f); };
       worker.onerror = () => { worker = null; for (const f of jobs.values()) f(undefined); jobs.clear(); }; } catch (e) { worker = null; } } // an old browser without module workers: made on the spot
     const here = () => plain().then(f => f(d, rest, p)); if (!worker) return here();
     return new Promise(ok => { jobs.set(++jobN, ok); worker.postMessage({ id: jobN, g: d, rest, p }); }).then(f => f === undefined ? here() : f); }
