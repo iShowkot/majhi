@@ -101,9 +101,6 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_g7 | Captive jele | মাঝি ভাই! খালি নাওটা ওগো ফাঁদ। বাঁধন খুইলা দাও, তাড়াতাড়ি! |
 | q_g9 | Jele elder | ফিরা আইছস! মাঝি, তুমি ভূতরেও হারাইলা। |
 | q_t1 | Forest guard | মাঝি, শিকারিরা একটা বাঘরে গুলি করছে। জখমি বাঘ বড় বিপদ। ছাপ ধইরা দেখতে হইবো কোন দিকে গেছে। |
-| q_t2 | Majhi | আমি পাড়ে নামমু। আপনে নৌকায় থাকেন। |
-| q_t3 | Forest guard | বেশি ভিতরে যাইও না। বাঘ দেখলেই ফিরা আইসো, দৌড়াইও না। |
-| q_t4 | Forest guard | বাইচা ফিরছ! কোন দিকে গেছে বুঝছি। কাইল টিম নিয়া যামু। |
 | s_call | Kashem | বাঁচাও! কেউ আছো? এদিকে! |
 | s_callFar | Kashem | …বাঁচাও… |
 | s_close | Forest guard | আরেকটু কাছে যাও! |
@@ -123,11 +120,9 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_hurt | Bawali | বাঘ আইছিল! সব ফালায় দৌড়াইছি! |
 | s_look | Lookout | কে রে? …শিয়াল নাকি? |
 | s_lost | Majhi | পিছু ছাড়ছে… |
-| s_pback | Majhi | পিছে ছাপ পড়তেছে… আমার পিছে আসতেছে! |
 | s_pblood | Majhi | রক্ত… জখমটা গভীর। |
 | s_pboat | Forest guard | ওই যে নৌকা! পিছে লাগো, নম্বর দেখতে হইবো! |
 | s_pmark | Majhi | ছাপ… বড় বাঘ। পিছের পা টাইনা হাঁটছে। |
-| s_pseen | Majhi | ওই যে… শুইয়া আছে। আস্তে… ফিরি। |
 | s_rseen | Dakait | কে রে ওইখানে! ধর! |
 | s_seen | Majhi | জলদস্যু! দেখে ফেলছে! |
 | s_shout | Majhi | হেই! হেই! যা! যা! |
@@ -794,3 +789,17 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_river | Rafiq (Gemini, Puck) | বড় গাঙ! ইঞ্জিন ছাড়ো, নাইলে ধইরা ফেলবো! |
 | s_cry | Forest guard (Gemini, Orus) | শোনো! হরিণ কানতেছে। আস্তে যাও। |
 | s_free | Forest guard (Gemini, Orus) | ছুইটা গেছে! এইবার জালটা গুটাই। |
+| q_tg3 | Forest guard (Gemini, Orus) | দুইজনেই যামু। ঘুমের ওষুধ দিয়া ধরমু, ক্যাম্পে আইনা চিকিৎসা করমু। |
+| q_tg4 | Forest guard (Gemini, Orus) | আস্তে তোলো। জাগার আগেই ক্যাম্পে নিতে হইবো। |
+| q_tg5 | Forest guard (Gemini, Orus) | গুলি বাইর কইরা দিছি। ঘা শুকাইলে নিজের জঙ্গলে ছাইড়া দিমু। |
+| s_tgsee | Forest guard (Gemini, Orus) | ওই যে! খোঁড়াইয়া যাইতেছে। দূরে থাইকো। |
+| s_tglie | Forest guard (Gemini, Orus) | শুইয়া পড়ছে। আরও কাছে যাইতে হইবো। চুপচাপ আসো। |
+| s_tgup | Forest guard (Gemini, Orus) | মাথা তুলছে! নইড়ো না! |
+| s_tgpt | Forest guard (Gemini, Orus) | আঙুল দিয়া দেখাও, মাঝি। আমি নিশানা করি। |
+| s_tghit | Forest guard (Gemini, Orus) | লাগছে! উইঠা আসতেছে! পিঠ দিও না, আস্তে পিছাও! |
+| s_tgdown | Forest guard (Gemini, Orus) | ঘুমাইছে। বেশি সময় নাই। চোখ ঢাকো, জখমটা ধুইয়া দেই। |
+| s_tgpoach | Forest guard (Gemini, Orus) | শিকারিরা পিছে আসতেছে! বাঘটা কাইড়া নিবো। জোরে চালাও! |
+| s_tgwarn | Forest guard (Gemini, Orus) | বন বিভাগ! নৌকা থামাও! |
+| s_tgsafe | Forest guard (Gemini, Orus) | ভাগছে! ক্যাম্পের কাছে আওনের সাহস নাই। |
+| q_tg2 | Majhi (Gemini, Finn) | একলা যামু না। আপনেরাও সাথে চলেন। |
+| q_tg6 | Majhi (Gemini, Finn) | ভালো হইয়া ওঠো, রাজা। জঙ্গল তোমার পথ চাইয়া আছে। |

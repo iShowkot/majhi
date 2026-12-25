@@ -60,7 +60,7 @@ const ASKS = [['c1', ['To the depot at Mongla', 'To the bazar at Khulna', 'To my
 export const K27_AT = { ghat: [606, 857], mouth: [566, 792], post: [444, 806], stakes: [60, 802], khal: [340, 862], end: [352, 898] };
 export const K27_CLEAR = [[606, 866, 8, -90], [606, 850, 8, -90], [444, 794, 9, -90], [444, 788, 9, -90], [342, 868, 6, -90], [348, 879, 7, -90], [352, 890, 8, -90], [352, 901, 7, -90]];
 const SHIPS = [[-98, 822], [-153, 839], [-208, 852]], LOST = [[-42, 842], [-24, 799], [22, 838]], RUNS = [1, 2, 0]; // where Badal may be holding on
-const SEAT = [-0.3, -1.0, 0.45], NAMES = ['Selim', 'Badal', 'Harun'], CAST = [['farmer', '#5f6b4a', '#6b5136'], ['villager', '#7f8ba0', '#54402f'], ['crew2', '#8a7a5a', '#4a4a56']];
+const SEAT = [-0.3, -1.0, 0.45], NAMES = ['Selim', 'Badal', 'Harun'], CAST = [['mukti1', '#5f6b4a', '#6b5136'], ['badal', '#7f8ba0', '#54402f'], ['crew2', '#8a7a5a', '#4a4a56']];
 
 export function makeEkattor27(C) {
   const { THREE, scene, boat, figure, castWant, sfx, ui, runScene, faceShot, majhiShot, headOf, bankD, bankN, OX, OZ, P, S, site, go, sayNow, litLantern, lampPole, glow, glowTex, setWeather, sFish } = C;
