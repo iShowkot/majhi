@@ -4,17 +4,17 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=260';
-import { makeBazar, STALLS } from './bazar.js?v=260';
-import { makeJetty } from './jetty.js?v=260';
-import { createJourney } from './journey.js?v=260';
-import { makeHurricane } from './lantern.js?v=260';
-import { mergeStatic } from './merge.js?v=260';
+import { makeKantha } from './share.js?v=262';
+import { makeBazar, STALLS } from './bazar.js?v=262';
+import { makeJetty } from './jetty.js?v=262';
+import { createJourney } from './journey.js?v=262';
+import { makeHurricane } from './lantern.js?v=262';
+import { mergeStatic } from './merge.js?v=262';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=260';
-import { tieWrists } from './hang.js?v=260';
-import { createLife } from './life.js?v=260';
-import { makeQuests, QUESTS } from './quests.js?v=260';
+import { makeMashal, mashalsLit } from './fire.js?v=262';
+import { tieWrists } from './hang.js?v=262';
+import { createLife } from './life.js?v=262';
+import { makeQuests, QUESTS } from './quests.js?v=262';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -476,7 +476,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       boat.updateMatrixWorld(true); const fw = new V3(0, 0, -1).transformDirection(boat.matrixWorld), w = boat.localToWorld(new V3(side * 2.75, 0, -0.6));
       p.g.position.x = w.x; p.g.position.z = w.z; p.g.rotation.y = Math.atan2(-fw.x, -fw.z); B.vx *= 0.85; B.vz *= 0.85; B.r = (B.r || 0) * 0.85; p.g.updateMatrixWorld(true); };
     const faceMajhi = f => { const h = p.g.worldToLocal(majhiHead()); f.rotation.y = Math.atan2(h.x - f.position.x, h.z - f.position.z); };
-    p.g.userData.foe = true; glue(); p.light.intensity = 7; sfx.scene && sfx.scene('danger'); sfx.bump && sfx.bump(0.9);
+    p.g.userData.foe = true; glue(); p.light.intensity = 7; sfx.scene && sfx.scene('caught'); sfx.bump && sfx.bump(0.9);
     const out = []; let hit = 0;
     const takePots = () => { for (let k = 0; k < POTS; k++) if (boatPots[k].visible) out.push({ k, t: -out.length * 0.55, pot: null }); };
     const stepOut = dt => { for (let i = out.length - 1; i >= 0; i--) { const F = out[i]; F.t += dt; if (F.t < 0) continue;
@@ -499,7 +499,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     ];
     runScene(shots, boat, () => { out.forEach(F => F.pot && scene.remove(F.pot)); if (mj) mj.rotation.z = 0; const k = S.pots; S.pots = 0; S.cracked += 0; S.robbed = k; save(); showPots(); p.g.position.y = -60; p.light.intensity = 0; robbedEnd(); });
   }
-  function robbedEnd() { dawn = 0; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: POTS, pay: 0, time: S.t, robbed: true }); }
+  function robbedEnd() { sfx.scene && sfx.scene('calm'); dawn = 0; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: POTS, pay: 0, time: S.t, robbed: true }); }
   function finishMission() { dawn = 1; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: S.pots, total: POTS, pay: S.pots * PRICE, time: S.t }); }
   const target = () => S.stage === 'quest' ? (typeof Q !== 'undefined' && Q.target()) || null : S.stage === 'pickup' ? PICKUP : S.stage === 'carry' ? BAZAR : null;
   const objective = () => S.stage === 'pickup' ? 'Row to the mouals waiting on the bank' : S.stage === 'loading' || S.stage === 'cutscene' ? 'Loading the honey…' : S.stage === 'carry' ? 'Carry the honey to Modhu Bazar' : '';
@@ -622,5 +622,5 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const hx = toPickup ? PICKUP[0] - x : nx - x, hz = toPickup ? PICKUP[1] - z : nz - z;
     return { mx: x, mz: z, psi: Math.atan2(-hx, -hz), state: st };
   }
-  return { leave: () => { closed = true; }, start, explore, update, bump, reset, skip, lamp, testJump, bail, get bilge() { return S.stage === 'carry' ? S.bilge || 0 : S.stage === 'quest' && !scn && !moor ? Q.bilge : 0; }, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && ((q.id === 'wood' && q.step === 2) || Q.canShout)); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get ebb() { return S.stage === 'quest' ? Q.ebb : 0; }, get look() { return S.stage === 'carry' && journey ? journey.look : S.stage === 'quest' && !scn && !moor ? Q.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); else if (S.stage === 'quest') Q.stroke(); }, get slow() { return S.stage === 'carry' && journey ? journey.slow : 1; }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get kin() { return !!moor || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' || (S.q && S.q.id === 'nishi') ? 0 : rainK; }, get mist() { return S.stage === 'quest' && S.q && S.q.id === 'ghost' ? 1 : Q.mist; } /* above 1: how many metres one can see (Mission 17) */, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
+  return { leave: () => { closed = true; }, start, explore, update, bump, reset, skip, lamp, testJump, bail, get bilge() { return S.stage === 'carry' ? S.bilge || 0 : S.stage === 'quest' && !scn && !moor ? Q.bilge : 0; }, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && ((q.id === 'wood' && q.step === 2) || Q.canShout)); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get ebb() { return S.stage === 'quest' ? Q.ebb : 0; }, get look() { return S.stage === 'quest' && !scn && !moor ? Q.look : null; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); else if (S.stage === 'quest') Q.stroke(); }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get kin() { return !!moor || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' || (S.q && S.q.id === 'nishi') ? 0 : rainK; }, get mist() { return S.stage === 'quest' && S.q && S.q.id === 'ghost' ? 1 : Q.mist; } /* above 1: how many metres one can see (Mission 17) */, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
 }

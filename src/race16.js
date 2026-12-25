@@ -1,6 +1,6 @@
 // Mission 16 "নৌকা বাইচ" (Dec 23). Modhu Bazar's helmsman has a fever, so the majhi steers the long red boat: fourteen men, one drum, two rivals, one bend.
 // The drum is the engine: every stroke called on the beat of the song makes the boat faster. Rowers and crowd are drawn by crowd.js, the song is our own (music/race.mp3).
-import { makeCrowdBaker } from './crowd.js?v=260';
+import { makeCrowdBaker } from './crowd.js?v=262';
 export const R16_LN = {
   r1: ['q_race1', 'Organiser', 'মাঝি! মধু বাজারের হালের মাঝির জ্বর। তুমি হাল ধরবা?', 'Majhi! Modhu Bazar’s helmsman is down with a fever. Will you steer?'],
   r2: ['q_race2', 'Majhi', 'বাইচের নাও বাতাসের লাহান ছুটে। আমি কি পারুম?', 'A race boat flies like the wind. Can I do it?'],
