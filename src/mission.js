@@ -4,17 +4,17 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=267';
-import { makeBazar, STALLS } from './bazar.js?v=267';
-import { makeJetty } from './jetty.js?v=267';
-import { createJourney } from './journey.js?v=267';
-import { makeHurricane } from './lantern.js?v=267';
-import { mergeStatic } from './merge.js?v=267';
+import { makeKantha } from './share.js?v=268';
+import { makeBazar, STALLS } from './bazar.js?v=268';
+import { makeJetty } from './jetty.js?v=268';
+import { createJourney } from './journey.js?v=268';
+import { makeHurricane } from './lantern.js?v=268';
+import { mergeStatic } from './merge.js?v=268';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=267';
-import { tieWrists } from './hang.js?v=267';
-import { createLife } from './life.js?v=267';
-import { makeQuests, QUESTS } from './quests.js?v=267';
+import { makeMashal, mashalsLit } from './fire.js?v=268';
+import { tieWrists } from './hang.js?v=268';
+import { createLife } from './life.js?v=268';
+import { makeQuests, QUESTS } from './quests.js?v=268';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -154,6 +154,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     glows.push(G); return G; }
   // a lit hurricane lantern at a local point (glass + cap + halo + optional water streak)
   function litLantern(parent, x, y, z, size = 1.6, streak = false) { const lt = lantern(); lt.position.set(x, y, z); parent.add(lt); glow(parent, x, y, z, size, 1, streak); return lt; }
+  // the string a lantern hangs by, from its handle up into the roof. x, y, z: the place the lantern was given
+  const cordM = lam({ color: '#5a4a34' }); function cord(parent, x, y, z, len = 0.6) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, len, 5), cordM); c.position.set(x, y + 0.2 + len / 2, z); parent.add(c); return c; }
   // a bamboo pole with a lantern hanging from a short arm
   function lampPole(parent, x, z, h = 2.8, streak = true) { const p = new THREE.Mesh(mergeGeometries([new THREE.CylinderGeometry(0.04, 0.055, h, 6), new THREE.CylinderGeometry(0.025, 0.025, 0.5, 5).rotateZ(Math.PI / 2).translate(0.22, h / 2 - 0.05, 0)]), bamboo); p.position.set(x, h / 2 - 0.4, z); parent.add(p); // pole and arm, one mesh
     const lt = litLantern(parent, x + 0.42, h - 0.68, z, 2.2, streak); poles.push({ p, o: [p, lt, glows[glows.length - 1].s], off: false }); return lt; }
@@ -201,7 +203,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const j = jettyAt(...PICKUP, 5); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, -3.2);
     const sardar = figure('#3f6b45', '#e8e0cc', '#c0392b'), crew1 = figure('#6b4a2e', '#d9772f', null, 0.95), crew2 = figure('#6e2f34', '#7a4e33', '#c56a6a');
     sardar.position.set(0, 0, -1.2); crew1.position.set(-0.5, 0, 0.2); crew2.position.set(0.5, 0, 0.3); g.add(sardar, crew1, crew2);
-    litLantern(g, 0.32, 1.05, -1.1, 1.4); // the sardar's lantern at his feet
+    litLantern(g, 0.48, 0.15, -1.1, 1.4); // the sardar's lantern at his feet
     lampPole(j.g, 0.78, -5.2, 3.0); lampPole(j.g, -0.78, -1.6, 2.7); // hanging lanterns at the jetty tip and middle
     { const MS = makeMashal(THREE, { h: 2.0 }); MS.g.position.set(-1.05, -0.05, 0.8); MS.g.rotation.z = 0.05; g.add(MS.g); glow(g, -1.15, 2.3, 0.8, 2.4, 0.9); } // a mashal planted in the deck behind the crew
     { const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.2, 10, 1, true), clay); ch.position.set(0, 1.1, 0.9); j.g.add(ch); flame(j.g, -0.05, 1.12, 0.9, 2.6); flame(j.g, 0.07, 1.12, 0.85, 1.8); } // a cooking fire in a clay chula at the bank end
@@ -253,7 +255,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       const ket = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), tin); ket.position.set(0, 0.52, 0.2); ket.scale.y = 0.8; tea.add(ket);
       const tw = figure('#3c3c50', '#e0d6c0', null, 0.95); tw.position.set(0.5, 0, 0.7); tw.rotation.y = Math.PI * 0.8; tea.add(tw); person(tw, 0); talkers.push({ f: tw, ph: 3, k: 0.6 });
       for (let k = 0; k < 3; k++) { const c = pick(k + 2), f = figure(c[0], c[1], c[2], 0.95); f.scale.y = 0.72; f.position.set(-0.6 + k * 0.6, 0.12, -0.9); f.rotation.y = 0; tea.add(f); person(f, 0, 2); talkers.push({ f, ph: k * 4, k: 0.8 }); }
-      litLantern(tea, 0.9, 1.6, 0.1, 1.5); }
+      litLantern(tea, 0.9, 1.6, 0.1, 1.5); cord(tea, 0.9, 1.6, 0.1, 0.46); }
     const smokeMat = new THREE.SpriteMaterial({ map: glowTex, color: '#8a8580', transparent: true, depthWrite: false, opacity: 0 }), smoke = [];
     for (let k = 0; k < 10; k++) { const sp = new THREE.Sprite(smokeMat.clone()); tea.add(sp); smoke.push({ sp, t: k * 0.6 }); }
     // a goat that wanders the ghat
@@ -262,7 +264,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       for (const hx of [-0.05, 0.05]) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.12, 4), dk); h.position.set(hx, 0.8, -0.36); h.rotation.x = -0.6; goat.add(h); } }
     goat.position.set(5.5, 0, 2.2); g.add(goat); castWant.push([goat, 'goat']); window._bazarGoat = goat; /* goldboat.js: after the party it lives on the boat */ const goatS = { tx: 5.5, tz: 2.2, wait: 2 };
     // boats tied along the bank either side of the ghat, each with a small lantern
-    const hullM = lam({ color: '#1f1a16' }); [[-1, -2.2], [1, -2.6], [-1, -4.4]].forEach(([sd, z], k) => { const b = new THREE.Group(); const h = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.45, 5.2), hullM); h.position.y = 0.05; b.add(h); const bow = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.2, 4), hullM); bow.rotation.x = -Math.PI / 2; bow.position.set(0, 0.1, -3.1); bow.scale.x = 1; b.add(bow); b.position.set(sd * (k === 2 ? 6.2 : 4.2), 0, z - 0.6); j.g.add(b); litLantern(b, 0.3, 0.7, 1.6, 1.2, true); life.push({ boat: b, ph: k * 2 }); });
+    const hullM = lam({ color: '#1f1a16' }); [[-1, -2.2], [1, -2.6], [-1, -4.4]].forEach(([sd, z], k) => { const b = new THREE.Group(); const h = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.45, 5.2), hullM); h.position.y = 0.05; b.add(h); const bow = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.2, 4), hullM); bow.rotation.x = -Math.PI / 2; bow.position.set(0, 0.1, -3.1); bow.scale.x = 1; b.add(bow); b.position.set(sd * (k === 2 ? 6.2 : 4.2), 0, z - 0.6); j.g.add(b); litLantern(b, 0, 0.43, 1.6, 1.2, true); life.push({ boat: b, ph: k * 2 }); });
     // everyone and everything stands on the drawn ground, which rises and falls a little behind the ghat
     const lp = new THREE.Vector3(), lift = (o) => { const D = window.majhiDebug; if (!D || !D.groundY || (o.position.z < -0.5 && Math.abs(o.position.x) < 1.15)) return 0; lp.set(o.position.x, 0, o.position.z); g.localToWorld(lp); return Math.max(D.groundY(lp.x, lp.z), D.fineH(lp.x, lp.z), window.deckY ? window.deckY(lp.x, lp.z) ?? -9 : -9) - lp.y; }; let settled = false;
     // Dec 24 (Shawon: people get inside each other and inside things): whoever walks goes round the others, and nobody steps into a stall
@@ -508,7 +510,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   let qAlarm = null;
   const RES = { quiet: () => { S.stage = 'done'; S.q = null; save(); Q.showCargo(); ui.subtitle(null); ui.objective(null); } /* the party ends without a result card */, pass: (pay, what, note) => endQuest(false, pay, what, note), fail: (what, note) => endQuest(true, 0, what, note), lampOff: () => freeLamp, setLamp: off => { if (freeLamp !== off) lamp(off); }, engine: () => !!(window.majhiEngineOn && window.majhiEngineOn()), setAlarm: a => { qAlarm = a; } };
   function endQuest(failed, pay, what, note) { const q = S.q, kickT = q ? QUESTS[q.id].title : ''; qAlarm = null; S.stage = 'done'; S.q = null; save(); Q.showCargo(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: 0, pay, time: S.t, quest: { id: q ? q.id : '', kick: kickT, what, note, failed } }); }
-  const Q = window._Q = makeQuests({ voice, lantern, glowsOf: g => glows.filter(G => { let p = G.s.parent; while (p && p !== g) p = p.parent; return !!p; }), vdur: id => VDUR[id] || 0, groundAt, glowTex, THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, woman, castWant, jettyAt, startMoor, getMoor: () => moor, runScene, faceShot, majhiShot, headOf, faceBoat, glow, litLantern, lampPole, flame, makeMashal, makePot, get S() { return S; }, save, setWeather, isScene: () => !!scn, getB: () => lastB,
+  const Q = window._Q = makeQuests({ voice, lantern, glowsOf: g => glows.filter(G => { let p = G.s.parent; while (p && p !== g) p = p.parent; return !!p; }), vdur: id => VDUR[id] || 0, groundAt, glowTex, THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, woman, castWant, jettyAt, startMoor, getMoor: () => moor, runScene, faceShot, majhiShot, headOf, faceBoat, glow, litLantern, cord, lampPole, flame, makeMashal, makePot, get S() { return S; }, save, setWeather, isScene: () => !!scn, getB: () => lastB,
     bazarJ: () => bazarProps ? bazarProps.j : jettyAt(...BAZAR, 6),
     // Mission 12: the doctor in white with his bag comes down to the ghat; the girl is laid on a mat, and the last shot is at dawn
     doctorScene: ([dl, ml, tl], fin) => { const P = bazarProps; if (!P) return fin(); let D = P.doc; const bp = P.buyer.position;
