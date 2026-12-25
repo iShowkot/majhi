@@ -2,8 +2,8 @@
 // The rule is taught once and never lies: a crack creeps down the raw bank, and when it touches the water that piece falls. All cracks creep at the same speed, so the lowest crack is the
 // family that has the least time. The boat has two places: a family is one, their things are one. Whoever you reach too late falls into the river and has to be pulled out.
 // Last, on foot: the old bell ringer will not leave his school. The bank itself is bank21.js.
-import { makeBank21, COLS, U0, CW, TOP, row } from './bank21.js?v=270';
-import { makeVillage } from './village.js?v=270';
+import { makeBank21, COLS, U0, CW, TOP, row } from './bank21.js?v=271';
+import { makeVillage } from './village.js?v=271';
 export const B21_LN = {
   b1: ['q_bv1', 'Schoolmaster', 'মাঝি! রাইতে গাঙ তিন ঘর খাইছে। ওই পাড়ে অহনও তিন ঘর মানুষ!', 'Majhi! The river ate three houses in the night. There are still three families over there!'],
   b2: ['q_bv2', 'Schoolmaster', 'পিছনে খাল, সাঁকোও ভাইসা গেছে। নাও ছাড়া পথ নাই।', 'There’s a khal behind them, and the bamboo bridge is gone. Only a boat can reach them.'],
