@@ -51,7 +51,7 @@ N17_SAY.zans1 = ['আমার বউয়ের গলা। কিন্ত�
 N17_SAY.zans2 = ['আমার বউ ডাকছে। চলো মাঝি, হে অহনও ডাকতাছে।', 'My wife called me. Come, majhi, she is calling still.', 'Sona Mia?', 's_zans2'];
 // places (map): the mouth of the khal and its far end, the empty boat, the shore and the way in among the trees to the clearing
 export const N17_AT = { mouth: [572, 752], end: [501, 509], empty: [400, 812], shore: [557, 583], trail: [[561, 585], [567, 584], [573, 580], [579, 580], [585, 584], [591, 588], [597, 588], [604, 586], [612, 588]] };
-export const N17_CLEAR = [[614, 588, 8.5, -90], [529, 670, 2.6, -90] /* the bent tree */, ...N17_AT.trail.slice(0, -1).map(([x, z]) => [x, z, 3.6, -90])];
+export const N17_CLEAR = [[614, 588, 8.5, -90], ...N17_AT.trail.slice(0, -1).map(([x, z]) => [x, z, 3.6, -90])];
 const TREE = 100, L0 = 58, L1 = 138, TWIN = 158, LAND = 268; // metres up the khal: the bent tree, the stretch that repeats, where the other boat comes, where the last call is heard
 
 export function makeNishi17(C) {
