@@ -769,6 +769,13 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_zlook | The Nishi (Gemini, Achernar, whispered) | ফিরা চাও, মাঝি… |
 | s_zrow | Majhi (Gemini) | আর চাইও না। বাড়ি চলো। |
 | s_zscream | Nishi (Gemini) | an inhuman shriek |
+| s_zscream2 | Nishi | a short shriek |
+| s_zscream3 | Nishi | a long shriek |
+| s_zlaugh | Nishi | a giggle in the dark |
+| s_zhum | Nishi | humming, faded over itself in the game |
+| s_zask2 | Majhi | সোনা মিয়া, তিন রাইত আগে কে ডাকছিল তোমারে? |
+| s_zans1 | Sona Mia | আমার বউয়ের গলা। কিন্তু হে তো তহন আমার পাশেই ঘুমে। |
+| s_zans2 | the false Sona Mia | আমার বউ ডাকছে। চলো মাঝি, হে অহনও ডাকতাছে। |
 | s_zbreath | Nishi (Gemini) | wet breathing close to the ear |
 | q_g3w | Forest guard | পশ্চিমের খাল। |
 | s_eyes | Majhi (Gemini, Finn) | চুপ… চুপ… |
