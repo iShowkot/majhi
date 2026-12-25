@@ -1,7 +1,7 @@
 // Dec 23: the stalls of Modhu Bazar. Heavy golpata roofs on bamboo posts, and what a Sundarbans bazar really sells:
 // fish on bamboo trays, vegetables, honey and clay pots, open sacks of rice, dal and spice under a hand scale, and saris.
 // One merged mesh per material for the whole bazar (village.js does the merging). Everything is in the space of the bazar group.
-import { makeVillage } from './village.js?v=266';
+import { makeVillage } from './village.js?v=269';
 export const STALLS = [[-4.8, 3], [-1.6, 4.2], [1.6, 3], [4.8, 4.2], [8.9, 4.4]];
 export function makeBazar(THREE, { gAt }) {
   return makeVillage(THREE, { gAt, only: K => {

@@ -1,7 +1,7 @@
 // Dec 23: the two camps the missions keep coming back to, built with the village tools (one merged mesh per material).
 // The Forest Department post: a timber office on concrete legs under a red tin roof, a boardwalk, a watchtower, a tank, a solar panel.
 // The jele camp: a golpata hut, long racks of shutki, a split-bamboo drying floor, nets, baskets and a hull pulled up for tar.
-import { makeVillage } from './village.js?v=266';
+import { makeVillage } from './village.js?v=269';
 export const tools = (THREE, K) => {
   const { loc, put, rr, rn, M, std } = K, PI = Math.PI, C = new THREE.Color();
   M.goods = std({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }); M.jute = std({ color: '#9a7f52', roughness: 1 });

@@ -1,36 +1,36 @@
-import { makeWounded } from './wounded.js?v=266';
-import { hangMan } from './hang.js?v=266';
-import { makeThaan } from './shrine.js?v=266';
-import { mergeStatic } from './merge.js?v=266';
+import { makeWounded } from './wounded.js?v=269';
+import { hangMan } from './hang.js?v=269';
+import { makeThaan } from './shrine.js?v=269';
+import { mergeStatic } from './merge.js?v=269';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeKantha } from './share.js?v=266';
-import { makeFire } from './fire.js?v=266';
-import { makeWoodWork } from './wood.js?v=266';
-import { makePatrol } from './patrol.js?v=266';
-import { makeBundle } from './jetty.js?v=266';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=266';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=266';
-import { makePugs11 } from './pugs11.js?v=266';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=266';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=266';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=266';
-import { makeOil20, O20_AT } from './oil20.js?v=266';
-import { makeParty31 } from './party31.js?v=266';
-import { makeGolden } from './goldboat.js?v=266';
-import { makeSalt30 } from './salt30.js?v=266';
-import { makeGazi26, G26_AT } from './gazi26.js?v=266';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=266';
-import { makeDinga25, D25_AT } from './dinga25.js?v=266';
-import { makeTemple29 } from './temple29.js?v=266';
-import { makeKana18, K18_AT } from './kana18.js?v=266';
-import { makeDukhe23 } from './dukhe23.js?v=266';
-import { makeRaft24 } from './raft24.js?v=266';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=266';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=266';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=266';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=266';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=266';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=266';
+import { makeKantha } from './share.js?v=269';
+import { makeFire } from './fire.js?v=269';
+import { makeWoodWork } from './wood.js?v=269';
+import { makePatrol } from './patrol.js?v=269';
+import { makeBundle } from './jetty.js?v=269';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=269';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=269';
+import { makePugs11 } from './pugs11.js?v=269';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=269';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=269';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=269';
+import { makeOil20, O20_AT } from './oil20.js?v=269';
+import { makeParty31 } from './party31.js?v=269';
+import { makeGolden } from './goldboat.js?v=269';
+import { makeSalt30 } from './salt30.js?v=269';
+import { makeGazi26, G26_AT } from './gazi26.js?v=269';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=269';
+import { makeDinga25, D25_AT } from './dinga25.js?v=269';
+import { makeTemple29 } from './temple29.js?v=269';
+import { makeKana18, K18_AT } from './kana18.js?v=269';
+import { makeDukhe23 } from './dukhe23.js?v=269';
+import { makeRaft24 } from './raft24.js?v=269';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=269';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=269';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=269';
+import { makeEkattor27, K27_AT } from './ekattor27.js?v=269';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=269';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=269';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -231,7 +231,7 @@ export function makeQuests(C) {
   const trapW = bankSpot(P.trap, 3.4), trapM = [trapW[0] + OX, trapW[1] + OZ], herdW = bankSpot(P.herd, 1.3); let PW = null, herd = null;
   // Mission 4: a jele (fishing) camp on the big south river: drying racks of shutki, nets, a hut, the elder and a fisherman
   const sFish = site(P.fish, 5, [['elder', ['#3f6b45', '#e8e0cc', null], 0, -0.8], ['fishseller', ['#2e4a6e', '#e8e0cc', null], 0.42, 0.6]], (j, g) => {
-    litLantern(g, 0.6, 1.0, -0.5, 1.5); lampPole(j.g, -0.78, -4.6, 3.0); });
+    litLantern(g, 0.6, 0.15, -0.5, 1.5); /* stands on the planks (Dec 25: it hung in the air) */ lampPole(j.g, -0.78, -4.6, 3.0); });
   // Mission 5: the lost jele: clues along narrow khals at rising distance by water from the jele camp, and Kashem on his split boat
   P.kashem = snap(23, 149); // picked once with narrowAt(field(fish), 700..1000); fixed so main.js SITES can clear the forest there
   { // the clues lie on the water route from the camp to Kashem, about a third and two thirds of the way
@@ -510,11 +510,11 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     runScene(shots, st.j.g, () => { const m = getMoor(); if (m && !m.release) m.release = true; fin && fin(); }); };
   const go = (step) => { S.q.step = step; S.q.t = 0; save(); showCargo(); };
   // Mission 18: the false passenger (kana18.js)
-  P.k18tea = snap(...K18_AT.tea); let K18 = null; const k18 = () => K18 || (K18 = makeKana18({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, litLantern, lantern: C.lantern, glow, glowsOf: C.glowsOf, glowTex: C.glowTex, flame, setWeather }));
+  P.k18tea = snap(...K18_AT.tea); let K18 = null; const k18 = () => K18 || (K18 = makeKana18({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, litLantern, cord: C.cord, lantern: C.lantern, glow, glowsOf: C.glowsOf, glowTex: C.glowTex, flame, setWeather }));
   // Mission 19: the cyclone night (cyclone19.js)
   let Y19 = null; const y19 = () => Y19 || (Y19 = makeCyclone19({ THREE, scene, boat, cargo, figure, woman, castWant, sfx, ui, runScene, faceShot, majhiShot, headOf, getMoor, bankD, OX, OZ, P, S, snap, go: st => go(st), sayNow: (l, d) => sayNow(l, d), gauge: gauge2, litLantern, glow, lampPole }));
   // Mission 30: the salt boat, an old boatman's tale (salt30.js)
-  let S30 = null; const s30 = () => S30 || (S30 = makeSalt30({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, startMoor, getMoor, bankN, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, litLantern, lampPole, glow, glowsOf: C.glowsOf, glowTex: C.glowTex, mkBoat, place, moveTo, makeLeaves: WW.makeBundle, makeFire, gauge: gauge2, fireLight, setWeather }));
+  let S30 = null; const s30 = () => S30 || (S30 = makeSalt30({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, startMoor, getMoor, bankN, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, litLantern, cord: C.cord, lampPole, glow, glowsOf: C.glowsOf, glowTex: C.glowTex, mkBoat, place, moveTo, makeLeaves: WW.makeBundle, makeFire, gauge: gauge2, fireLight, setWeather }));
   // Mission 26: Gazi's tigers (gazi26.js)
   P.g26land = snap(...G26_AT.land); let G26 = null; const g26 = () => G26 || (G26 = makeGazi26({ THREE, scene, boat, castWant, gY, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), onFoot, field, stepOn, snap, glow, WT, vdur: id => C.vdur ? C.vdur(id) : 0 }));
   // Mission 24: Behula's raft (raft24.js)
@@ -528,7 +528,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   // Mission 25: the merchant's lost ships (dinga25.js), built the first time it is played
   P.d25land = snap(...D25_AT.land); let D25 = null; const d25 = () => D25 || (D25 = makeDinga25({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), gauge: gauge2, onFoot, glow, glowTex: C.glowTex, snap }));
   // Mission 27: the boatman of 1971 (ekattor27.js)
-  P.ekghat = snap(...K27_AT.ghat); let K27 = null; const k27 = () => K27 || (K27 = makeEkattor27({ THREE, scene, boat, figure, castWant, sfx, ui, runScene, faceShot, majhiShot, headOf, getMoor, isScene, bankN, bankD, OX, OZ, P, S, sFish, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, litLantern, lampPole, glow, glowsOf: C.glowsOf, glowTex: C.glowTex, setWeather }));
+  P.ekghat = snap(...K27_AT.ghat); let K27 = null; const k27 = () => K27 || (K27 = makeEkattor27({ THREE, scene, boat, figure, castWant, sfx, ui, runScene, faceShot, majhiShot, headOf, getMoor, isScene, bankN, bankD, OX, OZ, P, S, sFish, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, litLantern, cord: C.cord, lampPole, glow, glowsOf: C.glowsOf, glowTex: C.glowTex, setWeather }));
   // Mission 23: Dukhe's island (dukhe23.js)
   let K23 = null; const k23 = () => K23 || (K23 = makeDukhe23({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, glow, glowTex: C.glowTex, makePot: C.makePot, setWeather, gauge: gauge2, onFoot, pug, fireLight, WT, bb: { o: bonbibi, make: makeBb, set: setBb, div: setDiv, anim: bbAnim, flies: bbFlies } }));
   // Mission 29: the temple in the forest (temple29.js, temple.js)

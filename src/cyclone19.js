@@ -1,9 +1,9 @@
 // Mission 19 "ঘূর্ণিঝড়ের রাত" (Dec 24). The dam has broken in a cyclone and the river stands over a village. Ten people wait on five roofs, the boat holds three.
 // The tide of the game really rises (ebb), so every roof goes under at its own time: the player reads the water and decides who is fetched first.
 // Then the wind dies. It is the eye of the storm, and one girl is still out there on a drifting straw roof; the wind comes back from the other side.
-import { tools } from './camps.js?v=266';
-import { makeVillage } from './village.js?v=266';
-import { shelter } from './dublar.js?v=266';
+import { tools } from './camps.js?v=269';
+import { makeVillage } from './village.js?v=269';
+import { shelter } from './dublar.js?v=269';
 export const Y19_LN = {
   a1: ['q_ya1', 'Volunteer', 'মাঝি! বাঁধ ভাইঙ্গা গেছে! পুরা গেরাম পানির তলে!', 'Majhi! The dam has broken! The whole village is under water!'],
   a2: ['q_ya2', 'Volunteer', 'মানুষ চালের উপরে উঠছে। দশজন, পাঁচ ঘরে।', 'People have climbed onto their roofs. Ten of them, on five houses.'],
@@ -68,7 +68,7 @@ export function makeCyclone19(C) {
     // Ratna's straw roof, torn off and afloat
     raft = new THREE.Group(); const R = makeVillage(THREE, { gAt: () => 0, only: K => { const F = K.frame(0, 0, 0, 0); K.roof(F, 2.5, 1.9, -0.12, 1.15, 0.9, 'thatch', 0, 0.4); for (const s of [-1, 1]) K.pole('bam', F, 0.05, 5.4, 0, -0.1, s * 1.7, 0, 0, Math.PI / 2); } }); raft.add(R.g); scene.add(raft);
     lampR = litLantern(raft, 1.05, 1.18, 0, 2.6, true); lampR.scale.setScalar(1.25); raft.visible = false;
-    ROOFS.forEach((r, h) => { const c = Math.cos(r.yaw), s = Math.sin(r.yaw), o = { h, ...r, x: VC[0] - OX + r.at[0], z: VC[1] - OZ + r.at[1], c, s, ex: r.o.w / 2 + (r.o.tin ? 0.7 : 0.75), ez: 1.6 + (r.o.tin ? 1.4 : 1.05), rx: r.o.tin ? r.o.w / 2 + 0.7 : r.o.w * 0.2, rise: r.o.tin ? 0.95 : 1.75 }; H.push(o); const lg = new THREE.Group(); lg.position.set(r.at[0], r.ridge, r.at[1]); lg.rotation.y = r.yaw; VG.add(lg); o.lamp = lg; litLantern(lg, r.o.w * 0.2 + 0.42, 0.12, 0, 1.5, false); });
+    ROOFS.forEach((r, h) => { const c = Math.cos(r.yaw), s = Math.sin(r.yaw), o = { h, ...r, x: VC[0] - OX + r.at[0], z: VC[1] - OZ + r.at[1], c, s, ex: r.o.w / 2 + (r.o.tin ? 0.7 : 0.75), ez: 1.6 + (r.o.tin ? 1.4 : 1.05), rx: r.o.tin ? r.o.w / 2 + 0.7 : r.o.w * 0.2, rise: r.o.tin ? 0.95 : 1.75 }; H.push(o); const lg = new THREE.Group(); lg.position.set(r.at[0], r.ridge, r.at[1]); lg.rotation.y = r.yaw; VG.add(lg); o.lamp = lg; litLantern(lg, r.o.w * 0.2 + 0.42, 0.12, 0, 1.5, false); { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.9, 6).rotateZ(-1.137), new THREE.MeshLambertMaterial({ color: '#8d7c52' })); m.position.set(r.o.w * 0.2 + 0.1, 0.185, 0); lg.add(m); } /* it hangs from a stick tied to the ridge */ });
     const L = new THREE.Group(); SG.add(L); L.position.set(0, FL, 0); lampPole(L, -5.15, -4.75, 2.6); lampPole(L, 5.0, -4.6, 2.5); for (const y of [2.1]) glow(L, -4.7, y, -4.75, 10, 0.6); // the light that brings him home
     FOLK.forEach(([cast, g, col], i) => { const f = mk(cast, col, scene); castWant.push([f, cast, 1, cast === 'kid' && i === 4 ? 2.4 : 0]); folk.push({ f, g, i, cast, n: FOLK.slice(0, i).filter(a => HOUSE[a[1]] === HOUSE[g]).length, seat: -1, st: '' }); });
     vol = mk('gbrown', '#5a3d2a', SG); castWant.push([vol, 'gbrown']); ratna = mk('kid', '#7f8f4a', raft); castWant.push([ratna, 'kid', 1, 4.1]); ratna.userData.life = { role: 'help' };
