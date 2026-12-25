@@ -48,6 +48,7 @@ Downloaded from Meshy's free community library (CC0), then remeshed, rigged and 
 - Graceful Elder in Floral Sarong, by fahruwdynazahri
 - Village Chief (Batik Elder), by azuredev.id
 - Badal (`badal.txt`, Mission 27): the Village Sentinel above, with new clothes and a younger face painted for this game
+- The Nishi (`nishi.txt`, Mission 17): made from The Wretched Bride, by Drift Lab 60; mouth, teeth, eyes, wet cloth and poses were made for this game with code
 - Dukhe (`dukhe.txt`, Mission 23): made for this game from two of the CC0 models above, the body of one of Monir's men and the face of the village child
 
 ## River dolphin

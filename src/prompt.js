@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=272';
+import { RING } from './touch.js?v=273';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -47,7 +47,6 @@ const HOLD = {
   'Tie off': ['to tie the net fast to this post', 1],
   'Pull in': ['to pull the empty boat alongside', 1],
   Tie: ['to tie a strip of gamcha to the tree', 1],
-  Lift: ['to light the lantern and lift it'],
   'Beat it off': ['to beat the hands off the boat', 1],
   'Take his hand': ['to take this man home'],
   Duck: ['to duck under the branch'],
@@ -111,10 +110,10 @@ const ASK = {
   Warn: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to shout the storm warning to them', hi: 1 },
   row27: { k: 'W', how: 'Row: press W', t: 'Row: push the stick', why: 'to get away from the gunboat', hi: 1 },
   // Mission 17: the calls in the night
-  Answer: { k: 'H', how: 'Third call: press H', t: 'Third call: tap Shout', why: 'to answer. The living call three times', on: 1 },
+  signs17: { k: '1–5', how: 'Press 1 to 5 to test them', t: 'Tap a sign to test them', why: 'She can copy one sign, never all of them', on: 1 },
+  signs17b: { k: 'E', how: 'Walk to the man you trust', t: 'Walk to the man you trust', why: 'and take his hand. Or test them once more' },
   heat: { k: 'S', how: 'Too hot! Step back: S', t: 'Too hot! Step back', why: 'the fire is right in front of you', hi: 1 },
   standback: { k: 'S', how: 'Walk back from the path', t: 'Walk back from the path', why: 'the deer will not come out while you stand there', hi: 1 },
-  Sing: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to ask them both to sing his song', on: 1 },
   'Don’t follow it': { k: 'S', how: 'Let go of W', t: 'Let go of the stick', why: 'to let the light pass. It leads boats aground', hi: 1 },
   'Let it pass': { k: '✋', how: 'Hold still', t: 'Hands off the stick', why: 'to let the light pass you by' },
   'Hold still': { k: '✋', how: 'Let go of every key', t: 'Hands off the screen', why: 'to stand still until it is gone', hi: 1 },
