@@ -2,8 +2,8 @@
 // spikes, a patched shelter and plunder. One mesh, one material, 6,000 triangles. Bow at -z, waterline at y = 0, deck at DECK.
 // createPirateBoat({ THREE, load }) -> { dress(done): calls done(group) with a fresh boat as soon as the model is here (at once if it already is) }
 // The group carries what the model cannot: ragged red cloths (userData.rags, moved by wave(t)), a hurricane lamp in the shelter's mouth and the engine.
-import { makeEngine } from './engine.js?v=260';
-import { makeHurricane } from './lantern.js?v=260';
+import { makeEngine } from './engine.js?v=261';
+import { makeHurricane } from './lantern.js?v=261';
 export const DECK = 0.34, TORCH = [-0.65, 2.16, -3.3], LAMP = [0.4, 1.86, -3.48]; // the head of the torch pole, the top of the searchlight post
 
 export function createPirateBoat({ THREE, load }) {

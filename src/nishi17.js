@@ -3,8 +3,8 @@
 // Dec 24 (Shawon: "this mission can be more fearsome so that it can create more fear for the players"): the Nishi is seen now, though never for long and never clearly while it matters.
 // She stands on the bank, walks inside the ghost light, takes hold of the boat, passes in front of him in the dark, and at the end she runs after the two men. The scares are in haunt17.js, her body in nishiform.js, her sounds in dread.js.
 // Dec 24, later (Shawon): a woman, as people tell it, and a story that holds together: she called Sona Mia out in his sleeping wife's voice; he answered at the first call; she borrows faces, and nobody who saw her own came back.
-import { makeCalls } from './calls17.js?v=260';
-import { makeHaunt, handShape } from './haunt17.js?v=260';
+import { makeCalls } from './calls17.js?v=261';
+import { makeHaunt, handShape } from './haunt17.js?v=261';
 export const N17_LN = {
   z1: ['q_z13', 'Sona Mia’s wife', 'মাঝি, তিন রাইত আগে কে জানি সোনা মিয়ারে ডাইকা নিলো। আমার গলায়! আমি তো তহন ঘুমে।', 'Majhi, three nights ago something called Sona Mia away. In my voice! And I was asleep.'],
   z2: ['q_z2', 'Sona Mia’s wife', 'এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান।', 'This gamcha is his. And remember this song, it’s his own.'],
