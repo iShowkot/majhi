@@ -284,7 +284,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_zwait | Majhi (Gemini) | একবার… দুইবার… আরেকবার ডাকুক। |
 | s_zno | Majhi (Gemini) | আর ডাকে না। মানুষ না ওইটা। |
 | s_zans | Majhi (Gemini) | কে? কই তুমি? |
-| s_zold | Old man, from the bank (Gemini) | ভালা! তিন ডাক শুইনা সাড়া দিছো। সোনা মিয়ার খালি নাওটা খালের মুখে ভাসতাছে। আগে ওইহানে যাও। |
+| q_z15 | Old man (Gemini) | সোনা মিয়ার খালি নাওটা খালের মুখে ভাসতাছে। আগে ওইহানে যাও। |
 | s_zfar | Majhi (Gemini) | সোনা মিয়া তো বনের ভিতরে। এত দূর থাইকা ডাক শোনা যায় না। |
 | s_zhere2 | Sona Mia (Gemini) | পাড়ে উঠো! আমি গাছের মধ্যে! |
 | s_ztree1 | Majhi (Gemini) | এই গাছ তো একবার পার হইছি। |
