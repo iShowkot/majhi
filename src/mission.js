@@ -4,17 +4,17 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=276';
-import { makeBazar, STALLS } from './bazar.js?v=276';
-import { makeJetty } from './jetty.js?v=276';
-import { createJourney } from './journey.js?v=276';
-import { makeHurricane } from './lantern.js?v=276';
-import { mergeStatic } from './merge.js?v=276';
+import { makeKantha } from './share.js?v=277';
+import { makeBazar, STALLS } from './bazar.js?v=277';
+import { makeJetty } from './jetty.js?v=277';
+import { createJourney } from './journey.js?v=277';
+import { makeHurricane } from './lantern.js?v=277';
+import { mergeStatic } from './merge.js?v=277';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=276';
-import { tieWrists } from './hang.js?v=276';
-import { createLife } from './life.js?v=276';
-import { makeQuests, QUESTS } from './quests.js?v=276';
+import { makeMashal, mashalsLit } from './fire.js?v=277';
+import { tieWrists } from './hang.js?v=277';
+import { createLife } from './life.js?v=277';
+import { makeQuests, QUESTS } from './quests.js?v=277';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -309,7 +309,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     // slid outward until the stern clears the bank; where the khal is too narrow for that, alongside the bank across the jetty's end.
     const o0 = j.g.localToWorld(new V3()), ax = (x, z) => j.g.localToWorld(new V3(x, 0, z)), dirOf = (x, z) => ax(x, z).sub(o0).normalize(), out = dirOf(0, -1), along = dirOf(1, 0);
     const worst = (c, f) => { let w = -9; for (const h of [-4.3, -2.2, 0, 2.2, 4.0]) for (const r of [-0.55, 0.55]) w = Math.max(w, bankD(c.x + f.x * h - f.z * r, c.z + f.z * h + f.x * r)); return w; };
-    const cand = []; for (let s = 0; s <= 3.2; s += 0.2) cand.push([ax(side * 1.6, -len + 0.3 - s), out, s]);
+    const cand = []; for (let s = 0; s <= 3.2; s += 0.2) cand.push([ax(side * (P.w || 1.6), -len + 0.3 - s), out, s]);
     if (lastB) { const k = -Math.sin(lastB.psi) * along.x - Math.cos(lastB.psi) * along.z < 0 ? -1 : 1, f = along.clone().multiplyScalar(k); for (let s = 0; s <= 1.8; s += 0.2) cand.push([ax(0, -len - 1.15 - s), f, 4 + s]); }
     let best = null, bw = 1e9; for (const c of cand) { const w = Math.max(-0.35, worst(c[0], c[1])) + c[2] * 1e-3; if (w < bw - 1e-6) { bw = w; best = c; } }
     const [p, f] = best, par = f !== out, q = par ? p.clone().addScaledVector(f, -4).addScaledVector(out, 0.7) : p.clone().addScaledVector(out, 2.5).addScaledVector(along, side * 3.2);
