@@ -1,7 +1,7 @@
 // Mission 22 "বনে আগুন" (Dec 24). Shawon: "fire spreads with the wind in the dry season. You carry water and people, cut a gap to stop it, and leave a way out for the deer."
 // The fire is real enough to lose to (blaze22.js): it comes north on the south wind towards Gangpar village. The men cut a bare line from the river to the khal,
 // but one place on it is the deer's own path, and that is closed last. Then the sparks that fly over the line, the two honey collectors behind the fire, and whose torch it was.
-import { makeBlaze } from './blaze22.js?v=259';
+import { makeBlaze } from './blaze22.js?v=260';
 export const B22_LN = {
   f1: ['q_ag1', 'Chairman', 'মাঝি! বনে আগুন লাগছে! দখিনা বাতাসে আগুন গ্রামের দিকে আইতেছে!', 'Majhi! The forest is on fire! The south wind is bringing it to the village!'],
   f2: ['q_ag2', 'Majhi', 'তিন মাস বৃষ্টি নাই, চাচা। পাতা সব শুকাইয়া খড় হইয়া আছে।', 'No rain for three months, chacha. Every leaf is dry as straw.'],
