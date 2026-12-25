@@ -4,17 +4,17 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=259';
-import { makeBazar, STALLS } from './bazar.js?v=259';
-import { makeJetty } from './jetty.js?v=259';
-import { createJourney } from './journey.js?v=259';
-import { makeHurricane } from './lantern.js?v=259';
-import { mergeStatic } from './merge.js?v=259';
+import { makeKantha } from './share.js?v=260';
+import { makeBazar, STALLS } from './bazar.js?v=260';
+import { makeJetty } from './jetty.js?v=260';
+import { createJourney } from './journey.js?v=260';
+import { makeHurricane } from './lantern.js?v=260';
+import { mergeStatic } from './merge.js?v=260';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=259';
-import { tieWrists } from './hang.js?v=259';
-import { createLife } from './life.js?v=259';
-import { makeQuests, QUESTS } from './quests.js?v=259';
+import { makeMashal, mashalsLit } from './fire.js?v=260';
+import { tieWrists } from './hang.js?v=260';
+import { createLife } from './life.js?v=260';
+import { makeQuests, QUESTS } from './quests.js?v=260';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -339,21 +339,17 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   // ---------- in-game scenes: shots with a camera move, a spoken line (subtitle + optional voice file) and actions ----------
   let scn = null, camOut = null, loadedN = 0;
   const voices = {};
-  // lip movement: the voice runs through an analyser; its loudness opens the speaker's jaw morph (window.addJaw in main.js)
-  let curVoice = null, speakR = null, mouthK = 0; const tbuf = new Float32Array(256);
-  function tapVoice(a) { if (a.an || !sfx.ctx) return; try { const src = sfx.ctx.createMediaElementSource(a), an = sfx.ctx.createAnalyser(); an.fftSize = 256; src.connect(an); an.connect(sfx.ctx.destination); a.an = an; } catch (e) { a.an = null; } }
-  function mouthLevel(t) { const a = curVoice; if (a && !a.paused && !a.ended && a.an) { a.an.getFloatTimeDomainData(tbuf); let r = 0; for (let i = 0; i < tbuf.length; i++) r += tbuf[i] * tbuf[i]; return Math.min(1, Math.max(0, (Math.sqrt(r / tbuf.length) - 0.012) * 7)); }
-    if (scn && scn.shots[scn.i] && scn.shots[scn.i].line && (!a || a.paused || a.ended || !a.an) && scn.t < (scn.shots[scn.i].dur - 0.5)) { const v = Math.sin(t * 15.7) * Math.sin(t * 6.1 + 1) ; return Math.max(0, v) * 0.8; } return 0; } // no sound: a plain talking flap
+  let speakR = null;
+  function tapVoice(a) { if (a.an || !sfx.ctx) return; try { const src = sfx.ctx.createMediaElementSource(a); src.connect(sfx.ctx.destination); a.an = src; } catch (e) { a.an = null; } } // through the game's own sound, so that a pause stops it
   function speakRoot(f) { return f === 'majhi' ? boat.userData.majhi : f && f.userData && f.userData.real ? f.userData.real.g : null; }
-  function mouthTick(dt) { const k = speakR ? mouthLevel(performance.now() / 1000) : 0; mouthK += (k - mouthK) * Math.min(1, dt * 22); const r = speakRoot(speakR); r && window.setMouth && window.setMouth(r, mouthK); }
-  function setSpeaker(f) { if (speakR && speakR !== f) { const r = speakRoot(speakR); r && window.setMouth && window.setMouth(r, 0); } speakR = f; mouthK = 0; }
-  function voice(id, vol = 0.95) { if (sfx.on === false || typeof Audio === 'undefined') return; /* Dec 22: quest (q_) lines now have ElevenLabs voices too */ try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; tapVoice(a); curVoice = a; a.currentTime = 0; a.volume = Math.max(0, Math.min(1, vol)); a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
+  function setSpeaker(f) { speakR = f; window._faces && window._faces.speaker(speakRoot(f)); } // faces.js moves the lips, lids and brows of the one who speaks
+  function voice(id, vol = 0.95) { const who = ui.who ? ui.who() : ''; window._faces && window._faces.say(id, null, who); /* the lips move with the sound off too */ if (sfx.on === false || typeof Audio === 'undefined') return; /* Dec 22: quest (q_) lines now have ElevenLabs voices too */ try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; tapVoice(a); window._faces && window._faces.say(id, a, who); a.currentTime = 0; a.volume = Math.max(0, Math.min(1, vol)); a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
   const preloadVoices = ids => typeof Audio !== 'undefined' && ids.forEach(id => { if (!voices[id]) { const a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); a.addEventListener('canplaythrough', () => { a.ok = true; }); } });
   const voiceDbg = () => { const v = Object.values(voices); return v.length ? ' · voices ' + v.filter(a => a.ok).length + '/' + v.length + (v.some(a => a.bad) ? ' (missing ' + v.filter(a => a.bad).length + ')' : '') : ''; };
   window._moorTest = (g, len) => { startMoor({ j: { g }, len }, null); const m = moor; moor = null; return { x: m.x, z: m.z, psi: m.psi, par: m.par }; }; window._arriveNow = () => { if (bazarProps && lastB && !scn) startBazarScene(lastB); };
   window._scnNext = () => { if (scn) scn.t = 1e3; }; // test helper: jump to the next shot
   window._dakaitNow = () => journey && journey._catchNow && (lastB ? journey._catchNow() : 0); let lastB = null;
-  function runScene(shots, frame, fin) { scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); if (castMissing(frame)) { scn.hold = 0.001; ui.black && ui.black(1); } else nextShot(); }
+  function runScene(shots, frame, fin) { window._faces && window._faces.expect([...new Set(shots.map(s => s.over).filter(Boolean))].map(speakRoot)); scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); if (castMissing(frame)) { scn.hold = 0.001; ui.black && ui.black(1); } else nextShot(); }
   // Dec 23: a scene opens only when its people are really there; until then the screen stays dark (7 s at most), so a stand-in figure is never filmed
   function castMissing(frame) { const o = frame.getWorldPosition(new V3()), p = new V3(); return castWant.some(([f]) => { for (let q = f; q; q = q.parent) if (!q.visible) return false; f.getWorldPosition(p); return Math.hypot(p.x - o.x, p.z - o.z) < 16; }); }
   function endScene() { legsBack(); if (scn && (scn.hold || scn.open < 1)) ui.black && ui.black(0); glowWant = 1; setSpeaker(null); if (!scn) return; const f = scn.fin; scn = null; camOut = null; ui.cine(false); ui.subtitle(null); f && f(); }
@@ -539,7 +535,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function loseHoney(n, line, crack) { const k = Math.min(n, S.pots); if (k <= 0) return; S.pots -= k; S.cracked += k; save(); showPots(); ui.subtitle(line[0], line[1], 'Majhi'); lineQ = []; lineT = 3.5; if (line[2]) voice(line[2]); }
   function update(dt, B, spd, env = { tide: 0, t: performance.now() / 1000 }) { if (S.stage !== 'carry') bilgeUI(-1); if (S.lampDay !== !!window._day) { S.lampDay = !!window._day; freeLamp = S.lampOff = S.lampDay; save(); } // day or night begins: his own lantern goes out or on; after that L decides
 
-    castTick(dt); potTick(); lastB = B; mouthTick(dt);
+    castTick(dt); potTick(); lastB = B;
     lights(dt, env, camera);
     if (S.stage === 'idle' || S.stage === 'done') { ui.subtitle(null); ui.objective(null);
       // free roaming / after the mission: the fireflies are still there along the route

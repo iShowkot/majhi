@@ -1,0 +1,3 @@
+import {open} from './lib2.mjs';import fs from 'fs';const {p,end}=await open('f2.html');const L=[{},{aa:1},{i:1},{o:1},{blink:1},{smile:1,browUp:.7},{frown:1,sad:.4,cons:1},{worry:1,sad:1}];const only=process.argv.slice(2);
+for(const f of fs.readdirSync("cast").filter(f=>f.endsWith(".b.glb")&&f!="gjeans.b.glb").filter((_,i)=>i%2==+(process.env.H||0))){const n=f.slice(0,-6);if(only.length&&!only.includes(n))continue;let r;try{r=await p.evaluate(n=>load(n),n)}catch(e){r={n,err:e.message.slice(0,200)}}console.log(JSON.stringify(r));if(r.fail||r.err)continue;
+fs.writeFileSync(`all_${n}.jpg`,Buffer.from((await p.evaluate(([L,n])=>sheet(L,300,8,{d:.88,lab:L.map((o,i)=>i?'':n)}),[L,n])).split(',')[1],'base64'))}await end();
