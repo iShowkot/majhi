@@ -1,9 +1,9 @@
 // Mission 19 "ঘূর্ণিঝড়ের রাত" (Dec 24). The dam has broken in a cyclone and the river stands over a village. Ten people wait on five roofs, the boat holds three.
 // The tide of the game really rises (ebb), so every roof goes under at its own time: the player reads the water and decides who is fetched first.
 // Then the wind dies. It is the eye of the storm, and one girl is still out there on a drifting straw roof; the wind comes back from the other side.
-import { tools } from './camps.js?v=262';
-import { makeVillage } from './village.js?v=262';
-import { shelter } from './dublar.js?v=262';
+import { tools } from './camps.js?v=263';
+import { makeVillage } from './village.js?v=263';
+import { shelter } from './dublar.js?v=263';
 export const Y19_LN = {
   a1: ['q_ya1', 'Volunteer', 'মাঝি! বাঁধ ভাইঙ্গা গেছে! পুরা গেরাম পানির তলে!', 'Majhi! The dam has broken! The whole village is under water!'],
   a2: ['q_ya2', 'Volunteer', 'মানুষ চালের উপরে উঠছে। দশজন, পাঁচ ঘরে।', 'People have climbed onto their roofs. Ten of them, on five houses.'],
