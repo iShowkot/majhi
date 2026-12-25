@@ -1,7 +1,7 @@
 // Dec 23: Bonbibi's thaan. A mud plinth washed with rice paste, bamboo posts, woven walls behind, a heavy four-sided golpata roof with ragged ends,
 // marigold strings, red pennants, brass and clay lamps, and the offerings of the people who go into the forest.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { mergeStatic } from './merge.js?v=263';
+import { mergeStatic } from './merge.js?v=264';
 export function makeThaan(THREE, { flame }) {
   const alone = []; // what moves by itself: the flames and the pennants
   const g = new THREE.Group(), H = window._hutM, std = o => new THREE.MeshStandardMaterial({ roughness: 0.9, ...o });

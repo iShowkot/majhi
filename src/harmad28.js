@@ -3,9 +3,9 @@
 // History: হার্মাদ (from "Armada") was the people's name for the Portuguese raiders of the 1600s; captives had cane threaded through their palms and lay under
 // the deck (Shihabuddin Talish); Bernier saw the coast "entirely deserted"; it ended when Chittagong fell in January 1666.
 // Invented for the game: the drum warning, luring the galley aground, this khal's name and everybody in the tale.
-import { makeVillage } from './village.js?v=263';
-import { makeCrowdBaker } from './crowd.js?v=263';
-import { makeFire } from './fire.js?v=263';
+import { makeVillage } from './village.js?v=264';
+import { makeCrowdBaker } from './crowd.js?v=264';
+import { makeFire } from './fire.js?v=264';
 
 export const H28_LN = {
   h1: ['q_hm1', 'Old boatman', 'এই খালের নাম জানো, মাঝি? ফিরিঙ্গি খাল।', 'Do you know the name of this khal, majhi? Firingi Khal.'],
