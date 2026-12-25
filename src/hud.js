@@ -38,7 +38,7 @@ export function createHud(TUNE) {
       fade = x.createLinearGradient(0, 0, c.width, 0); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(0.18, '#000'); fade.addColorStop(0.82, '#000'); fade.addColorStop(1, 'rgba(0,0,0,0)'); };
     const label = t => { let L = labels.get(t); if (!L) { if (labels.size > 40) labels.clear(); L = piece(200, 54, g => { g.fillStyle = amber; g.save(); g.translate(100, 26); g.rotate(Math.PI / 4); g.shadowColor = 'rgba(255,190,90,.8)'; g.shadowBlur = 8 * D; g.fillRect(-5, -5, 10, 10); g.restore(); text(g, t, 12, 0.1); g.fillText(t, 100, 43.5); }); labels.set(t, L); } return L; };
     document.fonts && document.fonts.ready.then(() => { D = 0; });
-    return (head, list) => { if (cmp.clientWidth !== W || !D || D !== scale()) { if (!cmp.clientWidth) return; bake(); }
+    let look = 0; return (head, list) => { if (!D || look-- <= 0 ? (look = 20, cmp.clientWidth !== W || !D || D !== scale()) : false) { /* asking for the width makes the browser lay the whole page out: 20 times less often */ if (!cmp.clientWidth) return; bake(); }
       const h = ((head % 360) + 360) % 360, half = W / 2, foot = document.body.classList.contains('onfoot'), ms = foot ? [] : list.map(L => { const d = ((L.deg - head + 540) % 360) - 180, p = d * PX; return [Math.max(-half + 95, Math.min(half - 95, p)), Math.abs(p) > half - 95 ? 0.7 : 1, L.label]; });
       const key = Math.round(h * PX * D) + '|' + ms.map(m => m[0].toFixed(1) + m[1] + m[2]).join('|'); if (key === last) return; last = key;
       x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, c.width, c.height); const o = Math.round((half - h * PX) * D);
