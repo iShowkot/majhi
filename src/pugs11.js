@@ -77,7 +77,7 @@ export function makePugs11(C) {
     if (dart.parent !== R.g) { R.g.add(dart); dart.position.set(0.17, 0.5, 0.42); dart.rotation.set(0.5, 1.2, 0); } dart.visible = true; }
   function dress(R, on) { net.visible = !!on; if (on && net.parent !== R.g) { R.g.add(net); net.position.set(0, 0, 0.05); net.rotation.set(0, 0, 0); } const g = S.q && S.q.eyes; gam.visible = !!g; if (g) { if (gam.parent !== R.eyeP) { R.eyeP.add(gam); gam.scale.setScalar(1 / 1.55); gam.position.set(0, 0.012, -0.01); gam.rotation.set(0.55, 0, 0); } } }
 
-  function hide() { window._stay = false; if (!Z.live && !G) return; Z.live = false; Z.carry = false; if (G) { for (const o of [g1, g2]) { squat(o, 0); o.f.userData.life.act = null; o.f.visible = false; o.x = null; o.go = false; } for (const o of [dart, net, gam, rig, cage, ...inB]) o.visible = false; } if (T) { if (T.g.parent !== scene) scene.add(T.g); T.g.visible = false; T.g.rotation.set(0, 0, 0); } window._footHold = false; Z.side = window._footSide = 0; poach.g.visible = false; sCamp.fs.forEach(f => { f.visible = true; }); pug.g.visible = false; }
+  function hide() { window._stay = false; if (!Z.live && !G) return; Z.live = false; Z.carry = false; if (G) { for (const o of [g1, g2]) { squat(o, 0); o.f.userData.life.act = null; o.f.visible = false; o.x = null; o.go = false; } for (const o of [dart, net, gam, rig, cage, ...inB]) o.visible = false; } if (T) { if (T.g.parent !== scene) scene.add(T.g); T.g.visible = false; T.g.rotation.set(0, 0, 0); } window._footHold = false; poach.g.visible = false; sCamp.fs.forEach(f => { f.visible = true; }); pug.g.visible = false; }
   const reset = () => { hide(); Z.lk = 0; Z.up = 0; Z.ph = null; };
   const beg = () => { const F = field(P.camp), n = stepOn(F, P.pbank[0], P.pbank[1], 8) || P.camp; return { x: P.pbank[0], z: P.pbank[1], psi: Math.atan2(-(n[0] - P.pbank[0]), -(n[1] - P.pbank[1])) }; };
   const resume = q => { const s = Z.saved; Z.saved = null; if (!s) return null; Object.assign(q, s); if (s.step === 3) q.land = 1; return beg(); };
@@ -86,7 +86,7 @@ export function makePugs11(C) {
 
   function update(dt, B, spd, env, res, U) { const q = S.q, { obj, moorAt, busy, watch, ask, tgt } = U, touch = document.body.classList.contains('touch'), W = lineOf(), [sx, sz] = P.pshore, tide = env.tide; let fp = onFoot(); build(); Z.live = true; Z.t = env.t;
     const st = q.step, say = (a, b) => { if (!busy) ui.objective(a, b || '', null); };
-    window._footHold = false; window._stay = st === 6; Z.side = (Z.side || 0) + ((fp && st >= 2 && st <= 5 ? 0.3 : 0) - (Z.side || 0)) * Math.min(1, dt * 1.5); window._footSide = Z.side; // seen past his shoulder, the tiger is not behind his back
+    window._footHold = false; window._stay = st === 6;
     if (fp) fp.pointAt = null;
     pug.g.visible = st >= 1 && st <= 5; if (st >= 1 && st <= 6) sCamp.fs.forEach(f => { f.visible = false; }); else sCamp.fs.forEach(f => { f.visible = true; });
     const row = (st === 1 || st === 2) && !fp || st === 6; inB.forEach((f, k) => { f.visible = row; f.position.set(k ? 0.12 : -0.08, -0.42, st === 6 ? (k ? -2.95 : -2.1) : (k ? 0.5 : -0.95)); f.rotation.y = st === 6 ? (k ? Math.PI - 0.2 : 0.15) : Math.PI + (k ? -0.3 : 0.1); });

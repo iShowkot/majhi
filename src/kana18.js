@@ -3,8 +3,8 @@
 // From then on the map, the sky and the goal may be false. Only the river is true: still water shows the real stars, and puffed rice
 // thrown on it goes where the tide goes. A wrong turn costs nothing but one more empty glass at the tea stall, and he sits a little nearer.
 // The controls never lie. Nobody ever sees his face.
-import { makeVillage } from './village.js?v=277';
-import { POLE } from './stars18.js?v=277';
+import { makeVillage } from './village.js?v=278';
+import { POLE } from './stars18.js?v=278';
 
 export const K18_LN = {
   k1: ['q_kn1', 'Tea seller', 'ঘাট তো খালি, মাঝি। একলাই যাইবা?', 'The ghat is empty, majhi. Rowing home alone?'],
@@ -220,10 +220,9 @@ export function makeKana18(C) {
   const along = (x, z) => { let bd = 1e9, r = 0; for (let i = 1; i < R.w.length; i++) { const a = R.w[i - 1], dx = R.w[i][0] - a[0], dz = R.w[i][1] - a[1], l2 = dx * dx + dz * dz || 1, k = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / l2, 0, 1), dd = Math.hypot(a[0] + dx * k - x, a[1] + dz * k - z); if (dd < bd) { bd = dd; r = R.s[i - 1] + Math.sqrt(l2) * k; } } return { s: r, d: bd }; };
   function throwRice(q, B) { route(B); sfx.splash && sfx.splash(0.12); go(8); q.rs = 3; q.rt = 0; q.kc = 0; }
   const ro = new THREE.Object3D();
-  function rice(dt, t, q, B, env, U, say, free, d) { if (!R) route(B); const K = along(B.x, B.z), m = T.rice, r = d(P.k18lie); q.rt = (q.rt || 0) + dt; m.visible = true; const lead = Math.min(R.len - 4, q.rt < 6 ? 5 + q.rt * 1.4 : Math.max(q.rs || 0, K.s + 16)); q.rs = (q.rs || 0) + clamp(lead - (q.rs || 0), 0, 2.6 * dt * (K.d < 16 ? 1.25 : 0.2)); const open = clamp(q.rt / 5, 0.12, 1), look = clamp(Math.min(q.rt / 1.2, (6.5 - q.rt) / 1.2), 0, 1); // for a moment the eye follows the grains
-    { const p = at(q.rs, 0), f = at(0, 0), dx = p[0] - B.x, dz = p[1] - B.z, l = Math.hypot(dx, dz) || 1; window._lowView = look > 0 && free ? { k: ease(look), x: B.x - f[2] * 2.2, z: B.z - f[3] * 2.2, h: 3.1, yaw: Math.atan2(-dx / l, -dz / l), down: 0.3 } : null; }
+  function rice(dt, t, q, B, env, U, say, free, d) { if (!R) route(B); const K = along(B.x, B.z), m = T.rice, r = d(P.k18lie); q.rt = (q.rt || 0) + dt; m.visible = true; const lead = Math.min(R.len - 4, q.rt < 6 ? 5 + q.rt * 1.4 : Math.max(q.rs || 0, K.s + 16)); q.rs = (q.rs || 0) + clamp(lead - (q.rs || 0), 0, 2.6 * dt * (K.d < 16 ? 1.25 : 0.2)); const open = clamp(q.rt / 5, 0.12, 1);
     for (let i = 0; i < m.count; i++) { const a = i * 2.39996, rad = Math.sqrt(i / m.count), s = q.rs + Math.cos(a) * rad * 5.5 * open + Math.sin(t * 0.4 + i) * 0.15, o = Math.sin(a) * rad * 1.7 * open, [x, z] = at(Math.max(0, s), o); ro.position.set(x, env.tide + 0.035, z); ro.rotation.y = i * 1.3 + t * 0.2; const k = 0.75 + (i % 5) * 0.14; ro.scale.setScalar(q.rt < 0.6 ? k * q.rt / 0.6 : k); ro.updateMatrix(); m.setMatrixAt(i, ro.matrix); } m.instanceMatrix.needsUpdate = true;
-    if (q.rt > 4.5 && !q.kc) { q.kc = 1; sayNow(SAY.krice, 3.6); } else if (q.rt > 9) call(dt, q, B, clamp(1.0 - r / 120, 0.05, 0.9)); U.tgt(null); const p = at(q.rs, 0), g = Math.hypot(p[0] - B.x, p[1] - B.z); say(ALONE, q.rt < 5 ? 'Watch where the river takes it' : 'Follow the rice, not the voices' + (g > 26 ? ' · ' + Math.round(g) + ' m' : ''));
+    if (q.rt > 4.5 && !q.kc) { q.kc = 1; sayNow(SAY.krice, 3.6); } else if (q.rt > 9) call(dt, q, B, clamp(1.0 - r / 120, 0.05, 0.9)); U.tgt(null); const p = at(q.rs, 0), g = Math.hypot(p[0] - B.x, p[1] - B.z), b = wrap(Math.atan2(-(p[0] - B.x), -(p[1] - B.z)) - B.psi), way = Math.abs(b) < 0.5 ? 'ahead' : Math.abs(b) > 2.4 ? 'behind you' : b > 0 ? 'to your left' : 'to your right'; /* the view stays with the boat, so the words say where the rice is */ say(ALONE, q.rt < 5 ? 'The river takes it · ' + way : 'Follow the rice, not the voices' + (way !== 'ahead' ? ' · ' + way : g > 26 ? ' · ' + Math.round(g) + ' m' : ''));
     if (free && r < 13) { m.visible = false; trap(q, B); return; } if (free && K.s > R.len - 30) { sfx.hush && sfx.hush(true); cloud(() => { m.visible = false; T.lie.j.g.visible = false; T.home.j.g.visible = true; place(B, P.k18morn, 0.43); B.vx = -0.8; B.vz = -1.8; q.man = 0; window._skyMix = null; window._stars = null; setWeather && setWeather('dawn'); sfx.hush && sfx.hush(false); sfx.scene && sfx.scene('calm'); hushAll(); go(9); }, 1.5); } }
 
   // ---------- morning: his own ghat, and nobody on it. He steps out, and the boat comes up once. Then it comes up again
