@@ -4,17 +4,17 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=268';
-import { makeBazar, STALLS } from './bazar.js?v=268';
-import { makeJetty } from './jetty.js?v=268';
-import { createJourney } from './journey.js?v=268';
-import { makeHurricane } from './lantern.js?v=268';
-import { mergeStatic } from './merge.js?v=268';
+import { makeKantha } from './share.js?v=269';
+import { makeBazar, STALLS } from './bazar.js?v=269';
+import { makeJetty } from './jetty.js?v=269';
+import { createJourney } from './journey.js?v=269';
+import { makeHurricane } from './lantern.js?v=269';
+import { mergeStatic } from './merge.js?v=269';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=268';
-import { tieWrists } from './hang.js?v=268';
-import { createLife } from './life.js?v=268';
-import { makeQuests, QUESTS } from './quests.js?v=268';
+import { makeMashal, mashalsLit } from './fire.js?v=269';
+import { tieWrists } from './hang.js?v=269';
+import { createLife } from './life.js?v=269';
+import { makeQuests, QUESTS } from './quests.js?v=269';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [

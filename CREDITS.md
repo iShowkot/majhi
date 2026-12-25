@@ -61,3 +61,5 @@ The majhi's own boat (`majhiboat.txt`) was modelled for this game in Blender wit
 The pirates' boat (`pirateboat.txt`) was modelled for this game in Blender with code.
 ## The temple in the forest (Mission 29)
 The temple (`src/temple.js`) and its terracotta (`tools/terracotta29.py`) were made for this game with code; the brick is from Poly Haven (CC0, see `tex/CREDITS.md`). It is inspired by the real brick temple at Shekher Tek in the Sundarbans, but is not a copy of it. The link to Raja Pratapaditya is an old, unconfirmed story, and the lamp, the cubs and the rhyme were made up for the game.
+
+The hilsa (`hilsa.txt`) was modelled for this game in Blender with code; its scales, fins and colours are painted by the same code.
