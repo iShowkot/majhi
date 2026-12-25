@@ -3,9 +3,9 @@
 // History: হার্মাদ (from "Armada") was the people's name for the Portuguese raiders of the 1600s; captives had cane threaded through their palms and lay under
 // the deck (Shihabuddin Talish); Bernier saw the coast "entirely deserted"; it ended when Chittagong fell in January 1666.
 // Invented for the game: the drum warning, luring the galley aground, this khal's name and everybody in the tale.
-import { makeVillage } from './village.js?v=277';
-import { makeCrowdBaker } from './crowd.js?v=277';
-import { makeFire } from './fire.js?v=277';
+import { makeVillage } from './village.js?v=278';
+import { makeCrowdBaker } from './crowd.js?v=278';
+import { makeFire } from './fire.js?v=278';
 
 export const H28_LN = {
   h1: ['q_hm1', 'Old boatman', 'এই খালের নাম জানো, মাঝি? ফিরিঙ্গি খাল।', 'Do you know the name of this khal, majhi? Firingi Khal.'],
@@ -307,7 +307,7 @@ export function makeHarmad28(C) {
     ui.objective(inK ? 'Deeper! Draw the ship in after you' : 'Lead them into the south khal', (inK ? 'the water is running out' : U.dist(pt)) + (q.hit ? ' · hit ' + q.hit + ' of 3' : ''), null);
     if (Z.ss >= LGROUND - 0.2) aground(q, B); }
   function shot(dt, q, B, env) { const s = Z.shot, u = (s.t += dt) / s.T, y = env.tide + 0.07; T.ring.visible = T.disc.visible = true; const r = 2.2; T.ring.position.set(s.x, y, s.z); T.ring.scale.setScalar(r * (1 + (1 - Math.min(1, u)) * 0.9)); T.disc.position.set(s.x, y - 0.01, s.z); T.disc.scale.setScalar(r); T.disc.material.opacity = 0.16 + 0.24 * Math.min(1, u); T.ball.visible = u < 1; T.ball.position.set(s.from.x + (s.x - s.from.x) * u, s.from.y + (y - s.from.y) * u + Math.sin(u * Math.PI) * 13, s.from.z + (s.z - s.from.z) * u);
-    if (u >= 1) { T.ring.visible = T.disc.visible = T.ball.visible = false; splash(s.x, y, s.z, 46, 2.6); sfx.splash && sfx.splash(1.4); boom(0.45); const f = Math.hypot(s.x - B.x, s.z - B.z); let d = 9; for (const h of [-2.3, 0, 2.3]) d = Math.min(d, Math.hypot(s.x - (B.x - Math.sin(B.psi) * h), s.z - (B.z - Math.cos(B.psi) * h))); if (d < 1.75) { q.hit++; B.vx *= 0.35; B.vz *= 0.35; B.r += 0.6; ui.flash && ui.flash(); sfx.bump && sfx.bump(1.4); splash(B.x, y, B.z, 30, 2); } else if (f < 8) { B.r += (Math.random() - 0.5) * 0.5; } Z.shot = null; } }
+    if (u >= 1) { T.ring.visible = T.disc.visible = T.ball.visible = false; splash(s.x, y, s.z, 46, 2.6); sfx.splash && sfx.splash(1.4); boom(0.45); const f = Math.hypot(s.x - B.x, s.z - B.z); let d = 9; for (const h of [-2.3, 0, 2.3]) d = Math.min(d, Math.hypot(s.x - (B.x - Math.sin(B.psi) * h), s.z - (B.z - Math.cos(B.psi) * h))); if (d < 1.75) { q.hit++; B.vx *= 0.35; B.vz *= 0.35; B.r += 0.25; ui.flash && ui.flash(); sfx.bump && sfx.bump(1.4); splash(B.x, y, B.z, 30, 2); } else if (f < 8) { B.r += (Math.random() - 0.5) * 0.5; } Z.shot = null; } }
   function puffs(dt) { for (const p of T.puff) { if (!p.visible) continue; const t = (p.userData.t += dt); if (t < 0) continue; if (t > 2.6) { p.visible = false; continue; } p.position.addScaledVector(p.userData.v, dt * Math.exp(-t)); p.scale.setScalar(0.7 + t * 1.9); p.material.opacity = 0.5 * Math.pow(1 - t / 2.6, 1.4); } }
   // the keel finds the mud, and both banks catch fire with torches
   function aground(q, B) { const A = T.ship, up = []; go(7); q.cu = 0; Z.shot = null; T.ring.visible = T.disc.visible = T.ball.visible = false; sfx.scene && sfx.scene('danger'); sfx.bump && sfx.bump(2); boom(0.5); keep(q, 6); let k = 0, dr = 0; const e = T.gh[2].folk[0]; const s0 = Z.ss, jolt = (u, dt, t) => { A.aground = Math.min(1, (A.aground || 0) + dt * 1.6); A.v = 0; A.pull = Math.max(0, A.pull - dt * 0.4); }, light = (u, dt, t) => { jolt(u, dt, t); dr += dt; drumBeat(dt, true); const n = Math.floor(t / 0.22); while (k <= n && k < T.torches.length) { const o = T.torches[k++]; o.M.g.visible = true; o.M.fire.visible = true; o.gl.k = 0.85; } }, flee = (u, dt, t) => { light(u, dt, t + 9); if (t > 0.3) T.men.forEach((o, i) => { if (o.R === A && !o.gone) { o.gone = 1; o.gt = 0; o.gd = i * 0.55; o.sd = i % 2 ? 1 : -1; clipOf(o, 'run'); } }); };

@@ -1,7 +1,7 @@
 // Dec 23 (Shawon: "Tiger in the village sounds interesting"): a small village on the edge of the forest, for Mission 13.
 // Mud houses under heavy golpata roofs round a swept yard, a cowshed, a straw store, haystacks, nets and saris hung to dry.
 // Everything of one material is merged into one mesh, so the whole village costs about a dozen draws.
-import { palms } from './palm.js?v=277';
+import { palms } from './palm.js?v=278';
 export function makeVillage(THREE, { gAt, only }) { let yardY = null; // gAt(u, d): height of the drawn ground, u along the bank, d inland
   const G = new THREE.Group(), H = window._hutM, std = o => new THREE.MeshStandardMaterial({ roughness: 0.92, ...o }), M4 = THREE.Matrix4, V3 = THREE.Vector3;
   let sd = 77; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rn();
