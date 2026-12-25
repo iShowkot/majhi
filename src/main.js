@@ -979,6 +979,7 @@ const birdSys = createBirds({ THREE, scene, bankD, bankN, height, inTile });
 const shushuk = createShushuk({ THREE, scene, bankD, clone: o => skClone(o), sfx: { splash: k => Sound.splash(k), blow: k => Sound.blow(k) }, load: done => setTimeout(() => fetch('shushuk.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', done, e => console.warn('shushuk model', e)); }).catch(e => console.warn('shushuk model', e)), 5000) });
 window._shushuk = shushuk;
 // the pirates' boat (pirateboat.js): fetched the first time a mission wants one
+window.hilsaModel = done => fetch('hilsa.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', g => done(g.scene), e => console.warn('hilsa model', e)); }).catch(e => console.warn('hilsa model', e)); // hilsa.js, Mission 27
 window.pirateBoat = createPirateBoat({ THREE, load: done => fetch('pirateboat.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', g => done(g.scene), e => console.warn('pirate boat model', e)); }).catch(e => console.warn('pirate boat model', e)) });
 
 // boat: plank nouka with upswept bow, woven chhoi; placeholder majhi until the real model
@@ -1132,6 +1133,7 @@ const boat = new THREE.Group();
     { const up = mix.update.bind(mix); const _f = new THREE.Vector3(), _d = new THREE.Vector3(), _r = new THREE.Quaternion(), _w = new THREE.Quaternion(), _p2 = new THREE.Quaternion(), _i = new THREE.Quaternion();
       mix.update = dt => { const LF = R.life && window._life; if (LF) LF.undo(R); up(dt); if (R.sitQ) for (const [b, q] of R.sitQ) { b.quaternion.copy(q); if (R.lieK) b.quaternion.slerp(R.lieQ.get(b) || q, R.lieK); } if (LF) LF.pose(R, dt);
         if (R.arms) { g.updateWorldMatrix(true, false); g.getWorldQuaternion(_i); for (const [a, b, dir] of R.arms) { const A1 = bn[a], B1 = bn[b]; if (!A1 || !B1) continue; A1.updateWorldMatrix(true, true); _f.setFromMatrixPosition(B1.matrixWorld).sub(_d.setFromMatrixPosition(A1.matrixWorld)).normalize(); _d.set(...dir).normalize().applyQuaternion(_i); _r.setFromUnitVectors(_f, _d); A1.getWorldQuaternion(_w); A1.parent.getWorldQuaternion(_p2); A1.quaternion.copy(_p2.invert().multiply(_r.multiply(_w))); A1.updateWorldMatrix(false, true); } } // arms held up: a stick, a gun, a pole on the shoulder
+        if (R.tail) R.tail(dt); // hands on something that moves (Mission 27)
         return mix; }; }
     if (n === 'boatman') addGlasses(g, R.head); // his photo has clear glasses; the 3D model lost them
     if (SPECS[n]) addSpecs(g, R.head, SPECS[n]);
