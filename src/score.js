@@ -11,6 +11,7 @@ const SC = {
   relief:  { list: ['dotara', 'bansuri'], vol: 0.38, soft: true },
   tense:   { list: ['tense2', 'tense1'], vol: 0.34, loop: true },
   danger:  { list: ['danger'], vol: 0.5, loop: true },
+  caught:  { list: ['danger'], vol: 0.72, loop: true }, // Mission 1: Monir has the boat. The war drums of the chase go on and swell, loud enough to be felt under the voices
   storm:   { list: ['storm'], vol: 0.42, loop: true },
   bazar:   { list: ['bazar'], vol: 0.36, loop: true },
   pat:     { list: ['gazi'], vol: 0.42, loop: true }, // Mission 26: the scroll singer's drum and dotara (our own)
@@ -39,7 +40,7 @@ export function createScore(ctx, dest, base = 'music/', ver = '4') {
   function apply() { const name = listName(), s = SC[name]; if (!s) return; if (!s.list.length) { fadeOut(cur, 1.5); cur = null; return; }
     if (s.soft) { if (cur && SC.calm.list.concat(SC.night.list, SC.explore.list).includes(cur.n) && !cur.a.paused) return; play(next(name), s.vol, false, 2.5); return; } // a moment of wonder: a flute, unless calm music is already playing
     if (s.rest) { if (cur && CALMISH.has(scene) && !cur.a.loop && !cur.a.paused) { cur.g.gain.setTargetAtTime(s.vol, now(), 1.5); return; } fadeOut(cur, 3); cur = null; restUntil = now() + 6; return; } // back to calm: let the river breathe first
-    play(next(name), name === 'feast' ? s.vol * feastK : s.vol, !!s.loop, name === 'danger' ? 1 : 3); }
+    play(next(name), name === 'feast' ? s.vol * feastK : s.vol, !!s.loop, name === 'danger' || name === 'caught' ? 1 : 3); }
   const timer = setInterval(() => { if (!on || cur || !SC[listName()] || !SC[listName()].rest || now() < restUntil) return; const name = listName(); play(next(name), SC[name].vol, false, 4); }, 1000);
   const M = {
     get on() { return on; },
