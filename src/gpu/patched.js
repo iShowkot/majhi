@@ -1,8 +1,8 @@
 // The game changes three.js's standard materials by editing their GLSL text (onBeforeCompile). Here the same edits are run on a small stand-in text that has the same marks in the
 // same order; the result is translated, and its colour, roughness, glow, normal and shade go into three.js's WebGPU lighting.
 import * as W from 'three/webgpu';
-import { ShaderChunk } from './chunks.js?v=259';
-import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf } from './compile.js?v=259';
+import { ShaderChunk } from './chunks.js?v=265';
+import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf } from './compile.js?v=265';
 const T = W.TSL, inc = L => L.map(n => `#include <${n}>\n`).join(''), NONE = W.Material.prototype.onBeforeCompile;
 const VS = '#include <common>\nvoid main() {\n' + inc(['uv_vertex', 'color_vertex', 'beginnormal_vertex', 'morphnormal_vertex', 'skinbase_vertex', 'skinnormal_vertex', 'defaultnormal_vertex', 'normal_vertex', 'begin_vertex', 'morphtarget_vertex', 'skinning_vertex', 'project_vertex', 'worldpos_vertex', 'shadowmap_vertex', 'fog_vertex']) + '}';
 const FS = '#include <common>\nvoid main() {\nvec4 diffuseColor = vec4(gpBase, 1.0);\nvec3 totalEmissiveRadiance = gpGlow;\n' + inc(['map_fragment', 'color_fragment', 'alphamap_fragment', 'alphatest_fragment', 'roughnessmap_fragment', 'metalnessmap_fragment', 'normal_fragment_begin', 'normal_fragment_maps', 'emissivemap_fragment', 'lights_fragment_begin', 'lights_fragment_maps', 'lights_fragment_end', 'aomap_fragment', 'opaque_fragment', 'fog_fragment']) + '}';
