@@ -75,7 +75,7 @@ import { createShushuk } from './shushuk.js?v=259';
 import { createPirateBoat } from './pirateboat.js?v=259';
 goldenFog(THREE);
 // Mission 22 burns part of the forest: the shared fog then also blackens and lights what the fire has reached. Every mission starts on a fresh page, so no other one pays for it
-const FIRE22 = (() => { try { const m = JSON.parse(sessionStorage.getItem('majhi-mission') || 'null'); return !!(m && m.stage === 'quest' && m.q && m.q.id === 'fire'); } catch (e) { return false; } })(); if (FIRE22) burnLook(THREE);
+const FIRE22 = (() => { try { const m = JSON.parse(sessionStorage.getItem('majhi-mission') || 'null'); return !!(m && m.stage === 'quest' && m.q && m.q.id === 'fire'); } catch (e) { return false; } })(); if (FIRE22 && !location.search.includes('nob')) burnLook(THREE);
 import { makeJetty } from './jetty.js?v=259';
 import { makeStars, starSky, starWater } from './stars18.js?v=259';
 import { makeBigMap } from './bigmap.js?v=259';
