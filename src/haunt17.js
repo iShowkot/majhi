@@ -1,7 +1,7 @@
 // What haunts Mission 17 (Dec 24, Shawon: "this mission can be more fearsome so that it can create more fear for the players").
 // The rule of all of it: fear is built by what is nearly seen. The figure stands still, far off, and is gone at a blink; it comes close only when the player has done something wrong, or at the very end.
-import { makeForm, BODY, SIZE } from './nishiform.js?v=271';
-import { makeDread } from './dread.js?v=271';
+import { makeForm, BODY, SIZE } from './nishiform.js?v=272';
+import { makeDread } from './dread.js?v=272';
 
 // a hand: palm in the x-y plane, fingers along +y, closing towards -z. arm: which way the forearm leaves the wrist
 export function handShape(THREE, m, arm) { const h = new THREE.Group(), fin = [];
