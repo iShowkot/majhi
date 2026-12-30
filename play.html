@@ -132,11 +132,7 @@ body.poster #obj{opacity:0}
 #load .lo{position:absolute;left:-50%;width:200%;top:-20%;height:140%;overflow:hidden;transform:translateX(-26%) skewX(-20deg);-webkit-mask-image:linear-gradient(90deg,#000 95.5%,transparent);mask-image:linear-gradient(90deg,#000 95.5%,transparent);animation:lO var(--lt,13s) linear both}
 #load .li{position:absolute;left:25%;width:50%;top:14.2857%;height:71.4286%;transform:skewX(20deg) translateX(52%);animation:lI var(--lt,13s) linear both}
 #load .lb{position:relative;z-index:1;grid-row:3;align-self:start;display:grid;justify-items:center;gap:12px;margin-top:40px}
-<<<<<<< HEAD
-#load .lm{display:none;position:relative;z-index:1;grid-row:2;max-width:94vw;text-align:center;letter-spacing:0;text-transform:none;animation:lBr 3s ease-in-out infinite}.lmis #load .lm{display:block}.lmis #load .lw{display:none}#load .lm i{display:block;margin-bottom:.1em;font:600 clamp(16px,1.9vw,27px)/1.3 'Hind Siliguri',var(--hud-f);color:var(--amber);filter:url(#chalk);text-shadow:0 2px 10px rgba(0,0,0,.9)}#load .lm span{display:block;filter:drop-shadow(0 4px 24px rgba(0,0,0,.7))}
-=======
 #load .lm{display:none;position:relative;z-index:1;grid-row:2;max-width:94vw;text-align:center;letter-spacing:0;text-transform:none}.lmis #load .lm{display:block}.lmis #load .lw{display:none}#load .lm i{display:block;margin-bottom:.1em;font:600 clamp(16px,1.9vw,27px)/1.3 'Hind Siliguri',var(--hud-f);color:var(--amber);filter:url(#chalk);text-shadow:0 2px 10px rgba(0,0,0,.9)}
->>>>>>> origin/main
 #load .lm strong{display:block;padding:.1em .12em .06em;font:800 min(calc(var(--wm)*.27),19vw)/1.12 'Baloo Da 2','Hind Siliguri',var(--hud-f);text-wrap:balance;text-shadow:none;color:transparent;-webkit-text-stroke:.022em transparent;background:url(brand/chalk-fill.webp?v=296) 0 0/calc(var(--wm)*.62);-webkit-background-clip:text;background-clip:text;filter:url(#chalkB)}
 #load .lt{filter:url(#chalk);text-shadow:0 1px 6px rgba(0,0,0,.9)}
 #load .lt:empty{display:none}
@@ -474,13 +470,8 @@ body.touch #menu .kh,body.touch #menu .mf #mNotes{display:none}
 <symbol id="potI" viewBox="0 0 24 28"><path d="M8.2 3.2 H15.8 L15.6 5.6 Q16.2 6.6 18.2 7.8 Q22.2 10.6 22 16 Q21.6 25.6 12 25.8 Q2.4 25.6 2 16 Q1.8 10.6 5.8 7.8 Q7.8 6.6 8.4 5.6Z"/><path class="b" d="M4.6 10.4 Q12 12.6 19.4 10.4"/></symbol>
 </defs></svg>
 <script>/* A mission is on its way: the loading screen carries its name as the big title, in place of মাঝি (Shawon, Dec 30). Every mission starts on a fresh page; the page before left word of it in sessionStorage. Known here already, so that মাঝি is never drawn first */
-<<<<<<< HEAD
-var majhiLoads = null; try { const s = JSON.parse(sessionStorage.getItem('majhi-mission') || 'null'); majhiLoads = s && s.stage === 'quest' ? s.q && s.q.id : s && ['pickup', 'carry', 'arrive'].includes(s.stage) || !s && sessionStorage.getItem('majhi-autoplay') ? 'honey' : null; if (majhiLoads) document.documentElement.classList.add('lmis'); } catch (e) {}</script>
-<div id="load"><div class="lp" aria-hidden="true"></div><img class="lw" src="brand/majhi-chalk.webp?v=296" width="1258" height="644" alt="মাঝি"><div class="lm" lang="bn"><i></i><span><strong></strong></span></div><div class="lb"><span class="lt"></span><div class="lbar" role="progressbar" aria-label="Loading"><i></i></div></div></div>
-=======
 var majhiLoads = null; try { const s = JSON.parse(sessionStorage.getItem('majhi-mission') || 'null'); majhiLoads = s && s.stage === 'quest' ? s.q && s.q.id : s && ['pickup', 'carry', 'arrive'].includes(s.stage) || !s && sessionStorage.getItem('majhi-autoplay') ? 'honey' : null; if (majhiLoads) document.documentElement.classList.add('lmis'); const ms = +localStorage.getItem(majhiLoads ? 'majhi-load-m' : 'majhi-load'); if (ms) document.documentElement.style.setProperty('--lt', Math.min(36, Math.max(3.5, ms / 700)) + 's'); /* 70% of the way = the lettering all but full */ } catch (e) {}</script>
 <div id="load" role="progressbar" aria-label="Loading"><div class="lp" aria-hidden="true"></div><div class="lw"><div class="lf"><div class="lg"><img src="brand/majhi-chalk.webp?v=296" width="1258" height="644" alt="মাঝি"></div><div class="lo" aria-hidden="true"><div class="li"><img src="brand/majhi-chalk.webp?v=296" width="1258" height="644" alt=""></div></div></div></div><div class="lm" lang="bn"><i></i><div class="lf"><div class="lg"><strong></strong></div><div class="lo" aria-hidden="true"><div class="li"><strong></strong></div></div></div></div><div class="lb"><span class="lt"></span></div></div>
->>>>>>> origin/main
 <canvas id="c"></canvas>
 <div class="mark">Majhi<small>Boat feel prototype · real Sentinel-2 creeks, south-west of Mongla</small></div>
 <div class="top">
@@ -565,11 +556,7 @@ if (majhiLoads) { const b = document.querySelector('#menu [data-q="' + majhiLoad
 function majhiRetry() { let n = 0; try { n = +(sessionStorage.getItem('majhi-retry') || 0); if (n >= 3) return; sessionStorage.setItem('majhi-retry', n + 1); } catch (e) { return; } setTimeout(() => location.reload(), 1500 * (n + 1)); }</script>
 <script>/* Android offers the install early; src/install.js picks it up */ addEventListener('beforeinstallprompt', e => { e.preventDefault(); window._bip = e; });</script>
 <script>/* Safari learned to read the game's list of files (an import map) in iPadOS / iOS 16.4; older ones would stay on the loading picture for ever */
-<<<<<<< HEAD
-if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) { const l = document.querySelector('#load .lt'), b = document.querySelector('#load .lbar'); if (b) b.style.display = 'none'; if (l) l.textContent = 'This browser is too old for Majhi. Please update your device (iPadOS or iOS 16.4 or newer).'; }</script>
-=======
 if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) { const l = document.querySelector('#load .lt'); document.getElementById('load').classList.add('old'); if (l) l.textContent = 'This browser is too old for Majhi. Please update your device (iPadOS or iOS 16.4 or newer).'; }</script>
->>>>>>> origin/main
 <script type="module" src="src/install.js?v=296"></script>
 <script type="module" src="src/main.js?v=296" onerror="majhiRetry()" onload="try { sessionStorage.removeItem('majhi-retry'); } catch (e) {}"></script>
 </body>
