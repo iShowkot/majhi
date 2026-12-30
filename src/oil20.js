@@ -2,9 +2,9 @@
 // Inspired by the spill on the Shela river of 9 December 2014 (the ship, the people and the shushuk here are invented). True of that week: fog, about five in the morning,
 // some 350,000 litres, crew who swam for their lives, fine nets drawn across the mouths of the khals before the tide could carry the oil in, and villagers who took it off the water by hand.
 // Three parts: the crew (call in the fog, row to the voices), the nets (three khals, a race with the oil itself, oil.js), the shushuk (nobody can lead her; she only swims away from the boat).
-import { makeOil } from './oil.js?v=281';
-import { makeTanker } from './tanker.js?v=281';
-import { seaBoat } from './dublar.js?v=281';
+import { makeOil } from './oil.js?v=282';
+import { makeTanker } from './tanker.js?v=282';
+import { seaBoat } from './dublar.js?v=282';
 export const O20_LN = {
   o1: ['q_oil1', 'Majhi', 'ইয়া আল্লাহ! কিয়ের শব্দ?', 'God help us! What was that?'],
   o2: ['q_oil2', 'Crewman', 'বাঁচাও! জাহাজ ডুবতেছে! বাঁচাও!', 'Help! The ship is going down! Help!'],
@@ -171,15 +171,15 @@ export function makeOil20(C) {
     let [o, d] = nearestMan(B); if (!o) { o = sareng; const L = wLoc(6.2, 9.5), Lb = wLoc(-6.2, 9.5); const d1 = hyp(L[0] - mxOf(B), L[1] - mzOf(B)), d2 = hyp(Lb[0] - mxOf(B), Lb[1] - mzOf(B)); d = Math.min(d1, d2); U.tgt(d1 < d2 ? L : Lb); }
     else { const s = hyp(sareng.x - mxOf(B), sareng.z - mzOf(B)); if (s < 15 && !q.ss) { q.ss = 1; sayNow(SAY.osar, 3.2); } if (d < 26 || heard > 0) U.tgt([o.x, o.z]); else U.tgt(null); }
     if (d < (o.sar ? 5.4 : 4.8)) { if (spd > 1.7) U.ask('slow'); const k = 'hm' + o.i, L = o.sar ? 'Take aboard' : 'Haul in'; hold(k, L, o.sar ? 1.4 : 2); ui.objective(o.sar ? 'Take the sareng off the wheelhouse' : 'Haul him out of the oil', press(L, o.sar ? 'hold the boat to the wheelhouse' : 'pull him into the boat'), null);
-      if (q[k] >= 1) { q[k] = 0; q.m[o.i] = 1; o.st = 'in'; o.seat = n; const R = o.f.userData.real; if (R) R.arms = null; seat(o); sfx.splash && sfx.splash(0.5); sayNow(o.sar ? SAY.osar2 : SAY.othank, 2.6); heard = 0; } return; }
+      if (q[k] >= 1) { q[k] = 0; q.m[o.i] = 1; o.st = 'in'; o.seat = n; const R = o.f.userData.real; if (R) R.arms = null; seat(o); { o.st = 'climb'; o.f.visible = true; o.s.visible = false; if (o.buoy) o.buoy.visible = false; const fin = () => { o.st = 'in'; seat(o); }; /* Dec 30: over the side, not through the air */ window._steps.live('board', [[o.f, o.s]], fin, o.sar ? { wade: 1 } : { heave: 1, wade: 1 }); } sfx.splash && sfx.splash(0.5); sayNow(o.sar ? SAY.osar2 : SAY.othank, 2.6); heard = 0; } return; }
     if (o.sar) return ui.objective('The sareng is still on the wheelhouse', Math.round(d) + ' m · ' + side(B, o.x, o.z) + ' · come alongside', null);
     if (d < 26 || heard > 0) return ui.objective('Row to the man in the water', Math.round(d) + ' m · ' + side(B, o.x, o.z), null);
     U.ask('hail'); ui.objective('Find the crew in the fog', sea + ' still in the water · ' + (touch0() ? 'tap Shout' : 'press H') + ' and listen', null); }
   const mxOf = B => B.x + OX, mzOf = B => B.z + OZ, touch0 = () => document.body.classList.contains('touch');
-  function unload(q, B) { const was = q.m.map(v => v === 1); q.m = q.m.map(v => v === 1 ? 2 : v); men.forEach(o => { if (was[o.i]) toLand(o); }); const s = C.getMoor() ? C.getMoor().side : 1;
-    if (!q.m.every(v => v === 2)) { q.sk = Math.min(q.sk, 0.86); mark(q, B); return runScene([{ dur: 2.6, cam: [pt(s * 3, 0.6, 1.9), pt(s * 2.4, 1.2, 1.8)], at: [pt(0.4, 5, 1.0)] }], J, () => { const m = C.getMoor(); if (m) { m.release = true; m.rt = 9; } go(1); }); }
+  function unload(q, B) { const was = q.m.map(v => v === 1); q.m = q.m.map(v => v === 1 ? 2 : v); men.forEach(o => { if (was[o.i]) toLand(o); }); const s = C.getMoor() ? C.getMoor().side : 1, out = window._steps.shot('land', men.filter(o => was[o.i]).map(o => [o.f, o.s]), { j: { g: J }, len: sLand.len, quick: 2.2 }, C.getMoor);
+    if (!q.m.every(v => v === 2)) { q.sk = Math.min(q.sk, 0.86); mark(q, B); return runScene([out, { dur: 2.6, cam: [pt(s * 3, 0.6, 1.9), pt(s * 2.4, 1.2, 1.8)], at: [pt(0.4, 5, 1.0)] }], J, () => { const m = C.getMoor(); if (m) { m.release = true; m.rt = 9; } go(1); }); }
     C.faceBoat([chacha, kid], sLand.g); sfx.scene && sfx.scene('calm');
-    runScene([faceShot(sareng.f, LN.o4, 5), { dur: 5.6, line: LN.o5, cam: [() => { const p = wLoc(-24, 6); return new V3(p[0] - OX, tide + 7, p[1] - OZ); }, () => { const p = wLoc(-20, 0); return new V3(p[0] - OX, tide + 6, p[1] - OZ); }], at: [() => { const p = wLoc(-6, -6); return new V3(p[0] - OX, tide, p[1] - OZ); }] }, majhiShot(LN.o6, 3.4, headOf(chacha)), faceShot(chacha, LN.o7, 4.6)], J, () => { const m = C.getMoor(); if (m) { m.release = true; m.rt = 9; } q.sk = 1; q.n = [0, 0, 0]; q.ft = 0; q.cl = 0; q.t2 = 0; O.S.kin = []; go(2); mark(q, B); sfx.scene && sfx.scene('danger'); }); }
+    runScene([out, faceShot(sareng.f, LN.o4, 5), { dur: 5.6, line: LN.o5, cam: [() => { const p = wLoc(-24, 6); return new V3(p[0] - OX, tide + 7, p[1] - OZ); }, () => { const p = wLoc(-20, 0); return new V3(p[0] - OX, tide + 6, p[1] - OZ); }], at: [() => { const p = wLoc(-6, -6); return new V3(p[0] - OX, tide, p[1] - OZ); }] }, majhiShot(LN.o6, 3.4, headOf(chacha)), faceShot(chacha, LN.o7, 4.6)], J, () => { const m = C.getMoor(); if (m) { m.release = true; m.rt = 9; } q.sk = 1; q.n = [0, 0, 0]; q.ft = 0; q.cl = 0; q.t2 = 0; O.S.kin = []; go(2); mark(q, B); sfx.scene && sfx.scene('danger'); }); }
 
   // ---- 2: three khals, three nets
   function netsTick(q, B, env) { NET.forEach((K, k) => { const st = q.n[k], O1 = posts[k], y = tide; O1.ends.forEach((e, i) => { e.r.rotation.y = -0.6 + Math.sin(env.t * 1.3 + k + i) * 0.4; e.r.visible = st !== 2; }); const f = O1.f, R = f.userData.real; f.visible = q.step >= 2; if (f.visible) { f.position.set(O1.fx - OX, floorY(O1.fx - OX, O1.fz - OZ), O1.fz - OZ); f.rotation.y = Math.atan2(B.x - f.position.x, B.z - f.position.z); if (R) R.arms = st < 2 && q.step === 2 && hyp(B.x - f.position.x, B.z - f.position.z) < 90 ? [['RightArm', 'RightForeArm', [-0.3 + Math.sin(env.t * 4) * 0.3, 0.95, 0.1]], ['RightForeArm', 'RightHand', [Math.sin(env.t * 4) * 0.5, 0.95, 0.1]]] : null; }

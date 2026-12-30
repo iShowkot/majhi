@@ -4,18 +4,19 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { Voice } from './voice.js?v=281';
-import { makeKantha } from './share.js?v=281';
-import { makeBazar, STALLS } from './bazar.js?v=281';
-import { makeJetty } from './jetty.js?v=281';
-import { createJourney } from './journey.js?v=281';
-import { makeHurricane } from './lantern.js?v=281';
-import { mergeStatic } from './merge.js?v=281';
+import { Voice } from './voice.js?v=282';
+import { makeKantha } from './share.js?v=282';
+import { makeBazar, STALLS } from './bazar.js?v=282';
+import { makeJetty } from './jetty.js?v=282';
+import { createJourney } from './journey.js?v=282';
+import { makeHurricane } from './lantern.js?v=282';
+import { mergeStatic } from './merge.js?v=282';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=281';
-import { tieWrists } from './hang.js?v=281';
-import { createLife } from './life.js?v=281';
-import { makeQuests, QUESTS } from './quests.js?v=281';
+import { makeMashal, mashalsLit } from './fire.js?v=282';
+import { tieWrists } from './hang.js?v=282';
+import { createLife } from './life.js?v=282';
+import { createSteps } from './steps.js?v=282';
+import { makeQuests, QUESTS } from './quests.js?v=282';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -193,12 +194,19 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const lifeHead = new THREE.Vector3();
   // heavy models are fetched only when their person is really there: shown, and within 260 m of the boat
   const castV = new THREE.Vector3(), castNear = f => { for (let o = f; o; o = o.parent) if (!o.visible) return false; f.getWorldPosition(castV); return Math.hypot(castV.x - boat.position.x, castV.z - boat.position.z) < 260; };
+  const castNow = f => { const i = window.castClone ? castWant.findIndex(w => w[0] === f) : -1; if (i >= 0) castPut(i); return !!f.userData.real; }; // at once, even while he is hidden (steps.js)
+  function castPut(i) { const [f, n, sit, turn] = castWant[i], R = window.castClone(n); if (!R) return;
+      let tie = null; for (const c of f.children) { if (c.userData.bound) tie = c; else if (!c.userData.keep) c.visible = false; } f.add(R.g); f.userData.real = R; if (sit) { f.scale.setScalar(1); R.sit(sit === 2); } if (tie) { R.mix.update(0); tieWrists(THREE, tie, R, f); } if (turn) window.castTint(R, turn); life.adopt(R, n); R.n0 = n; castLive.push(R); castWant.splice(i, 1); f.userData.late && f.userData.late(R); }
+  // Dec 30: nobody slides. Whoever is moved over the ground while he only stands or talks gets the walk (or the run), and the steps keep to his real speed. Measured in the space of whatever carries him, so people standing in a moving boat are left alone
+  function gaits(dt) { if (dt <= 0) return; for (const R of castLive) { const f = R.g.parent, A = R.A, W = A.walking || A.walk, wk = A.walking ? 'walking' : 'walk'; if (!f || !W) continue; const c = Math.cos(f.rotation.y), s = Math.sin(f.rotation.y), ox = R.g.position.x, oz = R.g.position.z, x = f.position.x + ox * c + oz * s, z = f.position.z - ox * s + oz * c, same = R.gp === f.parent, d = same ? Math.hypot(x - R.gx, z - R.gz) : 9; R.gp = f.parent; R.gx = x; R.gz = z;
+      const off = d > 0.5 || R.sitQ || f.userData.stepping || Math.abs(f.rotation.x) + Math.abs(f.rotation.z) > 0.5; R.gv = off ? 0 : (R.gv || 0) + (Math.min(d / dt, 5) - (R.gv || 0)) * Math.min(1, dt * 9);
+      const g = off ? null : R.gv > 2.6 && A.running ? 'running' : R.gv > (R.gait ? 0.2 : 0.35) ? (R.gait === 'running' && R.gv > 2 ? 'running' : wk) : null; if (g !== (R.gait || null)) { R.gait = g; R.redo(g ? 0.18 : 0.35); }
+      if (off || f.userData.stepping) continue; const k = Math.max(0.6, Math.min(1, f.scale.y)); if (R.cur === W && R.gv > 0.25) W.timeScale = Math.max(0.55, Math.min(1.9, R.gv / 1.05 / k)); else if (A.running && R.cur === A.running && R.gv > 1) A.running.timeScale = Math.max(0.7, Math.min(1.5, R.gv / 3.2 / k)); } }
   function castTick(dt) {
-    for (let i = castWant.length - 1; i >= 0 && window.castClone; i--) { const [f, n, sit, turn] = castWant[i]; if (window.castLazy && window.castLazy[n] && !castNear(f)) continue; const R = window.castClone(n); if (!R) continue;
-      let tie = null; for (const c of f.children) { if (c.userData.bound) tie = c; else if (!c.userData.keep) c.visible = false; } f.add(R.g); f.userData.real = R; if (sit) { f.scale.setScalar(1); R.sit(sit === 2); } if (tie) { R.mix.update(0); tieWrists(THREE, tie, R, f); } if (turn) window.castTint(R, turn); life.adopt(R, n); castLive.push(R); castWant.splice(i, 1); }
+    for (let i = castWant.length - 1; i >= 0 && window.castClone; i--) { const [f, n] = castWant[i]; if (window.castLazy && window.castLazy[n] && !castNear(f)) continue; castPut(i); }
     const ft = document.body.classList.contains('onfoot') && window._foot, rig = boat.userData.rig; if (ft) lifeHead.set(ft.x, ft.y + 1.5, ft.z); else if (rig && rig.Head) { const e = rig.Head.matrixWorld.elements; lifeHead.set(e[12], e[13] + 0.1, e[14]); } else boat.localToWorld(lifeHead.set(0, 1.0, 2.5));
     life.tick(dt, { speaker: speakR, scene: !!scn, wide: !!(scn && scn.over && scn.overI === scn.i), majhi: lifeHead, foot: !!ft, resting: !window._rowing });
-    for (const R of castLive) if (!R.far) R.mix.update(dt); }
+    gaits(dt); for (const R of castLive) if (!R.far) R.mix.update(dt); }
   window.missionCast = (f, n) => castWant.push([f, n]);
   if (local(...PICKUP)) { // the moual waiting at the khal mouth with their pots and lanterns
     const j = jettyAt(...PICKUP, 5); const g = new THREE.Group(); j.g.add(g); g.position.set(0, 1.03, -3.2);
@@ -340,7 +348,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     if (!M.tied && u >= 1) { M.tied = true; B.vx = B.vz = 0; sfx.creak && sfx.creak(1); const cb = M.done; M.done = null; cb && cb(); } }
 
   // ---------- in-game scenes: shots with a camera move, a spoken line (subtitle + optional voice file) and actions ----------
-  let scn = null, camOut = null, loadedN = 0;
+  let scn = null, camOut = null, loadedN = 0; const steps = window._steps = createSteps({ THREE, scene, boat, sfx, ui, castNow, tide: () => boat.position.y - 0.2 }); // how people get in and out of the boat (steps.js)
   const voices = {};
   let speakR = null;
   const line = id => { let a = voices[id]; if (!a) { a = voices[id] = new Voice(sfx.ctx, 'voice/' + id + '.mp3'); a.out.connect(sfx.ctx.destination); } return a; }; // through the game's own sound: a pause stops it, and an iPhone allows it (voice.js)
@@ -352,10 +360,10 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   window._moorTest = (g, len) => { startMoor({ j: { g }, len }, null); const m = moor; moor = null; return { x: m.x, z: m.z, psi: m.psi, par: m.par }; }; window._arriveNow = () => { if (bazarProps && lastB && !scn) startBazarScene(lastB); };
   window._scnNext = () => { if (scn) scn.t = 1e3; }; // test helper: jump to the next shot
   window._dakaitNow = () => journey && journey._catchNow && (lastB ? journey._catchNow() : 0); let lastB = null;
-  function runScene(shots, frame, fin) { window._faces && window._faces.expect([...new Set(shots.map(s => s.over).filter(Boolean))].map(speakRoot)); scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); if (castMissing(frame)) { scn.hold = 0.001; ui.black && ui.black(1); } else nextShot(); }
+  function runScene(shots, frame, fin) { window._faces && window._faces.expect([...new Set(shots.map(s => s.over).filter(Boolean))].map(speakRoot)); shots.forEach(s => s.prep && s.prep()); scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); if (castMissing(frame)) { scn.hold = 0.001; ui.black && ui.black(1); } else nextShot(); }
   // Dec 23: a scene opens only when its people are really there; until then the screen stays dark (7 s at most), so a stand-in figure is never filmed
   function castMissing(frame) { const o = frame.getWorldPosition(new V3()), p = new V3(); return castWant.some(([f]) => { for (let q = f; q; q = q.parent) if (!q.visible) return false; f.getWorldPosition(p); return Math.hypot(p.x - o.x, p.z - o.z) < 16; }); }
-  function endScene() { legsBack(); if (scn && (scn.hold || scn.open < 1)) ui.black && ui.black(0); glowWant = 1; setSpeaker(null); if (!scn) return; const f = scn.fin; scn = null; camOut = null; ui.cine(false); ui.subtitle(null); f && f(); }
+  function endScene() { legsBack(); if (scn && (scn.hold || scn.open < 1)) ui.black && ui.black(0); glowWant = 1; setSpeaker(null); if (!scn) return; const f = scn.fin, L = scn.shots; scn = null; camOut = null; L.forEach(s => s.fin && s.fin()); /* whoever was on his way is there now */  ui.cine(false); ui.subtitle(null); f && f(); }
   function nextShot() { const pv = scn.shots[scn.i]; pv && pv.end && pv.end(); scn.i++; scn.t = 0; if (scn.i >= scn.shots.length) return endScene(); const sh = scn.shots[scn.i];
     if (sh.line) { ui.subtitle(sh.line[2], sh.line[3], sh.line[1]); voice(sh.line[0]); if (/^(j2|b1)$/.test(sh.line[0])) window.majhiWave && window.majhiWave(); } else ui.subtitle(null); sh.start && sh.start(); scn.cut = true; }
   const _p = new V3(), _q = new V3();
@@ -538,7 +546,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function loseHoney(n, line, crack) { const k = Math.min(n, S.pots); if (k <= 0) return; S.pots -= k; S.cracked += k; save(); showPots(); ui.subtitle(line[0], line[1], 'Majhi'); lineQ = []; lineT = 3.5; if (line[2]) voice(line[2]); }
   function update(dt, B, spd, env = { tide: 0, t: performance.now() / 1000 }) { if (S.stage !== 'carry') bilgeUI(-1); if (S.lampDay !== !!window._day) { S.lampDay = !!window._day; freeLamp = S.lampOff = S.lampDay; save(); } // day or night begins: his own lantern goes out or on; after that L decides
 
-    castTick(dt); potTick(); lastB = B;
+    steps.tick(dt); castTick(dt); potTick(); lastB = B;
     lights(dt, env, camera);
     if (S.stage === 'idle' || S.stage === 'done') { ui.subtitle(null); ui.objective(null);
       // free roaming / after the mission: the fireflies are still there along the route
@@ -553,6 +561,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     if (lineT > 0) { lineT -= dt; if (lineT <= 0) ui.subtitle(null); }
     if (lineT <= 0 && lineQ.length) { const [bn, en, d, who, id] = lineQ.shift(); ui.subtitle(bn, en, who); lineT = id ? Math.max(d, (VDUR[id] || 0) + 0.4) : d; if (id) voice(id); }
     if (pickupProps && S.stage === 'pickup') { const a = performance.now() / 1000; pickupProps.sardar.userData.armR.rotation.z = 1.9 + Math.sin(a * 5) * 0.5; const far = Math.hypot(mx - PICKUP[0], mz - PICKUP[1]), near = !callNear && calls > 0 && far < 75; callT -= dt; if (far > 40 && callT < 0 && (calls < 3 || near)) { if (near) callNear = true; callOut(Math.max(0.18, 0.7 - far / 400)); } } // farther away = fainter
+    if (steps.busy && !moor && !scn) { const k = Math.max(0, 1 - dt * 5); B.vx *= k; B.vz *= k; B.r *= k; }
     if (moor) stepMoor(dt, B);
     if (scn) stepScene(dt);
     if (bazarProps && bazarProps.lifeStep) bazarProps.lifeStep(dt, env.t, env.tide);
@@ -621,5 +630,5 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const hx = toPickup ? PICKUP[0] - x : nx - x, hz = toPickup ? PICKUP[1] - z : nz - z;
     return { mx: x, mz: z, psi: Math.atan2(-hx, -hz), state: st };
   }
-  return { leave: () => { closed = true; }, start, explore, update, bump, reset, skip, lamp, testJump, bail, get bilge() { return S.stage === 'carry' ? S.bilge || 0 : S.stage === 'quest' && !scn && !moor ? Q.bilge : 0; }, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && ((q.id === 'wood' && q.step === 2) || Q.canShout)); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get ebb() { return S.stage === 'quest' ? Q.ebb : 0; }, get side() { return S.stage === 'quest' ? Q.side : 0; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); else if (S.stage === 'quest') Q.stroke(); }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get kin() { return !!moor || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' || (S.q && S.q.id === 'nishi') ? 0 : rainK; }, get mist() { return S.stage === 'quest' && S.q && S.q.id === 'ghost' ? 1 : Q.mist; } /* above 1: how many metres one can see (Mission 17) */, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
+  return { leave: () => { closed = true; }, start, explore, update, bump, reset, skip, lamp, testJump, bail, get bilge() { return S.stage === 'carry' ? S.bilge || 0 : S.stage === 'quest' && !scn && !moor ? Q.bilge : 0; }, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && ((q.id === 'wood' && q.step === 2) || Q.canShout)); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get ebb() { return S.stage === 'quest' ? steps.level(Q.ebb) : 0; }, get side() { return S.stage === 'quest' ? Q.side : 0; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); else if (S.stage === 'quest') Q.stroke(); }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get kin() { return !!moor || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' || (S.q && S.q.id === 'nishi') ? 0 : rainK; }, get mist() { return S.stage === 'quest' && S.q && S.q.id === 'ghost' ? 1 : Q.mist; } /* above 1: how many metres one can see (Mission 17) */, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
 }
