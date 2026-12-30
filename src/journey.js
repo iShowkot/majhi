@@ -1,6 +1,6 @@
-import { makeHurricane } from './lantern.js?v=295';
-import { makeFire } from './fire.js?v=295';
-import { makeLeap, SIZE as TIGER } from './leap1.js?v=295';
+import { makeHurricane } from './lantern.js?v=299';
+import { makeFire } from './fire.js?v=299';
+import { makeLeap, SIZE as TIGER } from './leap1.js?v=299';
 // Mission 1 journey beats between the moual jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -14,7 +14,7 @@ const SAY = { // no narration: the majhi only mutters a word or two (an empty li
   pirates: ['জলদস্যু… বাতি নেভাও।', 'Pirates… douse the lantern.', 's_pirates'], seen: ['দেখে ফেলেছে! ইঞ্জিন চালাও!', 'They saw us! Start the engine!', 's_spotted'], robbed: ['সব নিয়ে গেল…', 'They took it…', 's_robbed'], passed: ['', ''], lost: ['', '']
 };
 
-export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice, caught }) {
+export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice, preload, caught }) {
   const sayV = ([bn, en, id], d) => say(bn, en, d, 'Majhi', id); // his own words, with their voice
   const L = (mx, mz) => [mx - OX, mz - OZ];
   const inTile = (x, z) => Math.abs(x) < (window.majhiMapHalf || 500) - 5 && Math.abs(z) < (window.majhiMapHalf || 500) - 5;
@@ -287,15 +287,19 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     return { g, light, men, anim }; }
   if (!S.beats.pir || S.beats.pir === 1) pirG = buildPirates();
 
-  // ---------- a fisherman's boat coming the other way: he lifts an arm and hails the majhi, the majhi answers (Shawon's line) ----------
-  const HAILS = [{ at: 1650, key: 'hail1' }, { at: 470, key: 'hail3' }, { at: 135, key: 'hail2' }]; let friend = null;
-  function makeFriend(d, empty) { const fd = d - (empty ? 48 : 62); if (fd < 15) return null; { const a0 = at(fd), [qx, qz] = L(a0[0], a0[1]); if (!inTile(qx, qz)) return false; } /* not on this tile yet: try again a little later */ const g = new THREE.Group(), wood = lam({ color: '#3a2a1c' }), skin = lam({ color: '#7a4e33' }), cloth = lam({ color: '#cfc4a8' }), net = lam({ color: '#5b6a52' });
+  // ---------- a fisherman's boat coming the other way: he lifts an arm and hails the majhi, the majhi answers ----------
+  // Dec 31 (Shawon: "Same person greets majhi 3 times, it feels fake. 1/2 times enough but two different faces"): two boats on the whole way, each its own man, voice, words and lantern.
+  // L = the talk: [Bangla, English, seconds, who, voice]; the majhi has the middle line
+  const HAILS = [
+    { at: 1650, key: 'hail1', cast: 'elder', tone: 'red', net: '#5b6a52', greet: 'wave', L: [['ও মাঝি…! কী খবর, ভালো?', 'O majhi…! What news, all well?', 3.8, 'Jele elder', 'h4'], ['ভালো, ভালো! আপনে কেমন আছেন?', 'Good, good! And how are you?', 2.7, 'Majhi', 'h5'], ['এই তো, আল্লাহর রহমতে ভালোই আছি।', 'Oh, well enough, by God’s mercy.', 3.2, 'Jele elder', 'h6']] },
+    { at: 470, key: 'hail3', cast: 'kashem', tone: 'green', net: '#3f5f7a', greet: 'beckon', L: [['কে যায়…? আরে, মাঝি ভাই নাকি!', 'Who goes there…? Ah, is it you, majhi bhai!', 3.1, 'Jele', 'h7'], ['হ ভাই! মধু লইয়া বাজারে যাই।', 'Yes, brother! Taking honey to the bazar.', 2.5, 'Majhi', 'h8'], ['আইচ্ছা! সাবধানে যাইও, ভাই!', 'All right! Go safely, brother!', 3.0, 'Jele', 'h9']] }]; let friend = null;
+  function makeFriend(d, empty, H) { const fd = d - (empty ? 48 : 62); if (fd < 15) return null; { const a0 = at(fd), [qx, qz] = L(a0[0], a0[1]); if (!inTile(qx, qz)) return false; } /* not on this tile yet: try again a little later */ const g = new THREE.Group(), wood = lam({ color: '#3a2a1c' }), skin = lam({ color: '#7a4e33' }), cloth = lam({ color: '#cfc4a8' }), net = lam({ color: H ? H.net : '#5b6a52' });
     const hull = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.42, 5.2), wood); hull.position.y = 0.05; g.add(hull);
     for (const sz of [-1, 1]) { const tip = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.5, 4).rotateX(-sz * Math.PI / 2).rotateZ(Math.PI / 4), wood); tip.position.set(0, 0.16, sz * -3.2); tip.rotation.x = sz * 0.22; tip.scale.y = 0.42; g.add(tip); }
     const pile = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), net); pile.scale.set(1, 0.5, 1.3); pile.position.set(0, 0.4, -1.1); g.add(pile);
     const man = new THREE.Group(); man.position.set(0, 0.28, 1.5); const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.95, 8), cloth); body.position.y = 0.5; const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), skin); head.position.y = 1.12;
-    const arm = new THREE.Group(); arm.position.set(0.2, 0.9, 0); const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.6, 6), skin); fore.position.y = -0.3; arm.add(fore); man.add(body, head, arm); g.add(man); man.visible = !empty; if (!empty && window.missionCast) window.missionCast(man, 'elder'); // the elder majhi (Meshy model from Shawon's photos)
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.1, 5), wood); pole.position.set(0, 0.8, -2.2); const glass = new THREE.Group(), HL = makeHurricane(THREE, { tone: empty ? 'tin' : 'red', rust: 0.6 }); HL.g.scale.setScalar(1.3); HL.g.position.y = -0.18; glass.add(HL.g); glass.position.set(0, 1.35, -2.2); { const hk = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.25, 4), wood); hk.position.set(0, 1.42, -2.2); g.add(hk); } pole.scale.y = 0.9; const gl = glowSprite(2.6, 0.85); gl.position.copy(glass.position); g.add(pole, glass, gl);
+    const arm = new THREE.Group(); arm.position.set(0.2, 0.9, 0); const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.6, 6), skin); fore.position.y = -0.3; arm.add(fore); man.add(body, head, arm); g.add(man); man.visible = !empty; if (H) { man.userData.life = { greet: H.greet }; window.missionCast && window.missionCast(man, H.cast); preload && preload(H.L.map(l => l[4])); }
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.1, 5), wood); pole.position.set(0, 0.8, -2.2); const glass = new THREE.Group(), HL = makeHurricane(THREE, { tone: H ? H.tone : 'tin', rust: 0.6 }); HL.g.scale.setScalar(1.3); HL.g.position.y = -0.18; glass.add(HL.g); glass.position.set(0, 1.35, -2.2); { const hk = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.25, 4), wood); hk.position.set(0, 1.42, -2.2); g.add(hk); } pole.scale.y = 0.9; const gl = glowSprite(2.6, 0.85); gl.position.copy(glass.position); g.add(pole, glass, gl);
     g.traverse(o => o.userData.noGround = true); g.position.y = -60; scene.add(g); return { g, arm, man, hullParts: g.children.slice(0, 3), d: fd, t: 0, placed: false }; }
   function updateFriend(dt, B, d, env) { const f = friend; f.t += dt; f.d += 2.3 * dt; const a = at(f.d), b = at(f.d + 6); let [px, pz] = centre(...L(a[0], a[1]), 20); const [bx, bz] = centre(...L(b[0], b[1]), 20);
     let ux = bx - px, uz = bz - pz; const ul = Math.hypot(ux, uz) || 1; ux /= ul; uz /= ul; if (f.sgn == null) f.sgn = bankD(px - uz * 3.4, pz + ux * 3.4) < bankD(px + uz * 3.4, pz - ux * 3.4) ? 1 : -1; // Dec 20 (Shawon: the boat "feels like jumping"): pick ONE side and keep it
@@ -306,12 +310,13 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     gp.y = env.tide + Math.sin(env.t * 1.1) * 0.03; const mvx = gp.x - ox, mvz = gp.z - oz; if (Math.hypot(mvx, mvz) > 0.3 * dt) { let dh = Math.atan2(-mvx, -mvz) - f.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); f.hd += dh * Math.min(1, dt * 1.4); }
     f.g.rotation.y = f.hd; f.g.rotation.z = Math.sin(env.t * 0.9 + 1) * 0.02;
     const dd = Math.hypot(B.x - gp.x, B.z - gp.z); window._hail = f; // for the test kit
-    if (dd < 26 && !f.h) { f.h = 1; f.ht = 0; B_[f.key] = 1; save(); say('কি ও মাঝি, কি খবর?', 'Hey majhi, what news?', 2.8, 'Jele'); voice && voice('h1'); }
+    if (dd < 30 && !f.h) { f.h = 1; f.ht = 0; B_[f.key] = 1; save(); for (const l of f.H.L) say(...l); } // each line is spoken when it is shown, so nobody talks over the other
     if (!f.real && window.boatModel) { const m = window.boatModel(); if (m) { f.real = m; for (const o of f.hullParts) o.visible = false; f.g.add(m); } } // the Meshy community boat replaces the box hull
     // Dec 23 (Shawon: "standing reverse"): the bow is -z and the people models look along +z. He looks over the bow, and turns to the majhi as he comes near, all the way past
     if (f.man && !f.h && f.man.userData.real) f.man.userData.real.play('idle', 0.4);
     if (f.man) { const w = f.man.getWorldPosition(new THREE.Vector3()), want = dd < 45 ? Math.atan2(B.x - w.x, B.z - w.z) - f.hd : Math.PI; f.my = f.my ?? Math.PI; const dy = Math.atan2(Math.sin(want - f.my), Math.cos(want - f.my)); f.my += dy * Math.min(1, dt * 2.5); f.man.rotation.y = f.my; }
-    if (f.h) { f.ht += dt; const RR = f.man && f.man.userData.real; if (RR) RR.play(f.ht < 5 ? 'talk' : 'idle', 0.4); f.arm.rotation.z = f.ht < 4.5 ? 2.5 + Math.sin(f.ht * 7) * 0.35 : Math.max(0, 2.5 - (f.ht - 4.5) * 3); if (f.h === 1 && f.ht > 1.2 && !f.mw) { f.mw = 1; window.majhiWave && window.majhiWave(); } if (f.h === 1 && f.ht > 2.9) { f.h = 2; say('এই তো ভাই, ভালোই!', 'All good, brother!', 2.4, 'Majhi'); voice && voice('h2'); } }
+    if (f.h) { f.ht += dt; const RR = f.man && f.man.userData.real, L = f.H.L, t1 = L[0][2], t2 = t1 + L[1][2], t3 = t2 + L[2][2]; if (RR) RR.play(f.ht < t1 || (f.ht > t2 && f.ht < t3) ? 'talk' : 'idle', 0.4); // he listens while the majhi answers
+      f.arm.rotation.z = f.ht < 4.5 ? 2.5 + Math.sin(f.ht * 7) * 0.35 : Math.max(0, 2.5 - (f.ht - 4.5) * 3); if (f.ht > t1 && !f.mw) { f.mw = 1; window.majhiWave && window.majhiWave(); } }
     if (f.d > d + 75 || f.t > 90 || !inTile(gp.x, gp.z)) { if (!f.h && f.d > d + 30) { B_[f.key] = 1; save(); } scene.remove(f.g); friend = null; } }
 
   function setLamp(off) { lampOff = off; S.lampOff = off; save(); }
@@ -327,7 +332,8 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     if (!B_.drift && !ghost && d < T_TIGER[0] + 75 && d > T_TIGER[0] + 25) { const f = makeFriend(d, true); if (f) { ghost = f; B_.drift = 1; save(); const a = at(f.d); let [x, z] = centre(...L(a[0], a[1]), 20); const [nx, nz] = bankN(x, z); for (let k = 0; k < 60 && bankD(x, z) < -3.2; k++) { x += nx * 0.4; z += nz * 0.4; } f.g.position.set(x, 0, z); f.g.rotation.y = Math.random() * 6; } else if (f === null) { B_.drift = 1; save(); } }
     if (ghost) { const gp = ghost.g.position, dd = Math.hypot(B.x - gp.x, B.z - gp.z); gp.y = env.tide + Math.sin(env.t * 0.9) * 0.05; ghost.g.rotation.y += dt * 0.05; ghost.g.rotation.z = Math.sin(env.t * 0.7) * 0.05;
       if (dd < 30 && !ghost.seen) { ghost.seen = true; sfx.creak && sfx.creak(0.8); } if (ghost.seen && dd > 75) { scene.remove(ghost.g); ghost = null; } }
-    for (const h of HAILS) if (!B_[h.key] && !friend && !pir && d < h.at && d > h.at - 110) { const f = makeFriend(d); if (f) { friend = f; f.key = h.key; } else if (f === null) { B_[h.key] = 1; save(); } }
+    for (const h of HAILS) if (!B_[h.key] && d < h.at + 220 && d > h.at - 110 && ((!window.castReady || window.castReady(h.cast)) || d < h.at - 70) && !friend && !pir && d < h.at) { // his model is fetched ahead, and the boat waits for it: a stand-in never comes by
+       const f = makeFriend(d, false, h); if (f) { friend = f; f.key = h.key; f.H = h; } else if (f === null) { B_[h.key] = 1; save(); } }
     if (friend) updateFriend(dt, B, d, env);
     // ---- tiger: the forest goes silent, two eyes keep pace with you along the bank, then it turns back on its own
     if (!B_.tiger && d < T_TIGER[0] && d > T_TIGER[1]) { B_.tiger = 1; B_.tigT = 0; save(); sfx.hush && sfx.hush(true); }

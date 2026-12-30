@@ -1,7 +1,7 @@
 // Mission 29 "জঙ্গলের মন্দির" (Dec 24): an old boatman tells what his grandfather did. A road of old bricks under the mud, a temple whose open door a tigress never leaves,
 // and another door that somebody bricked up. The place is real (Shekher Tek; people there call it the tiger's house); that Raja Pratapaditya built it is only what people say.
 // The lamp, the rhyme, the bricked-up west door and the cubs are ours. The tigress is never the enemy: he is in her house, and he leaves it to her.
-import { makeTemple, TM } from './temple.js?v=295';
+import { makeTemple, TM } from './temple.js?v=299';
 export const J_LN = {
   a1: ['q_jm1', 'Old boatman', 'শেখের টেকের নাম শুনছ, মাঝি? জঙ্গলের ভিতরে একখান মন্দির আছে। কে বানাইছে, কেউ ঠিক জানে না।', 'Have you heard of Shekher Tek, majhi? There’s a temple in the forest there. Nobody knows for certain who built it.'],
   a2: ['q_jm2', 'Majhi', 'লোকে তো কয় রাজা প্রতাপাদিত্যের।', 'People say it was Raja Pratapaditya’s.'],
@@ -169,7 +169,7 @@ export function makeTemple29(C) {
   function toBoat(q, B) { window._aboard && window._aboard(); const L = window._life; if (L) L.majhiLook = null; adv(8, q, B); let k = 1; const f = () => { k -= 0.05; black(k); if (k > 0) setTimeout(f, 40); }; f(); }
   function ending(q, B, res) { const s = getMoor() ? getMoor().side : 1, f = T.old, len = T.ghat.len; q.end = 1; sfx.scene && sfx.scene('calm'); const mj = majhiShot(LN.f2, 5.4, naniHead);
     runScene([naniShot(LN.f1, 3, s), mj, { dur: 1.6, cam: [bp(s * 4.4, 2.2, 3.4), bp(s * 4.8, 2.4, 3.8)], at: [bp(0, 0.7, 0)], act: u => black(u) }, { dur: 2.2, cam: [[s * 7.6, 2.8, -len - 7.6], [s * 7.2, 2.7, -len - 7.2]], at: [[0, 1.6, -1]], start: () => { T.nani.visible = T.thw.visible = false; f.visible = true; if (f.userData.y0 != null) f.position.y = f.userData.y0; C.faceBoat([f], T.ghat.j.g); q.nn = 2; Z.dusk = 0; }, act: (u, dt, t) => black(1 - t / 1.3) }, faceShot(f, LN.f3, 7.5), majhiShot(null, 2.2, headOf(f)), faceShot(f, LN.f4, 5.2),
-      { dur: 5.4, cam: [tp(-7.2, 1.5, 4.0), tp(-8.6, 1.9, 4.8)], at: [tp(-0.8, 1.3, 0.4)], start: () => { Z.dusk = 1; Z.old = 1; T.g.visible = true; }, act: (u, dt, t) => { black(t < 1 ? 1 - t : (t - 4.2) / 1.0); } }], T.ghat.j.g, () => { black(0); saved = null; hide(); go(20); res.pass(q.pay, 'The lamp is lit', 'You followed the old road, and left the house to the one who lives there.'); }); }
+      { dur: 5.4, cam: [tp(-7.2, 1.5, 4.0), tp(-8.6, 1.9, 4.8)], at: [tp(-0.8, 1.3, 0.4)], start: () => { Z.dusk = 1; Z.old = 1; T.g.visible = true; }, act: (u, dt, t) => { black(t < 1 ? 1 - t : (t - 4.2) / 1.0); } }], T.ghat.j.g, () => { black(0); saved = null; hide(); go(20); res.pass(q.pay, 'The lamp is lit', ''); }); }
 
   // the clay lamp: its flame, its shine on the walls, the glow in the west door at dusk
   function lit(on) { T.lamp.visible = !!on; const v = !!on; T.fl.visible = v; for (const G of [T.gl, T.gl2]) if (G && G.s) G.s.visible = v; if (!on) { Z.lampK = 0; } }

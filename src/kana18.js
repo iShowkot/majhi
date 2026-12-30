@@ -3,9 +3,9 @@
 // From then on the map, the sky and the goal may be false. Only the river is true: still water shows the real stars, and puffed rice
 // thrown on it goes where the tide goes. A wrong turn costs nothing but one more empty glass at the tea stall, and he sits a little nearer.
 // The controls never lie. Nobody ever sees his face.
-import { Voice } from './voice.js?v=295';
-import { makeVillage } from './village.js?v=295';
-import { POLE } from './stars18.js?v=295';
+import { Voice } from './voice.js?v=299';
+import { makeVillage } from './village.js?v=299';
+import { POLE } from './stars18.js?v=299';
 
 export const K18_LN = {
   k1: ['q_kn1', 'Tea seller', 'ঘাট তো খালি, মাঝি। একলাই যাইবা?', 'The ghat is empty, majhi. Rowing home alone?'],
@@ -230,7 +230,7 @@ export function makeKana18(C) {
   function dawn(q, B, res) { const s = side(), J = T.home, W = () => new V3(0, 0, 0); q.end = 1; const M = boat.userData.majhi, step = () => { Z.push = 0.075; sfx.creak && sfx.creak(1); sfx.splash && sfx.splash(0.12); }; let n = 0;
     runScene([{ dur: 4.6, cam: [[s * 9, 3.4, -J.len - 10], [s * 6.5, 2.9, -J.len - 7]], at: [[0.6, 1.9, 1.5]] }, { dur: 3, cam: [() => T.burnt.getWorldPosition(W()).add(new V3(0.5, 0.05, 0.75)), () => T.burnt.getWorldPosition(W()).add(new V3(0.38, 0.02, 0.58))], at: [() => T.burnt.getWorldPosition(W())] }, { ...majhiShot(null, 2.8), end: () => {} }, { dur: 0.7, cam: [bp(-s * 3.2, 1.5, -3.4)], at: [bp(0, 0.4, -0.6)], act: u => ui.black && ui.black(u) },
       { dur: 8.2, cam: [bp(-s * 3.4, 1.35, -3.6), bp(-s * 3.0, 1.2, -3.2)], at: [bp(0, 0.35, -0.7)], start: () => { q.dn = 1; Z.dip = -0.14; if (M) M.visible = false; }, act: (u, dt, t) => { ui.black && ui.black(clamp(1 - t / 0.7, 0, 1)); if (t > 1.3 && n < 1) { n = 1; q.up = 1; step(); } if (t > 5.0 && n < 2) { n = 2; q.up = 2; step(); sfx.hush && sfx.hush(true); } } },
-      { dur: 2.2, cam: [bp(-s * 3.0, 1.2, -3.2)], at: [bp(0, 0.35, -0.7)], act: u => ui.black && ui.black(u) }], J.j.g, () => { if (M) M.visible = true; hide(); ui.black && ui.black(0); go(20); res.pass(q.pay, 'Home, and alone', 'You stepped out, and the boat came up once. Then it came up again.' + ((q.bad || 0) ? '' : ' You never lost your way.')); }); }
+      { dur: 2.2, cam: [bp(-s * 3.0, 1.2, -3.2)], at: [bp(0, 0.35, -0.7)], act: u => ui.black && ui.black(u) }], J.j.g, () => { if (M) M.visible = true; hide(); ui.black && ui.black(0); go(20); res.pass(q.pay, 'Home, and alone', ''); }); }
   function steam(dt) { const F = T.tea.full; for (const S0 of T.tea.smoke) { S0.t = (S0.t + dt / 2.6) % 1; const u = S0.t; S0.s.visible = F.visible && T.tea.j.g.visible; S0.s.position.set(F.position.x + Math.sin(u * 7 + S0.t * 3) * 0.018, F.position.y + 0.09 + u * 0.3, F.position.z); S0.s.scale.setScalar(0.05 + u * 0.12); S0.s.material.opacity = 0.34 * Math.sin(u * Math.PI); } }
 
   return { update, reset, resume, hide, build, answer, get T() { return T; }, Z, get R() { return R; }, along: (x, z) => R && along(x, z), at, FORKS, SEAT };

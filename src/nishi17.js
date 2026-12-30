@@ -3,10 +3,10 @@
 // Dec 24 (Shawon: "this mission can be more fearsome so that it can create more fear for the players"): the Nishi is seen now, though never for long and never clearly while it matters.
 // She stands on the bank, walks inside the ghost light, takes hold of the boat, passes in front of him in the dark, and at the end she runs after the two men. The scares are in haunt17.js, her body in nishiform.js, her sounds in dread.js.
 // Dec 24, later (Shawon): a woman, as people tell it, and a story that holds together: she called Sona Mia out in his sleeping wife's voice; he answered at the first call; she borrows faces, and nobody who saw her own came back.
-import { Voice } from './voice.js?v=295';
-import { makeCalls } from './calls17.js?v=295';
-import { makeHaunt, handShape } from './haunt17.js?v=295';
-import { SIGNS, SEEN, COPIES, makeStrip, mark17 } from './signs17.js?v=295';
+import { Voice } from './voice.js?v=299';
+import { makeCalls } from './calls17.js?v=299';
+import { makeHaunt, handShape } from './haunt17.js?v=299';
+import { SIGNS, SEEN, COPIES, makeStrip, mark17 } from './signs17.js?v=299';
 export const N17_LN = {
   z1: ['q_z13', 'Sona Mia’s wife', 'মাঝি, তিন রাইত আগে কে জানি সোনা মিয়ারে ডাইকা নিলো। আমার গলায়! আমি তো তহন ঘুমে।', 'Majhi, three nights ago something called Sona Mia away. In my voice! And I was asleep.'],
   z2: ['q_z2', 'Sona Mia’s wife', 'এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান।', 'This gamcha is his. And remember this song, it’s his own.'],
@@ -328,7 +328,7 @@ export function makeNishi17(C) {
     const calm = () => { clipOf(W0, 'idle', 0.2); wife.position.z = 0.0; };
     window._steps.hold(true); runScene([window._steps.shot('land', [[H, T.sona]], sFish, C.getMoor), { dur: 4.2, cam: [[s * 5.2, 2.3, -len - 1.6], [s * 4.0, 2.2, -len - 0.6]], at: [[0, 1.9, -len + 3.4], [0, 1.9, -len + 1.4]], start: () => { clipOf(W0, 'running', 0.1); sfx.scene && sfx.scene('relief'); }, act: (u, dt) => { if (wife.position.z > 0.05) { wife.position.z = Math.max(0, wife.position.z - 2.3 * dt); if (wife.position.z <= 0.05) clipOf(W0, 'idle', 0.3); } } },
       { ...faceShot(wife, LN.z9, 3.4) }, faceShot(H, null, 2.4), faceShot(el, LN.z10, 4.4), majhiShot(null, 2.6, headOf(el)),
-      { dur: 7.4, cam: [[s * 9, 3.2, -len - 9], [s * 12, 4.2, -len - 13]], at: [[0, 1.6, 0]], act: (u, dt, tt) => { calm(); ui.black && ui.black(clamp((tt - 1.8) / 1.6, 0, 1)); if (tt > 3.7 && called < 1) { called = 1; play('s_zcs1', { vol: 0.8, far: 0.15 }); ui.subtitle('মাঝি…', 'Majhi…', '?'); sfx.hush && sfx.hush(true); } if (tt > 5.6 && called < 2) { called = 2; play('s_zcs2', { vol: 0.9, far: 0.05 }); ui.subtitle('মাঝি…', 'Majhi…', '?'); } } }], sFish.j.g, () => { window._steps.hold(false); el.position.copy(el0); wife.position.copy(w0); saved = null; hide(); ui.black && ui.black(0); go(20); res.pass(q.pay, 'Sona Mia is home', 'You waited for the third call. After the two you just heard, there was no third.'); }); }
+      { dur: 7.4, cam: [[s * 9, 3.2, -len - 9], [s * 12, 4.2, -len - 13]], at: [[0, 1.6, 0]], act: (u, dt, tt) => { calm(); ui.black && ui.black(clamp((tt - 1.8) / 1.6, 0, 1)); if (tt > 3.7 && called < 1) { called = 1; play('s_zcs1', { vol: 0.8, far: 0.15 }); ui.subtitle('মাঝি…', 'Majhi…', '?'); sfx.hush && sfx.hush(true); } if (tt > 5.6 && called < 2) { called = 2; play('s_zcs2', { vol: 0.9, far: 0.05 }); ui.subtitle('মাঝি…', 'Majhi…', '?'); } } }], sFish.j.g, () => { window._steps.hold(false); el.position.copy(el0); wife.position.copy(w0); saved = null; hide(); ui.black && ui.black(0); go(20); res.pass(q.pay, 'Sona Mia is home', ''); }); }
 
   return { update, shout, reset, resume, hide, build, HT, get mist() { return live ? Z.fog : 0; }, get canShout() { return canAns(); }, check: k => check(k), strip, calls, Z, at, near, off, hand, get T() { return T; }, get twin() { return TW; }, set _saved(v) { saved = v; } };
 }

@@ -2,8 +2,8 @@
 // The rule is taught once and never lies: a crack creeps down the raw bank, and when it touches the water that piece falls. All cracks creep at the same speed, so the lowest crack is the
 // family that has the least time. The boat has two places: a family is one, their things are one. Whoever you reach too late falls into the river and has to be pulled out.
 // Last, on foot: the old bell ringer will not leave his school. The bank itself is bank21.js.
-import { makeBank21, COLS, U0, CW, TOP, row } from './bank21.js?v=295';
-import { makeVillage } from './village.js?v=295';
+import { makeBank21, COLS, U0, CW, TOP, row } from './bank21.js?v=299';
+import { makeVillage } from './village.js?v=299';
 export const B21_LN = {
   b1: ['q_bv1', 'Schoolmaster', 'মাঝি! রাইতে গাঙ তিন ঘর খাইছে। ওই পাড়ে অহনও তিন ঘর মানুষ!', 'Majhi! The river ate three houses in the night. There are still three families over there!'],
   b2: ['q_bv2', 'Schoolmaster', 'পিছনে খাল, সাঁকোও ভাইসা গেছে। নাও ছাড়া পথ নাই।', 'There’s a khal behind them, and the bamboo bridge is gone. Only a boat can reach them.'],
@@ -222,7 +222,7 @@ export function makeBhangon21(C) {
     U.moorAt(sL, 'Take the bell ringer to the landing', P.l21, () => home(q, res)); }
   function home(q, res) { q.end = 1; const O = Z.old, s = getMoor() ? getMoor().side : 1, m = Z.master; O.st = 'land'; seats(); [O.x, O.z] = LW(1.55, 4.2); O.f.position.set(O.x, stand(O.x, O.z), O.z); { const [a, b] = LW(2.6, 4.6); face(O, a, b); } hang('post'); arms(O, null); O.f.visible = true; O.s.visible = false; clipOf(O, 'idle'); faceBoat(sL.fs, sL.g); sfx.scene && sfx.scene('relief'); let rung = 0; const strike = t => { const n = Math.floor(t / 1.7); if (n >= rung && rung < 3 && t > 0.7 + rung * 1.7) { rung++; sfx.bell && sfx.bell(1); } Z.bell.rotation.x = Math.sin(t * 7) * 0.12 * Math.max(0, 1 - (t % 1.7)); };
     const kept = q.th.filter(v => v === 2).length, clean = !q.hurt && !q.late;
-    runScene([{ dur: 4.6, cam: [lp(s * 9, -9, 3.4), lp(s * 6, -5, 2.8)], at: [lp(0.6, 4, 1.4)] }, faceShot(m, LN.b10, 5), faceShot(O.f, LN.b11, 5), { dur: 5.4, cam: [lp(0.4, 1.0, 1.7), lp(0.9, 1.6, 1.75)], at: [lp(2.5, 4.6, 1.8)], act: (u, dt, t) => strike(t) }, majhiShot(LN.b12, 5, headOf(m)), { dur: 6.4, cam: [kp(-26, -46, 6.4), kp(-8, -44, 5.4)], at: [kp(-6, 2, 1.0), kp(14, 2, 1.2)] }], J, () => { saved = null; hide(); go(8); res.pass(q.pay + kept * 200 + (clean ? 400 : 0), 'Seven people and one bell', kept === 3 ? 'Nobody was left on the bank, and all three families still have their things.' : 'Nobody was left on the bank. The river kept ' + FAM.filter((F, g) => q.th[g] !== 2).map(F => F.tn).join(' and ') + '.'); }); }
+    runScene([{ dur: 4.6, cam: [lp(s * 9, -9, 3.4), lp(s * 6, -5, 2.8)], at: [lp(0.6, 4, 1.4)] }, faceShot(m, LN.b10, 5), faceShot(O.f, LN.b11, 5), { dur: 5.4, cam: [lp(0.4, 1.0, 1.7), lp(0.9, 1.6, 1.75)], at: [lp(2.5, 4.6, 1.8)], act: (u, dt, t) => strike(t) }, majhiShot(LN.b12, 5, headOf(m)), { dur: 6.4, cam: [kp(-26, -46, 6.4), kp(-8, -44, 5.4)], at: [kp(-6, 2, 1.0), kp(14, 2, 1.2)] }], J, () => { saved = null; hide(); go(8); res.pass(q.pay + kept * 200 + (clean ? 400 : 0), 'Seven people and one bell', kept === 3 ? '' : 'The river kept ' + FAM.filter((F, g) => q.th[g] !== 2).map(F => F.tn).join(' and ') + '.'); }); }
   const resume = q => { build(); const c = saved; saved = null; if (!c) { const [x, z] = LW(4, -26); return { x: x + OX, z: z + OZ, psi: Math.atan2(-(J.position.x - x), -(J.position.z - z)) }; }
     Object.assign(q, { step: c.step, g: c.g.slice(), th: c.th.slice(), rem: c.rem.map((r, g) => c.g[g] === 0 ? Math.max(r, 62) : r), hurt: Math.min(1, c.hurt), late: c.late, ck: c }); return c; };
   return { update, hide, reset: hide, resume, get K() { return K; }, get folk() { return folk; }, Z, FAM, LW, fu, get sL() { return sL; }, crackOf: g => crackOf(S.q, g), near: () => 1e9 };
