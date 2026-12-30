@@ -2,7 +2,7 @@
 // one way in and out of the boat for everybody in every mission. Someone gets up, walks to the side of the boat, sets one foot on the gunwale and the other
 // on the floor boards, stoops in under the chhoi and sits down; and the same back. The feet are placed one by one and the body follows them: it never floats.
 // Where that is not possible (his model is not here yet, no ground beside the boat) the picture goes dark for a moment instead.
-import { createHands } from './hilsa.js?v=293';
+import { createHands } from './hilsa.js?v=292';
 export function createSteps({ THREE, scene, boat, sfx, ui, castNow, tide }) {
   const cargo = boat; // the boat's own space
   const V3 = THREE.Vector3, Q4 = THREE.Quaternion, HN = createHands(THREE), UP = new V3(0, 1, 0), FLOOR = -0.38, RAIL = 0.4, XR = 0.84, ANK = 0.09, hops = [];
