@@ -997,7 +997,7 @@ const boat = new THREE.Group();
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.62, 10), lam({color:'#ece4d2'})); torso.position.y = 1.06;
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), lam({color:'#7d5136'})); head.position.y = 1.55;
   const gam = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.05, 8, 16).rotateX(Math.PI / 2), lam({color:'#c0392b'})); gam.position.y = 1.62;
-  m.add(lungi, torso, head, gam); boat.add(m);
+  m.add(lungi, torso, head, gam); // only stands in the boat if the real one cannot be had (noMajhi)
   // real majhi model: sits on a plank at the stern working the haal
   const mPivot = new THREE.Group(); mPivot.position.set(0, 0.02, 2.5); boat.add(mPivot); boat.userData.majhi = mPivot;
   { const sZ = 2.5, sY = NK.sheerAt(sZ / NK.L) - 0.16; boat.userData.seatY = sY; const pl = new THREE.Mesh(new THREE.BoxGeometry(NK.wAt(sZ / NK.L) * 1.9, 0.05, 0.42), new THREE.MeshStandardMaterial({ color: '#5a4430', roughness: 0.9 })); pl.position.set(0, sY - 0.03, sZ + 0.05); pl.castShadow = pl.receiveShadow = true; boat.add(pl); boat.userData.seatPlank = pl; boat.userData.floorY = NK.keelAt ? NK.keelAt(sZ / NK.L) + 0.12 : 0; }
@@ -1010,7 +1010,7 @@ const boat = new THREE.Group();
     const body = g.scene, bb = new THREE.Box3().setFromObject(body), k = 1.72 / (bb.max.y - bb.min.y);
     body.scale.setScalar(k); body.position.y = -bb.min.y * k; body.rotation.y = Math.PI;
     body.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; } });
-    mPivot.add(body); boat.remove(m);
+    mPivot.add(body);
     // Meshy Pro model (Dec 20). Shawon: majhis sit and work the oar comfortably; the Meshy row/idle clips were too harsh.
     // So the body is posed in code: seated on the stern plank, legs and arms solved by 2-bone IK onto the haal grip, a slow breath;
     // only 'Wave_One_Hand' (hand re-weighted in Blender, characters/majhi-fix-wave.py) comes from a clip, on window.majhiWave().
@@ -1025,7 +1025,10 @@ const boat = new THREE.Group();
     }
   };
   // model ships as base64 text (the host serves .txt, not .glb); parse it in-page
-  fetch('majhi.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, 'majhi', onMajhi, e => console.warn('majhi model', e)); }).catch(e => console.warn('majhi model', e));
+  const noMajhi = e => { console.warn('majhi model', e); if (!window._majhiG) { window._majhiBad = true; boat.add(m); } };
+  const getMajhi = () => fetch('majhi.txt').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, 'majhi', ok, bad); }));
+  const mT0 = performance.now(); window._majhiComing = () => !window._majhiG && !window._majhiBad && performance.now() - mT0 < 25000; // the loading screen and the scenes wait for him; not for ever
+  getMajhi().catch(() => new Promise(r => setTimeout(r, 1500)).then(getMajhi)).then(onMajhi).catch(noMajhi);
   // the Bengal tiger (Meshy model, rigged quadruped, clips cat_idle/cat_idle2/cat_walk/cat_run/horse_Jump_Canter); journey.js asks for copies
   let tigerSrc = null;
   fetch('tiger.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', g => { tigerSrc = g; { const W = window.tigerClone(); if (W) { W.mats.forEach(m => m.opacity = 0.01); window.warmObj(W.g); } } }, e => console.warn('tiger model', e)); }).catch(e => console.warn('tiger model', e));
@@ -1086,9 +1089,9 @@ const boat = new THREE.Group();
   const castFrame = () => new Promise(r => { const id = setTimeout(r, 60); requestAnimationFrame(() => { clearTimeout(id); r(); }); });
   const castTex = async g => { const T = new Set(); g.scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap']) if (m[k] && m[k].isTexture && m[k].image) T.add(m[k]); });
     for (const t of T) { try { renderer.initTexture(t); } catch (e) {} await castFrame(); } return g; };
-  const castGet = n => fetch('cast/' + n + '.txt?v=303').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); })).then(g => TOUCH ? castTex(g) : g);
+  const castGet = n => castGet1(n).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => castGet1(n))), /* a second try */ castGet1 = n => fetch('cast/' + n + '.txt?v=303').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); })).then(g => TOUCH ? castTex(g) : g); window.castBad = {};
   const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castTurn = f => { const p = (castTurn.q || Promise.resolve()).then(f), rest = t => new Promise(r => setTimeout(r, t)); castTurn.q = Promise.race([p.catch(() => {}), rest(12000)]).then(() => rest(TOUCH ? 150 : 0)); return p; } /* a phone unpacks one person at a time; one that fails or hangs does not hold up the others */, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = (TOUCH ? castTurn(() => castGet(n)) : castGet(n).then(g => castTurn(() => castTex(g))))
-    .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (CAST_H[n]) fitH(g.scene, CAST_H[n]); castSrc[n] = g; castLodLoad(n, g); setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)).then(castDone));
+    .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (CAST_H[n]) fitH(g.scene, CAST_H[n]); castSrc[n] = g; castLodLoad(n, g); setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => { window.castBad[n] = true; console.warn('cast ' + n, e); }).then(castDone));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot'); let mkChital = null; window.chital = () => { if (!castSrc.chital) { castLoad('chital'); return null; } return (mkChital || (mkChital = makeDeerRig(THREE, skClone)))(castSrc.chital.scene); }; // the real spotted deer (deer.js), fetched when first wanted
@@ -2224,8 +2227,9 @@ function setupMini() {
 function liftLoad() { const ld = document.getElementById('load'); if (!ld) return; ld.classList.add('out'); setTimeout(() => ld.remove(), 1500); try { if (!document.hidden) localStorage.setItem(window.majhiLoads ? 'majhi-load-m' : 'majhi-load', Math.round(performance.now())); } catch (e) {} }
 // From loading to the title (Shawon, Dec 31: "there is a gap"): the first frames show bare land from another side, then the forest and the real boat arrive. So the loading screen waits
 // until the picture is whole and runs calmly, seven seconds at the most. The title's own lettering already stands in the same place behind it, so মাঝি never leaves the screen
-function curtainTick(raw) { const now = performance.now(); if (!curtain++) curT = now; curCalm = raw < 0.1 ? curCalm + 1 : 0;
-  if (!(curtain > 8 && curCalm >= 4 && boat.userData.dressed) && now - curT < 7000) return;
+function curtainTick(raw) { const now = performance.now(); if (!curtain++) curT = now; curCalm = raw < 0.1 ? curCalm + 1 : 0; const late = now - curT >= 7000 && !window._majhiComing();
+  if (!posterMode) { if (late || (curtain > 3 && !(window._peopleMissing && window._peopleMissing()))) { curtain = -1; liftLoad(); } return; } // a mission: until the majhi and everybody near the boat are really there
+  if (!(curtain > 8 && curCalm >= 4 && boat.userData.dressed && !window._majhiComing()) && !late) return;
   curtain = -1; const ld = document.getElementById('load'), it = document.getElementById('intro'); it.classList.add('stay'); ld.classList.add('full'); setTimeout(() => { it.classList.add('in'); liftLoad(); }, 400); }
 function start() {
   try { Object.assign(state, shot ? {} : JSON.parse(localStorage.getItem('majhi-v2') || '{}')); } catch (e) {}
@@ -2233,7 +2237,7 @@ function start() {
   if (!shot && !TILE) state.time = 'dusk'; // the title always opens on the golden creek
   resize(); applyState();
   camera.position.set(B.x + Math.sin(B.psi) * 11, 4, B.z + Math.cos(B.psi) * 11); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360);
-  if (shot || TILE || window.majhiLoads) liftLoad(); else curtain = 0; musBtn(); // on the way to the title the loading screen stays until the river is ready (curtainTick)
+  if (shot) liftLoad(); else curtain = 0; musBtn(); // on the way to the title the loading screen stays until the river is ready (curtainTick)
   if (shot || TILE) document.body.classList.remove('poster'); // the page starts as 'poster', so no game HUD shows while loading or on the title
   if (!shot && !TILE) { posterMode = true; document.body.classList.add('poster'); const it = document.getElementById('intro'); it.addEventListener('click', e => { if (!e.target.closest('#go')) document.getElementById('go').click(); }); }
   try { if (!TILE && sessionStorage.getItem('majhi-autoplay')) { sessionStorage.removeItem('majhi-autoplay'); setTimeout(() => document.getElementById('go').click(), 300); } } catch (e) {}
