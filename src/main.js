@@ -1216,7 +1216,7 @@ const looks = makeLooks(THREE, { FullScreenQuad, vs: passVS });
 class ScenePass extends Pass {
   target(depth) { return new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: SAFE ? 2 : 4, resolveDepthBuffer: depth, ...(depth ? { depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) } : {}) }); }
   use(Q) { if (!!Q.ao !== !!this.ms.depthTexture) { const o = this.ms, d = o.depthTexture; this.ms = this.target(!!Q.ao); this.ms.setSize(o.width, o.height); this.occ.material.uniforms.tD.value = this.mix.material.uniforms.tD.value = this.ms.texture; o.dispose(); if (d) d.dispose(); } looks.use(Q); this.mix.material.uniforms.top.value = Q.hdr ? 3.6 : 3; }
-  constructor() { super(); this.steady = THREE['steady'] ? THREE['steady']() : null; /* WebGPU only: src/gpu/steady.js */ this.ms = this.target(false); this.sh = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
+  constructor() { super(); this.ms = this.target(false); this.sh = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
     const mk = (uniforms, fragmentShader) => new FullScreenQuad(new THREE.ShaderMaterial({ uniforms, vertexShader: passVS, fragmentShader, depthTest: false, depthWrite: false }));
     this.occ = mk({ tD: { value: this.ms.texture }, px: { value: new THREE.Vector2() }, ray: { value: new THREE.Vector2() }, sunV: { value: new THREE.Vector3() } }, `uniform sampler2D tD;uniform vec2 px,ray;uniform vec3 sunV;varying vec2 vUv;
       void main(){vec3 d=normalize(vec3((vUv*2.-1.)*ray,-1.));float s=smoothstep(.99796,.99832,dot(d,sunV));if(s<=0.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
@@ -1224,11 +1224,10 @@ class ScenePass extends Pass {
     this.shaft = mk({ tOcc: { value: occRT.texture }, sunPos: rays.uniforms.sunPos }, `uniform sampler2D tOcc;uniform vec2 sunPos;varying vec2 vUv;
       void main(){vec2 d=(vUv-sunPos)/72.*.96;vec2 uv=vUv;float ill=1.,sum=0.;for(int i=0;i<72;i++){uv-=d;sum+=texture2D(tOcc,clamp(uv,0.,1.)).r*ill;ill*=.972;}gl_FragColor=vec4(vec3(sum/72.),1.);}`);
     this.mix = mk({ tD: { value: this.ms.texture }, tS: { value: this.sh.texture }, k: { value: 0 }, sunC: rays.uniforms.sunC, top: { value: 3 }, ...LOOK_U() }, `uniform sampler2D tD,tS;uniform float k,top;uniform vec3 sunC;varying vec2 vUv;${LOOK_HEAD}void main(){vec3 c=min(texture2D(tD,vUv).rgb,vec3(top));${LOOK_BODY}gl_FragColor=vec4(c+(k>0.?sunC*texture2D(tS,vUv).r*k:vec3(0.)),1.);}`); }
-  setSize(w, h) { if (this.steady && this.steady.on) [w, h] = this.steady.size(w, h); looks.setSize(w, h); this.ms.setSize(w, h); this.sh.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2)); }
-  render(r, write) { const ac = r.autoClear; r.autoClear = false; const st = this.steady && this.steady.on ? this.steady : null; const wet = st && RAIN.drops.visible; if (wet) RAIN.drops.visible = RAIN.hits.visible = false; if (st) st.aim(camera); r.setRenderTarget(this.ms); r.clear(); try { r.render(scene, camera); } finally { if (st) st.rest(camera); } const k = rays.enabled ? rays.uniforms.strength.value : 0, on = k > 0.01;
-    if (on) { const u = this.occ.material.uniforms, t = Math.tan(camera.fov * Math.PI / 360); u.px.value.set(1 / this.ms.width, 1 / this.ms.height); u.ray.value.set(t * camera.aspect, t); u.sunV.value.copy(sunDir).transformDirection(camera.matrixWorldInverse); r.setRenderTarget(occRT); this.occ.render(r); r.setRenderTarget(this.sh); this.shaft.render(r); } looks.draw(r, this.ms, camera, this.mix.material.uniforms); this.mix.material.uniforms.k.value = on ? k : 0; r.setRenderTarget(st ? st.low : write); this.mix.render(r); if (st) st.draw(r, camera, write, [BOX_BOAT, foot ? { ...BOX_FOOT, o: foot.g } : null]); if (wet) { const u = RAIN.U; u.tFar.value = st.low.texture; u.late.value = 1; RAIN.drops.visible = RAIN.hits.visible = true; r.setRenderTarget(write); r.render(RAIN.hits, camera); r.render(RAIN.drops, camera); } else if (RAIN.U.late) RAIN.U.late.value = 0; r.autoClear = ac; }
+  setSize(w, h) { looks.setSize(w, h); this.ms.setSize(w, h); this.sh.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2)); }
+  render(r, write) { const ac = r.autoClear; r.autoClear = false; r.setRenderTarget(this.ms); r.clear(); r.render(scene, camera); const k = rays.enabled ? rays.uniforms.strength.value : 0, on = k > 0.01;
+    if (on) { const u = this.occ.material.uniforms, t = Math.tan(camera.fov * Math.PI / 360); u.px.value.set(1 / this.ms.width, 1 / this.ms.height); u.ray.value.set(t * camera.aspect, t); u.sunV.value.copy(sunDir).transformDirection(camera.matrixWorldInverse); r.setRenderTarget(occRT); this.occ.render(r); r.setRenderTarget(this.sh); this.shaft.render(r); } looks.draw(r, this.ms, camera, this.mix.material.uniforms); this.mix.material.uniforms.k.value = on ? k : 0; r.setRenderTarget(write); this.mix.render(r); r.autoClear = ac; }
 }
-const BOX_BOAT = { o: boat, c: new THREE.Vector3(0, 1.1, 0), h: new THREE.Vector3(1.35, 1.9, 4.6) }, BOX_FOOT = { c: new THREE.Vector3(0, 1, 0), h: new THREE.Vector3(.8, 1.15, .8) }, lowK = () => scenePass.steady && scenePass.steady.on ? scenePass.steady.k : 1; window._steadyTo = k => { scenePass.steady.k = k; onResize(); };
 const scenePass = new ScenePass(); composer.addPass(scenePass);
 const bloomPass = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.5, 0.75, 0.92); { const ss = bloomPass.setSize.bind(bloomPass); bloomPass.setSize = (w, h) => ss(w >> 1, h >> 1); } composer.addPass(bloomPass); // a glow is soft: half the pixels look the same
 composer.addPass(new OutputPass()); rays.enabled = QUAL.rays; bloomPass.enabled = QUAL.bloom;
@@ -1420,10 +1419,10 @@ function resize() {
   occRT.setSize(Math.floor(w * dpr / 3), Math.floor(h * dpr / 3));
   water.getRenderTarget().setSize(Math.floor(w * dpr * QUAL.refl), Math.floor(h * dpr * QUAL.refl));
 }
-const onResize = () => { resize(); redraw(); wake.material.uniforms.uPx.value = innerHeight * dpr * lowK() * 0.5 / Math.tan(camera.fov * Math.PI / 360); };
+const onResize = () => { resize(); redraw(); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360); };
 addEventListener('resize', onResize); if (window.visualViewport) visualViewport.addEventListener('resize', onResize); addEventListener('orientationchange', () => { for (const ms of [120, 400, 900]) setTimeout(onResize, ms); }); // iOS reports the new size late after turning
 function useLevel() {
-  dpr = dprOf(QUAL); renderer.setPixelRatio(dpr); resize(); wake.material.uniforms.uPx.value = innerHeight * dpr * lowK() * 0.5 / Math.tan(camera.fov * Math.PI / 360);
+  dpr = dprOf(QUAL); renderer.setPixelRatio(dpr); resize(); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360);
   if (!HI && sun.shadow.mapSize.x !== QUAL.shadow) { sun.shadow.mapSize.set(QUAL.shadow, QUAL.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   { const c = sun.shadow.camera, s = QUAL.span || 55; if (c.right !== s) { c.left = c.bottom = -s; c.right = c.top = s; c.updateProjectionMatrix(); } }
   rays.enabled = QUAL.rays; bloomPass.enabled = QUAL.bloom; lookByQ(); nearByQ();
@@ -2088,7 +2087,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   rays.uniforms.strength.value = TIMES[state.time].rays * Math.pow(facing, 2) * (tmp.z < 1 ? onScreen : 0) * (document.body.classList.contains('cine') ? 0.4 : 1); // softer in close-ups: a face against the sun must not wash out
   pfm('occlusion'); shF = (shF + 1) & 1023; renderer.shadowMap.needsUpdate = (shF & (TOUCH && sharp < 1 ? 3 : 1)) === 0 || (!!QUAL.ao && sharp === 1); // the shadows are redrawn every second frame; every frame on Ultra
   grade.uniforms.time.value = t;
-  RAIN.update(Math.min(0.1, Math.max(0, t - rainT)), camera, scenePass.ms.height / lowK(), { k: rainK, share: [1, 0.8, 0.6, 0.4][qLev], sky: { hor: skyU.hor.value, top: skyU.top.value }, night: rainNight, lamp: boat.userData.lamp, boat, bolt: boltK, gale: window._gale, tide, sea: SEA.on && window._sea ? window._sea.want : 0 }); rainT = t;
+  RAIN.update(Math.min(0.1, Math.max(0, t - rainT)), camera, scenePass.ms.height, { k: rainK, share: [1, 0.8, 0.6, 0.4][qLev], sky: { hor: skyU.hor.value, top: skyU.top.value }, night: rainNight, lamp: boat.userData.lamp, boat, bolt: boltK, gale: window._gale, tide, sea: SEA.on && window._sea ? window._sea.want : 0 }); rainT = t;
   warmPre(); drawWorld(dt); pfm('render'); warmPost(); PT && PT.afterDraw(); pfm('after');
 }
 
@@ -2208,7 +2207,7 @@ function start() {
   if (!(state.time in TIMES)) state.time = 'dusk';
   if (!shot && !TILE) state.time = 'dusk'; // the title always opens on the golden creek
   resize(); applyState();
-  camera.position.set(B.x + Math.sin(B.psi) * 11, 4, B.z + Math.cos(B.psi) * 11); wake.material.uniforms.uPx.value = innerHeight * dpr * lowK() * 0.5 / Math.tan(camera.fov * Math.PI / 360);
+  camera.position.set(B.x + Math.sin(B.psi) * 11, 4, B.z + Math.cos(B.psi) * 11); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360);
   { const ld = document.getElementById('load'); ld.classList.add('out'); setTimeout(() => ld.remove(), 1500); } musBtn(); // the painted still fades into the live world
   if (shot || TILE) document.body.classList.remove('poster'); // the page starts as 'poster', so no game HUD shows while loading or on the title
   if (!shot && !TILE) { posterMode = true; document.body.classList.add('poster'); const it = document.getElementById('intro'), show = () => it.classList.add('in'); it.addEventListener('click', e => { if (!e.target.closest('#go')) document.getElementById('go').click(); }); Promise.race([document.fonts ? document.fonts.load('300 100px "Noto Serif Bengali"', 'মাঝি') : 0, new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(show, 700), show); }
