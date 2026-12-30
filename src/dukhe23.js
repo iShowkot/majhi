@@ -3,8 +3,8 @@
 // You row the last of the seven. You cut the rope, go back alone against the tide, and find Dukhe before the tiger does.
 // What is from the old story: Dhona's seven boats, the bargain in a dream, the boy sent for firewood, the mother's advice to call Bonbibi, Rai's promise,
 // Seko the crocodile who carries Dukhe home, the mother who has gone blind with weeping. What is ours: the majhi who goes back.
-import { makeFire } from './fire.js?v=297';
-import { flyCloud } from './fireflies.js?v=297';
+import { makeFire } from './fire.js?v=300';
+import { flyCloud } from './fireflies.js?v=300';
 
 const D = 'Dhona', K = 'Dukhe', M = 'Majhi', R_ = 'Dakshin Rai', BB = 'Bonbibi', N = 'Old boatman', MA = 'Mother';
 export const K23_LN = {
@@ -281,7 +281,7 @@ export function makeDukhe23(C) {
   // ---- step 7: his mother's ghat, at first light
   function homeScene(q, res) { q.end = 1; const J = T.home, s = C.getMoor() ? C.getMoor().side : 1, ma = T.ma, son = T.son; T.inBoat.visible = false; son.visible = true; T.gift.visible = false; son.rotation.y = Math.atan2(ma.position.x - son.position.x, ma.position.z - son.position.z); ma.rotation.y = Math.PI + 0.7; sfx.scene && sfx.scene('calm');
     runScene([window._steps.shot('land', [[son, T.inBoat]], J, C.getMoor), { dur: 4, cam: [[s * 8, 3.1, -J.len - 8], [s * 5.6, 2.6, -J.len - 5.4]], at: [[0, 1.9, -J.len + 1.8]] }, faceShot(son, LN.e1, 3.4), { ...faceShot(ma, LN.e2, 5), start: () => { ma.rotation.y = Math.atan2(son.position.x - ma.position.x, son.position.z - ma.position.z); faceShot(ma, null, 1).start(); sfx.bell && sfx.bell(0.7); sfx.scene && sfx.scene('relief'); } },
-      { dur: 3.6, line: LN.e3, cam: [[s * 2.4, 2.7, -J.len + 0.6], [s * 1.9, 2.5, -J.len + 1.4]], at: [[-0.55, 1.35, -J.len + 3.6]], start: () => { q.gift = 1; T.gift.visible = true; sfx.chime && sfx.chime(); } }, { dur: 7, line: LN.e4, cam: [[s * 7, 3.0, -J.len - 6], [s * 12, 5.2, -J.len - 13]], at: [[0, 1.8, -J.len + 1.5]] }, { dur: 1, cam: [[s * 12, 5.2, -J.len - 13]], at: [[0, 1.8, -J.len + 1.5]], act: u => ui.black && ui.black(u) }], J.j.g, () => { ui.black && ui.black(0); const pay = q.pay + ((q.hits || 0) ? 0 : 300); hide(); go(20); res.pass(pay, 'Dukhe is home', 'Every jar you threw into the river was waiting on the ghat.' + ((q.hits || 0) ? '' : ' Seko’s rope never touched a trunk.')); }); }
+      { dur: 3.6, line: LN.e3, cam: [[s * 2.4, 2.7, -J.len + 0.6], [s * 1.9, 2.5, -J.len + 1.4]], at: [[-0.55, 1.35, -J.len + 3.6]], start: () => { q.gift = 1; T.gift.visible = true; sfx.chime && sfx.chime(); } }, { dur: 7, line: LN.e4, cam: [[s * 7, 3.0, -J.len - 6], [s * 12, 5.2, -J.len - 13]], at: [[0, 1.8, -J.len + 1.5]] }, { dur: 1, cam: [[s * 12, 5.2, -J.len - 13]], at: [[0, 1.8, -J.len + 1.5]], act: u => ui.black && ui.black(u) }], J.j.g, () => { ui.black && ui.black(0); const pay = q.pay + ((q.hits || 0) ? 0 : 300); hide(); go(20); res.pass(pay, 'Dukhe is home', ''); }); }
 
   return { update, reset, resume, hide, build, shout, get canShout() { return !!(live && Z.can); }, get T() { return T; }, get R() { return R; }, get tig() { return tig; }, Z, at, wayAt, tide, F0 };
 }

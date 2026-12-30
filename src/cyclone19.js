@@ -1,9 +1,9 @@
 // Mission 19 "ঘূর্ণিঝড়ের রাত" (Dec 24). The dam has broken in a cyclone and the river stands over a village. Ten people wait on five roofs, the boat holds three.
 // The tide of the game really rises (ebb), so every roof goes under at its own time: the player reads the water and decides who is fetched first.
 // Then the wind dies. It is the eye of the storm, and one girl is still out there on a drifting straw roof; the wind comes back from the other side.
-import { tools } from './camps.js?v=297';
-import { makeVillage } from './village.js?v=297';
-import { shelter } from './dublar.js?v=297';
+import { tools } from './camps.js?v=300';
+import { makeVillage } from './village.js?v=300';
+import { shelter } from './dublar.js?v=300';
 export const Y19_LN = {
   a1: ['q_ya1', 'Volunteer', 'মাঝি! বাঁধ ভাইঙ্গা গেছে! পুরা গেরাম পানির তলে!', 'Majhi! The dam has broken! The whole village is under water!'],
   a2: ['q_ya2', 'Volunteer', 'মানুষ চালের উপরে উঠছে। দশজন, পাঁচ ঘরে।', 'People have climbed onto their roofs. Ten of them, on five houses.'],
@@ -210,7 +210,7 @@ export function makeCyclone19(C) {
     mom.f.position.set(0.3, FL, -4.2); mom.f.rotation.y = -Math.PI / 2 - 0.25; ratna.position.set(-0.42, FL, -4.22); ratna.rotation.y = Math.PI / 2 + 0.25;
     const light = () => { baby.visible = true; sis.f.add(baby); baby.position.set(0.0, 1.13, 0.19); baby.rotation.set(0.3, 0, -0.16); const R = sis.f.userData.real; if (R) R.arms = [['RightArm', 'RightForeArm', [-0.2, -0.93, 0.25]], ['RightForeArm', 'RightHand', [0.62, 0.22, 0.75]], ['LeftArm', 'LeftForeArm', [0.2, -0.93, 0.25]], ['LeftForeArm', 'LeftHand', [-0.62, 0.05, 0.78]]]; tideWas = 1.1; dawnK = 0.02; storm = 0; loud = null; };
     const rise = to => (u, dt) => { dawnK = Math.min(to, dawnK + (dt || 0.016) * 0.11); }, H0 = headOf(vol);
-    runScene([{ dur: 4.2, line: LN.c1, cam: [pt(-1.7, 4.5, -7.6), pt(-1.1, 4.4, -6.7)], at: [pt(-0.05, 3.95, -4.2)] }, faceShot(ratna, LN.c2, 5), { dur: 7, start: () => { light(); ui.black && ui.black(0); }, cam: [pt(-22, 5.6, -30), pt(-15, 4.2, -22)], at: [pt(0, 3.6, 0)], act: rise(0.75) }, faceShot(far.f, LN.c3, 5.6, rise(0.8)), { dur: 4.4, cam: [pt(3.8, 4.7, -6.6), pt(4.1, 4.5, -5.9)], at: [pt(4.35, 4.1, -4.1)], act: rise(0.85) }, faceShot(vol, LN.c4, 5, rise(0.9)), majhiShot(LN.c5, 5, H0), { dur: 6.5, cam: [vp(52, 7, -44), vp(44, 5.4, -36)], at: [vp(0, 1.4, 6)], act: rise(1) }], SG, () => { const R = sis.f.userData.real; if (R) R.arms = null; scene.add(baby); hide(); go(8); res.pass(q.pay, 'Eleven people, and one more by morning', 'The village is gone until the water falls. Everyone who lived in it is on the shelter’s steps, and the youngest is called Tufan.'); }); }
+    runScene([{ dur: 4.2, line: LN.c1, cam: [pt(-1.7, 4.5, -7.6), pt(-1.1, 4.4, -6.7)], at: [pt(-0.05, 3.95, -4.2)] }, faceShot(ratna, LN.c2, 5), { dur: 7, start: () => { light(); ui.black && ui.black(0); }, cam: [pt(-22, 5.6, -30), pt(-15, 4.2, -22)], at: [pt(0, 3.6, 0)], act: rise(0.75) }, faceShot(far.f, LN.c3, 5.6, rise(0.8)), { dur: 4.4, cam: [pt(3.8, 4.7, -6.6), pt(4.1, 4.5, -5.9)], at: [pt(4.35, 4.1, -4.1)], act: rise(0.85) }, faceShot(vol, LN.c4, 5, rise(0.9)), majhiShot(LN.c5, 5, H0), { dur: 6.5, cam: [vp(52, 7, -44), vp(44, 5.4, -36)], at: [vp(0, 1.4, 6)], act: rise(1) }], SG, () => { const R = sis.f.userData.real; if (R) R.arms = null; scene.add(baby); hide(); go(8); res.pass(q.pay, 'Eleven people, and one more by morning', ''); }); }
 
   const bail = dt => { const q = S.q; if (!live || !q || hands || q.step < 1 || q.end || !(q.bl > 0)) return false; q.bl = Math.max(0, q.bl - dt * 0.085); if ((q.sc = (q.sc || 0) - dt) <= 0) { q.sc = 0.7; sfx.splash && sfx.splash(0.22); } return true; };
   const resume = q => { const c = saved; saved = null; if (!c) return null; Object.assign(q, { step: c.step, g: c.g.slice(), st: c.st, r: c.r, bl: 0, ck: c }); return c; };
