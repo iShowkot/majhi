@@ -1,8 +1,8 @@
 // Mission 15 "ডুবন্ত চর" (Dec 23). A family landed on a sandbank at dawn, their boat drifted off, and now the tide is coming over the sand.
 // Nothing is faked: main.js lets the real tide rise (ebb), so the bank shrinks from all sides while the majhi ferries seven people, three at a time.
 // Whoever notices their empty boat drifting south can tow it back, and then everyone leaves at once. The goat will not wade: somebody has to fetch it.
-import { makeTow } from './tow.js?v=297';
-import { seaBoat } from './dublar.js?v=297';
+import { makeTow } from './tow.js?v=299';
+import { seaBoat } from './dublar.js?v=299';
 export const C15_LN = {
   b1: ['q_b1', 'Grandmother', 'মাঝি! আমার পোলা আর নাতিরা ভোরে ওই চরে নামছে। জোয়ার আইতেছে, অহনও ফিরে নাই!', 'Majhi! My son and the little ones landed on that sandbank at dawn. The tide’s coming in, and they’re not back!'],
   b2: ['q_b2', 'Grandmother', 'ওই দেখো, কাপড় নাড়তেছে!', 'Look, there! They’re waving a cloth!'],
@@ -123,7 +123,7 @@ export function makeChar15(C) {
     if (all) return home(q, res, out); mark(q, B); const s = C.getMoor() ? C.getMoor().side : 1, m0 = folk[q.g[0] === 2 && n[0].g === 0 ? 0 : 3];
     runScene([...out, { dur: 3.6, line: m0.i === 0 ? ['s_cbye', 'Mother', SAY.cbye[0], SAY.cbye[1]] : ['s_cback', 'Majhi', SAY.cback[0], SAY.cback[1]], cam: [pt(s * 4.2, -1.6, 2.2), pt(s * 3.2, -0.6, 2.0)], at: [pt(0, 5.2, 1.1)] }], J, () => { const m = C.getMoor(); if (m) { m.release = true; m.rt = 9; } go(1); }); }
   function home(q, res, out = []) { q.end = 1; tideWas = 1.02; const k = folk[1]; C.faceBoat(sLand.fs, sLand.g); sfx.scene && sfx.scene('relief'); const s = C.getMoor() ? C.getMoor().side : 1, own = q.tb === 3;
-    runScene([...out, { dur: 4.6, cam: [pt(s * 9, -7, 3.2), pt(s * 6, -4.5, 2.6)], at: [pt(0, 4, 1.2)] }, faceShot(nani, LN.b8, 5), faceShot(k.f, LN.b9, 3.2), majhiShot(LN.b0, 5.2, headOf(nani)), { dur: 6.4, cam: [at(TOP[0] + 15, TOP[1] + 5, 2.5), at(TOP[0] + 11, TOP[1] + 3.5, 1.9)], at: [at(...POLE, 1.9)], start: () => { goat.visible = false; }, act: () => { } }], J, () => { saved = null; hide(); go(8); res.pass(q.pay + (own ? 500 : 0), 'Seven people and one goat', own ? 'You brought their own boat back, so nobody had to wait for the next trip.' : 'The char is under water now. Only the cloth on the pole still shows where it was.'); }); }
+    runScene([...out, { dur: 4.6, cam: [pt(s * 9, -7, 3.2), pt(s * 6, -4.5, 2.6)], at: [pt(0, 4, 1.2)] }, faceShot(nani, LN.b8, 5), faceShot(k.f, LN.b9, 3.2), majhiShot(LN.b0, 5.2, headOf(nani)), { dur: 6.4, cam: [at(TOP[0] + 15, TOP[1] + 5, 2.5), at(TOP[0] + 11, TOP[1] + 3.5, 1.9)], at: [at(...POLE, 1.9)], start: () => { goat.visible = false; }, act: () => { } }], J, () => { saved = null; hide(); go(8); res.pass(q.pay + (own ? 500 : 0), 'Seven people and one goat', own ? '' : 'Their own boat was still adrift. Tow it back and nobody has to wait.'); }); }
   const near = B => Math.hypot(B.x - J.position.x, B.z - J.position.z);
   const resume = q => { const c = saved; saved = null; if (!c) return null; Object.assign(q, { step: 1, g: c.g.slice(), st: c.st, met: c.met, ck: c }); return c; };
   return { q: () => S.q, sLand, update, reset: hide, hide, resume, near, folk, TB, get goat() { return goat; }, W, TOP };
