@@ -30,7 +30,7 @@ export function seaShader(sh, bedN, V4) {
   if(sk>.001){float b=bedY(p),dp=max(vW.y-b,0.),sh=smoothstep(-1.2,-2.8,b);sW=seaW(p,time);float rough=smoothstep(.25,.95,sk);
     cap=smoothstep(.34-.1*rough,.8,sW.x+(noise(p*.8+vec2(time*.7,0.))-.5)*.5)*smoothstep(.35,.7,noise(p*vec2(2.3,3.1)+vec2(time*.5,-time*.9)))*rough*sh;
     cap+=smoothstep(.62,.9,noise(vec2(dot(p,vec2(.83,.55))*.22,dot(p,vec2(-.55,.83))*1.7)+time*vec2(.05,.6)))*.35*rough*sh; // streaks torn along the wind
-    float ph=dp*3.4+time*1.05+(noise(p*.09)-.5)*7.;surf=(smoothstep(.55,1.,sin(ph))*.8+.25)*smoothstep(1.9,.25,dp)*smoothstep(.0,.06,dp)*smoothstep(.3,.62,noise(p*3.1+vec2(time*.4,time*.2))+.12)*min(1.,.45+sk);
+    float bw=smoothstep(.15,.6,swell),ph=dp*mix(13.,3.4,bw)+time*1.05+(noise(p*.09)-.5)*7.;surf=(smoothstep(.55,1.,sin(ph))*.8+.25*bw)*smoothstep(mix(.42,1.9,bw),mix(.05,.25,bw),dp)*smoothstep(.0,.06,dp)*smoothstep(.3,mix(1.,.62,bw),noise(p*3.1+vec2(time*.4,time*.2))+.12)*mix(.4,min(1.,.45+sk),bw);
     sW.yz*=sk*sh*(1.-smoothstep(120.,330.,wd));hx*=1.+rough;hz*=1.+rough;}
   if(bigA>0.){float bk=bigK(p);if(bk>.01){float s=bigS(p),h0=bigF(s),ds=(bigF(s+.25)-bigF(s-.25))*2.*bk;float l=dot(p-bigP.xy,vec2(-bigP.w,bigP.z)),near=1.-smoothstep(60.,130.,wd),kk=bk/2.;sW.yz+=bigP.zw*ds*near;
     vec2 q=vec2(l*1.1,s*.55-time*1.6);float n1=noise(q),n2=noise(vec2(l*3.3,s*1.5-time*3.)),n3=noise(vec2(l*.45,s*.4+time*.3));
