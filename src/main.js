@@ -16,31 +16,31 @@ const gltfLoader = () => { const L = new GLTFLoader().setMeshoptDecoder(MeshoptD
 function lessTex(root, sharp) { const done = new Set(); root.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) for (const k of ['map', 'normalMap', 'metalnessMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = m[k], im = t && t.image; if (!im || done.has(t.source)) continue; done.add(t.source);
   const cap = k === 'map' && (m.name === 'head' || sharp) ? 1024 : 512, w = im.width, h = im.height; if (!w || Math.max(w, h) <= cap) continue; const c = document.createElement('canvas'), s = cap / Math.max(w, h); c.width = Math.round(w * s); c.height = Math.round(h * s);
   const g = c.getContext('2d'); if (!g) continue; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; if (im.close) im.close(); } }); }
-import { makeDeerRig } from './deer.js?v=309';
-import { turnedClips, turnedArms, upright } from './share.js?v=309';
-import { makeForest } from './forest.js?v=309';
+import { makeDeerRig } from './deer.js?v=312';
+import { turnedClips, turnedArms, upright } from './share.js?v=312';
+import { makeForest } from './forest.js?v=312';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { tally } from './tally.js?v=309';
-import { count } from './count.js?v=309'; // who plays, for how long
-import { makeCheats } from './cheats.js?v=309'; // test only, for now
-import { goldOwned, goldWanted, setGold } from './goldboat.js?v=309';
-import { S30_CLEAR } from './salt30.js?v=309';
-import { G26_CLEAR } from './gazi26.js?v=309';
-import { R24_CLEAR } from './raft24.js?v=309';
-import { B21_CLEAR } from './bhangon21.js?v=309';
-import { stampKali, kaliK, kaliOn } from './kalidaha.js?v=309';
-import { J_CLEAR } from './temple29.js?v=309';
-import { K18_CLEAR } from './kana18.js?v=309';
-import { P11_CLEAR } from './pugs11.js?v=309'; // the lane through the trees where Mission 11's tiger walks
-import { K23_CLEAR } from './dukhe23.js?v=309';
-import { H28_CLEAR } from './harmad28.js?v=309';
-import { fireBare } from './bon22.js?v=309';
-import { burnLook } from './blaze22.js?v=309';
-import { K27_CLEAR } from './ekattor27.js?v=309';
-import { N17_CLEAR } from './nishi17.js?v=309';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed, helm } from './physics.js?v=309';
-import { createTouch, touchText, RING } from './touch.js?v=309';
-import { createPrompt } from './prompt.js?v=309';
+import { tally } from './tally.js?v=312';
+import { count } from './count.js?v=312'; // who plays, for how long
+import { makeCheats } from './cheats.js?v=312'; // test only, for now
+import { goldOwned, goldWanted, setGold } from './goldboat.js?v=312';
+import { S30_CLEAR } from './salt30.js?v=312';
+import { G26_CLEAR } from './gazi26.js?v=312';
+import { R24_CLEAR } from './raft24.js?v=312';
+import { B21_CLEAR } from './bhangon21.js?v=312';
+import { stampKali, kaliK, kaliOn } from './kalidaha.js?v=312';
+import { J_CLEAR } from './temple29.js?v=312';
+import { K18_CLEAR } from './kana18.js?v=312';
+import { P11_CLEAR } from './pugs11.js?v=312'; // the lane through the trees where Mission 11's tiger walks
+import { K23_CLEAR } from './dukhe23.js?v=312';
+import { H28_CLEAR } from './harmad28.js?v=312';
+import { fireBare } from './bon22.js?v=312';
+import { burnLook } from './blaze22.js?v=312';
+import { K27_CLEAR } from './ekattor27.js?v=312';
+import { N17_CLEAR } from './nishi17.js?v=312';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed, helm } from './physics.js?v=312';
+import { createTouch, touchText, RING } from './touch.js?v=312';
+import { createPrompt } from './prompt.js?v=312';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -50,39 +50,39 @@ const NEWF = !/[?&]forest=0/.test(location.search), GARJ = []; // Dec 23: the ne
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // Dec 23 (Shawon: "On my iPad mini I couldnt play the game at all"): an iPad or iPhone closes a page that takes too much memory and opens it again, without a word to the page.
 // guard.js notices that (the last visit ended without a goodbye) and the game then opens in a lighter form: SAFE.
-import { createGuard } from './guard.js?v=309'; import { NAMES as GFXN, NOTES as GFXT, pickTable, makeLooks, LOOK_U, LOOK_HEAD, LOOK_BODY, hdrGrade } from './looks.js?v=309';
+import { createGuard } from './guard.js?v=312'; import { NAMES as GFXN, NOTES as GFXT, pickTable, makeLooks, LOOK_U, LOOK_HEAD, LOOK_BODY, hdrGrade } from './looks.js?v=312';
 const GUARD = createGuard(TOUCH), SAFE = GUARD.safe, TABLET = TOUCH && Math.min(screen.width, screen.height) >= 700;
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=309'; import { makeSea, seaShader } from './sea.js?v=309'; import { makeRain, rainWater } from './rain.js?v=309'; import { makeFireflies, flyH, flyS } from './fireflies.js?v=309';
+import { loadMap } from './worldmap.js?v=312'; import { makeSea, seaShader } from './sea.js?v=312'; import { makeRain, rainWater } from './rain.js?v=312'; import { makeFireflies, flyH, flyS } from './fireflies.js?v=312';
 const MAP = await loadMap('map/'); stampKali(MAP);
 window.majhiMapHalf = MAP.half;
-import { createWake } from './wake.js?v=309';
-import { createHud } from './hud.js?v=309';
-import { buildNouka, dressNouka } from './nouka.js?v=309';
-import { mergeStatic } from './merge.js?v=309';
-import { createScore } from './score.js?v=309';
-import { R16_CLEAR } from './race16.js?v=309';
-import { createMission } from './mission.js?v=309';
-import { createBirds } from './birds.js?v=309';
-import { makeMeadows, makeUnder } from './meadow.js?v=309';
-import { makeHurricane } from './lantern.js?v=309';
-import { createPlaytest } from './playtest.js?v=309';
-import { makeFloats } from './flora.js?v=309';
-import { makeHifi, loadHifiModels } from './hifi.js?v=309';
-import { makeBank, bedByte } from './bank.js?v=309'; import { makeLogs } from './logs.js?v=309'; import { makeFresh } from './fresh.js?v=309';
-import { makeEngine } from './engine.js?v=309';
-import { lateTime, dayTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=309'; // the late afternoon look
-import { oilUniforms, oilWater, oilGround } from './oil.js?v=309';
-import { createShushuk } from './shushuk.js?v=309';
-import { createPirateBoat } from './pirateboat.js?v=309';
+import { createWake } from './wake.js?v=312';
+import { createHud } from './hud.js?v=312';
+import { buildNouka, dressNouka } from './nouka.js?v=312';
+import { mergeStatic } from './merge.js?v=312';
+import { createScore } from './score.js?v=312';
+import { R16_CLEAR } from './race16.js?v=312';
+import { createMission } from './mission.js?v=312';
+import { createBirds } from './birds.js?v=312';
+import { makeMeadows, makeUnder } from './meadow.js?v=312';
+import { makeHurricane } from './lantern.js?v=312';
+import { createPlaytest } from './playtest.js?v=312';
+import { makeFloats } from './flora.js?v=312';
+import { makeHifi, loadHifiModels } from './hifi.js?v=312';
+import { makeBank, bedByte } from './bank.js?v=312'; import { makeLogs } from './logs.js?v=312'; import { makeFresh } from './fresh.js?v=312';
+import { makeEngine } from './engine.js?v=312';
+import { lateTime, dayTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=312'; // the late afternoon look
+import { oilUniforms, oilWater, oilGround } from './oil.js?v=312';
+import { createShushuk } from './shushuk.js?v=312';
+import { createPirateBoat } from './pirateboat.js?v=312';
 goldenFog(THREE);
 // Mission 22 burns part of the forest: the shared fog then also blackens and lights what the fire has reached. Every mission starts on a fresh page, so no other one pays for it
 const FIRE22 = (() => { try { const m = JSON.parse(sessionStorage.getItem('majhi-mission') || 'null'); return !!(m && m.stage === 'quest' && m.q && m.q.id === 'fire'); } catch (e) { return false; } })(); if (FIRE22) burnLook(THREE);
-import { makeJetty } from './jetty.js?v=309';
-import { makeStars, starSky, starWater } from './stars18.js?v=309';
-import { makeBigMap } from './bigmap.js?v=309';
-import { makeHold, held } from './hush.js?v=309';
-import { createFaces } from './faces.js?v=309'; // lips, eyelids and brows of everybody who comes near
+import { makeJetty } from './jetty.js?v=312';
+import { makeStars, starSky, starWater } from './stars18.js?v=312';
+import { makeBigMap } from './bigmap.js?v=312';
+import { makeHold, held } from './hush.js?v=312';
+import { createFaces } from './faces.js?v=312'; // lips, eyelids and brows of everybody who comes near
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -894,7 +894,7 @@ window._shops = SHOPS;
     const man = new THREE.Group(); man.position.set(0.15, 0.3, -0.6); man.rotation.y = Math.PI; sh.add(man); (window._merged || (window._merged = [])).push(mergeStatic(THREE, mergeGeometries, sh, { skip: [lt, man] })); S.man = man; S.tip = g.localToWorld(new THREE.Vector3(0, 0, -5.5)); S.g = g; } }
 function glowTexMain() { if (glowTexMain.t) return glowTexMain.t; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return glowTexMain.t = new THREE.CanvasTexture(c); }
 let shopNear = null, shopHintT = 0;
-function shopTick(dt) { for (const S of SHOPS) if (!S.real && window.simpleFigure) { const f = window.simpleFigure('#6b4a2e', '#d9cdb4', '#e8e0cc', 0.97); S.real = { g: f, f }; S.man.add(f); if (window.missionCast) window.missionCast(f, ['villager', 'farmer', 'fruitman'][SHOPS.indexOf(S) % 3]); }
+function shopTick(dt) { for (const S of SHOPS) if (!S.real && window.simpleFigure) { const f = window.simpleFigure('#6b4a2e', '#d9cdb4', '#e8e0cc', 0.97); S.real = { g: f, f }; S.man.add(f); if (window.missionCast) window.missionCast(f, ['tank', 'merchant', 'harvest'][SHOPS.indexOf(S) % 3]); }
   for (const S of SHOPS) { if (S.gl) S.gl.visible = !window._day; if (S.real && S.real.f && S.real.f.userData.real) S.real = S.real.f.userData.real; } // the lamp is out by day; missionCast drives the shopkeeper's clip
   if (foot || posterMode) { shopNear = null; return; }
   shopNear = SHOPS.find(S => Math.hypot(B.x - S.tip.x, B.z - S.tip.z) < 16 && boatSpeed(B) < 1.6) || null;
@@ -907,7 +907,7 @@ south(true); if (underS.length) scene.add(...makeUnder(THREE, { pts: underS, rng
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=309' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=312' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -997,7 +997,7 @@ const boat = new THREE.Group();
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.62, 10), lam({color:'#ece4d2'})); torso.position.y = 1.06;
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), lam({color:'#7d5136'})); head.position.y = 1.55;
   const gam = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.05, 8, 16).rotateX(Math.PI / 2), lam({color:'#c0392b'})); gam.position.y = 1.62;
-  m.add(lungi, torso, head, gam); boat.add(m);
+  m.add(lungi, torso, head, gam); // only stands in the boat if the real one cannot be had (noMajhi)
   // real majhi model: sits on a plank at the stern working the haal
   const mPivot = new THREE.Group(); mPivot.position.set(0, 0.02, 2.5); boat.add(mPivot); boat.userData.majhi = mPivot;
   { const sZ = 2.5, sY = NK.sheerAt(sZ / NK.L) - 0.16; boat.userData.seatY = sY; const pl = new THREE.Mesh(new THREE.BoxGeometry(NK.wAt(sZ / NK.L) * 1.9, 0.05, 0.42), new THREE.MeshStandardMaterial({ color: '#5a4430', roughness: 0.9 })); pl.position.set(0, sY - 0.03, sZ + 0.05); pl.castShadow = pl.receiveShadow = true; boat.add(pl); boat.userData.seatPlank = pl; boat.userData.floorY = NK.keelAt ? NK.keelAt(sZ / NK.L) + 0.12 : 0; }
@@ -1010,7 +1010,7 @@ const boat = new THREE.Group();
     const body = g.scene, bb = new THREE.Box3().setFromObject(body), k = 1.72 / (bb.max.y - bb.min.y);
     body.scale.setScalar(k); body.position.y = -bb.min.y * k; body.rotation.y = Math.PI;
     body.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.85; o.material.envMapIntensity = 0.6; } });
-    mPivot.add(body); boat.remove(m);
+    mPivot.add(body);
     // Meshy Pro model (Dec 20). Shawon: majhis sit and work the oar comfortably; the Meshy row/idle clips were too harsh.
     // So the body is posed in code: seated on the stern plank, legs and arms solved by 2-bone IK onto the haal grip, a slow breath;
     // only 'Wave_One_Hand' (hand re-weighted in Blender, characters/majhi-fix-wave.py) comes from a clip, on window.majhiWave().
@@ -1025,7 +1025,10 @@ const boat = new THREE.Group();
     }
   };
   // model ships as base64 text (the host serves .txt, not .glb); parse it in-page
-  fetch('majhi.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, 'majhi', onMajhi, e => console.warn('majhi model', e)); }).catch(e => console.warn('majhi model', e));
+  const noMajhi = e => { console.warn('majhi model', e); if (!window._majhiG) { window._majhiBad = true; boat.add(m); } };
+  const getMajhi = () => fetch('majhi.txt').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, 'majhi', ok, bad); }));
+  const mT0 = performance.now(); window._majhiComing = () => !window._majhiG && !window._majhiBad && performance.now() - mT0 < 25000; // the loading screen and the scenes wait for him; not for ever
+  getMajhi().catch(() => new Promise(r => setTimeout(r, 1500)).then(getMajhi)).then(onMajhi).catch(noMajhi);
   // the Bengal tiger (Meshy model, rigged quadruped, clips cat_idle/cat_idle2/cat_walk/cat_run/horse_Jump_Canter); journey.js asks for copies
   let tigerSrc = null;
   fetch('tiger.txt').then(r => r.text()).then(t => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', g => { tigerSrc = g; { const W = window.tigerClone(); if (W) { W.mats.forEach(m => m.opacity = 0.01); window.warmObj(W.g); } } }, e => console.warn('tiger model', e)); }).catch(e => console.warn('tiger model', e));
@@ -1061,13 +1064,14 @@ const boat = new THREE.Group();
   // window.castClone(name) gives a fresh copy: { g, mix, A: { idle, talk, walking, running }, head, play(name) }
   const castSrc = {};
   // Dec 20: + bepari (Modhu Bazar buyer), fishseller, boatman (ghat boatman) and elder (the old majhi on the hail boat); these load 6 s later so the start is not slowed
-  const CAST_H = { nishi: 1.86, sonamia: 1.7, dukhe: 1.5, chital: 1.22, bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, fruitman: 1.69, farmer: 1.7, batik: 1.64, nana: 1.63, nani: 1.5, mom: 1.56, kid: 1.9 /* her figure is already scaled to 0.62 */, bawali: 1.7, wood1: 1.67, wood2: 1.64, guard: 1.76, dancer: 1.6, bride: 1.57, chairman: 1.74, kashem: 1.68, doctor: 1.7, jamal: 1.7, captive1: 1.7, captive2: 1.71, crab: 1.66, crew3: 1.72, pak1: 1.76, pak2: 1.74, razakar: 1.7, mukti1: 1.68, badal: 1.65, gshawl: 1.74, gbrown: 1.66, gjeans: 1.73, gbeard: 1.72, ggrey: 1.68, gvest: 1.7 }; // props and animals are scaled to a real height; people keep Meshy's own scale
+  const CAST_H = { nishi: 1.86, sonamia: 1.7, dukhe: 1.5, chital: 1.22, bonbibi: 1.6, goat: 0.78, honeypot: 0.4, villager: 1.68, sareew: 1.56, fruitman: 1.69, farmer: 1.7, batik: 1.64, nana: 1.63, nani: 1.5, mom: 1.56, kid: 1.9 /* her figure is already scaled to 0.62 */, bawali: 1.7, wood1: 1.67, wood2: 1.64, guard: 1.76, dancer: 1.6, bride: 1.57, chairman: 1.74, kashem: 1.68, doctor: 1.7, jamal: 1.7, captive1: 1.7, captive2: 1.71, crab: 1.66, crew3: 1.72, pak1: 1.76, pak2: 1.74, razakar: 1.7, mukti1: 1.68, badal: 1.65, gshawl: 1.74, gbrown: 1.66, gjeans: 1.73, gbeard: 1.72, ggrey: 1.68, gvest: 1.7, rcapt: 1.78, rred: 1.7, rgreen: 1.75, rsail: 1.74, rsold: 1.8, tank: 1.68, harvest: 1.66, hatman: 1.7, merchant: 1.72, turban: 1.72, boyb: 2.1, boyt: 2.28 /* like kid: their figures are scaled to about 0.62 */, purple: 1.56, maroon: 1.57, kurta: 1.58, yellow: 1.5, didima: 1.47, shawlw: 1.54, scarf: 1.55, vegman: 0.92, spicew: 0.9 }; // props and animals are scaled to a real height; people keep Meshy's own scale
   const fitH = (o, h) => { const bb = new THREE.Box3().setFromObject(o), k = h / Math.max(1e-3, bb.max.y - bb.min.y); o.scale.multiplyScalar(k); o.position.y -= bb.min.y * k; };
   // models that are only fetched when one of their people is about to be seen (mission.js castTick asks), and whose missing clips come from a shared skeleton
-  const PEOPLE = ['dukhe', 'villager', 'sareew', 'fruitman', 'farmer', 'batik', 'nana', 'nani', 'mom', 'kid', 'gshawl', 'gbrown', 'gjeans', 'gbeard', 'ggrey', 'gvest']; // free community people (CC0): the bazar crowd, the pilgrims, the mother and her girl, six of Monir's men (g...) (Dec 23)
+  const FREE30 = ['rcapt', 'rred', 'rgreen', 'rsail', 'rsold', 'tank', 'harvest', 'hatman', 'merchant', 'turban', 'boyb', 'boyt', 'purple', 'maroon', 'kurta', 'yellow', 'didima', 'shawlw', 'scarf']; // Dec 30 (Shawon: "All 24"): free community people (CC0); r... = the Harmad crew, the rest = bazar, ghats and villages. vegman and spicew are still props: a seller sitting among the goods
+  const PEOPLE = ['dukhe', 'villager', 'sareew', 'fruitman', 'farmer', 'batik', 'nana', 'nani', 'mom', 'kid', 'gshawl', 'gbrown', 'gjeans', 'gbeard', 'ggrey', 'gvest', ...FREE30]; // free community people (CC0): the bazar crowd, the pilgrims, the mother and her girl, six of Monir's men (g...) (Dec 23)
   const PARTY = new Set(['gshawl', 'gbrown', 'gjeans', 'gbeard', 'ggrey', 'gvest', 'villager', 'fruitman', 'farmer', 'batik']); // they need pcrew's dances (Mission 7)
-  const castShare = { ...Object.fromEntries(PEOPLE.map(n => [n, PARTY.has(n) ? ['crew1', 'pcrew'] : ['crew1']])), bawali: ['crew1'], wood1: ['crew1', 'bawali', 'pcrew'], wood2: ['crew1', 'bawali', 'pcrew'], guard: ['crew1', 'bawali'], dancer: ['crew1', 'pcrew'], bride: ['crew1'], chairman: ['crew1'], kashem: ['crew1'], doctor: ['crew1'], jamal: ['crew1'], captive1: ['crew1'], captive2: ['crew1'], crab: ['crew1', 'bawali'], crew3: ['crew1', 'pcrew'], pak1: ['crew1'], pak2: ['crew1'], razakar: ['crew1'], mukti1: ['crew1'], badal: ['crew1'], sonamia: ['crew1'], nishi: [] };
-  const STOOP = new Set(['nishi', 'goat', 'honeypot', 'chital', 'rowboat']); // not people who stand
+  const castShare = { ...Object.fromEntries(PEOPLE.map(n => [n, PARTY.has(n) ? ['crew1', 'pcrew'] : ['crew1']])), bawali: ['crew1'], wood1: ['crew1', 'bawali', 'pcrew'], wood2: ['crew1', 'bawali', 'pcrew'], guard: ['crew1', 'bawali'], dancer: ['crew1', 'pcrew'], bride: ['crew1'], chairman: ['crew1'], kashem: ['crew1'], doctor: ['crew1'], jamal: ['crew1'], captive1: ['crew1'], captive2: ['crew1'], crab: ['crew1', 'bawali'], crew3: ['crew1', 'pcrew'], pak1: ['crew1'], pak2: ['crew1'], razakar: ['crew1'], ...Object.fromEntries(FREE30.map(n => [n, ['crew1']])), vegman: [], spicew: [], mukti1: ['crew1'], badal: ['crew1'], sonamia: ['crew1'], nishi: [] };
+  const STOOP = new Set(['nishi', 'goat', 'honeypot', 'chital', 'rowboat', 'vegman', 'spicew', 'boyt']); // not people who stand
   window.castLazy = castShare; const castWait = {};
   // clips move between Meshy humanoids by bone name: rotations as they are, the hips' travel scaled to the new leg length
   const shareClips = (G, from) => { const hip = o => { let h = null; o.traverse(b => { if (b.isBone && /Hips$/.test(b.name)) h = b; }); return h; }, a = hip(G.scene), b = hip(from.scene); if (!a || !b) return; const k = a.position.y / (b.position.y || 1), names = {}; G.scene.traverse(o => { if (o.isBone) names[o.name] = 1; });
@@ -1075,9 +1079,9 @@ const boat = new THREE.Group();
     for (const c of from.raw || from.animations) { if (G.animations.some(x => x.name === c.name)) continue; if (tc) { const h = c.tracks.filter(t => /Hips\.position$/.test(t.name)).map(t => { const t2 = t.clone(); t2.name = a.name + '.position'; for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; return t2; }); G.animations.push(new THREE.AnimationClip(c.name, c.duration, [...tc.conv(c), ...h])); continue; } const turned = arms && arms(c), tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), bn = t.name.slice(0, i), pr = t.name.slice(i + 1); if (!names[bn]) continue; if (pr === 'quaternion') tr.push(turned && turned.get(t.name) || t); else if (pr === 'position' && /Hips$/.test(bn)) { const t2 = t.clone(); for (let q = 0; q < t2.values.length; q++) t2.values[q] *= k; tr.push(t2); } } G.animations.push(new THREE.AnimationClip(c.name, c.duration, tr)); } };
   // Dec 23 diagnosis: 53 people in view at the bazar were 15,000-30,000 triangles each, also in the mirror and the shadow map. cast/lod/<n>.txt holds the same
   // person at about 3,000 triangles (gltfpack -si 0.1), without pictures or clips: its geometry is put on the full model's own mesh and skeleton beyond ~35 m (castCull).
-  const LOD_N = new Set(['sonamia', 'badal', 'batik', 'bawali', 'bepari', 'boatman', 'bonbibi', 'bride', 'captive1', 'captive2', 'chairman', 'crab', 'crew1', 'crew2', 'crew3', 'dancer', 'doctor', 'elder', 'farmer', 'fishseller', 'fruitman', 'gbeard', 'gbrown', 'ggrey', 'gjeans', 'gshawl', 'gvest', 'guard', 'jamal', 'kashem', 'kid', 'mom', 'monir', 'mukti1', 'nana', 'nani', 'pak1', 'pak2', 'pcrew', 'razakar', 'sardar', 'sareew', 'villager', 'wood1', 'wood2']), castLod = window._castLod = new Map();
+  const LOD_N = new Set(['sonamia', 'badal', 'batik', 'bawali', 'bepari', 'boatman', 'bonbibi', 'bride', 'captive1', 'captive2', 'chairman', 'crab', 'crew1', 'crew2', 'crew3', 'dancer', 'doctor', 'elder', 'farmer', 'fishseller', 'fruitman', 'gbeard', 'gbrown', 'ggrey', 'gjeans', 'gshawl', 'gvest', 'guard', 'jamal', 'kashem', 'kid', 'mom', 'monir', 'mukti1', 'nana', 'nani', 'pak1', 'pak2', 'pcrew', 'razakar', ...FREE30, 'sardar', 'sareew', 'villager', 'wood1', 'wood2']), castLod = window._castLod = new Map();
   const LIGHT = !/[?&]light=0/.test(location.search); // far-away people use lighter models (Shawon, Dec 23: "Good to go"); ?light=0 shows the full ones everywhere
-  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=309').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=312').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(L => { const F = [], Lm = []; G.scene.traverse(o => { if (o.isSkinnedMesh) F.push(o); }); L.scene.traverse(o => { if (o.isSkinnedMesh) Lm.push(o); });
       F.forEach((f, k) => { const l = Lm.find(x => x.material.name === f.material.name) || Lm[k]; if (!l) return; const g = l.geometry, si = g.attributes.skinIndex, map = l.skeleton.bones.map(b => f.skeleton.bones.findIndex(x => x.name === b.name)); if (map.some(i => i < 0)) return;
         const arr = new Uint16Array(si.count * 4); for (let i = 0; i < arr.length; i++) arr[i] = map[si.array[i]]; g.setAttribute('skinIndex', new THREE.BufferAttribute(arr, 4)); g.boundingSphere = f.geometry.boundingSphere; g.boundingBox = f.geometry.boundingBox; castLod.set(f.geometry, g); }); }).catch(e => console.warn('cast lod ' + n, e)); };
@@ -1087,9 +1091,9 @@ const boat = new THREE.Group();
   const castFrame = () => new Promise(r => { const id = setTimeout(r, 60); requestAnimationFrame(() => { clearTimeout(id); r(); }); });
   const castTex = async g => { const T = new Set(); g.scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap']) if (m[k] && m[k].isTexture && m[k].image) T.add(m[k]); });
     for (const t of T) { try { renderer.initTexture(t); } catch (e) {} await castFrame(); } return g; };
-  const castGet = n => fetch('cast/' + n + '.txt?v=309').then(r => r.text()).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); })).then(g => TOUCH ? castTex(g) : g);
+  const castGet = n => castGet1(n).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => castGet1(n))), /* a second try */ castGet1 = n => fetch('cast/' + n + '.txt?v=312').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); })).then(g => TOUCH ? castTex(g) : g); window.castBad = {};
   const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castTurn = f => { const p = (castTurn.q || Promise.resolve()).then(f), rest = t => new Promise(r => setTimeout(r, t)); castTurn.q = Promise.race([p.catch(() => {}), rest(12000)]).then(() => rest(TOUCH ? 150 : 0)); return p; } /* a phone unpacks one person at a time; one that fails or hangs does not hold up the others */, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = (TOUCH ? castTurn(() => castGet(n)) : castGet(n).then(g => castTurn(() => castTex(g))))
-    .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (!STOOP.has(n)) upright(THREE, g); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); castSrc[n] = g; castLodLoad(n, g); setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => console.warn('cast ' + n, e)).then(castDone));
+    .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (!STOOP.has(n)) upright(THREE, g); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); castSrc[n] = g; castLodLoad(n, g); setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => { window.castBad[n] = true; console.warn('cast ' + n, e); }).then(castDone));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
   // Meshy community models (CC0, free on Pro; remeshed and rigged with Meshy's free steps): the bazar crowd, a goat, the honey pot
   castLoad('honeypot'); let mkChital = null; window.chital = () => { if (!castSrc.chital) { castLoad('chital'); return null; } return (mkChital || (mkChital = makeDeerRig(THREE, skClone)))(castSrc.chital.scene); }; // the real spotted deer (deer.js), fetched when first wanted
@@ -1517,6 +1521,7 @@ const UI = {
   objective(title, detail, pots) { const el = document.getElementById('obj'); if (!title) { el.hidden = true; return; } el.hidden = false; const put = (q, v) => { const n = el.querySelector(q); if (n.textContent !== v) n.textContent = v; }; put('b', tt(title)); put('span', tt(detail || '')); const pe = el.querySelector('.pots'), key = pots == null ? '' : String(pots); if (pe.dataset.k !== key) { pe.dataset.k = key; pe.innerHTML = pots == null ? '' : potIcons(pots, 6); } },
   result(r) { if (r.pay > 0) WALLET.t = WALLET.t + r.pay; try { const qid = r.quest ? r.quest.id : 'honey', ok = r.quest ? !r.quest.failed : !(r.robbed || r.pots === 0); count.end(qid, ok); if (ok) { const D = new Set(JSON.parse(localStorage.getItem('majhi-done') || '[]')); if (!localStorage.getItem('majhi-lit')) localStorage.setItem('majhi-lit', JSON.stringify([...D])); D.add(qid); localStorage.setItem('majhi-done', JSON.stringify([...D])); CHEATS && CHEATS.passed(qid); } else tally.add('fails'); } catch (e) {} { const cur = r.quest ? Math.max(0, MISSIONS.indexOf(r.quest.id)) : 0, nb = document.getElementById('nextM'), nk = (r.quest && r.quest.failed) ? Math.max(0, cur) : (cur + 1) % MISSIONS.length; nb.dataset.k = nk; nb.querySelector('span').textContent = (r.quest && r.quest.failed) || (!r.quest && (r.robbed || r.pots === 0)) ? 'Try again' : 'Next mission'; if (nb.querySelector('span').textContent === 'Next mission' && allDone() && !doneSet().has('party')) { nb.dataset.k = 'party'; nb.querySelector('span').textContent = 'Go to Modhu Bazar'; } } const el = document.getElementById('result'); el.hidden = false; el.classList.toggle('robbed', !!r.robbed); { const po = el.querySelector('.potrow'); po.innerHTML = potIcons(r.pots, r.total); po.setAttribute('aria-label', r.pots + ' of ' + r.total + ' pots whole'); } setTimeout(() => document.getElementById('nextM').focus(), 400); el.classList.toggle('quest', !!r.quest); { const pe = el.querySelector('.pay'); let shown = 0; pe.style.minWidth = ''; pe.textContent = '৳ ' + r.pay.toLocaleString('en-IN'); pe.style.minWidth = getComputedStyle(pe).width; /* the counting never moves the time beside it */ pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; if (r.pay > 0) setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; const Qr = r.quest; const failed = Qr ? Qr.failed : r.robbed || r.pots === 0; el.querySelector('.kick').innerHTML = '<i></i>' + (Qr ? Qr.kick : 'মিশন ১ · মধুর চালান') + '<i></i>'; el.classList.toggle('robbed', failed); el.querySelector('h2').textContent = failed ? 'Mission failed' : 'Mission passed'; el.querySelector('.what').textContent = !failed ? '' : Qr ? Qr.what : r.robbed ? 'The pirates took the honey' : 'Every pot cracked on the way'; el.querySelector('.note').textContent = Qr ? tt(Qr.note) : r.robbed ? 'Monir Joldossu took every pot. Next time put the lantern out, start the engine and run.' : r.pots === r.total ? '' : 'Keep to the middle of the river, away from the banks.'; },
   cine(on) { document.body.classList.toggle('cine', !!on); },
+  wait(on) { document.body.classList.toggle('wait', !!on); document.getElementById('wait').hidden = on !== 2; }, // 1: the dark is coming, so the goal and the bars go; 2: something still has to load, so the small title writes itself there (no text: Shawon, Dec 31)
   black(k) { const el = document.getElementById('blk'); if (el) { el.style.opacity = Math.max(0, Math.min(1, k)); el.style.display = k > 0.002 ? '' : 'none'; } }, // a see-through full-screen layer still costs time, so it is taken away
   // play the Flow video if it exists (plain mp4, or base64 in a .txt when the host won't serve video); resolves false if there is none
   // the opening video: stream the mp4 straight from the host (preloaded at Begin); if the browser refuses it, try a blob,
@@ -1585,7 +1590,7 @@ addEventListener('resize', () => { if (paused) menuMarks(); });
 // after all 30 a 31st stop appears on the path, with no word about what waits there; it is not counted as a mission (party31.js)
 const allDone = () => { const D = doneSet(); return MISSIONS.every(m => D.has(m)); };
 function partyStop() { const box = document.querySelector('#menu .ms'), has = box.querySelector('[data-q="party"]'), on = allDone() || doneSet().has('party'); if (has) { if (!on) has.remove(); else has.querySelector('.t').textContent = doneSet().has('party') ? 'মাঝি নাম্বার ওয়ান' : 'মধু বাজারের ডাক'; return; } if (!on) return;
-  const b = document.createElement('button'); b.dataset.q = 'party'; b.innerHTML = '<img src="tex/mis/31.webp?v=309" alt="" width="480" height="300" decoding="async"><b>★</b><span class="x"><span class="t" lang="bn"></span><span class="d">Word came from Modhu Bazar. They want you there. Nobody says why.</span><i class="tm">Afternoon</i><i class="ok" aria-label="done">✓</i></span>'; b.addEventListener('click', () => { setPaused(false); startQuest('party'); }); box.append(b); partyStop(); }
+  const b = document.createElement('button'); b.dataset.q = 'party'; b.innerHTML = '<img src="tex/mis/31.webp?v=312" alt="" width="480" height="300" decoding="async"><b>★</b><span class="x"><span class="t" lang="bn"></span><span class="d">Word came from Modhu Bazar. They want you there. Nobody says why.</span><i class="tm">Afternoon</i><i class="ok" aria-label="done">✓</i></span>'; b.addEventListener('click', () => { setPaused(false); startQuest('party'); }); box.append(b); partyStop(); }
 function goldRow() { let r = document.getElementById('goldR'); const on = goldOwned(); if (!r && on) { const p = document.getElementById('gfx').closest('.vr'); r = document.createElement('div'); r.id = 'goldR'; r.className = 'vr gq'; r.innerHTML = '<span class="vl">Boat</span><div class="gr" role="group" aria-label="Your boat"><button data-b="1">Golden, with goat</button><button data-b="0">Plain</button></div><span class="cn">For free rowing. Missions always use the plain boat.</span>'; { const c = document.createElement('style'); c.textContent = '#goldR[hidden]{display:none}#goldR .gr{display:flex;flex-wrap:wrap;gap:0 10px;margin-left:-9px}#goldR button{min-height:44px;padding:0 9px;font:700 21px/1 var(--hud-f);letter-spacing:.03em;opacity:.6;filter:url(#chalk)}#goldR button.sel{opacity:1;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;text-decoration-color:var(--amber)}#goldR button:hover{opacity:1;color:var(--amber)}'; document.head.append(c); } p.after(r); r.addEventListener('click', e => { const b = e.target.dataset && e.target.dataset.b; if (b) { setGold(b === '1'); goldRow(); } }); } if (!r) return; r.hidden = !on; r.querySelectorAll('[data-b]').forEach(b => { const s = (b.dataset.b === '1') === goldWanted(); b.classList.toggle('sel', s); b.setAttribute('aria-pressed', s); }); }
 const menuMarks = () => { partyStop(); goldRow(); const D = doneSet(), cur = mission && mission.quest ? mission.quest : (mission && mission.stage && mission.stage !== 'done' && mission.stage !== 'explore' ? 'honey' : null); let n = 0;
   document.querySelectorAll('#menu .ms [data-q]').forEach(b => { const d = D.has(b.dataset.q); if (d && b.dataset.q !== 'party') n++; b.classList.toggle('done', d); b.classList.toggle('cur', b.dataset.q === cur); b.classList.toggle('tried', !d && b.dataset.q !== cur && triedSet().has(b.dataset.q)); });
@@ -1650,7 +1655,7 @@ const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 
 // Every mission starts on a freshly loaded page. The old page runs on until the browser lets go of it, so first the old mission is shut:
 // otherwise its next save wrote the old mission over the new one (Dec 23: Mission 1's goal and call in a daytime place). Then the picture goes dark, and only then the page reloads.
 function leaveFor(write) { if (leaving) return; leaving = true; if (mission) mission.leave(); try { write(); } catch (e) {}
-  const f = document.getElementById('fade'); f.textContent = ''; f.style.transition = 'opacity .25s'; f.hidden = false; requestAnimationFrame(() => { f.style.opacity = 1; }); setTimeout(() => location.reload(), 300); }
+  const f = document.getElementById('fade'); f.style.transition = 'opacity .25s'; f.hidden = false; requestAnimationFrame(() => { f.style.opacity = 1; }); setTimeout(() => location.reload(), 300); }
 function startQuest(id) { if (!mission || leaving) return; const j = id === 'honey' ? null : mission.questJump(id); if (id !== 'honey' && !j) return;
   try { localStorage.setItem('majhi-tried', JSON.stringify([...triedSet().add(id)])); } catch (e) {}
   count.exit(); leaveFor(() => { sessionStorage.removeItem('majhi-mission'); if (!j) { sessionStorage.removeItem('majhi-tile'); sessionStorage.setItem('majhi-autoplay', '1'); return; }
@@ -2225,16 +2230,20 @@ function setupMini() {
 function liftLoad() { const ld = document.getElementById('load'); if (!ld) return; ld.classList.add('out'); setTimeout(() => ld.remove(), 1500); try { if (!document.hidden) localStorage.setItem(window.majhiLoads ? 'majhi-load-m' : 'majhi-load', Math.round(performance.now())); } catch (e) {} }
 // From loading to the title (Shawon, Dec 31: "there is a gap"): the first frames show bare land from another side, then the forest and the real boat arrive. So the loading screen waits
 // until the picture is whole and runs calmly, seven seconds at the most. The title's own lettering already stands in the same place behind it, so মাঝি never leaves the screen
-function curtainTick(raw) { const now = performance.now(); if (!curtain++) curT = now; curCalm = raw < 0.1 ? curCalm + 1 : 0;
-  if (!(curtain > 8 && curCalm >= 4 && boat.userData.dressed) && now - curT < 7000) return;
-  curtain = -1; const ld = document.getElementById('load'), it = document.getElementById('intro'); it.classList.add('stay'); ld.classList.add('full'); setTimeout(() => { it.classList.add('in'); liftLoad(); }, 400); }
+// The view of the opening screen as this machine draws it, kept for the next loading (index.html, --view): that way the loading screen and the opening screen are one and the same
+function keepView() { window._afterDraw = () => { try { const c = renderer.domElement, w = Math.min(1600, c.width), o = document.createElement('canvas'); o.width = w; o.height = Math.round(w * c.height / c.width); const g = o.getContext('2d'); g.drawImage(c, 0, 0, o.width, o.height);
+  if (g.getImageData(o.width >> 1, o.height >> 2, 1, 1).data[3] < 250) return; const u = o.toDataURL('image/jpeg', 0.84); if (u.length < 9e5) localStorage.setItem('majhi-view', (innerWidth / innerHeight).toFixed(4) + '|' + u); } catch (e) {} }; }
+function curtainTick(raw) { const now = performance.now(); if (!curtain++) curT = now; curCalm = raw < 0.1 ? curCalm + 1 : 0; const late = now - curT >= 7000 && !window._majhiComing();
+  if (!posterMode) { if (late || (curtain > 3 && !(window._peopleMissing && window._peopleMissing()))) { curtain = -1; liftLoad(); } return; } // a mission: until the majhi and everybody near the boat are really there
+  if (!(curtain > 8 && curCalm >= 4 && boat.userData.dressed && !window._majhiComing()) && !late) return;
+  curtain = -1; const ld = document.getElementById('load'), it = document.getElementById('intro'); it.classList.add('stay'); ld.classList.add('full'); keepView(); setTimeout(() => { it.classList.add('in'); liftLoad(); }, 400); }
 function start() {
   try { Object.assign(state, shot ? {} : JSON.parse(localStorage.getItem('majhi-v2') || '{}')); } catch (e) {}
   if (!(state.time in TIMES)) state.time = 'dusk';
   if (!shot && !TILE) state.time = 'dusk'; // the title always opens on the golden creek
   resize(); applyState();
   camera.position.set(B.x + Math.sin(B.psi) * 11, 4, B.z + Math.cos(B.psi) * 11); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360);
-  if (shot || TILE || window.majhiLoads) liftLoad(); else curtain = 0; musBtn(); // on the way to the title the loading screen stays until the river is ready (curtainTick)
+  if (shot) liftLoad(); else curtain = 0; musBtn(); // on the way to the title the loading screen stays until the river is ready (curtainTick)
   if (shot || TILE) document.body.classList.remove('poster'); // the page starts as 'poster', so no game HUD shows while loading or on the title
   if (!shot && !TILE) { posterMode = true; document.body.classList.add('poster'); const it = document.getElementById('intro'); it.addEventListener('click', e => { if (!e.target.closest('#go')) document.getElementById('go').click(); }); }
   try { if (!TILE && sessionStorage.getItem('majhi-autoplay')) { sessionStorage.removeItem('majhi-autoplay'); setTimeout(() => document.getElementById('go').click(), 300); } } catch (e) {}

@@ -1,8 +1,8 @@
 // Mission 15 "ডুবন্ত চর" (Dec 23). A family landed on a sandbank at dawn, their boat drifted off, and now the tide is coming over the sand.
 // Nothing is faked: main.js lets the real tide rise (ebb), so the bank shrinks from all sides while the majhi ferries seven people, three at a time.
 // Whoever notices their empty boat drifting south can tow it back, and then everyone leaves at once. The goat will not wade: somebody has to fetch it.
-import { makeTow } from './tow.js?v=309';
-import { seaBoat } from './dublar.js?v=309';
+import { makeTow } from './tow.js?v=312';
+import { seaBoat } from './dublar.js?v=312';
 export const C15_LN = {
   b1: ['q_b1', 'Grandmother', 'মাঝি! আমার পোলা আর নাতিরা ভোরে ওই চরে নামছে। জোয়ার আইতেছে, অহনও ফিরে নাই!', 'Majhi! My son and the little ones landed on that sandbank at dawn. The tide’s coming in, and they’re not back!'],
   b2: ['q_b2', 'Grandmother', 'ওই দেখো, কাপড় নাড়তেছে!', 'Look, there! They’re waving a cloth!'],
@@ -29,7 +29,7 @@ export const C15_AT = { land: [-92, 1158] };
 // the bank: its highest ground, and where each party stands on the first dry morning (map metres)
 const TOP = [-297, 1163], POLE = [-298.6, 1161.4], ADRIFT = [-262, 1276], SAFE = 1.2, START = -0.5;
 // g: 0 the mother and the two children, 1 the grandparents and a cousin, 2 the father
-const FOLK = [['mom', 0, [-288.4, 1166.4], '#b8433a'], ['kid', 0, [-287.5, 1167.6], '#d9a22f'], ['kid', 0, [-289.4, 1168.2], '#3f7f8f'], ['nana', 1, [-299.6, 1151.6], '#e9e4d6'], ['sareew', 1, [-298.0, 1151.0], '#4f7a4a'], ['villager', 1, [-301.2, 1152.6], '#7a5a3a'], ['farmer', 2, [-297.4, 1161.2], '#6a4a7a']];
+const FOLK = [['mom', 0, [-288.4, 1166.4], '#b8433a'], ['kid', 0, [-287.5, 1167.6], '#d9a22f'], ['boyb', 0, [-289.4, 1168.2], '#3f7f8f'], ['nana', 1, [-299.6, 1151.6], '#e9e4d6'], ['maroon', 1, [-298.0, 1151.0], '#4f7a4a'], ['villager', 1, [-301.2, 1152.6], '#7a5a3a'], ['farmer', 2, [-297.4, 1161.2], '#6a4a7a']];
 const SEATS = [0.75, -0.35, -1.25], NAMES = ['the mother and the children', 'the grandparents', 'the father'];
 
 export function makeChar15(C) {
@@ -37,7 +37,7 @@ export function makeChar15(C) {
   const floorY = (x, z) => window.standY ? window.standY(x, z) : C.gY(x, z), L = ([x, z]) => [x - OX, z - OZ], lam = o => new THREE.MeshLambertMaterial(o), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   const sLand = site(P.nlan, 7, [['nani', ['#e9e4d6', '#8a8578', null], 0, -0.6]], j => C.lampPole(j.g, 0.78, -6.4, 2.9)), J = sLand.j.g, nani = sLand.fs[0];
   const W = (u, d) => { const c = Math.cos(J.rotation.y), s = Math.sin(J.rotation.y); return [J.position.x + u * c + d * s, J.position.z - u * s + d * c]; }, pt = (u, d, h) => () => { const [x, z] = W(u, d); return new V3(x, Math.max(floorY(x, z), 0.2) + h, z); }, at = (mx, mz, y) => () => new V3(mx - OX, y, mz - OZ);
-  const mk = (cast, col, par, sit) => { const f = woman && (cast === 'mom' || cast === 'sareew') ? woman(col, '#4a3a5a', cast === 'mom', 1) : figure(col, '#5a4634', null, cast === 'kid' ? 0.7 : 1); par.add(f); castWant.push(sit ? [f, cast, 1] : [f, cast]); return f; };
+  const mk = (cast, col, par, sit) => { const f = woman && (cast === 'mom' || cast === 'sareew') ? woman(col, '#4a3a5a', cast === 'mom', 1) : figure(col, '#5a4634', null, cast === 'kid' || cast === 'boyb' ? 0.7 : 1); par.add(f); if (cast === 'kid' || cast === 'boyb') f.userData.sitS = 0.68; /* children sat in the boat as big as grown men */ castWant.push(sit ? [f, cast, 1] : [f, cast]); return f; };
   let G = null, pole = null, rag = null, goat = null, live = false, saved = null, tideWas = START; const folk = [], TB = { g: new THREE.Group(), x: 0, z: 0, psi: 0.9, v: 0, st: 'adrift' };
   function build() { if (G) return; G = new THREE.Group(); scene.add(G); TB.g.add(seaBoat(THREE, 2)); TB.g.children[0].scale.setScalar(0.82); scene.add(TB.g);
     FOLK.forEach(([cast, g, p, col], i) => { const f = mk(cast, col, G), s = mk(cast, col, cargo, true), n = FOLK.slice(0, i).filter(a => a[1] === g).length; s.scale.y *= 0.62; s.visible = false; folk.push({ f, s, g, i, n, cast, home: L(p), x: 0, z: 0, st: 'char' }); });

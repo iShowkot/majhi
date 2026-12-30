@@ -1,6 +1,6 @@
 // Mission 16 "নৌকা বাইচ" (Dec 23). Modhu Bazar's helmsman has a fever, so the majhi steers the long red boat: fourteen men, one drum, two rivals, one bend.
 // The drum is the engine: every stroke called on the beat of the song makes the boat faster. Rowers and crowd are drawn by crowd.js, the song is our own (music/race.mp3).
-import { makeCrowdBaker } from './crowd.js?v=309';
+import { makeCrowdBaker } from './crowd.js?v=312';
 export const R16_LN = {
   r1: ['q_race1', 'Organiser', 'মাঝি! মধু বাজারের হালের মাঝির জ্বর। তুমি হাল ধরবা?', 'Majhi! Modhu Bazar’s helmsman is down with a fever. Will you steer?'],
   r2: ['q_race2', 'Majhi', 'বাইচের নাও বাতাসের লাহান ছুটে। আমি কি পারুম?', 'A race boat flies like the wind. Can I do it?'],
@@ -96,7 +96,7 @@ export function makeRace16(C) {
   const cloth = { geo: (() => { const g = new THREE.PlaneGeometry(0.5, 0.34, 4, 2).translate(0.25, 0.1, 0), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 9) * 0.05); const K = bag(); K.add(g, '#fff'); K.add(g.clone().scale(1, 1, 0.99), '#fff', T4(0, 0, 0.004)); K.add(new THREE.CylinderGeometry(0.01, 0.01, 0.6, 5), '#fff', T4(0, -0.02, 0)); return K.mesh(plain).geometry; })(), kind: 1, at: R => new M4().makeTranslation(R.hand[0].x, R.hand[0].y + 0.2, R.hand[0].z).multiply(T4(0, 0, 0, 0, R.w > 0 ? 0.3 : 0.6, -R.w * 0.4)) };
   // who: [cast, frames, pose, props, sit, where]
   const KIT = { rowR: [['gvest', 12, row(-1), [paddle, band, knot], 1], ['gbrown', 12, row(-1), [paddle, band, knot], 1]], rowL: [['farmer', 12, row(1), [paddle, band, knot], 1], ['ggrey', 12, row(1), [paddle, band, knot], 1]], drum: [['gjeans', 12, drum, [dhol(dholG, '#8e2f1c'), dhol(skinG, '#e9dcc0'), band, knot], 0]], helm: [['gbeard', 10, steer, [oar, band, knot], 0]],
-    folk: [['gvest', 14, cheer, [], 0], ['gbrown', 14, clap, [], 0], ['gjeans', 14, wave, [cloth], 0], ['ggrey', 14, cheer, [], 0], ['farmer', 14, clap, [], 0], ['mom', 14, clap, [], 0], ['kid', 14, cheer, [], 0], ['batik', 14, wave, [cloth], 0], ['fruitman', 14, wave, [cloth], 0]] };
+    folk: [['tank', 14, cheer, [], 0], ['merchant', 14, clap, [], 0], ['harvest', 14, wave, [cloth], 0], ['hatman', 14, cheer, [], 0], ['maroon', 14, clap, [], 0], ['mom', 14, clap, [], 0], ['kid', 14, cheer, [], 0], ['batik', 14, wave, [cloth], 0], ['fruitman', 14, wave, [cloth], 0]] };
   const baked = {}, list = Object.entries(KIT).flatMap(([k, a]) => a.map((d, i) => [k, i, d])); let next = 0, tried = 0, crews = [], folkM = [], ready = false;
   // one person every few frames, so nothing stalls while the first scene plays
   function bake() { if (next >= list.length) { if (!ready) { ready = true; settle(); } return; } if (tried++ % 3) return; const [k, i, [n, N, pose, props, sit]] = list[next], b = B0.make(n, N, pose, props, { sit }); if (b) { (baked[k] = baked[k] || [])[i] = b; next++; } else if (tried > 3600) next++; }

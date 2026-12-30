@@ -2,7 +2,7 @@
 // one way in and out of the boat for everybody in every mission. Someone gets up, walks to the side of the boat, sets one foot on the gunwale and the other
 // on the floor boards, stoops in under the chhoi and sits down; and the same back. The feet are placed one by one and the body follows them: it never floats.
 // Where that is not possible (his model is not here yet, no ground beside the boat) the picture goes dark for a moment instead.
-import { createHands } from './hilsa.js?v=309';
+import { createHands } from './hilsa.js?v=312';
 export function createSteps({ THREE, scene, boat, sfx, ui, castNow, tide }) {
   const cargo = boat; // the boat's own space
   const V3 = THREE.Vector3, Q4 = THREE.Quaternion, HN = createHands(THREE), UP = new V3(0, 1, 0), FLOOR = -0.38, RAIL = 0.4, XR = 0.84, ANK = 0.09, hops = [];
@@ -78,7 +78,7 @@ export function createSteps({ THREE, scene, boat, sfx, ui, castNow, tide }) {
 
   // ---------- in a scene: [f, who sits in the boat for him] steps in or out while the camera looks on from the water. st: { j, len }, moor(): the mooring
   const home = f => ({ par: f.parent, p: f.position.clone(), r: f.rotation.clone() }), back = (f, H) => { if (f.parent !== H.par) H.par.add(f); f.position.copy(H.p); f.rotation.copy(H.r); };
-  const slowOf = f => { const n = f.userData.real && f.userData.real.n0; return { nana: 0.75, nani: 0.7, elder: 0.75, mom: 0.9, sareew: 0.9 }[n] || 1; };
+  const slowOf = f => { const n = f.userData.real && f.userData.real.n0; return { nana: 0.75, nani: 0.7, elder: 0.75, mom: 0.9, sareew: 0.9, didima: 0.7, yellow: 0.72, shawlw: 0.75, turban: 0.75, purple: 0.9, maroon: 0.9 }[n] || 1; };
   const eye = (s, len, J, k) => () => { const p = J.localToWorld(new V3(s * (6.0 - 0.5 * k), 2.75, -len + 0.4)); p.y = Math.max(p.y, (window.standY ? window.standY(p.x, p.z) : -9) + 1.4); return p; };
   function shot(kind, pairs, st, moor) { let on = 0, H = null, t0 = 0; pairs = pairs.map(p => p); const J = st.j.g, len = st.len, M = moor(), s = M ? M.side : 1;
     const fin = () => { if (!H) return; const L = H; H = null; keep(pairs, false); flush(pairs.map(([f]) => ({ f }))); pairs.forEach(([f, t], i) => { back(f, L[i]); f.visible = kind === 'land'; if (!t && kind === 'land' && f.userData.real) f.userData.real.stand(); if (t) { t.visible = kind === 'board'; t.userData.left = kind === 'land'; } }); };
