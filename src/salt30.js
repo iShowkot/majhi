@@ -4,7 +4,7 @@
 // Ours: the people, and the daroga who tastes the water in the boat.
 // Salt melts and salt is heavy; everything follows from that. Fan the fire but hide its glow, keep the boat dry, get past the guard boats
 // (dark and unseen, or with the lantern lit and a good answer), wash the salt taste out before the chauki, and throw baskets away if you must run.
-import { makeVillage } from './village.js?v=298';
+import { makeVillage } from './village.js?v=299';
 
 export const S30_LN = {
   o1: ['q_nun1', 'Old boatman', 'মাঝি, একটু বইসা যাও। পান্তা খাইবা?', 'Sit with me a while, majhi. Will you eat some panta rice?'],
@@ -171,7 +171,7 @@ export function makeSalt30(C) {
   const SAY2 = l => [l[3], l[2], 'হাত উঠাও! নুন কোম্পানির!', 'Hands up! That salt is the Company’s!']; // subtitle only: the voice belongs to another line
   function home(q, B) { const N = T.vil.fs[0], s = side(); q.arr2 = 1; faceBoat(T.vil.fs, T.vil.g); sfx.scene && sfx.scene('relief'); runScene([est(T.vil, 4.6, s), faceShot(N, LN.v1, 4.4), majhiShot(LN.v2, 3.8, headOf(N))], T.vil.j.g, () => { stay(q); go(9); }); }
   function taste(q, B) { const N = T.vil.fs[0], s = side(); q.end = 1; runScene([{ dur: 3.4, cam: [() => T.vil.g.localToWorld(new V3(-1.2, 1.5, -2.9)), () => T.vil.g.localToWorld(new V3(-0.8, 1.35, -2.3))], at: [() => N.localToWorld(new V3(0, 1.0, 0.3))] }, faceShot(N, LN.v3, 4.6), faceShot(T.vil.fs[3], null, 2.6), { ...est(T.vil, 4.6, -s, 9), act: (u, dt, t) => black(clamp((t - 3.4) / 1.1, 0, 1)) }], T.vil.j.g, () => { q.pin = null; Z.dim = { t: 0.9, slow: 1, cb: () => { go(10); q.back = 0; const [p, psi] = beside(T.old, 3); put(B, p, psi); } }; black(1); }); }
-  function last(q, B, res) { const O = T.old.fs[0], s = side(); q.end2 = 1; faceBoat([O], T.old.g); runScene([food(3), majhiShot(LN.o5, 4, headOf(O)), faceShot(O, LN.o6, 5.6), { dur: 4.4, cam: [[s * 6, 2.6, -T.old.len - 6], [s * 10, 4.4, -T.old.len - 11]], at: [[0, 1.7, 0]] }], T.old.j.g, () => { letGo(); const n = Math.ceil(q.n); hide(); saved = null; go(20); res.pass(800 + n * 275, 'Salt for the village: ' + n + ' of 8 baskets', (n === FULL ? 'Not one grain lost. ' : '') + 'This part is true: the Company banned private salt in 1780, and in one year tigers killed 309 men at a single salt station.'); }); }
+  function last(q, B, res) { const O = T.old.fs[0], s = side(); q.end2 = 1; faceBoat([O], T.old.g); runScene([food(3), majhiShot(LN.o5, 4, headOf(O)), faceShot(O, LN.o6, 5.6), { dur: 4.4, cam: [[s * 6, 2.6, -T.old.len - 6], [s * 10, 4.4, -T.old.len - 11]], at: [[0, 1.7, 0]] }], T.old.j.g, () => { letGo(); const n = Math.ceil(q.n); hide(); saved = null; go(20); res.pass(800 + n * 275, 'Salt for the village: ' + n + ' of 8 baskets', (n === FULL ? '' : n + ' of ' + FULL + ' baskets reached the village. ') + 'This part is true: the Company banned private salt in 1780, and in one year tigers killed 309 men at a single salt station.'); }); }
 
   // ---------- the load: how much salt, how much water. Water eats the salt; salt weighs the boat down
   const DROP = '<path d="M1 5 Q3 13 7 13 H13 Q17 13 19 5 M4 8.5 Q6 7 8 8.5 T12 8.5 T16 8.5 M7 1 V4 M13 1 V4"/>';
