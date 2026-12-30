@@ -2,7 +2,7 @@
 // one way in and out of the boat for everybody in every mission. Someone gets up, walks to the side of the boat, sets one foot on the gunwale and the other
 // on the floor boards, stoops in under the chhoi and sits down; and the same back. The feet are placed one by one and the body follows them: it never floats.
 // Where that is not possible (his model is not here yet, no ground beside the boat) the picture goes dark for a moment instead.
-import { createHands } from './hilsa.js?v=287';
+import { createHands } from './hilsa.js?v=288';
 export function createSteps({ THREE, scene, boat, sfx, ui, castNow, tide }) {
   const cargo = boat; // the boat's own space
   const V3 = THREE.Vector3, Q4 = THREE.Quaternion, HN = createHands(THREE), UP = new V3(0, 1, 0), FLOOR = -0.38, RAIL = 0.4, XR = 0.84, ANK = 0.09, hops = [];
@@ -98,5 +98,5 @@ export function createSteps({ THREE, scene, boat, sfx, ui, castNow, tide }) {
   // while people climb in or out at a jetty the water stands at a height from which one can step over (the tide moves 1.7 m); a mission with its own level keeps it
   // while a scene or a boarding decides who is seen, the mission's own frame code leaves them alone: vis(f, v) instead of f.visible = v
   const keep = (pairs, v) => pairs.forEach(p => { p[0].userData.held = v; if (p[1]) p[1].userData.held = v; }), vis = (f, v) => { if (!f.userData.held) f.visible = v; };
-  let lv = false; const hold = v => { if (v && !lv) window._tideSnap = true; if (!v && lv) window._tideSlow = 0.05; lv = v; }, level = e => e ? e : lv ? (window._tideBase || 0) - 0.35 || 1e-4 : 0;
+  let lv = false, at = 0.35; const hold = (v, to) => { if (to != null) { at = to; window._tideSlow = 0.12; } /* during play the water goes there slowly */ else { at = 0.35; if (v && !lv) window._tideSnap = true; } if (!v && lv) window._tideSlow = 0.05; lv = v; }, level = e => e ? e : lv ? (window._tideBase || 0) - at || 1e-4 : 0;
   const api = { board, land, live, can, vis, shot, dark, cut,  hold, level, tick: dt => { tick(dt); cutTick(dt); }, flush, dip: 0, miss: 0, get cutting() { return !!job; }, get busy() { return hops.length > 0 || !!job || !!group; }, has: f => hops.some(h => h.f === f), hops, gate }; return api; }
