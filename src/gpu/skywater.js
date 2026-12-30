@@ -71,7 +71,7 @@ export function makeSkyWater({ fogU, look, lamps = [] }) {
       // Dec 24: what these ripples and this sun road replace is no longer worked out first and then thrown away; the shallows are only looked at where they can be seen. The picture is the same
       f = swap(f, 'float e=.1;float hx=h(p+vec2(e,0.))-h(p-vec2(e,0.)),hz=h(p+vec2(0.,e))-h(p-vec2(0.,e));', 'float e=.1;float hx=0.,hz=0.;if(lkW<=0.){hx=h(p+vec2(e,0.))-h(p-vec2(e,0.));hz=h(p+vec2(0.,e))-h(p-vec2(0.,e));}');
       f = swap(f, 'if(nk>.01){float e2', 'if(nk>.01&&lkW<=0.){float e2');
-      f = swap(f, 'base*=gMud;vec3 r2=', 'base*=gMud;if(lkW<=0.){vec3 r2='); f = swap(f, '+path*(sk*7.+.1);}', '+path*(sk*7.+.1);}}');
+      f = swap(f, 'base*=gMud.xyz;vec3 r2=', 'base*=gMud.xyz;if(lkW<=0.){vec3 r2='); f = swap(f, '+path*(sk*7.+.1))*gMud.w;}', '+path*(sk*7.+.1))*gMud.w;}}');
       f = swap(f, 'float dep=vW.y-bedY(p)+(noise(p*1.3+vec2(time*.35,-time*.2))-.5)*.05,', 'float dep=vW.y-bedY(p);if(wd<90.)dep+=(noise(p*1.3+vec2(time*.35,-time*.2))-.5)*.05;float ');
       f = swap(f, 'float lap=(1.-smoothstep(.0,.07', 'float lap=0.;if(wd<40.)lap=(1.-smoothstep(.0,.07');
       f = swap(f, 'hx*=.75+gust*.7;hz*=.75+gust*.7;', 'hx*=.75+gust*.7;hz*=.75+gust*.7;vec3 wv=waveAt(p);float gk=(gust*.75+.4)*(.55+.45*chop);if(lkW>0.){if(lkG>0.&&wd<30.){vec4 c3=texture2D(tWv,vec2(p.x*.36+p.y*.93,p.y*.36-p.x*.93)/2.3);wv.xy+=vec2(c3.x*.36-c3.y*.93,c3.x*.93+c3.y*.36)*.5*(1.-smoothstep(10.,30.,wd));}hx=wv.x*gk*2./max(chop,.05);hz=wv.y*gk*2./max(chop,.05);}');
