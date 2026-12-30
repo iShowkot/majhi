@@ -57,7 +57,7 @@ export function makeRain(THREE, { scene, noMark, roof, water, touch }) {
     {float c=time/.3+seed.z*9.,n=floor(c);age=c-n;vec2 r=vec2(hs(seed.xy+n*.137),hs(seed.yx+n*.211+3.)),B=vec2(22.);p.xz=mod(r*B-cameraPosition.xz,B)-B*.5+cameraPosition.xz;float b=bedY(p.xz);wet=step(b,waterY);p.y=max(b,waterY);sd=r.x;if(wet*amp>.5)age=2.;/* no flat splashes over a swell */vec3 q=(boatI*vec4(p,1.)).xyz;if(abs(q.z)<3.7&&abs(q.x)<.72)age=2.;}
     vec3 e=p-cameraPosition;float d=length(e);sz=mix(.055,.085,wet)*(.65+.8*sd);float S=max(sz,px*d*1.6);vec3 up=vec3(0.,1.,0.),rt=normalize(vec3(-e.z,0.,e.x)+vec3(1e-4));
     vec3 v=e/d,u2=normalize(up-v*dot(up,v)*.55);vec3 q=p+vec3(0.,.004,0.)+rt*position.x*S+u2*(position.y*1.9-.35)*S-v*.03;
-    float a=age>1.?0.:thick*mix(.7,.6,wet)*(1.-smoothstep(mix(9.,7.,onGpu),mix(14.,mix(24.,44.,wet),onGpu),d))*min(1.,sz*sz/(S*S)*1.6)*smoothstep(.4,1.,d)*(1.-dry(p));
+    float a=age>1.?0.:thick*mix(.5,.6,wet)*(1.-smoothstep(mix(9.,7.,onGpu),mix(14.,mix(24.,44.,wet),onGpu),d))*min(1.,sz*sz/(S*S)*1.6)*smoothstep(.4,1.,d)*(1.-dry(p));
     vC=vec4(lit(p),a);vQ=vec2(position.x,position.y*1.9-.35);vA=vec3(age,wet,sd);gl_Position=a<.01?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(q,1.);}`,
   `varying vec2 vQ;varying vec4 vC;varying vec3 vA;float hf(float n){return fract(sin(n*12.9898)*43758.5453);}
   void main(){float a=vA.x,s=0.,f=1.-a;vec2 q=vQ;
