@@ -6,7 +6,7 @@ import { makeSkyWater } from './skywater.js?v=279';
 import { stepHits } from './rainhits.js?v=279';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 const Q = new URLSearchParams(location.search);
-export const look = { on: Q.get('look') === '0' ? 0 : 1, ao: 1, shaft: 1, mist: 1, sharp: 1, clouds: 1, water: 1, glint: Q.get('glint') === '0' ? 0 : 1 /* the river as a real surface, Dec 30 */, lampK: 1, bounce: 1, bounceK: 1 }; window._look = look;
+export const look = { on: Q.get('look') === '0' ? 0 : 1, ao: 1, shaft: 1, mist: 1, sharp: 1, clouds: 1, water: 1, glint: Q.get('glint') === '0' ? 0 : 1 /* the river as a real surface, Dec 30 */, lampK: 1, bounce: 1, bounceK: .45 }; window._look = look;
 const swap = (s, a, b) => { if (!s.includes(a)) { console.warn('look: shader changed near', a.slice(0, 50)); return s; } return s.replace(a, () => b); };
 const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 const IGN = 'float ign(vec2 p) { return fract(52.9829189 * fract(dot(floor(p), vec2(0.06711056, 0.00583715)))); }\n';
