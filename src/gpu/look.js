@@ -2,11 +2,11 @@
 //   sky and river: skywater.js
 //   finishing: soft shade where things meet, sunlight shafts read from the shadow picture, mist lying on the water, a crisper picture
 import * as W from 'three/webgpu';
-import { makeSkyWater } from './skywater.js?v=289';
-import { stepHits } from './rainhits.js?v=289';
+import { makeSkyWater } from './skywater.js?v=290';
+import { stepHits } from './rainhits.js?v=290';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 const Q = new URLSearchParams(location.search);
-export const look = { on: Q.get('look') === '0' ? 0 : 1, ao: 1, shaft: 1, mist: 1, sharp: 1, clouds: 1, water: 1, glint: Q.get('glint') === '0' ? 0 : 1 /* the river as a real surface, Dec 30 */, lampK: 1, bounce: 1, bounceK: .45 }; window._look = look;
+export const look = { on: Q.get('look') === '0' ? 0 : 1, ao: 1, shaft: 1, mist: 1, sharp: 1, clouds: 1, water: 1, glint: Q.get('glint') === '0' ? 0 : 1 /* the river as a real surface, Dec 30 */, lampK: 1, bounce: Q.get('bounce') === '1' ? 1 : 0 /* off since v288: on clothes and faces it was broken, trembling streaks */, bounceK: .45 }; window._look = look;
 const swap = (s, a, b) => { if (!s.includes(a)) { console.warn('look: shader changed near', a.slice(0, 50)); return s; } return s.replace(a, () => b); };
 const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 const IGN = 'float ign(vec2 p) { return fract(52.9829189 * fract(dot(floor(p), vec2(0.06711056, 0.00583715)))); }\n';
@@ -49,7 +49,7 @@ export function makeFinish({ ShaderMaterial, suns, lamps, fogU, fogText }) {
     f = swap(f, 'float l=dot(c,vec3(.299,.587,.114));', `if (lkOn.w > 0.0) { vec3 a = texture2D(tDiffuse, vUv + vec2(lkFull.x, 0.0)).rgb, b = texture2D(tDiffuse, vUv - vec2(lkFull.x, 0.0)).rgb, u = texture2D(tDiffuse, vUv + vec2(0.0, lkFull.y)).rgb, w = texture2D(tDiffuse, vUv - vec2(0.0, lkFull.y)).rgb, lo = min(min(min(a, b), min(u, w)), c), hi = max(max(max(a, b), max(u, w)), c); vec3 k = sqrt(clamp(min(lo, 1.0 - hi) / max(hi, vec3(0.001)), 0.0, 1.0)) * -0.15 * lkOn.w * (1.0 - e); c = clamp(((a + b + u + w) * k + c) / (k * 4.0 + 1.0), 0.0, 1.0); }
   float l=dot(c,vec3(.299,.587,.114));`); m.fragmentShader = f; m.needsUpdate = true; }, full = { value: new W.Vector2() };
   const sw = makeSkyWater({ fogU, look, lamps }); let ms = null, cam = null; const inv = new W.Matrix3();
-  return { bounce: () => sw.bounce.node(),
+  return { bounce: look.bounce ? () => sw.bounce.node() : null,
     seen(r, t, camera) { if (!t || !t.depthTexture || !(t.samples > 1)) return; time.value = performance.now() / 1000 % 3600; ms = t; cam = camera; sw.step(r, time.value, camera); }, // the main picture has just been drawn
     dress(m) { if (m._lx) return; m._lx = true; const f = m.fragmentShader || ''; if (/smoothstep\(\.42,\.72,cl\)/.test(f)) sw.sky(m); else if (/vec4 rp=vR;/.test(f)) sw.water(m); },
     before(r, m) { if (isGrade(m)) { if (!m._lgd) crisp(m); on.value.w = look.on * look.sharp; if (ms) full.value.set(1 / ms.width, 1 / ms.height); return; } if (!isMix(m)) return; if (!m._lkd) dress(m); if (!ms || !look.on) { on.value.x = 0; return; }
