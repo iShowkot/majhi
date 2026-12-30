@@ -4,19 +4,19 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { Voice } from './voice.js?v=310';
-import { makeKantha } from './share.js?v=310';
-import { makeBazar, STALLS } from './bazar.js?v=310';
-import { makeJetty } from './jetty.js?v=310';
-import { createJourney } from './journey.js?v=310';
-import { makeHurricane } from './lantern.js?v=310';
-import { mergeStatic } from './merge.js?v=310';
+import { Voice } from './voice.js?v=311';
+import { makeKantha } from './share.js?v=311';
+import { makeBazar, STALLS } from './bazar.js?v=311';
+import { makeJetty } from './jetty.js?v=311';
+import { createJourney } from './journey.js?v=311';
+import { makeHurricane } from './lantern.js?v=311';
+import { mergeStatic } from './merge.js?v=311';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=310';
-import { tieWrists } from './hang.js?v=310';
-import { createLife } from './life.js?v=310';
-import { createSteps } from './steps.js?v=310';
-import { makeQuests, QUESTS } from './quests.js?v=310';
+import { makeMashal, mashalsLit } from './fire.js?v=311';
+import { tieWrists } from './hang.js?v=311';
+import { createLife } from './life.js?v=311';
+import { createSteps } from './steps.js?v=311';
+import { makeQuests, QUESTS } from './quests.js?v=311';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -200,7 +200,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const castV = new THREE.Vector3(), castNear = f => { for (let o = f; o; o = o.parent) if (!o.visible) return false; f.getWorldPosition(castV); return Math.hypot(castV.x - boat.position.x, castV.z - boat.position.z) < 260; };
   const castNow = f => { const i = window.castClone ? castWant.findIndex(w => w[0] === f) : -1; if (i >= 0) castPut(i); return !!f.userData.real; }; // at once, even while he is hidden (steps.js)
   function castPut(i) { const [f, n, sit, turn] = castWant[i], R = window.castClone(n); if (!R) { veil(f, !(window.castBad && window.castBad[n])); return; } /* again each time: a bag or a lantern may have come into his hand since */ veil(f, false);
-      let tie = null; for (const c of f.children) { if (c.userData.bound) tie = c; else if (!c.userData.keep) c.visible = false; } f.add(R.g); f.userData.real = R; if (sit) { f.scale.setScalar(1); R.sit(sit === 2); } if (tie) { R.mix.update(0); tieWrists(THREE, tie, R, f); } if (turn) window.castTint(R, turn); life.adopt(R, n); R.n0 = n; castLive.push(R); castWant.splice(i, 1); f.userData.late && f.userData.late(R); }
+      if (f.userData.still) { f.add(R.g); R.g.traverse(o => { if (o.isMesh) { o.frustumCulled = true; o.material.color.setScalar(0.72); } }); castWant.splice(i, 1); return; } // a seller who is one piece with the goods: no bones, no life of their own
+      let tie = null; for (const c of f.children) { if (c.userData.bound) tie = c; else if (!c.userData.keep) c.visible = false; } f.add(R.g); f.userData.real = R; if (sit) { f.scale.setScalar(f.userData.sitS || 1); R.sit(sit === 2); } if (tie) { R.mix.update(0); tieWrists(THREE, tie, R, f); } if (turn) window.castTint(R, turn); life.adopt(R, n); R.n0 = n; castLive.push(R); castWant.splice(i, 1); f.userData.late && f.userData.late(R); }
   // Dec 30: nobody slides. Whoever is moved over the ground while he only stands or talks gets the walk (or the run), and the steps keep to his real speed. Measured in the space of whatever carries him, so people standing in a moving boat are left alone
   function gaits(dt) { if (dt <= 0) return; for (const R of castLive) { const f = R.g.parent, A = R.A, W = A.walking || A.walk, wk = A.walking ? 'walking' : 'walk'; if (!f || !W) continue; const c = Math.cos(f.rotation.y), s = Math.sin(f.rotation.y), ox = R.g.position.x, oz = R.g.position.z, x = f.position.x + ox * c + oz * s, z = f.position.z - ox * s + oz * c, same = R.gp === f.parent, d = same ? Math.hypot(x - R.gx, z - R.gz) : 9; R.gp = f.parent; R.gx = x; R.gz = z;
       const off = d > 0.5 || R.sitQ || f.userData.stepping || Math.abs(f.rotation.x) + Math.abs(f.rotation.z) > 0.5; R.gv = off ? 0 : (R.gv || 0) + (Math.min(d / dt, 5) - (R.gv || 0)) * Math.min(1, dt * 9);
@@ -246,8 +247,9 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       for (let k = 0; k < 9; k++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 5), fm); f.scale.set(1, 0.45, 3.2); f.position.set(3.9 + (Math.random() - 0.5) * 0.5, 0.1, 1.6 + (Math.random() - 0.5) * 0.4); f.rotation.y = Math.random() * 6.28; g.add(f); } }
     // people waiting on the ghat at dawn: they wave you in
     // the free community people, spread so that neighbours differ; a repeated body wears other colours. Phones too since Dec 23: a real body is one order to the graphics card, a simple figure ten
-    const MEN = ['villager', 'fruitman', 'batik', 'farmer', 'nana'], WOMEN = ['mom', 'sareew', 'nani'], used = {};
-    const person = (f, w, sit) => { const L = w ? WOMEN : MEN, i = used[w] = (used[w] ?? -1) + 1, n = L[i % L.length], t = Math.floor(i / L.length); castWant.push([f, n, sit || 0, [0, 2.1, -1.7, 3.0, 1.1][(t + (n === 'mom' ? 1 : 0)) % 5]]); }; // the mother of Mission 12 has this body in its own red: here it always wears another colour
+    const small = document.body.classList.contains('touch'); // phones and iPads keep the nine old bodies: each new one costs memory
+    const MEN = small ? ['villager', 'fruitman', 'batik', 'farmer', 'nana'] : ['tank', 'villager', 'merchant', 'fruitman', 'harvest', 'batik', 'hatman', 'farmer', 'turban', 'nana'], WOMEN = small ? ['mom', 'sareew', 'nani'] : ['maroon', 'mom', 'yellow', 'purple', 'sareew', 'scarf', 'didima', 'kurta', 'nani', 'shawlw'], used = {}; // Dec 31: ten men and ten women (free community models), so few faces come twice
+    const person = (f, w, sit) => { const L = w ? WOMEN : MEN; let i = used[w] = (used[w] ?? -1) + 1; if (sit && L[i % L.length] === 'turban') i = ++used[w]; /* his long staff is part of him: he stands */ const n = L[i % L.length], t = Math.floor(i / L.length); castWant.push([f, n, sit || 0, [0, 2.1, -1.7, 3.0, 1.1][(t + (n === 'mom' ? 1 : 0)) % 5]]); }; // the mother of Mission 12 has this body in its own red: here it always wears another colour
     const crowd = []; [['#6e2f34', '#d9cdb4', '#c0392b'], ['#3f6b45', '#7a4e33', null], ['#2e4a6e', '#e8e0cc', null], ['#8a5a2e', '#c56a6a', '#e8e0cc'], ['#5a4a6e', '#d9772f', null], ['#6b4a2e', '#ece6d6', '#3f6b45']].forEach((c, k) => { const f = k % 2 ? woman(c[0], c[1], k === 3, 0.9 + Math.random() * 0.08) : figure(c[0], c[1], c[2], 0.9 + Math.random() * 0.15); f.position.set(-4 + k * 1.6 + (Math.random() - 0.5) * 0.6, 0, -0.45 - (k % 2) * 0.45); f.rotation.y = Math.PI + (Math.random() - 0.5) * 0.6; g.add(f); crowd.push(f); person(f, k % 2); });
     // a busy morning ghat: shoppers walking between the stalls, people gossiping in twos and threes, sellers squatting by their goods,
     // children running about, a tea stall with a smoking chula, a goat, and a few boats tied up along the bank
@@ -260,7 +262,11 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       const mat = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.02, 0.7), lam({ color: '#a08452' })); mat.position.set(6.6, 0.01, 2.4); g.add(mat);
       for (let k = 0; k < 7; k++) { const h = new THREE.Mesh(new THREE.SphereGeometry(rnd(0.06, 0.1), 7, 5), lam({ color: k % 2 ? '#4f7a2a' : '#6d9a35' })); h.scale.y = 0.6; h.position.set(6.6 + rnd(-0.4, 0.4), 0.05, 2.4 + rnd(-0.25, 0.25)); g.add(h); } }
     for (let k = 0; k < 4; k++) { const c = pick(k + 6), f = figure(c[0], c[1], c[2], 0.95); f.scale.y = 0.62; f.position.set((k - 1.5) * 3.2 + rnd(-0.4, 0.4), 0, 3 + (k % 2) * 1.2 - 1.3); f.rotation.y = Math.PI; g.add(f); person(f, 0, 1); talkers.push({ f, ph: Math.random() * 20, k: 0.3 }); } // sellers squatting in front of their stalls
-    const kids = []; for (let k = 0; k < 3; k++) { const c = pick(k + 1), f = figure(c[0], c[1], null, 0.6); f.position.set(rnd(-5, 5), 0, rnd(0.5, 2)); g.add(f); castWant.push([f, 'kid', 0, [0, 1.6, -2.2][k]]); kids.push({ f, a: Math.random() * 6.28, cx: rnd(-4, 4), cz: rnd(0.8, 2), r: rnd(1, 2.2), sp: rnd(1.4, 2.2) }); }
+    // Dec 31 (Shawon: "extend the bazar with more details to the people"): two sellers sitting among their open sacks, buyers at the counters, and elders in the yard
+    { const still = (n, x, z, r) => { const f = new THREE.Group(); f.position.set(x, 0, z); f.rotation.y = r; g.add(f); f.userData.still = true; castWant.push([f, n]); }; if (!small) still('vegman', -8.0, 2.35, Math.PI); if (!small) still('spicew', 12.0, 3.3, Math.PI);
+      const at = (x, z, r, w) => { const c = pick(Math.round(x * 3 + 40)), s = SARIS[Math.round(x + 20) % SARIS.length], f = w ? woman(s[0], s[1], s[2], 1) : figure(c[0], c[1], c[2], 1); f.position.set(x, 0, z); f.rotation.y = r; g.add(f); person(f, w ? 1 : 0); talkers.push({ f, ph: Math.random() * 20, k: Math.random() }); };
+      if (!small) { at(-4.3, 1.75, 0.2, 1); at(1.2, 1.72, -0.1, 0); at(5.3, 2.75, 0.3, 1); at(8.5, 2.95, -0.2, 0); at(-8.7, 1.0, 0.4, 1); at(12.4, 1.75, -0.3, 1); at(-5.4, 7.6, 1.2, 0); at(-4.5, 7.9, -1.6, 1); at(-4.9, 8.6, 2.9, 0); at(9.6, 7.9, 0.9, 0); at(10.4, 8.4, -2.2, 0); } }
+    const kids = []; for (let k = 0; k < (small ? 3 : 5); k++) { const c = pick(k + 1), f = figure(c[0], c[1], null, 0.6); f.position.set(rnd(-5, 5), 0, rnd(0.5, 2)); g.add(f); castWant.push([f, small ? 'kid' : ['kid', 'boyb', 'boyt', 'kid', 'boyb'][k], 0, (small ? [0, 1.6, -2.2] : [0, 0, 0, 1.6, -2.2])[k]]); kids.push({ f, a: Math.random() * 6.28, cx: rnd(-4, 4), cz: rnd(0.8, 2), r: rnd(1, 2.2), sp: rnd(1.4, 2.2) }); }
     // tea stall: bench, kettle on a clay chula, and smoke
     const tea = new THREE.Group(); tea.position.set(-10.5, 0, 2.8); g.add(tea);
     { const bench = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.4), plank); bench.position.set(0, 0.45, -0.9); tea.add(bench); for (const bx of [-0.8, 0.8]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.3), plank); lg.position.set(bx, 0.22, -0.9); tea.add(lg); }
@@ -287,8 +293,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const aside = (f, dt, r = 0.62) => { let px = 0, pz = 0; const p = f.position, by = (x, z, k) => { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz); if (d >= r) return; const w = (r - d) / r * k; if (d < 1e-3) { pz += w; return; } px += dx / d * w; pz += dz / d * w; if (Math.abs(dz) < 0.12) pz += (p.z > 1.1 ? -1 : 1) * w * 0.8; }; for (let i = 0; i < stood.length; i += 2) by(stood[i], stood[i + 1], 1); for (const W of walkers) if (W.f !== f) by(W.f.position.x, W.f.position.z, 0.6); for (const K of kids) if (K.f !== f) by(K.f.position.x, K.f.position.z, 0.6); if (goat !== f) by(goat.position.x, goat.position.z, 0.8);
       if (!px && !pz) return null; const x = px * dt * 5, z = pz * dt * 5; return taken(p.x + x, p.z + z) && !taken(p.x, p.z) ? null : [x, z]; };
     function lifeStep(dt, t, tide) { seeStanding(dt);
-      if (!settled && window.majhiDebug) { settled = true; const at = { position: new THREE.Vector3() }, sh = makeBazar(THREE, { gAt: (x, z) => { at.position.set(x, 0, z); return lift(at); } }).g; for (const [x, z] of STALLS) for (const o of [-0.8, 0.8]) { lp.set(x + o, 0, z - 0.1); g.localToWorld(lp); window._solids && window._solids(lp.x, lp.z, 0.95); } for (const c of g.children) if (c.position.y < 0.5 && !c.isSprite) c.position.y += lift(c);
-        { const skip = [goat, ...flick.map(q => q.f), ...poles.flatMap(L => L.o)]; g.traverse(q => { if (q.userData.armR) skip.push(q); }); (window._merged || (window._merged = [])).push(mergeStatic(THREE, mergeGeometries, g, { skip })); } // the goods, benches and bulbs never move
+      if (!settled && window.majhiDebug) { settled = true; const at = { position: new THREE.Vector3() }, sh = makeBazar(THREE, { gAt: (x, z) => { at.position.set(x, 0, z); return lift(at); } }).g; for (const [x, z] of STALLS) for (const o of [-0.8, 0.8]) { lp.set(x + o, 0, z - 0.1); g.localToWorld(lp); window._solids && window._solids(lp.x, lp.z, 0.95); } for (const [x, z, r] of [[-8.0, 2.35, 0.95], [11.4, 3.3, 0.8], [12.6, 3.3, 0.8]]) { lp.set(x, 0, z); g.localToWorld(lp); window._solids && window._solids(lp.x, lp.z, r); } /* the two sitting sellers and their sacks */ for (const c of g.children) if (c.position.y < 0.5 && !c.isSprite) c.position.y += lift(c);
+        { const skip = [goat, ...flick.map(q => q.f), ...poles.flatMap(L => L.o)]; g.traverse(q => { if (q.userData.armR || q.userData.still) skip.push(q); }); (window._merged || (window._merged = [])).push(mergeStatic(THREE, mergeGeometries, g, { skip })); } // the goods, benches and bulbs never move
         g.add(sh); }
       for (const W of walkers) { const f = W.f, R = f.userData.real; { const a = aside(f, dt); if (a) { f.position.x += a[0]; f.position.z += a[1]; } else f.position.z += Math.max(-0.3 * dt, Math.min(0.3 * dt, W.z - f.position.z)); f.position.z = Math.max(-0.1, Math.min(1.75, f.position.z)); if (a && W.wait > 0) f.position.y = lift(f); } if (W.wait > 0) { W.wait -= dt; f.userData.armL.rotation.x = f.userData.armR.rotation.x = 0; R && R.play('idle', 0.5); continue; }
         if (R) { R.play('walking', 0.4); W.sp = 1.05; } // the walking clip moves about 1 m/s
@@ -559,6 +565,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       if (fieldFor !== BAZAR) buildField(BAZAR);
       if (!freeJ && fieldFor === BAZAR) freeJ = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S: { beats: {} }, save: () => {}, say: () => {}, ui, sfx, loseHoney: () => {}, PICKUP, groundAt, voice: () => {}, caught: () => {} });
       if (freeJ) freeJ.free(dt, B, fieldAt(B.x + OX, B.z + OZ), env);
+      if (bazarProps && bazarProps.lifeStep) bazarProps.lifeStep(dt, env.t, env.tide); // Dec 31: in free roaming the bazar stood without stalls and nobody walked
       Q.world(B, env); // the camps, the village and Dublar Char stand there for whoever is only looking round
       return; }
     S.t += dt; crackCool -= dt;
