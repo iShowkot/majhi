@@ -1,8 +1,8 @@
 // Mission 14 "বিপদ সংকেত" (Dec 23). Shawon chose three new places by the sea; this is the first, Dublar Char.
 // The storm flags go up while five boats are still fishing. The majhi rows from boat to boat with a warning, in any order, while the sea rises;
 // the last boat has a dead engine and must be towed home, and then the whole camp walks to the cyclone shelter. Nobody is left behind.
-import { makeTow } from './tow.js?v=292';
-import { makeDublarCamp, seaBoat, DUB } from './dublar.js?v=292';
+import { makeTow } from './tow.js?v=299';
+import { makeDublarCamp, seaBoat, DUB } from './dublar.js?v=299';
 export const D14_LN = {
   a1: ['q_a1', 'Headman', 'আসো মাঝি, ঠিক সময়ে আইছো। পুব আকাশটা ভালা ঠেকতেছে না।', 'Come, majhi, you’re just in time. I don’t like the look of that sky.'],
   a2: ['q_a2', 'Majhi', 'মাছ তো সব বাইরে, চাচা!', 'All your fish is still outside, chacha!'],
@@ -155,7 +155,7 @@ export function makeDanger14(C) {
     runScene([{ dur: 6.4, cam: [pt(-9, 26, 1.7), pt(-7.6, 27.4, 2.0)], at: [pt(u - 3.8, d - 5, 1.8)], act: (e, dt, t) => { gale(dt); up.forEach((o, k) => step(o, t * 1.5 - k * 0.62)); h.f.visible = false; } },
       { dur: 5.2, cam: [vp(u + 4.5, d - 3.4, 1.7), vp(u + 3.6, d - 3.4, 1.6)], at: [pt(-14, -30, 1.5)], start: () => { ui.bolt && ui.bolt(); sfx.thunder && sfx.thunder(1); (window._decks || (window._decks = [])).push(deck); onDeck(); head.visible = true; onV(h, u + 0.95); up.forEach((o, k) => { o.f.visible = k < 5; if (k < 5) onV(o, u - 5.0 + k * 0.85 + (k > 0 ? 1.2 : 0)); }); }, act: (e, dt) => gale(dt) },
       faceShot(head, LN.a8, 5.4, (a, dt) => { gale(dt); onDeck(); }), majhiFoot(LN.a9, 4, (e, dt) => { gale(dt); onDeck(); }),
-      { dur: 6.6, cam: [pt(-11, 3, 3.4), pt(-7, 1.5, 2.8)], at: [pt(10, -4, 1.2)], start: () => { down(); calm(); window._sea && (window._sea.want = window._sea.amp = 0.14); setWeather && setWeather('dawn'); sfx.scene && sfx.scene('relief'); V.raise(0); BO.forEach(b => { b.st = ''; }); }, act: () => { } }], scene, () => { down(); if (window._foot) window._foot.g.visible = true; saved = null; q.done = null; hide(); setWeather && setWeather('late'); go(8); res.pass(q.pay, 'Five boats out, five boats home', 'The storm took two roofs and a rack of fish. It did not take a single life.'); }); }
+      { dur: 6.6, cam: [pt(-11, 3, 3.4), pt(-7, 1.5, 2.8)], at: [pt(10, -4, 1.2)], start: () => { down(); calm(); window._sea && (window._sea.want = window._sea.amp = 0.14); setWeather && setWeather('dawn'); sfx.scene && sfx.scene('relief'); V.raise(0); BO.forEach(b => { b.st = ''; }); }, act: () => { } }], scene, () => { down(); if (window._foot) window._foot.g.visible = true; saved = null; q.done = null; hide(); setWeather && setWeather('late'); go(8); res.pass(q.pay, 'Five boats out, five boats home', ''); }); }
 
   const local = (x, z) => { const c = Math.cos(J.rotation.y), s = Math.sin(J.rotation.y), px = x - J.position.x, pz = z - J.position.z; return [px * c - pz * s, px * s + pz * c]; };
   const solid = (x, z, r) => { if (!V) return null; let [u, d] = local(x, z), hit = false; if (Math.abs(u) > 30 || d < -2 || d > 50) return null; for (const [a, b, R] of V.solids) { const dx = u - a, dz = d - b, L = Math.hypot(dx, dz), m = R + r; if (L < m && L > 1e-4) { u = a + dx / L * m; d = b + dz / L * m; hit = true; } } return hit ? W(u, d) : null; };

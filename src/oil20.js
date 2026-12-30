@@ -2,9 +2,9 @@
 // Inspired by the spill on the Shela river of 9 December 2014 (the ship, the people and the shushuk here are invented). True of that week: fog, about five in the morning,
 // some 350,000 litres, crew who swam for their lives, fine nets drawn across the mouths of the khals before the tide could carry the oil in, and villagers who took it off the water by hand.
 // Three parts: the crew (call in the fog, row to the voices), the nets (three khals, a race with the oil itself, oil.js), the shushuk (nobody can lead her; she only swims away from the boat).
-import { makeOil } from './oil.js?v=292';
-import { makeTanker } from './tanker.js?v=292';
-import { seaBoat } from './dublar.js?v=292';
+import { makeOil } from './oil.js?v=299';
+import { makeTanker } from './tanker.js?v=299';
+import { seaBoat } from './dublar.js?v=299';
 export const O20_LN = {
   o1: ['q_oil1', 'Majhi', 'ইয়া আল্লাহ! কিয়ের শব্দ?', 'God help us! What was that?'],
   o2: ['q_oil2', 'Crewman', 'বাঁচাও! জাহাজ ডুবতেছে! বাঁচাও!', 'Help! The ship is going down! Help!'],
@@ -222,7 +222,7 @@ export function makeOil20(C) {
     runScene([{ dur: 9.5, line: ['s_oclean', 'Majhi', SAY.oclean[0], SAY.oclean[1]], cam: [() => new V3(x + dx * 13 + dz * 6, tide + 1.9, z + dz * 13 - dx * 6), () => new V3(x + dx * 15 + dz * 5, tide + 1.5, z + dz * 15 - dx * 5)], at: [() => new V3(x + dx * 5, tide + 0.2, z + dz * 5)], start: () => { podOff(); roll(1, 1, 0, 0.3); roll(0, 0.68, 1.6, 1.3); }, act: u => { if (u > 0.5 && !q.r2) { q.r2 = 1; roll(6, 1, 0, 0.1); roll(5, 0.68, 1.6, 0.9); } } }], scene, () => { podOff(); go(5); mark(q, B); }); }
   // ---- 5: the landing
   function home(q, res) { q.end = 1; const n = q.n.filter(v => v === 2).length, s = C.getMoor() ? C.getMoor().side : 1; C.faceBoat([chacha, kid], sLand.g); sfx.scene && sfx.scene('relief'); const b = boats[2];
-    runScene([{ dur: 6, line: LN.o11, cam: [() => new V3(b.x - OX - 8, tide + 4.2, b.z - OZ + 11), () => new V3(b.x - OX - 6, tide + 3.4, b.z - OZ + 8)], at: [() => new V3(b.x - OX, tide + 0.6, b.z - OZ)] }, faceShot(kid, LN.o12, 3.4), majhiShot(LN.o13, 4, headOf(kid)), { dur: 6.5, cam: [at(-338, -150, 5.5), at(-342, -143, 7.5)], at: [at(-290, -214, 1)] }], J, () => { saved = null; hide(); go(8); res.pass(q.pay + n * 300, n === 3 ? 'Five men, three khals and the shushuk saved' : 'Five men and the shushuk saved', (n === 3 ? 'No oil got past your nets.' : n + ' of the three khals stayed clean.') + ' This story is invented, but in December 2014 a tanker sank in the Shela river here, and villagers cleaned the water by hand.'); }); }
+    runScene([{ dur: 6, line: LN.o11, cam: [() => new V3(b.x - OX - 8, tide + 4.2, b.z - OZ + 11), () => new V3(b.x - OX - 6, tide + 3.4, b.z - OZ + 8)], at: [() => new V3(b.x - OX, tide + 0.6, b.z - OZ)] }, faceShot(kid, LN.o12, 3.4), majhiShot(LN.o13, 4, headOf(kid)), { dur: 6.5, cam: [at(-338, -150, 5.5), at(-342, -143, 7.5)], at: [at(-290, -214, 1)] }], J, () => { saved = null; hide(); go(8); res.pass(q.pay + n * 300, n === 3 ? 'Five men, three khals and the shushuk saved' : 'Five men and the shushuk saved', (n === 3 ? '' : n + ' of the three khals stayed clean. ') + 'This story is invented, but in December 2014 a tanker sank in the Shela river here, and villagers cleaned the water by hand.'); }); }
   const resume = q => { const c = saved; saved = null; if (!c) return null; Object.assign(q, { step: c.step, m: c.m.slice(), n: c.n.slice(), kin: c.kin, sk: c.sk, ck: c }); if (c.step === 2 && c.n.some(v => v)) q.ft = 0, q.n = [0, 0, 0], q.kin = []; return c; };
   return { sLand, update, reset: hide, hide, resume, shout, near, get canShout() { const q = S.q; return !!(live && q && q.id === 'oil' && q.step === 1 && inSea(q) > 0); }, dbg: { get O() { return O; }, get T() { return T; }, men, SH, posts, boats, NET, POCKET, CLEAN, WRECK, wLoc, get front() { return front; }, get tide() { return tide; }, get flow() { return O.flow; } } };
 }
