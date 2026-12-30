@@ -1116,6 +1116,7 @@ const boat = new THREE.Group();
       float skin = step(c.b, c.g) * step(c.g, c.r) * smoothstep(0.12, 0.3, c.g / max(c.r, 1e-3)) * (1.0 - smoothstep(0.80, 0.92, c.g / max(c.r, 1e-3)));
       vec3 k = vec3(0.57735); float cs = cos(uTurn), sn = sin(uTurn); vec3 t = c * cs + cross(k, c) * sn + k * dot(k, c) * (1.0 - cs);
       diffuseColor.rgb = mix(c, clamp(t, 0.0, 1.0), smoothstep(0.12, 0.35, sat) * (1.0 - skin)); }`); }; m.customProgramCacheKey = () => 'turn'; m.needsUpdate = true; });
+  window.castReady = n => { if (!castSrc[n]) castLoad(n); return !!castSrc[n]; }; // fetches a person ahead of need and says when it is here
   window.castClone = n => { const src = castSrc[n]; if (!src) { if (castShare[n]) castLoad(n); return null; }
     const g = skClone(src.scene), bn = {};
     g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); const hd = o.material.name === 'head'; o.material.metalness = hd ? 1 : 0; o.material.roughness = hd ? 1 : 0.85; /* 'head': its own map marks the hair */ o.material.envMapIntensity = 0.6; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) bn[o.name.replace(/^mixamorig:?/, '')] = o; });
