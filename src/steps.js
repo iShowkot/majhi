@@ -78,7 +78,7 @@ export function createSteps({ THREE, scene, boat, sfx, ui, castNow, tide }) {
 
   // ---------- in a scene: [f, who sits in the boat for him] steps in or out while the camera looks on from the water. st: { j, len }, moor(): the mooring
   const home = f => ({ par: f.parent, p: f.position.clone(), r: f.rotation.clone() }), back = (f, H) => { if (f.parent !== H.par) H.par.add(f); f.position.copy(H.p); f.rotation.copy(H.r); };
-  const slowOf = f => { const n = f.userData.real && f.userData.real.n0; return { nana: 0.75, nani: 0.7, elder: 0.75, mom: 0.9, sareew: 0.9 }[n] || 1; };
+  const slowOf = f => { const n = f.userData.real && f.userData.real.n0; return { nana: 0.75, nani: 0.7, elder: 0.75, mom: 0.9, sareew: 0.9, didima: 0.7, yellow: 0.72, shawlw: 0.75, turban: 0.75, purple: 0.9, maroon: 0.9 }[n] || 1; };
   const eye = (s, len, J, k) => () => { const p = J.localToWorld(new V3(s * (6.0 - 0.5 * k), 2.75, -len + 0.4)); p.y = Math.max(p.y, (window.standY ? window.standY(p.x, p.z) : -9) + 1.4); return p; };
   function shot(kind, pairs, st, moor) { let on = 0, H = null, t0 = 0; pairs = pairs.map(p => p); const J = st.j.g, len = st.len, M = moor(), s = M ? M.side : 1;
     const fin = () => { if (!H) return; const L = H; H = null; keep(pairs, false); flush(pairs.map(([f]) => ({ f }))); pairs.forEach(([f, t], i) => { back(f, L[i]); f.visible = kind === 'land'; if (!t && kind === 'land' && f.userData.real) f.userData.real.stand(); if (t) { t.visible = kind === 'board'; t.userData.left = kind === 'land'; } }); };

@@ -49,7 +49,7 @@ export function makeDanger14(C) {
     L.forEach(([c, col, u, d, to, tint], k) => { const f = mk(c, [col, '#7a4e33'], G, tint), o = { f, k, u, d, to, x: 0, z: 0, old: k === 4, vol: k === 3 }; camp.push(o); put(o, u, d, to); });
     { const v = camp[3].f, m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.12, 0.26, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#e4e0d4', roughness: 0.5, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.userData.keep = true; m.visible = false; v.add(m); camp.mic = m; }
     fleetFolk(); }
-  let folk = false; function fleetFolk() { if (folk) return; folk = true; const CAST = [['villager', 'wood2'], ['batik', 'farmer'], ['villager', 'crew3'], ['elder', 'wood1'], ['crew2', 'villager']];
+  let folk = false; function fleetFolk() { if (folk) return; folk = true; const CAST = [['villager', 'wood2'], ['batik', 'harvest'], ['tank', 'crew3'], ['elder', 'hatman'], ['crew2', 'merchant']];
     BO.forEach((b, k) => CAST[k].slice(0, few ? 1 : 2).forEach((c, i) => { const f = mk(c, ['#3f6b45', '#7a4e33'], b.g, k * 1.1 + i, false); f.position.set(i ? -0.25 : 0.28, 0.24, i ? 0.55 : -0.7); f.rotation.y = i ? 0.5 : 2.4; const o = { f, b, i, x: 0, z: 0 }; b.men.push(o); crew.push(o); }));
     const rag = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.5, 6, 3).translate(0.38, 0, 0), new THREE.MeshLambertMaterial({ color: '#d42a22', side: THREE.DoubleSide })); rag.position.set(0.3, 2.45, -0.7); BO[4].g.add(rag); BO[4].rag = rag; }
   const put = (o, u, d, to) => { const [x, z] = W(u, d); o.x = x; o.z = z; o.f.position.set(x, floorY(x, z), z); if (to) { const [a, b] = W(...to); o.f.rotation.y = Math.atan2(a - x, b - z); } };

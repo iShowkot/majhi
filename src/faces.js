@@ -13,7 +13,7 @@ const N = SHAPES.length, S = Object.fromEntries(SHAPES.map((s, i) => [s, i])), M
 const MOODS = { h: { smile: 0.6, browUp: 0.18 }, g: { smile: 0.28, browUp: 0.1, worry: 0.06 }, s: { sad: 0.55, worry: 0.6, blink: 0.14 }, w: { worry: 0.65, browUp: 0.2, sad: 0.12 }, f: { browUp: 0.8, worry: 0.5 }, a: { frown: 0.85, sad: 0.12 }, q: { browUp: 0.42, smile: 0.08 }, t: { frown: 0.25 } };
 // how somebody looks who has a part to play (userData.life.role, see life.js), while nobody speaks
 const ROLES = { sick: { worry: 0.5, sad: 0.35, blink: 0.42 }, mother: { worry: 0.55, sad: 0.15 }, mob: { frown: 0.8 }, help: { browUp: 0.6, worry: 0.6 }, bound: { worry: 0.6, sad: 0.2 }, tired: { sad: 0.25, blink: 0.25 }, guard: { frown: 0.15 }, sleep: { blink: 1 }, pray: { blink: 0.55 } };
-const WOMEN = new Set(['nani', 'mom', 'batik', 'sareew', 'bride', 'bonbibi', 'dancer']), SHE = /mother|nani|grandmother|woman|wife|bride|ratna|bonbibi|behula|daughter|girl|sister|দিদি|মা$/i, KID = /child|boy|dukhe|^son$|badal/i, KIDS = new Set(['kid', 'dukhe']);
+const WOMEN = new Set(['nani', 'mom', 'batik', 'sareew', 'bride', 'bonbibi', 'dancer', 'purple', 'maroon', 'kurta', 'yellow', 'didima', 'shawlw', 'scarf', 'spicew']), SHE = /mother|nani|grandmother|woman|wife|bride|ratna|bonbibi|behula|daughter|girl|sister|দিদি|মা$/i, KID = /child|boy|dukhe|^son$|badal/i, KIDS = new Set(['kid', 'dukhe', 'boyb', 'boyt']);
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t);
 
 // one line of voice/talk.json: three signs a key: time since the last key (1/50 s, two signs in base 90 would be wasteful: longer waits are split), shape, strength 0-9
