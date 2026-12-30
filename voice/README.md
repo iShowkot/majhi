@@ -89,8 +89,12 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 
 | id | Speaker | Line |
 |---|---|---|
-| h1 | Jele | কি ও মাঝি, কি খবর? |
-| h2 | Majhi | এই তো ভাই, ভালোই! |
+| h4 | Jele elder (Gemini, Neno) | ও মাঝি…! কী খবর, ভালো? |
+| h5 | Majhi (Gemini, Finn) | ভালো, ভালো! আপনে কেমন আছেন? |
+| h6 | Jele elder (Gemini, Neno) | এই তো, আল্লাহর রহমতে ভালোই আছি। |
+| h7 | Jele (Gemini, Rasalgethi) | কে যায়…? আরে, মাঝি ভাই নাকি! |
+| h8 | Majhi (Gemini, Finn) | হ ভাই! মধু লইয়া বাজারে যাই। |
+| h9 | Jele (Gemini, Rasalgethi) | আইচ্ছা! সাবধানে যাইও, ভাই! |
 | h3 | Majhi | বাতি নিভে গেল! |
 | p1 | Dakat | এই, এদিকে কেউ আছে নাকি? |
 | p2 | Dakat | না রে, কিছু দেখি না। চল, সামনে যাই। |
