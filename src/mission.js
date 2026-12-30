@@ -4,19 +4,19 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { Voice } from './voice.js?v=309';
-import { makeKantha } from './share.js?v=309';
-import { makeBazar, STALLS } from './bazar.js?v=309';
-import { makeJetty } from './jetty.js?v=309';
-import { createJourney } from './journey.js?v=309';
-import { makeHurricane } from './lantern.js?v=309';
-import { mergeStatic } from './merge.js?v=309';
+import { Voice } from './voice.js?v=313';
+import { makeKantha } from './share.js?v=313';
+import { makeBazar, STALLS } from './bazar.js?v=313';
+import { makeJetty } from './jetty.js?v=313';
+import { createJourney } from './journey.js?v=313';
+import { makeHurricane } from './lantern.js?v=313';
+import { mergeStatic } from './merge.js?v=313';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=309';
-import { tieWrists } from './hang.js?v=309';
-import { createLife } from './life.js?v=309';
-import { createSteps } from './steps.js?v=309';
-import { makeQuests, QUESTS } from './quests.js?v=309';
+import { makeMashal, mashalsLit } from './fire.js?v=313';
+import { tieWrists } from './hang.js?v=313';
+import { createLife } from './life.js?v=313';
+import { createSteps } from './steps.js?v=313';
+import { makeQuests, QUESTS } from './quests.js?v=313';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -200,7 +200,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const castV = new THREE.Vector3(), castNear = f => { for (let o = f; o; o = o.parent) if (!o.visible) return false; f.getWorldPosition(castV); return Math.hypot(castV.x - boat.position.x, castV.z - boat.position.z) < 260; };
   const castNow = f => { const i = window.castClone ? castWant.findIndex(w => w[0] === f) : -1; if (i >= 0) castPut(i); return !!f.userData.real; }; // at once, even while he is hidden (steps.js)
   function castPut(i) { const [f, n, sit, turn] = castWant[i], R = window.castClone(n); if (!R) { veil(f, !(window.castBad && window.castBad[n])); return; } /* again each time: a bag or a lantern may have come into his hand since */ veil(f, false);
-      let tie = null; for (const c of f.children) { if (c.userData.bound) tie = c; else if (!c.userData.keep) c.visible = false; } f.add(R.g); f.userData.real = R; if (sit) { f.scale.setScalar(1); R.sit(sit === 2); } if (tie) { R.mix.update(0); tieWrists(THREE, tie, R, f); } if (turn) window.castTint(R, turn); life.adopt(R, n); R.n0 = n; castLive.push(R); castWant.splice(i, 1); f.userData.late && f.userData.late(R); }
+      if (f.userData.still) { f.add(R.g); R.g.traverse(o => { if (o.isMesh) { o.frustumCulled = true; o.material.color.setScalar(0.72); } }); castWant.splice(i, 1); return; } // a seller who is one piece with the goods: no bones, no life of their own
+      let tie = null; for (const c of f.children) { if (c.userData.bound) tie = c; else if (!c.userData.keep) c.visible = false; } f.add(R.g); f.userData.real = R; if (sit) { f.scale.setScalar(f.userData.sitS || 1); R.sit(sit === 2); } if (tie) { R.mix.update(0); tieWrists(THREE, tie, R, f); } if (turn) window.castTint(R, turn); life.adopt(R, n); R.n0 = n; castLive.push(R); castWant.splice(i, 1); f.userData.late && f.userData.late(R); }
   // Dec 30: nobody slides. Whoever is moved over the ground while he only stands or talks gets the walk (or the run), and the steps keep to his real speed. Measured in the space of whatever carries him, so people standing in a moving boat are left alone
   function gaits(dt) { if (dt <= 0) return; for (const R of castLive) { const f = R.g.parent, A = R.A, W = A.walking || A.walk, wk = A.walking ? 'walking' : 'walk'; if (!f || !W) continue; const c = Math.cos(f.rotation.y), s = Math.sin(f.rotation.y), ox = R.g.position.x, oz = R.g.position.z, x = f.position.x + ox * c + oz * s, z = f.position.z - ox * s + oz * c, same = R.gp === f.parent, d = same ? Math.hypot(x - R.gx, z - R.gz) : 9; R.gp = f.parent; R.gx = x; R.gz = z;
       const off = d > 0.5 || R.sitQ || f.userData.stepping || Math.abs(f.rotation.x) + Math.abs(f.rotation.z) > 0.5; R.gv = off ? 0 : (R.gv || 0) + (Math.min(d / dt, 5) - (R.gv || 0)) * Math.min(1, dt * 9);
@@ -246,8 +247,9 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       for (let k = 0; k < 9; k++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 5), fm); f.scale.set(1, 0.45, 3.2); f.position.set(3.9 + (Math.random() - 0.5) * 0.5, 0.1, 1.6 + (Math.random() - 0.5) * 0.4); f.rotation.y = Math.random() * 6.28; g.add(f); } }
     // people waiting on the ghat at dawn: they wave you in
     // the free community people, spread so that neighbours differ; a repeated body wears other colours. Phones too since Dec 23: a real body is one order to the graphics card, a simple figure ten
-    const MEN = ['villager', 'fruitman', 'batik', 'farmer', 'nana'], WOMEN = ['mom', 'sareew', 'nani'], used = {};
-    const person = (f, w, sit) => { const L = w ? WOMEN : MEN, i = used[w] = (used[w] ?? -1) + 1, n = L[i % L.length], t = Math.floor(i / L.length); castWant.push([f, n, sit || 0, [0, 2.1, -1.7, 3.0, 1.1][(t + (n === 'mom' ? 1 : 0)) % 5]]); }; // the mother of Mission 12 has this body in its own red: here it always wears another colour
+    const small = document.body.classList.contains('touch'); // phones and iPads keep the nine old bodies: each new one costs memory
+    const MEN = small ? ['villager', 'fruitman', 'batik', 'farmer', 'nana'] : ['tank', 'villager', 'merchant', 'fruitman', 'harvest', 'batik', 'hatman', 'farmer', 'turban', 'nana'], WOMEN = small ? ['mom', 'sareew', 'nani'] : ['maroon', 'mom', 'yellow', 'purple', 'sareew', 'scarf', 'didima', 'kurta', 'nani', 'shawlw'], used = {}; // Dec 31: ten men and ten women (free community models), so few faces come twice
+    const person = (f, w, sit) => { const L = w ? WOMEN : MEN; let i = used[w] = (used[w] ?? -1) + 1; if (sit && L[i % L.length] === 'turban') i = ++used[w]; /* his long staff is part of him: he stands */ const n = L[i % L.length], t = Math.floor(i / L.length); castWant.push([f, n, sit || 0, [0, 2.1, -1.7, 3.0, 1.1][(t + (n === 'mom' ? 1 : 0)) % 5]]); }; // the mother of Mission 12 has this body in its own red: here it always wears another colour
     const crowd = []; [['#6e2f34', '#d9cdb4', '#c0392b'], ['#3f6b45', '#7a4e33', null], ['#2e4a6e', '#e8e0cc', null], ['#8a5a2e', '#c56a6a', '#e8e0cc'], ['#5a4a6e', '#d9772f', null], ['#6b4a2e', '#ece6d6', '#3f6b45']].forEach((c, k) => { const f = k % 2 ? woman(c[0], c[1], k === 3, 0.9 + Math.random() * 0.08) : figure(c[0], c[1], c[2], 0.9 + Math.random() * 0.15); f.position.set(-4 + k * 1.6 + (Math.random() - 0.5) * 0.6, 0, -0.45 - (k % 2) * 0.45); f.rotation.y = Math.PI + (Math.random() - 0.5) * 0.6; g.add(f); crowd.push(f); person(f, k % 2); });
     // a busy morning ghat: shoppers walking between the stalls, people gossiping in twos and threes, sellers squatting by their goods,
     // children running about, a tea stall with a smoking chula, a goat, and a few boats tied up along the bank
@@ -260,7 +262,11 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       const mat = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.02, 0.7), lam({ color: '#a08452' })); mat.position.set(6.6, 0.01, 2.4); g.add(mat);
       for (let k = 0; k < 7; k++) { const h = new THREE.Mesh(new THREE.SphereGeometry(rnd(0.06, 0.1), 7, 5), lam({ color: k % 2 ? '#4f7a2a' : '#6d9a35' })); h.scale.y = 0.6; h.position.set(6.6 + rnd(-0.4, 0.4), 0.05, 2.4 + rnd(-0.25, 0.25)); g.add(h); } }
     for (let k = 0; k < 4; k++) { const c = pick(k + 6), f = figure(c[0], c[1], c[2], 0.95); f.scale.y = 0.62; f.position.set((k - 1.5) * 3.2 + rnd(-0.4, 0.4), 0, 3 + (k % 2) * 1.2 - 1.3); f.rotation.y = Math.PI; g.add(f); person(f, 0, 1); talkers.push({ f, ph: Math.random() * 20, k: 0.3 }); } // sellers squatting in front of their stalls
-    const kids = []; for (let k = 0; k < 3; k++) { const c = pick(k + 1), f = figure(c[0], c[1], null, 0.6); f.position.set(rnd(-5, 5), 0, rnd(0.5, 2)); g.add(f); castWant.push([f, 'kid', 0, [0, 1.6, -2.2][k]]); kids.push({ f, a: Math.random() * 6.28, cx: rnd(-4, 4), cz: rnd(0.8, 2), r: rnd(1, 2.2), sp: rnd(1.4, 2.2) }); }
+    // Dec 31 (Shawon: "extend the bazar with more details to the people"): two sellers sitting among their open sacks, buyers at the counters, and elders in the yard
+    { const still = (n, x, z, r) => { const f = new THREE.Group(); f.position.set(x, 0, z); f.rotation.y = r; g.add(f); f.userData.still = true; castWant.push([f, n]); }; if (!small) still('vegman', -8.0, 2.35, Math.PI); if (!small) still('spicew', 12.0, 3.3, Math.PI);
+      const at = (x, z, r, w) => { const c = pick(Math.round(x * 3 + 40)), s = SARIS[Math.round(x + 20) % SARIS.length], f = w ? woman(s[0], s[1], s[2], 1) : figure(c[0], c[1], c[2], 1); f.position.set(x, 0, z); f.rotation.y = r; g.add(f); person(f, w ? 1 : 0); talkers.push({ f, ph: Math.random() * 20, k: Math.random() }); };
+      if (!small) { at(-4.3, 1.75, 0.2, 1); at(1.2, 1.72, -0.1, 0); at(5.3, 2.75, 0.3, 1); at(8.5, 2.95, -0.2, 0); at(-8.7, 1.0, 0.4, 1); at(12.4, 1.75, -0.3, 1); at(-5.4, 7.6, 1.2, 0); at(-4.5, 7.9, -1.6, 1); at(-4.9, 8.6, 2.9, 0); at(9.6, 7.9, 0.9, 0); at(10.4, 8.4, -2.2, 0); } }
+    const kids = []; for (let k = 0; k < (small ? 3 : 5); k++) { const c = pick(k + 1), f = figure(c[0], c[1], null, 0.6); f.position.set(rnd(-5, 5), 0, rnd(0.5, 2)); g.add(f); castWant.push([f, small ? 'kid' : ['kid', 'boyb', 'boyt', 'kid', 'boyb'][k], 0, (small ? [0, 1.6, -2.2] : [0, 0, 0, 1.6, -2.2])[k]]); kids.push({ f, a: Math.random() * 6.28, cx: rnd(-4, 4), cz: rnd(0.8, 2), r: rnd(1, 2.2), sp: rnd(1.4, 2.2) }); }
     // tea stall: bench, kettle on a clay chula, and smoke
     const tea = new THREE.Group(); tea.position.set(-10.5, 0, 2.8); g.add(tea);
     { const bench = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.4), plank); bench.position.set(0, 0.45, -0.9); tea.add(bench); for (const bx of [-0.8, 0.8]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.3), plank); lg.position.set(bx, 0.22, -0.9); tea.add(lg); }
@@ -287,8 +293,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const aside = (f, dt, r = 0.62) => { let px = 0, pz = 0; const p = f.position, by = (x, z, k) => { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz); if (d >= r) return; const w = (r - d) / r * k; if (d < 1e-3) { pz += w; return; } px += dx / d * w; pz += dz / d * w; if (Math.abs(dz) < 0.12) pz += (p.z > 1.1 ? -1 : 1) * w * 0.8; }; for (let i = 0; i < stood.length; i += 2) by(stood[i], stood[i + 1], 1); for (const W of walkers) if (W.f !== f) by(W.f.position.x, W.f.position.z, 0.6); for (const K of kids) if (K.f !== f) by(K.f.position.x, K.f.position.z, 0.6); if (goat !== f) by(goat.position.x, goat.position.z, 0.8);
       if (!px && !pz) return null; const x = px * dt * 5, z = pz * dt * 5; return taken(p.x + x, p.z + z) && !taken(p.x, p.z) ? null : [x, z]; };
     function lifeStep(dt, t, tide) { seeStanding(dt);
-      if (!settled && window.majhiDebug) { settled = true; const at = { position: new THREE.Vector3() }, sh = makeBazar(THREE, { gAt: (x, z) => { at.position.set(x, 0, z); return lift(at); } }).g; for (const [x, z] of STALLS) for (const o of [-0.8, 0.8]) { lp.set(x + o, 0, z - 0.1); g.localToWorld(lp); window._solids && window._solids(lp.x, lp.z, 0.95); } for (const c of g.children) if (c.position.y < 0.5 && !c.isSprite) c.position.y += lift(c);
-        { const skip = [goat, ...flick.map(q => q.f), ...poles.flatMap(L => L.o)]; g.traverse(q => { if (q.userData.armR) skip.push(q); }); (window._merged || (window._merged = [])).push(mergeStatic(THREE, mergeGeometries, g, { skip })); } // the goods, benches and bulbs never move
+      if (!settled && window.majhiDebug) { settled = true; const at = { position: new THREE.Vector3() }, sh = makeBazar(THREE, { gAt: (x, z) => { at.position.set(x, 0, z); return lift(at); } }).g; for (const [x, z] of STALLS) for (const o of [-0.8, 0.8]) { lp.set(x + o, 0, z - 0.1); g.localToWorld(lp); window._solids && window._solids(lp.x, lp.z, 0.95); } for (const [x, z, r] of [[-8.0, 2.35, 0.95], [11.4, 3.3, 0.8], [12.6, 3.3, 0.8]]) { lp.set(x, 0, z); g.localToWorld(lp); window._solids && window._solids(lp.x, lp.z, r); } /* the two sitting sellers and their sacks */ for (const c of g.children) if (c.position.y < 0.5 && !c.isSprite) c.position.y += lift(c);
+        { const skip = [goat, ...flick.map(q => q.f), ...poles.flatMap(L => L.o)]; g.traverse(q => { if (q.userData.armR || q.userData.still) skip.push(q); }); (window._merged || (window._merged = [])).push(mergeStatic(THREE, mergeGeometries, g, { skip })); } // the goods, benches and bulbs never move
         g.add(sh); }
       for (const W of walkers) { const f = W.f, R = f.userData.real; { const a = aside(f, dt); if (a) { f.position.x += a[0]; f.position.z += a[1]; } else f.position.z += Math.max(-0.3 * dt, Math.min(0.3 * dt, W.z - f.position.z)); f.position.z = Math.max(-0.1, Math.min(1.75, f.position.z)); if (a && W.wait > 0) f.position.y = lift(f); } if (W.wait > 0) { W.wait -= dt; f.userData.armL.rotation.x = f.userData.armR.rotation.x = 0; R && R.play('idle', 0.5); continue; }
         if (R) { R.play('walking', 0.4); W.sp = 1.05; } // the walking clip moves about 1 m/s
@@ -341,8 +347,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       M.px += vx * dt; M.pz += vz * dt; B.x = M.px; B.z = M.pz; B.vx = vx; B.vz = vz; if (M.rt > 4.6 && !scn) moor = null; return; }
     const dx = M.x - B.x, dz = M.z - B.z, dist = Math.hypot(dx, dz), spd = Math.hypot(B.vx, B.vz);
     if (M.phase === 'approach') { // a soft cut: the screen dips to black while the boat coasts, and the scene opens on the boat drifting the last metres alongside
-      M.ft = (M.ft || 0) + dt; ui.black && ui.black(M.ft / 0.6); B.vx *= Math.exp(-dt * 1.5); B.vz *= Math.exp(-dt * 1.5);
-      if (M.ft >= 0.75) { B.x = M.gx; B.z = M.gz; B.psi = M.psi + (M.par ? 0.08 : M.side * 0.32); B.vx = B.vz = 0; B.r = 0; M.phase = 'dock'; M.glide = true; M.fi = 0; M.px = B.x; M.pz = B.z; M.x0 = B.x; M.z0 = B.z; M.psi0 = B.psi; M.vx0 = 0; M.vz0 = 0; M.dT = 4.6; M.dt = 0; const cb = M.done; M.done = null; cb && cb(); }
+      if (!M.ft) ui.wait && ui.wait(1); M.ft = (M.ft || 0) + dt; ui.black && ui.black(M.ft / 0.6); B.vx *= Math.exp(-dt * 1.5); B.vz *= Math.exp(-dt * 1.5);
+      if (M.ft >= 0.75) { B.x = M.gx; B.z = M.gz; B.psi = M.psi + (M.par ? 0.08 : M.side * 0.32); B.vx = B.vz = 0; B.r = 0; M.phase = 'dock'; M.glide = true; M.fi = 0; M.px = B.x; M.pz = B.z; M.x0 = B.x; M.z0 = B.z; M.psi0 = B.psi; M.vx0 = 0; M.vz0 = 0; M.dT = 4.6; M.dt = 0; const cb = M.done; M.done = null; cb && cb(); if (!(scn && scn.hold)) ui.wait && ui.wait(0); }
       return; }
     // dock
     M.dt += dt; const u = Math.min(1, M.dt / M.dT), e = M.glide ? 1 - (1 - u) * (1 - u) * (1 - u) : u * u * (3 - 2 * u), drift = (1 - u) * (1 - u) * M.dT * 0.35; // carry a little of the incoming speed at first
@@ -364,16 +370,16 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   window._moorTest = (g, len) => { startMoor({ j: { g }, len }, null); const m = moor; moor = null; return { x: m.x, z: m.z, psi: m.psi, par: m.par }; }; window._arriveNow = () => { if (bazarProps && lastB && !scn) startBazarScene(lastB); };
   window._scnNext = () => { if (scn) scn.t = 1e3; }; // test helper: jump to the next shot
   window._dakaitNow = () => journey && journey._catchNow && (lastB ? journey._catchNow() : 0); let lastB = null;
-  function runScene(shots, frame, fin) { window._faces && window._faces.expect([...new Set(shots.map(s => s.over).filter(Boolean))].map(speakRoot)); shots.forEach(s => s.prep && s.prep()); scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); if (castMissing(frame)) { scn.hold = 0.001; ui.black && ui.black(1); } else nextShot(); }
+  function runScene(shots, frame, fin) { window._faces && window._faces.expect([...new Set(shots.map(s => s.over).filter(Boolean))].map(speakRoot)); shots.forEach(s => s.prep && s.prep()); scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); if (castMissing(frame)) { scn.hold = 0.001; ui.black && ui.black(1); ui.wait && ui.wait(1); } else nextShot(); }
   // Dec 23: a scene opens only when its people are really there; until then the screen stays dark (7 s at most), so a stand-in figure is never filmed
   window._peopleMissing = () => castMissing(boat); // main.js: the loading screen waits for them
   function castMissing(frame) { if (window._majhiComing()) { if (scn && scn.hold) scn.hold = Math.min(scn.hold, 6); return true; } /* no scene without the majhi, however slow the line */ const o = frame.getWorldPosition(new V3()), p = new V3(); return castWant.some(([f, n]) => { if (window.castBad && window.castBad[n]) return false; for (let q = f; q; q = q.parent) if (!q.visible) return false; f.getWorldPosition(p); return Math.hypot(p.x - o.x, p.z - o.z) < 16; }); }
-  function endScene() { legsBack(); if (scn && (scn.hold || scn.open < 1)) ui.black && ui.black(0); glowWant = 1; setSpeaker(null); if (!scn) return; const f = scn.fin, L = scn.shots; scn = null; camOut = null; L.forEach(s => s.fin && s.fin()); /* whoever was on his way is there now */  ui.cine(false); ui.subtitle(null); f && f(); }
+  function endScene() { legsBack(); if (scn && (scn.hold || scn.open < 1)) { ui.black && ui.black(0); ui.wait && ui.wait(0); } glowWant = 1; setSpeaker(null); if (!scn) return; const f = scn.fin, L = scn.shots; scn = null; camOut = null; L.forEach(s => s.fin && s.fin()); /* whoever was on his way is there now */  ui.cine(false); ui.subtitle(null); f && f(); }
   function nextShot() { const pv = scn.shots[scn.i]; pv && pv.end && pv.end(); scn.i++; scn.t = 0; if (scn.i >= scn.shots.length) return endScene(); const sh = scn.shots[scn.i];
     if (sh.line) { ui.subtitle(sh.line[2], sh.line[3], sh.line[1]); voice(sh.line[0]); if (/^(j2|b1)$/.test(sh.line[0])) window.majhiWave && window.majhiWave(); } else ui.subtitle(null); sh.start && sh.start(); scn.cut = true; }
   const _p = new V3(), _q = new V3();
   function spot(spec, fr, out) { if (typeof spec === 'function') return out.copy(spec()); return fr.localToWorld(out.set(spec[0], spec[1], spec[2])); }
-  function stepScene(dt) { if (scn.hold) { scn.hold += dt; ui.black && ui.black(1); if (scn.hold < 7 && castMissing(scn.frame)) return; scn.hold = 0; scn.open = 0; nextShot(); if (!scn) return; }
+  function stepScene(dt) { if (scn.hold) { const h0 = scn.hold; scn.hold += dt; ui.black && ui.black(1); if (scn.hold < 7 && castMissing(scn.frame)) { if (h0 < 0.3 && scn.hold >= 0.3) ui.wait && ui.wait(2); return; } scn.hold = 0; scn.open = 0; ui.wait && ui.wait(0); nextShot(); if (!scn) return; }
     if (scn.open != null && scn.open < 1) { scn.open += dt / 0.6; ui.black && ui.black(1 - scn.open); }
     const sh = scn.shots[scn.i]; scn.t += dt; const u = Math.min(1, scn.t / sh.dur), e = u * u * (3 - 2 * u), fr = scn.frame;
     const a0 = spot(sh.cam[0], fr, new V3()), a1 = spot(sh.cam[1] || sh.cam[0], fr, new V3()), b0 = spot(sh.at[0], fr, new V3()), b1 = spot(sh.at[1] || sh.at[0], fr, new V3());
@@ -559,6 +565,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       if (fieldFor !== BAZAR) buildField(BAZAR);
       if (!freeJ && fieldFor === BAZAR) freeJ = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S: { beats: {} }, save: () => {}, say: () => {}, ui, sfx, loseHoney: () => {}, PICKUP, groundAt, voice: () => {}, caught: () => {} });
       if (freeJ) freeJ.free(dt, B, fieldAt(B.x + OX, B.z + OZ), env);
+      if (bazarProps && bazarProps.lifeStep) bazarProps.lifeStep(dt, env.t, env.tide); // Dec 31: in free roaming the bazar stood without stalls and nobody walked
       Q.world(B, env); // the camps, the village and Dublar Char stand there for whoever is only looking round
       return; }
     S.t += dt; crackCool -= dt;
@@ -575,7 +582,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     if (S.stage === 'quest') { Q.update(dt, B, spd, env, RES); rainK = S.q && S.q.id === 'block' ? 0.25 : S.q && (S.q.id === 'fever' || (S.q.id === 'raft' && S.q.step === 4)) ? 1 : Q.rain; dawn = 0; return; }
     if (S.stage === 'pickup') {
       const d = Math.hypot(mx - PICKUP[0], mz - PICKUP[1]);
-      ui.objective(objective(), moor ? 'Tying up at the jetty' : Math.round(fieldAt(mx, mz) ?? d) + ' m by water', null);
+      ui.objective(objective(), moor ? '' : Math.round(fieldAt(mx, mz) ?? d) + ' m by water', null);
       if (!moor && pickupProps && (d < MOOR_R || S.cut)) { S.cut = 0; save(); startMoor(pickupProps, () => startJettyScene()); }
     } else if (S.stage === 'cutscene' || S.stage === 'arrive') {
       if (!scn && !moor) setStage('carry'); // a reload mid-scene: back to the river
@@ -589,7 +596,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       if ((S.bilge || 0) >= 1 && S.pots > 0) { S.pots--; S.cracked++; S.bilge = 0.55; save(); showPots(); ui.subtitle('পানিতে একটা হাঁড়ি ভাইসা গেল!', 'The water took a pot!'); lineT = 2.5; voice('s_spill'); ui.flash(); }
       bilgeUI(scn || moor ? -1 : S.bilge || 0);
       const dist = (d == null ? Math.round(crow) + ' m' : (d > 950 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m')) + ' by water';
-      if (!scn) ui.objective(objective(), moor ? 'Tying up at Modhu Bazar' : journey && journey.hint ? journey.hint + ' · ' + dist : dist, S.pots);
+      if (!scn) ui.objective(objective(), moor && !moor.release ? '' : journey && journey.hint ? journey.hint + ' · ' + dist : dist, S.pots);
       dawn = Math.max(0, Math.min(1, (190 - (d ?? 999)) / 150));
       rainK = Math.max(0, Math.min(1, ((d ?? 999) - 420) / 120));
       if (bazarProps && crow < 80) { const a = performance.now() / 1000; bazarProps.crowd.forEach((f, k) => { if (f.userData.real) f.userData.real.play(k % 2 === 0 ? 'talk' : 'idle', 0.5); else if (k % 2 === 0) f.userData.armR.rotation.z = 2.3 + Math.sin(a * 4 + k) * 0.45; }); }
