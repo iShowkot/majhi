@@ -88,7 +88,7 @@ const OFF = window._gpuOff ? new W.RenderTarget(4, 4, { depthBuffer: false }) : 
 
 { // light from the sky as the game is painted for it: no sheen of the sky on matt things, and shade that is only shade (three.js added both after 0.170)
   const L = W.PhysicalLightingModel.prototype, own = L.indirectDiffuse; L.indirectRadiance = () => {};
-  L.indirectDiffuse = function (b) { const c = b.context, { irradiance: i, ambientOcclusion: a } = c; if (!a) return own.call(this, b); c.irradiance = i.mul(a); c.ambientOcclusion = T.float(1); try { own.call(this, b); } finally { c.irradiance = i; c.ambientOcclusion = a; } }; }
+  L.indirectDiffuse = function (b) { const c = b.context, { irradiance: i0, ambientOcclusion: a } = c, i = i0.add(finish.bounce()) /* light thrown up by the river (skywater.js) */; if (!a) { c.irradiance = i; try { own.call(this, b); } finally { c.irradiance = i0; } return; } c.irradiance = i.mul(a); c.ambientOcclusion = T.float(1); try { own.call(this, b); } finally { c.irradiance = i0; c.ambientOcclusion = a; } }; }
 
 // A lamp's light is exactly zero beyond its distance, and a face turned away from the sun gets none of it: there the sum, and the look into the shadow picture, are left out. The WebGL
 // game has had this since Dec 23 as an edit of three.js's GLSL (main.js, "lamp skip"), which does nothing here. Not one pixel changes. `?lamps=0` = every lamp for every pixel.
