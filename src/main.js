@@ -70,7 +70,7 @@ import { makeFloats } from './flora.js?v=281';
 import { makeHifi, loadHifiModels } from './hifi.js?v=281';
 import { makeBank, bedByte } from './bank.js?v=281'; import { makeLogs } from './logs.js?v=281'; import { makeFresh } from './fresh.js?v=281';
 import { makeEngine } from './engine.js?v=281';
-import { lateTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=281'; // the late afternoon look
+import { lateTime, dayTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=281'; // the late afternoon look
 import { oilUniforms, oilWater, oilGround } from './oil.js?v=281';
 import { createShushuk } from './shushuk.js?v=281';
 import { createPirateBoat } from './pirateboat.js?v=281';
@@ -93,6 +93,9 @@ const TIMES = {
   rain:{top:'#454f59',hor:'#8a949b',sun:[0.2,0.6,-0.5],sunC:'#b9c4cc',sunI:0.5,hemiS:'#aab7c1',hemiG:'#4c4a44',hemiI:1.35,fog:'#7f898f',fn:6,ff:160,mist:0.3,rays:0,flies:0,exp:1.0,chop:1.5,mirror:0.5,rain:1}
 };
 TIMES.late = lateTime;
+// Dec 30: the light of the daytime missions; `noon` itself stays as it was for rowing freely. One sun for each, to the side of the way the player goes (?day=0 = the old light, for comparing)
+const DAY = { wood: {}, pugs: {}, race: {}, gazi: {}, char: { top: '#3f7fc4', fog: '#aebfca', fn: 90, ff: 560, mist: 0.02, sunI: 5.8 }, bhangon: { ff: 440, fn: 50, mist: 0.04, chop: 1.2 } }; window._DAY = DAY;
+const dayOf = () => { if (/[?&]day=0/.test(location.search)) return null; const D = DAY[questNow()]; return D ? { ...dayTime, ...D } : null; };
 TIMES.clear = { ...TIMES.noon, top: '#3f7fc4', hor: '#cfe3ec', fog: '#bdd5df', fn: 90, ff: 560, mist: 0.015, sunI: 3.1, hemiI: 1.12, mirror: 0.62 }; // a washed, sunny forenoon on the wide river (Mission 15)
 TIMES.monsoon = { ...TIMES.noon, top: '#4a80b4', hor: '#e4ebe6', sun: [-0.34, 0.5, 0.6], sunC: '#fff1d2', sunI: 3.3, hemiS: '#d2e0e8', hemiG: '#7a6a52', hemiI: 1.3, fog: '#cad6d6', fn: 45, ff: 400, mist: 0.04, rays: 0.15, exp: 1.08, chop: 1.3, mirror: 0.5 }; // Mission 21: a washed monsoon forenoon, the sun on the falling bank (never chosen by itself)
 TIMES.smoky = { ...lateTime, gold: 0, top: '#6b4f43', hor: '#e58a4b', sun: [-0.42, 0.13, -0.9], sunC: '#ff9148', sunI: 2.3, hemiS: '#a08a94', hemiG: '#5a4030', hemiI: 1.45, fog: '#ad7650', fn: 2, ff: 118, mist: 0.2, rays: 0.7, exp: 1.12, chop: 0.5, mirror: 0.8 }; // Mission 22: the late sun behind the smoke of the forest fire (never chosen by itself)
@@ -1370,7 +1373,7 @@ if (!shot) { try { Sound.start(); } catch (e) {} const wake = async () => { if (
 // ---------- state & UI ----------
 // blend two looks (used for the dawn arriving at the end of Mission 1)
 const _ca = new THREE.Color(), _cb = new THREE.Color();
-function blendTimes(a, b, k) { const A = TIMES[a], Bt = TIMES[b], o = {};
+function blendTimes(a, b, k) { const day = dayOf(), A = day && a === 'noon' ? day : TIMES[a], Bt = day && b === 'monsoon' ? day : { mud: [.62, .62, .62], ...TIMES[b] }, o = {};
   for (const key in A) { const va = A[key], vb = Bt[key]; o[key] = typeof va === 'number' ? va + ((vb ?? 0) - va) * k : Array.isArray(va) ? va.map((x, i) => x + (vb[i] - x) * k) : '#' + _ca.set(va).lerp(_cb.set(vb), k).getHexString(); }
   return o; }
 // brightness (pause menu): screens differ, so the player can lift or lower the whole picture
@@ -1380,10 +1383,11 @@ window.majhiBright = v => { if (v !== undefined) { brightK = Math.max(60, Math.m
 let dawnK = 0, skyK = 0, skyAB = '';
 // Dec 24 (Shawon: "Moon is not necessary every time everywhere"): the moon shines where the night is a feast or a tale (Missions 1, 7, 23, 24). The others are nights of rain, hiding or fear: only stars, a faint glow from the sky, and lamps. Rowing freely, it is there about every other visit
 const NO_MOON = /^(ransom|ghost|fever|nishi|kana|cyclone|ekattor|harmad|salt)$/, moonCoin = Math.random() < 0.5; let moonOff = false, moonWet = false;
-const moonless = () => { let id = null, free = false; try { id = mission && mission.quest; free = exploreMode || (mission && (mission.stage === 'explore' || mission.stage === 'done')); } catch (e) { /* the first look is set before the mission exists */ } if (!id) try { const m = JSON.parse(sessionStorage.getItem('majhi-mission') || 'null'); if (m && m.stage === 'quest' && m.q) id = m.q.id; } catch (e) {} moonWet = id === 'fever' || id === 'cyclone'; return id ? NO_MOON.test(id) : free && moonCoin; };
+function questNow() { let id = null; try { id = mission && mission.quest; } catch (e) { /* the first look is set before the mission exists */ } if (!id) try { const m = JSON.parse(sessionStorage.getItem('majhi-mission') || 'null'); if (m && m.stage === 'quest' && m.q) id = m.q.id; } catch (e) {} return id; }
+const moonless = () => { let free = false; try { free = exploreMode || (mission && (mission.stage === 'explore' || mission.stage === 'done')); } catch (e) {} const id = questNow(); moonWet = id === 'fever' || id === 'cyclone'; return id ? NO_MOON.test(id) : free && moonCoin; };
 function starlight(t) { const k = t.moon || 0; return { ...t, sunI: t.sunI * (1 - 0.62 * k), hemiI: t.hemiI * (1 + 0.32 * k) }; } // no moonlight from one side; the whole sky gives a little more instead, so banks, boat and people can still be made out
 function applyTime(name, tObj) {
-  const t0 = tObj || TIMES[name], dark = moonOff = t0.moon > 0 && moonless(), t = dark ? starlight(t0) : t0; skyU.disk.value = dark ? 0 : 1; skyU.starK.value = dark && moonWet ? Math.max(0, 1 - (t.rain || 0)) : 1; /* no stars through the rain of Missions 12 and 19, only in the eye of the storm */
+  const t0 = tObj || (name === 'noon' && dayOf()) || TIMES[name], dark = moonOff = t0.moon > 0 && moonless(), t = dark ? starlight(t0) : t0; skyU.disk.value = dark ? 0 : 1; skyU.starK.value = dark && moonWet ? Math.max(0, 1 - (t.rain || 0)) : 1; /* no stars through the rain of Missions 12 and 19, only in the eye of the storm */
   skyU.fogK.value = 0; skyU.top.value.set(t.top); skyU.moon.value = t.moon ? 1 : 0; skyU.hor.value.set(t.hor); skyU.fogC.value.set(t.fog); U.sunC.value.set(t.sunC);
   sunDir.set(...t.sun).normalize();
   scene.fog.color.set(t.fog); scene.fog.near = t.fn; scene.fog.far = farOf(t); // lower quality levels see a little less far through the haze

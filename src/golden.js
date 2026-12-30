@@ -5,8 +5,13 @@
 export const lateTime = { gold: 1, top: '#4a6f9e', hor: '#cdbfa4', sun: [-0.22, 0.165, -0.97], sunC: '#ffcd8e', sunI: 5.6, hemiS: '#93abce', hemiG: '#75654a', hemiI: 2.8,
   fog: '#929aa2', fn: 60, ff: 420, mist: 0.1, rays: 0.4, flies: 0, exp: 0.97, chop: 0.6, mirror: 0.82, rain: 0 };
 
+// Daylight for the missions of the day (Shawon, Dec 30, after the driving game Strada: "Build it for the daytime missions"). The same haze and grade with a white sun of mid-morning
+// that stands to the side of the river, so one bank is lit, the other lies in cool shade, and leaves glow where the light comes through. `sun` is set for each mission in main.js (DAY).
+export const dayTime = { gold: 1, top: '#4c80b8', hor: '#d6dcd8', sun: [0.6, 0.55, 0.6], sunC: '#ffe8c6', sunI: 5.4, hemiS: '#9db6d6', hemiG: '#75664c', hemiI: 2.3,
+  fog: '#a3b0ba', fn: 60, ff: 420, mist: 0.08, rays: 0.6, flies: 0, exp: 1.02, chop: 0.8, mirror: 0.75, rain: 0, mud: [1.05, 0.95, 0.7] };
+
 // shared by every material: kept by reference (a Float32Array is not copied when three.js clones a material's uniforms)
-const gSun = { value: new Float32Array(4) }, gHaze = { value: new Float32Array(3) }, gCool = { value: new Float32Array(3) };
+const gSun = { value: new Float32Array(4) }, gHaze = { value: new Float32Array(3) }, gCool = { value: new Float32Array(3) }, gMud = { value: new Float32Array(3) }; // gMud: how much of the river's own mud shows
 const HAZE = `
 uniform vec4 gSun; uniform vec3 gHaze, gCool; // the sun's direction and how much of the look is on; haze towards the sun; haze everywhere else
 vec3 hazeCol(vec3 d){float s=max(dot(d,gSun.xyz),0.);return mix(gCool,gHaze,s*s*s*.6+pow(s,24.)*.4)*(1.+pow(s,60.)*.35);}
@@ -42,10 +47,10 @@ export function goldenSky(m) { Object.assign(m.uniforms, { gSun, gHaze, gCool })
   }
   vec3 c=mix(hor,top,pow(smoothstep(0.,.6,y),.7));`); m.fragmentShader = f; m.needsUpdate = true; }
 
-export function goldenWater(sh) { Object.assign(sh.uniforms, { gSun, gHaze, gCool }); let f = sh.fragmentShader;
-  f = swap(f, 'void main(){vec2 p=vW.xz;', HAZE + 'void main(){vec2 p=vW.xz;');
+export function goldenWater(sh) { Object.assign(sh.uniforms, { gSun, gHaze, gCool, gMud }); let f = sh.fragmentShader;
+  f = swap(f, 'void main(){vec2 p=vW.xz;', HAZE + 'uniform vec3 gMud;void main(){vec2 p=vW.xz;');
   // the sun on the river: a path of separate sparks, finer further away, instead of one smooth white patch
-  f = swap(f, 'vec3 c=mix(base,refl,fr)+sunC*sp;', `if(gSun.w>0.){base*=.62;vec3 r2=reflect(-v,normalize(vec3(n.x*1.5,1.,n.z*1.5)));float g=max(dot(normalize(vec3(r2.x,abs(r2.y),r2.z)),gSun.xyz),0.);
+  f = swap(f, 'vec3 c=mix(base,refl,fr)+sunC*sp;', `if(gSun.w>0.){base*=gMud;vec3 r2=reflect(-v,normalize(vec3(n.x*1.5,1.,n.z*1.5)));float g=max(dot(normalize(vec3(r2.x,abs(r2.y),r2.z)),gSun.xyz),0.);
     vec2 w=p*vec2(2.1,2.6);float k1=noise(w+vec2(time*1.1,-time*.8)),k2=noise(w*2.7-vec2(time*1.7,time*1.2)),sk=smoothstep(.86,1.18,k1*.75+k2*.62)*smoothstep(5.,26.,wd);{float k3=noise(p*vec2(17.,21.)+vec2(time*2.1,-time*1.6));sk+=smoothstep(.93,1.2,k1*.45+k3*.8)*.55*(1.-smoothstep(10.,30.,wd));} // close by the sparks are small
     float az=max(dot(normalize(vec2(-v.x,-v.z)),normalize(gSun.xz)),0.),path=pow(az,90.)*smoothstep(.55,.05,v.y);
     sp=pow(g,420.)*5.+pow(g,40.)*.1+path*(sk*7.+.1);}
@@ -61,5 +66,5 @@ export function goldenGrade(G) { G.uniforms.gold = { value: 0 }; let f = G.fragm
 
 // called by applyTime with the look that is now on
 export function goldenSet(THREE, t, sunDir, grade) { const k = t.gold || 0; gSun.value.set([sunDir.x, sunDir.y, sunDir.z, k]);
-  const a = new THREE.Color(t.sunC), b = new THREE.Color(t.fog); gHaze.value.set([a.r * .78, a.g * .73, a.b * .78]); gCool.value.set([b.r, b.g, b.b]); if (grade) grade.uniforms.gold.value = k; }
+  const a = new THREE.Color(t.sunC), b = new THREE.Color(t.fog); gHaze.value.set([a.r * .78, a.g * .73, a.b * .78]); gCool.value.set([b.r, b.g, b.b]); gMud.value.set(t.mud || [.62, .62, .62]); if (grade) grade.uniforms.gold.value = k; }
 export const goldenU = { gSun, gHaze, gCool };
