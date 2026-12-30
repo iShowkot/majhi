@@ -445,7 +445,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       majhiShot(JETTY_LINES[3], 3.0, headOf(sard)),
       say(P.crew2, JETTY_LINES[4], 4.8, { act: 'point', after: 2.2, t: 2.2, dir: [0.85, 0.06, 0.5] }), // along the bank he must keep off
       say(P.crew1, JETTY_LINES[5], 3.4, { act: 'calm', after: 0.2, t: 1.6 }), // keep your hands down
-      say(sard, JETTY_LINES[6], 5.2, { act: 'point', after: 2.3, t: 1.7, dir: [-0.45, 0.08, 0.9] }), // away down the river
+      faceShot(sard, JETTY_LINES[6], 5.2), // his face and voice are enough here: an arm pointed at the camera's side was cut off by the picture
       majhiShot(JETTY_LINES[7], 2.6, headOf(sard)),
       { dur: 6.8, cam: [[s * 7.5, 3.0, -len - 3.5], [s * 6.5, 2.8, -len - 2.5]], at: [[s * 0.9, 1.2, -3.1]], start: () => loadPots(), act: (u, dt) => stepPots(dt) },
       { dur: 6.0, cam: [[s * 3.6, 3.0, -1.2], [s * 3.1, 3.7, 0.2]], at: [[s * 1.6, 0.9, -len - 3], [s * 1.6, 0.6, -len - 15]], start: () => { finishLoad(); const el = P.crew2.userData; el.armL.rotation.z = -2.6; el.armR.rotation.z = 2.6; if (moor) { moor.release = true; moor.fromPickup = true; } sfx.scene && sfx.scene('relief'); } }
