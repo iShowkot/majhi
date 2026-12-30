@@ -53,11 +53,7 @@ const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^
 import { createGuard } from './guard.js?v=314'; import { NAMES as GFXN, NOTES as GFXT, pickTable, makeLooks, LOOK_U, LOOK_HEAD, LOOK_BODY, hdrGrade } from './looks.js?v=314';
 const GUARD = createGuard(TOUCH), SAFE = GUARD.safe, TABLET = TOUCH && Math.min(screen.width, screen.height) >= 700;
 import { createStroke, stepStroke } from './stroke.js';
-<<<<<<< HEAD
-import { loadMap } from './worldmap.js?v=314'; import { makeSea, seaShader } from './sea.js?v=314'; import { makeRain, rainWater } from './rain.js?v=314'; import { makeFireflies, flyH, flyS } from './fireflies.js?v=314';
-=======
 import { loadMap } from './worldmap.js?v=314'; import { makeSea, seaShader } from './sea.js?v=314'; import { makeRain, rainWater } from './rain.js?v=314'; import { touchWater, makeTouchWater } from './touchwater.js?v=314'; import { makeFireflies, flyH, flyS } from './fireflies.js?v=314';
->>>>>>> origin/main
 const MAP = await loadMap('map/'); stampKali(MAP);
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js?v=314';
