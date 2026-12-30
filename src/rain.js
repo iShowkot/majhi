@@ -13,7 +13,7 @@ export function rainWater(sh) {
   float h(vec2 p)`),
   'if(rain>0.){vec2 g=p*1.4;vec2 id=floor(g);vec2 f=fract(g)-.5;float tt=fract(time*1.4+hash(id));vec2 o=(vec2(hash(id+3.1),hash(id+7.7))-.5)*.6;vec2 q=f-o;float dd=length(q);float ring=exp(-pow((dd-tt*.45)*28.,2.))*(1.-tt);n.xz+=normalize(q+.0001)*ring*rain*.8;}',
   `if(rain>0.&&wd<46.){vec2 rr=rainRing(p,.9,1.5,0.);if(wd<26.)rr+=(rainRing(p+7.3,.55,2.1,3.)+rainRing(vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8),.7,1.8,9.))*(1.-smoothstep(12.,26.,wd));n.xz+=rr*.85*(1.-smoothstep(20.,46.,wd));}
-  if(rain>0.)n.xz+=(vec2(noise(p*9.+time*vec2(3.,-4.)),noise(p*9.3-time*vec2(4.,3.)))-.5)*.10*rain*smoothstep(8.,40.,wd);`); // far off the rings are too small to see: the river only loses its shine
+  if(rain>0.&&wd>8.)n.xz+=(vec2(noise(p*9.+time*vec2(3.,-4.)),noise(p*9.3-time*vec2(4.,3.)))-.5)*.10*rain*smoothstep(8.,40.,wd);`); // far off the rings are too small to see: the river only loses its shine
 }
 
 const LIGHT = `uniform vec3 sky,lampP,lampC,bolt;
