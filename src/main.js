@@ -1373,7 +1373,7 @@ if (!shot) { try { Sound.start(); } catch (e) {} const wake = async () => { if (
 // ---------- state & UI ----------
 // blend two looks (used for the dawn arriving at the end of Mission 1)
 const _ca = new THREE.Color(), _cb = new THREE.Color();
-function blendTimes(a, b, k) { const day = dayOf(), A = day && a === 'noon' ? day : TIMES[a], Bt = day && /^(clear|monsoon)$/.test(b) ? day : { mud: [.62, .62, .62], ...TIMES[b] }, o = {};
+function blendTimes(a, b, k) { const day = dayOf(), A = day && a === 'noon' ? day : TIMES[a], Bt = day && /^(clear|monsoon)$/.test(b) ? day : { mud: [1, 1, 1], sparks: 1, ...TIMES[b] }, o = {};
   for (const key in A) { const va = A[key], vb = Bt[key]; o[key] = typeof va === 'number' ? va + ((vb ?? 0) - va) * k : Array.isArray(va) ? va.map((x, i) => x + (vb[i] - x) * k) : '#' + _ca.set(va).lerp(_cb.set(vb), k).getHexString(); }
   return o; }
 // brightness (pause menu): screens differ, so the player can lift or lower the whole picture
