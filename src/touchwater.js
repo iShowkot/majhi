@@ -36,14 +36,17 @@ export function makeTouchWater({ THREE, W, camera, canvas, bankD, waterY, few, p
     const H = W.hull.value, P = W.boat.value; if (H.z > 0.5) for (let j = Math.max(1, (P.z - 3 - z0) / cell | 0); j < Math.min(N - 1, (P.z + 3 - z0) / cell); j++) for (let i = Math.max(1, (P.x - 3 - x0) / cell | 0); i < Math.min(N - 1, (P.x + 3 - x0) / cell); i++) { const x = x0 + (i + 0.5) * cell - P.x, z = z0 + (j + 0.5) * cell - P.z, al = Math.abs(x * H.x + z * H.y) / 2.66; if (al < 1 && Math.abs(x * H.y - z * H.x) < 0.69 * (1 - al ** 4)) u[j * N + i] = w[j * N + i] = 0; } }
   function paint() { let top = 0; const g = 1 / (2 * cell); for (let j = 1; j < N - 1; j++) for (let i = 1, c = j * N + 1; i < N - 1; i++, c++) { const x = (u[c + 1] - u[c - 1]) * g, z = (u[c + N] - u[c - N]) * g, X = x < 0 ? -x : x, Z = z < 0 ? -z : z; if (X > top) top = X; if (Z > top) top = Z;
       pix[c * 2] = X < 1e-4 ? 128 : 128.5 + (x < 0 ? -127 : 127) * Math.sqrt(X > 1 ? 1 : X); pix[c * 2 + 1] = Z < 1e-4 ? 128 : 128.5 + (z < 0 ? -127 : 127) * Math.sqrt(Z > 1 ? 1 : Z); } tex.needsUpdate = true; return top; }
-  return { hit,
+  // the fireflies near the pointer lean towards it (whoever draws them reads window._flyTo): a spot over the river under the pointer, or in the air some way in front of the trees
+  const fly = { x: 0, y: 0, z: 0, k: 0 }; let want = 0;
+  const lure = (cx, cy) => { ray(cx, cy); const y = waterY(), d = Math.min(13, b.y < -0.02 ? (y + 0.6 - a.y) / b.y : 13), e = fly.k < 0.05 ? 1 : 0.2; fly.x += (a.x + b.x * d - fly.x) * e; fly.y += (Math.max(y + 0.6, a.y + b.y * d) - fly.y) * e; fly.z += (a.z + b.z * d - fly.z) * e; want = 4; window._flyTo = fly; };
+  return { hit, lure,
     // the pointer glides: a finger drawn through the water, deeper when it moves fast
     move(cx, cy, now) { if (done) return null; const h = hit(cx, cy); if (!h) { last = null; return null; } if (last && now - last[2] < 160) { const dx = h[0] - last[0], dz = h[1] - last[1], l = Math.hypot(dx, dz); if (l < 0.05) return h; const n = Math.min(24, Math.ceil(l / 0.12)), v = l / Math.max(0.008, (now - last[2]) / 1000), k = 0.017 * Math.min(1, 0.3 + v / 5) * Math.min(1, l / n / 0.12); if (l < 8) for (let i = 1; i <= n; i++) press(last[0] + dx * i / n, last[1] + dz * i / n, k); }
       last = [h[0], h[1], now]; return h; },
     leave() { last = null; },
     tap(cx, cy) { if (done) return false; const h = hit(cx, cy); if (!h) return false; press(h[0], h[1], 0.15, S * 1.35); plop(Math.max(0.25, Math.min(1, 9 / h[2]))); return true; },
     stop() { if (!end) end = 3; },
-    step(dt) { if (done) return; if (end && (end -= dt) <= 0) { done = true; W.touchB.value.w = 0; u = w = damp = null; return; } if (!awake) return;
+    step(dt) { if (window._flyTo === fly) { want -= dt; fly.k += ((want > 0 && !end ? 1 : 0) - fly.k) * Math.min(1, dt * 0.8); if (end && fly.k < 0.02 || done) window._flyTo = null; } if (done) return; if (end && (end -= dt) <= 0) { done = true; W.touchB.value.w = 0; u = w = damp = null; return; } if (!awake) return;
       acc = Math.min(acc + dt, STEP * 3); if (acc < STEP * 0.5) return; while (acc >= STEP * 0.5) { wave(); acc -= STEP; }
       const top = paint(); W.touchB.value.w = K * (end ? Math.min(1, end) : 1); if (top < 0.004) { if (++still > 20) { awake = false; W.touchB.value.w = 0; u.fill(0); w.fill(0); } } else still = 0; },
     get awake() { return awake; } };
