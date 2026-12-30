@@ -74,8 +74,8 @@ export function makeRain(THREE, { scene, noMark, roof, water, touch }) {
       const gx = gale ? gale[0] : 0, gz = gale ? gale[1] : 0, w = U.wind.value; w.x += (0.9 + gx * 1.6 - w.x) * Math.min(1, dt * 2); w.y += (0.35 + gz * 1.6 - w.y) * Math.min(1, dt * 2); U.off.value.addScaledVector(w, dt);
       if (dt > 0) { v.subVectors(camera.position, last).divideScalar(dt); if (v.length() > 14 || !was) v.set(0, 0, 0); U.camV.value.lerp(v, Math.min(1, dt * 8)); v.subVectors(boat.position, bLast).divideScalar(dt); if (v.length() > 14 || !was) v.set(0, 0, 0); U.boatV.value.copy(v); } last.copy(camera.position); bLast.copy(boat.position); was = 1;
       U.px.value = 2 * Math.tan(camera.fov * Math.PI / 360) / camera.zoom / Math.max(200, height); U.waterY.value = tide; U.thick.value = Math.min(1, 0.55 + k * 0.45) * (night ? 0.8 : 1);
-      c.copy(sky.hor).lerp(sky.top, 0.25).multiplyScalar(night ? 2.4 : 1.4); U.sky.value.set(c.r, c.g, c.b); const b = Math.min(1, bolt || 0) * 1.6; U.bolt.value.set(b * 0.85, b * 0.93, b);
-      lamp.updateWorldMatrix(true, false); U.lampP.value.setFromMatrixPosition(lamp.matrixWorld); const li = Math.min(9, lamp.intensity) * 0.55; U.lampC.value.set(lamp.color.r * li, lamp.color.g * li, lamp.color.b * li);
+      c.copy(sky.hor).lerp(sky.top, 0.25).multiplyScalar(night ? 3 : 1.4); U.sky.value.set(c.r, c.g, c.b); const b = Math.min(1, bolt || 0) * 1.6; U.bolt.value.set(b * 0.85, b * 0.93, b);
+      lamp.updateWorldMatrix(true, false); U.lampP.value.setFromMatrixPosition(lamp.matrixWorld); const li = Math.min(9, lamp.intensity) * 0.55; U.lampC.value.set((lamp.color.r * 0.7 + 0.3) * li, (lamp.color.g * 0.7 + 0.3) * li, (lamp.color.b * 0.7 + 0.3) * li) /* water is clear: a drop shows the flame paler than wood does */;
       boat.updateWorldMatrix(true, false); U.boatI.value.copy(boat.matrixWorld).invert();
       drops.geometry.instanceCount = Math.floor(N1 * share * Math.max(0.06, k)); hits.geometry.instanceCount = Math.floor(N2 * share * Math.max(0.1, k));
       gpuOn = !!H && H.ready(); HU.onGpu.value = gpuOn ? 1 : 0; HU.amp.value = sea > 0.25 ? 1 : 0; if (H) { H.on = true; H.n = hits.geometry.instanceCount; } } };
