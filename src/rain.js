@@ -36,7 +36,7 @@ export function makeRain(THREE, { scene, noMark, roof, water, touch }) {
     vec3 V=vec3(wind.x,-v,wind.y),R=V-camV;float sp=length(R);vec3 ax=R/sp,eye=p-cameraPosition;float d=length(eye);
     float len=sp*mix(.022,.034,fract(s*7.3))*(1.+far*.7),w=(.0022+.0022*s)*(1.+far*1.3),pw=px*d*.75,W=max(w,pw)+.001*smoothstep(1.6,.5,d);
     vec3 side=cross(ax,eye/d);side/=max(length(side),.05);vec3 q=p+ax*(position.y-.5)*len+side*position.x*W;
-    float a=min(1.,w/W*1.25)*smoothstep(.7,2.4,d)*(1.-smoothstep(.62,1.,d/(B.x*.5)))*step(waterY,p.y)*(1.-dry(p));
+    float a=min(1.,w/W*1.25)*smoothstep(.9,3.,d)*(1.-smoothstep(.62,1.,d/(B.x*.5)))*step(waterY,p.y)*(1.-dry(p));
     a*=mix(1.,.55+.75*smoothstep(.3,.7,sin(p.x*.13+off.x*.1+sin(p.z*.17)*1.7)*.5+.5),far); // the rain comes in veils
     vC=vec4(lit(p),a*thick*mix(.78,.6,far));vQ=vec2(position.x,position.y);vB=seed.x*40.+(1.-smoothstep(2.,5.,d))*100.;
     gl_Position=a<.004?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(q,1.);}`,
