@@ -337,8 +337,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       M.px += vx * dt; M.pz += vz * dt; B.x = M.px; B.z = M.pz; B.vx = vx; B.vz = vz; if (M.rt > 4.6 && !scn) moor = null; return; }
     const dx = M.x - B.x, dz = M.z - B.z, dist = Math.hypot(dx, dz), spd = Math.hypot(B.vx, B.vz);
     if (M.phase === 'approach') { // a soft cut: the screen dips to black while the boat coasts, and the scene opens on the boat drifting the last metres alongside
-      M.ft = (M.ft || 0) + dt; ui.black && ui.black(M.ft / 0.6); B.vx *= Math.exp(-dt * 1.5); B.vz *= Math.exp(-dt * 1.5);
-      if (M.ft >= 0.75) { B.x = M.gx; B.z = M.gz; B.psi = M.psi + (M.par ? 0.08 : M.side * 0.32); B.vx = B.vz = 0; B.r = 0; M.phase = 'dock'; M.glide = true; M.fi = 0; M.px = B.x; M.pz = B.z; M.x0 = B.x; M.z0 = B.z; M.psi0 = B.psi; M.vx0 = 0; M.vz0 = 0; M.dT = 4.6; M.dt = 0; const cb = M.done; M.done = null; cb && cb(); }
+      if (!M.ft) ui.wait && ui.wait(1); M.ft = (M.ft || 0) + dt; ui.black && ui.black(M.ft / 0.6); B.vx *= Math.exp(-dt * 1.5); B.vz *= Math.exp(-dt * 1.5);
+      if (M.ft >= 0.75) { B.x = M.gx; B.z = M.gz; B.psi = M.psi + (M.par ? 0.08 : M.side * 0.32); B.vx = B.vz = 0; B.r = 0; M.phase = 'dock'; M.glide = true; M.fi = 0; M.px = B.x; M.pz = B.z; M.x0 = B.x; M.z0 = B.z; M.psi0 = B.psi; M.vx0 = 0; M.vz0 = 0; M.dT = 4.6; M.dt = 0; const cb = M.done; M.done = null; cb && cb(); if (!(scn && scn.hold)) ui.wait && ui.wait(0); }
       return; }
     // dock
     M.dt += dt; const u = Math.min(1, M.dt / M.dT), e = M.glide ? 1 - (1 - u) * (1 - u) * (1 - u) : u * u * (3 - 2 * u), drift = (1 - u) * (1 - u) * M.dT * 0.35; // carry a little of the incoming speed at first
@@ -360,15 +360,15 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   window._moorTest = (g, len) => { startMoor({ j: { g }, len }, null); const m = moor; moor = null; return { x: m.x, z: m.z, psi: m.psi, par: m.par }; }; window._arriveNow = () => { if (bazarProps && lastB && !scn) startBazarScene(lastB); };
   window._scnNext = () => { if (scn) scn.t = 1e3; }; // test helper: jump to the next shot
   window._dakaitNow = () => journey && journey._catchNow && (lastB ? journey._catchNow() : 0); let lastB = null;
-  function runScene(shots, frame, fin) { window._faces && window._faces.expect([...new Set(shots.map(s => s.over).filter(Boolean))].map(speakRoot)); shots.forEach(s => s.prep && s.prep()); scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); if (castMissing(frame)) { scn.hold = 0.001; ui.black && ui.black(1); } else nextShot(); }
+  function runScene(shots, frame, fin) { window._faces && window._faces.expect([...new Set(shots.map(s => s.over).filter(Boolean))].map(speakRoot)); shots.forEach(s => s.prep && s.prep()); scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); if (castMissing(frame)) { scn.hold = 0.001; ui.black && ui.black(1); ui.wait && ui.wait(1); } else nextShot(); }
   // Dec 23: a scene opens only when its people are really there; until then the screen stays dark (7 s at most), so a stand-in figure is never filmed
   function castMissing(frame) { const o = frame.getWorldPosition(new V3()), p = new V3(); return castWant.some(([f]) => { for (let q = f; q; q = q.parent) if (!q.visible) return false; f.getWorldPosition(p); return Math.hypot(p.x - o.x, p.z - o.z) < 16; }); }
-  function endScene() { legsBack(); if (scn && (scn.hold || scn.open < 1)) ui.black && ui.black(0); glowWant = 1; setSpeaker(null); if (!scn) return; const f = scn.fin, L = scn.shots; scn = null; camOut = null; L.forEach(s => s.fin && s.fin()); /* whoever was on his way is there now */  ui.cine(false); ui.subtitle(null); f && f(); }
+  function endScene() { legsBack(); if (scn && (scn.hold || scn.open < 1)) { ui.black && ui.black(0); ui.wait && ui.wait(0); } glowWant = 1; setSpeaker(null); if (!scn) return; const f = scn.fin, L = scn.shots; scn = null; camOut = null; L.forEach(s => s.fin && s.fin()); /* whoever was on his way is there now */  ui.cine(false); ui.subtitle(null); f && f(); }
   function nextShot() { const pv = scn.shots[scn.i]; pv && pv.end && pv.end(); scn.i++; scn.t = 0; if (scn.i >= scn.shots.length) return endScene(); const sh = scn.shots[scn.i];
     if (sh.line) { ui.subtitle(sh.line[2], sh.line[3], sh.line[1]); voice(sh.line[0]); if (/^(j2|b1)$/.test(sh.line[0])) window.majhiWave && window.majhiWave(); } else ui.subtitle(null); sh.start && sh.start(); scn.cut = true; }
   const _p = new V3(), _q = new V3();
   function spot(spec, fr, out) { if (typeof spec === 'function') return out.copy(spec()); return fr.localToWorld(out.set(spec[0], spec[1], spec[2])); }
-  function stepScene(dt) { if (scn.hold) { scn.hold += dt; ui.black && ui.black(1); if (scn.hold < 7 && castMissing(scn.frame)) return; scn.hold = 0; scn.open = 0; nextShot(); if (!scn) return; }
+  function stepScene(dt) { if (scn.hold) { const h0 = scn.hold; scn.hold += dt; ui.black && ui.black(1); if (scn.hold < 7 && castMissing(scn.frame)) { if (h0 < 0.3 && scn.hold >= 0.3) ui.wait && ui.wait(2); return; } scn.hold = 0; scn.open = 0; ui.wait && ui.wait(0); nextShot(); if (!scn) return; }
     if (scn.open != null && scn.open < 1) { scn.open += dt / 0.6; ui.black && ui.black(1 - scn.open); }
     const sh = scn.shots[scn.i]; scn.t += dt; const u = Math.min(1, scn.t / sh.dur), e = u * u * (3 - 2 * u), fr = scn.frame;
     const a0 = spot(sh.cam[0], fr, new V3()), a1 = spot(sh.cam[1] || sh.cam[0], fr, new V3()), b0 = spot(sh.at[0], fr, new V3()), b1 = spot(sh.at[1] || sh.at[0], fr, new V3());
@@ -570,7 +570,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     if (S.stage === 'quest') { Q.update(dt, B, spd, env, RES); rainK = S.q && S.q.id === 'block' ? 0.25 : S.q && (S.q.id === 'fever' || (S.q.id === 'raft' && S.q.step === 4)) ? 1 : Q.rain; dawn = 0; return; }
     if (S.stage === 'pickup') {
       const d = Math.hypot(mx - PICKUP[0], mz - PICKUP[1]);
-      ui.objective(objective(), moor ? 'Tying up at the jetty' : Math.round(fieldAt(mx, mz) ?? d) + ' m by water', null);
+      ui.objective(objective(), moor ? '' : Math.round(fieldAt(mx, mz) ?? d) + ' m by water', null);
       if (!moor && pickupProps && (d < MOOR_R || S.cut)) { S.cut = 0; save(); startMoor(pickupProps, () => startJettyScene()); }
     } else if (S.stage === 'cutscene' || S.stage === 'arrive') {
       if (!scn && !moor) setStage('carry'); // a reload mid-scene: back to the river
@@ -584,7 +584,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       if ((S.bilge || 0) >= 1 && S.pots > 0) { S.pots--; S.cracked++; S.bilge = 0.55; save(); showPots(); ui.subtitle('পানিতে একটা হাঁড়ি ভাইসা গেল!', 'The water took a pot!'); lineT = 2.5; voice('s_spill'); ui.flash(); }
       bilgeUI(scn || moor ? -1 : S.bilge || 0);
       const dist = (d == null ? Math.round(crow) + ' m' : (d > 950 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m')) + ' by water';
-      if (!scn) ui.objective(objective(), moor ? 'Tying up at Modhu Bazar' : journey && journey.hint ? journey.hint + ' · ' + dist : dist, S.pots);
+      if (!scn) ui.objective(objective(), moor && !moor.release ? '' : journey && journey.hint ? journey.hint + ' · ' + dist : dist, S.pots);
       dawn = Math.max(0, Math.min(1, (190 - (d ?? 999)) / 150));
       rainK = Math.max(0, Math.min(1, ((d ?? 999) - 420) / 120));
       if (bazarProps && crow < 80) { const a = performance.now() / 1000; bazarProps.crowd.forEach((f, k) => { if (f.userData.real) f.userData.real.play(k % 2 === 0 ? 'talk' : 'idle', 0.5); else if (k % 2 === 0) f.userData.armR.rotation.z = 2.3 + Math.sin(a * 4 + k) * 0.45; }); }
