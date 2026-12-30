@@ -4,19 +4,19 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { Voice } from './voice.js?v=292';
-import { makeKantha } from './share.js?v=292';
-import { makeBazar, STALLS } from './bazar.js?v=292';
-import { makeJetty } from './jetty.js?v=292';
-import { createJourney } from './journey.js?v=292';
-import { makeHurricane } from './lantern.js?v=292';
-import { mergeStatic } from './merge.js?v=292';
+import { Voice } from './voice.js?v=294';
+import { makeKantha } from './share.js?v=294';
+import { makeBazar, STALLS } from './bazar.js?v=294';
+import { makeJetty } from './jetty.js?v=294';
+import { createJourney } from './journey.js?v=294';
+import { makeHurricane } from './lantern.js?v=294';
+import { mergeStatic } from './merge.js?v=294';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=292';
-import { tieWrists } from './hang.js?v=292';
-import { createLife } from './life.js?v=292';
-import { createSteps } from './steps.js?v=292';
-import { makeQuests, QUESTS } from './quests.js?v=292';
+import { makeMashal, mashalsLit } from './fire.js?v=294';
+import { tieWrists } from './hang.js?v=294';
+import { createLife } from './life.js?v=294';
+import { createSteps } from './steps.js?v=294';
+import { makeQuests, QUESTS } from './quests.js?v=294';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -363,7 +363,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function runScene(shots, frame, fin) { window._faces && window._faces.expect([...new Set(shots.map(s => s.over).filter(Boolean))].map(speakRoot)); shots.forEach(s => s.prep && s.prep()); scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); if (castMissing(frame)) { scn.hold = 0.001; ui.black && ui.black(1); } else nextShot(); }
   // Dec 23: a scene opens only when its people are really there; until then the screen stays dark (7 s at most), so a stand-in figure is never filmed
   function castMissing(frame) { const o = frame.getWorldPosition(new V3()), p = new V3(); return castWant.some(([f]) => { for (let q = f; q; q = q.parent) if (!q.visible) return false; f.getWorldPosition(p); return Math.hypot(p.x - o.x, p.z - o.z) < 16; }); }
-  function endScene() { legsBack(); if (scn && (scn.hold || scn.open < 1)) ui.black && ui.black(0); glowWant = 1; setSpeaker(null); if (!scn) return; const f = scn.fin, L = scn.shots; scn = null; camOut = null; L.forEach(s => s.fin && s.fin()); /* whoever was on his way is there now */  ui.cine(false); ui.subtitle(null); f && f(); }
+  function endScene() { legsBack(); if (scn && (scn.hold || scn.open < 1)) ui.black && ui.black(0); glowWant = 1; life.setCalm(false); setSpeaker(null); if (!scn) return; const f = scn.fin, L = scn.shots; scn = null; camOut = null; L.forEach(s => s.fin && s.fin()); /* whoever was on his way is there now */  ui.cine(false); ui.subtitle(null); f && f(); }
   function nextShot() { const pv = scn.shots[scn.i]; pv && pv.end && pv.end(); scn.i++; scn.t = 0; if (scn.i >= scn.shots.length) return endScene(); const sh = scn.shots[scn.i];
     if (sh.line) { ui.subtitle(sh.line[2], sh.line[3], sh.line[1]); voice(sh.line[0]); if (/^(j2|b1)$/.test(sh.line[0])) window.majhiWave && window.majhiWave(); } else ui.subtitle(null); sh.start && sh.start(); scn.cut = true; }
   const _p = new V3(), _q = new V3();
@@ -418,9 +418,9 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   // (the stern of the boat at its tied-up spot), for stand-ins and real models alike, before the shots are framed
   function faceBoat(fs, grp) { grp.updateMatrixWorld(true); const w = moor ? new V3(moor.x + Math.sin(moor.psi) * 2.5, 0, moor.z + Math.cos(moor.psi) * 2.5) : majhiAt(), b = grp.worldToLocal(w);
     for (const f of fs) f.rotation.y = Math.atan2(b.x - f.position.x, b.z - f.position.z); }
-  function talkStart(f) { const R = f.userData.real; R && R.play('talk'); }
+  function talkStart(f) { const R = f.userData.real; R && R.play(life.calm ? 'idle' : 'talk'); }
   const majhiAt = () => boat.localToWorld(_p.set(0, 1.3, 2.5)).clone();
-  function talk(f, u, t, big) { const ud = f.userData; if (ud.real) { ud.real.play('talk'); return; } if (!ud.head) return; ud.head.rotation.x = Math.sin(t * 8) * 0.07; if (big) { ud.armR.rotation.z = 0.14 + Math.max(0, Math.sin(t * 2.2)) * 0.9; ud.armR.rotation.x = -0.3; } }
+  function talk(f, u, t, big) { const ud = f.userData; if (ud.real) { ud.real.play(life.calm ? 'idle' : 'talk'); return; } if (!ud.head) return; ud.head.rotation.x = Math.sin(t * 8) * 0.07; if (big) { ud.armR.rotation.z = 0.14 + Math.max(0, Math.sin(t * 2.2)) * 0.9; ud.armR.rotation.x = -0.3; } }
   function rest(f) { const ud = f.userData; if (ud.real) ud.real.play('idle', 0.6); if (!ud.head) return; ud.head.rotation.x = 0; ud.armR.rotation.x = 0; ud.armR.rotation.z = 0.14; }
   // the pots pass from the jetty into the boat, one by one, in little arcs
   const flying = [];
@@ -435,15 +435,17 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     setStage('cutscene'); lineQ = []; lineT = 0; preloadVoices(JETTY_LINES.map(l => l[0]));
     const P = pickupProps, s = moor ? moor.side : 1, len = P.len, sard = P.sardar;
     faceBoat([sard, P.crew1, P.crew2], P.g);
+    // the hands rest in this scene; each of these is the one gesture of its line, and it has a reason (life.js, calm)
+    const say = (f, line, dur, cue) => { const h = faceShot(f, line, dur), st = h.start; h.start = () => { st(); f.userData.life = { ...f.userData.life, cue: { ...cue } }; }; return h; };
     const shots = [
-      { dur: 5.5, cam: [[s * 13, 3.6, -len - 14], [s * 8.5, 2.7, -len - 9]], at: [[0, 1.9, -3.6]], start: () => { sfx.scene && sfx.scene('calm'); } },
-      faceShot(sard, JETTY_LINES[0], 3.6),
+      { dur: 5.5, cam: [[s * 13, 3.6, -len - 14], [s * 8.5, 2.7, -len - 9]], at: [[0, 1.9, -3.6]], start: () => { life.setCalm(true); sfx.scene && sfx.scene('calm'); } },
+      say(sard, JETTY_LINES[0], 3.6, { act: 'salaam', after: 0.2, t: 1.5, side: 1 }), // he greets the majhi
       majhiShot(JETTY_LINES[1], 2.8, headOf(sard)),
-      faceShot(sard, JETTY_LINES[2], 4.4),
+      say(sard, JETTY_LINES[2], 4.4, { act: 'open', after: 0.7, t: 2, side: 1 }), // an open hand: can you?
       majhiShot(JETTY_LINES[3], 3.0, headOf(sard)),
-      faceShot(P.crew2, JETTY_LINES[4], 4.8),
-      faceShot(P.crew1, JETTY_LINES[5], 3.4),
-      faceShot(sard, JETTY_LINES[6], 5.2),
+      say(P.crew2, JETTY_LINES[4], 4.8, { act: 'point', after: 2.2, t: 2.2, dir: [0.85, 0.06, 0.5] }), // along the bank he must keep off
+      say(P.crew1, JETTY_LINES[5], 3.4, { act: 'calm', after: 0.2, t: 1.6 }), // keep your hands down
+      say(sard, JETTY_LINES[6], 5.2, { act: 'point', after: 2.3, t: 1.7, dir: [-0.45, 0.08, 0.9] }), // away down the river
       majhiShot(JETTY_LINES[7], 2.6, headOf(sard)),
       { dur: 6.8, cam: [[s * 7.5, 3.0, -len - 3.5], [s * 6.5, 2.8, -len - 2.5]], at: [[s * 0.9, 1.2, -3.1]], start: () => loadPots(), act: (u, dt) => stepPots(dt) },
       { dur: 6.0, cam: [[s * 3.6, 3.0, -1.2], [s * 3.1, 3.7, 0.2]], at: [[s * 1.6, 0.9, -len - 3], [s * 1.6, 0.6, -len - 15]], start: () => { finishLoad(); const el = P.crew2.userData; el.armL.rotation.z = -2.6; el.armR.rotation.z = 2.6; if (moor) { moor.release = true; moor.fromPickup = true; } sfx.scene && sfx.scene('relief'); } }
