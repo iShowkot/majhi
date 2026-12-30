@@ -1472,6 +1472,7 @@ addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 const freeKeys = () => { for (const k in keys) if (k !== 'grab') keys[k] = false; if (touchUI) touchUI.release(); }; // nothing may stay pressed when the game loses the player's hands
 addEventListener('blur', freeKeys); document.addEventListener('visibilitychange', () => { if (document.hidden) { freeKeys(); drag = null; } });
 let yawOff = 0, pitchOff = 0, drag = null, dragT = 0;
+window._turnBoat = d => { B.psi += d; if (!foot) yawOff -= d; }; // a mission turns the hull (Mission 3, coming alongside): the view stays where it was
 canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !TOUCH) touchOn(); if (drag && performance.now() - dragT < 1200) return; dragT = performance.now(); drag = [e.clientX, e.clientY, e.pointerId]; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} });
 canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag[2]) return; dragT = performance.now(); yawOff -= (e.clientX - drag[0]) * 0.005; pitchOff = Math.max(-0.25, Math.min(0.7, pitchOff + (e.clientY - drag[1]) * 0.003)); drag = [e.clientX, e.clientY, e.pointerId]; });
 { const dragEnd = e => { if (drag && e.pointerId === drag[2]) drag = null; }; canvas.addEventListener('pointerup', dragEnd); canvas.addEventListener('pointercancel', dragEnd); for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { if (!e.touches.length) drag = null; }, { capture: true, passive: true }); }
