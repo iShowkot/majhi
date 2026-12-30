@@ -8,7 +8,7 @@ export function makeWounded(THREE, { ground }) {
   for (const [s, k] of [['L', 1], ['R', -1]]) { TURN['frontLeg.' + s + '_02'] = [0.36, 0, 0.1 * k]; TURN['frontLeg.' + s + '_03'] = [-1.43, 0.1 * k, 0]; TURN['frontLeg.' + s + '_04'] = [-1.3, 0.06 * k, 0]; TURN['frontLeg.' + s + '_05'] = [0, 0.06 * k, 0];
     TURN['rearLeg.' + s + '_01'] = [-1.0, 0.3 * k, 0]; TURN['rearLeg.' + s + '_02'] = [0.22, 0.12 * k, 0]; TURN['rearFoot.' + s + '_01'] = [-1.25, 0.16 * k, 0]; TURN['rearFoot.' + s + '_02'] = [0, 0.16 * k, 0]; }
   const FEET = ['frontLeg.L_05', 'frontLeg.R_05', 'rearFoot.L_02', 'rearFoot.R_02'], SOLE = 0.039;
-  function dress(R) { // R = tigerClone(); adds R.lie(k, t, up) and R.wound (0..1)
+  function dress(R, { wound = true } = {}) { // R = tigerClone(); adds R.lie(k, t, up) and R.wound (0..1)
     const bone = n => R.inner.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(n)), root = bone('spine_01'), J = [], W = new Map(), feet = FEET.map(bone).filter(Boolean);
     const tail0 = bone('tail_01'); let ty = 0.32, tw = 0; // the tail falls to the ground, then curls round to one side
     root.traverse(b => { if (!b.isBone) return; const n = Object.keys(TURN).find(k => bone(k) === b), par = W.get(b.parent) || new Q(); let w = par.clone();
@@ -25,7 +25,7 @@ export function makeWounded(THREE, { ground }) {
       const a = low(), want = Math.max(-0.25, Math.min(0.25, Math.atan2(a[0] - a[2], Math.abs(a[1] - a[3])))) * (1 - k); tip += (want - tip) * (Math.abs(want - tip) > 0.1 ? 1 : 0.15); R.inner.rotation.x = -tip; const b = low(); R.inner.position.y = SOLE * s - Math.min(b[0], b[2]); }; // the paws stay on the ground while it lies, gets up, stands and walks; a run has all four in the air, so it is only lowered
     // the shot in the right haunch: wet, matted fur that has run down the leg. Painted by the place on the body, so it moves with the skin
     const uW = R.uWound = { value: 0 };
-    for (const m of R.mats) { m.onBeforeCompile = sh => { sh.uniforms.uWound = uW;
+    if (wound) for (const m of R.mats) { m.onBeforeCompile = sh => { sh.uniforms.uWound = uW;
       sh.vertexShader = 'varying vec3 vBody;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vBody = position;');
       sh.fragmentShader = `varying vec3 vBody; uniform float uWound; float gBlood = 0.0;
         float bh(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
