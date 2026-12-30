@@ -1,36 +1,36 @@
-import { makeWounded } from './wounded.js?v=287';
-import { hangMan } from './hang.js?v=287';
-import { makeThaan } from './shrine.js?v=287';
-import { mergeStatic } from './merge.js?v=287';
+import { makeWounded } from './wounded.js?v=288';
+import { hangMan } from './hang.js?v=288';
+import { makeThaan } from './shrine.js?v=288';
+import { mergeStatic } from './merge.js?v=288';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeKantha } from './share.js?v=287';
-import { makeFire } from './fire.js?v=287';
-import { makeWoodWork } from './wood.js?v=287';
-import { makePatrol } from './patrol.js?v=287';
-import { makeBundle } from './jetty.js?v=287';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=287';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=287';
-import { makePugs11 } from './pugs11.js?v=287';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=287';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=287';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=287';
-import { makeOil20, O20_AT } from './oil20.js?v=287';
-import { makeParty31 } from './party31.js?v=287';
-import { makeGolden } from './goldboat.js?v=287';
-import { makeSalt30 } from './salt30.js?v=287';
-import { makeGazi26, G26_AT } from './gazi26.js?v=287';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=287';
-import { makeDinga25, D25_AT } from './dinga25.js?v=287';
-import { makeTemple29 } from './temple29.js?v=287';
-import { makeKana18, K18_AT } from './kana18.js?v=287';
-import { makeDukhe23 } from './dukhe23.js?v=287';
-import { makeRaft24 } from './raft24.js?v=287';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=287';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=287';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=287';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=287';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=287';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=287';
+import { makeKantha } from './share.js?v=288';
+import { makeFire } from './fire.js?v=288';
+import { makeWoodWork } from './wood.js?v=288';
+import { makePatrol } from './patrol.js?v=288';
+import { makeBundle } from './jetty.js?v=288';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=288';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=288';
+import { makePugs11 } from './pugs11.js?v=288';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=288';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=288';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=288';
+import { makeOil20, O20_AT } from './oil20.js?v=288';
+import { makeParty31 } from './party31.js?v=288';
+import { makeGolden } from './goldboat.js?v=288';
+import { makeSalt30 } from './salt30.js?v=288';
+import { makeGazi26, G26_AT } from './gazi26.js?v=288';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=288';
+import { makeDinga25, D25_AT } from './dinga25.js?v=288';
+import { makeTemple29 } from './temple29.js?v=288';
+import { makeKana18, K18_AT } from './kana18.js?v=288';
+import { makeDukhe23 } from './dukhe23.js?v=288';
+import { makeRaft24 } from './raft24.js?v=288';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=288';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=288';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=288';
+import { makeEkattor27, K27_AT } from './ekattor27.js?v=288';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=288';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=288';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -286,7 +286,7 @@ export function makeQuests(C) {
   const cargo = new THREE.Group(); boat.add(cargo); cargo.visible = false;
   const bawaliInBoat = [0, 1, 2].map(k => { const f = figure(['#6b4a2e', '#3f6b45', '#5a4a6e'][k], ['#d9cdb4', '#7a4e33', '#d9772f'][k], k ? null : '#c0392b', 0.95); f.scale.y = 0.62; f.position.set([-0.1, 0.2, -0.2][k], -0.42, [0.75, -0.35, -1.3][k]); f.rotation.y = [0.35, Math.PI + 0.3, Math.PI - 0.3][k]; f.visible = false; cargo.add(f); castWant.push([f, ['bawali', 'wood1', 'wood2'][k], 1]); return f; });
   const guardInBoat = (() => { const f = figure('#4d5a32', '#8f8a5a', '#2f3d1e', 1.0); f.scale.y = 0.62; f.position.set(0, -0.42, -1.2); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); f.userData.life = { role: 'guard' }; castWant.push([f, 'guard', 1]); return f; })();
-  const guard2InBoat = (() => { const f = figure('#4d5a32', '#8f8a5a', '#2f3d1e', 0.98); f.scale.y = 0.62; f.position.set(0.16, -0.42, 0.55); f.rotation.y = Math.PI - 0.3; f.visible = false; cargo.add(f); castWant.push([f, 'guard', 1]); return f; })(), netRoll = new THREE.Group(); netRoll.visible = false; netRoll.position.set(0, -0.26, -2.3); netRoll.rotation.y = 0.5; cargo.add(netRoll);
+  const guard2InBoat = (() => { const f = figure('#4d5a32', '#8f8a5a', '#2f3d1e', 0.98); f.scale.y = 0.62; f.position.set(0.16, -0.42, 0.55); f.rotation.y = Math.PI - 0.3; f.visible = false; cargo.add(f); castWant.push([f, 'guard', 1]); return f; })(), netRoll = new THREE.Group(); netRoll.visible = false; netRoll.position.set(0.03, 0.45, -2.2); netRoll.rotation.y = 0.07; /* on the cross beam and the bow deck; lower down it stuck out through the hull */ cargo.add(netRoll);
   const wood = new THREE.Group(); wood.visible = false; cargo.add(wood);
   const baskets = new THREE.Group(); for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.34, 10), lam({ color: '#a08452' })); b.position.set(k % 2 ? 0.2 : -0.2, -0.3, -0.9 - Math.floor(k / 2) * 0.55); baskets.add(b); } baskets.visible = false; cargo.add(baskets);
   const [kashemInBoat, jamalInBoat] = ['kashem', 'jamal'].map(n => { const f = figure('#2e4a6e', '#d9cdb4', '#e8e0cc', 1.0); f.scale.y = 0.62; f.position.set(-0.1, -0.42, 0.75); f.rotation.y = 0.3; f.visible = false; cargo.add(f); castWant.push([f, n, 1]); return f; }); // Shawon's faces (Dec 23); they sit facing the majhi
@@ -401,7 +401,10 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   const WW = makeWoodWork({ THREE, scene, figure, castWant, j: sKhal.j, len: sKhal.len, gY, clipOf, sfx, bankD });
   // Mission 3: the net and the guards at work (built when the patrol begins)
   const mkDeer = () => { const g = new THREE.Group(); let R = null; return { g, pose(m, dt, k) { if (!R && window.chital) { R = window.chital(); if (R) g.add(R.g); } if (R) R.pose(m, dt, k); } }; };
-  const patrol = () => { if (!PW) { PW = makePatrol({ THREE, scene, figure, castWant, gY, clipOf, sfx, bankN, bankD, spot: trapW, makeDeer: mkDeer }); netRoll.add(PW.makeRoll()); } return PW; };
+  // Mission 3 (Dec 30): the boat comes to lie along the bank by the net, where the guards can step over the side into shallow water; it used to be held up to 13 m out, over deep water
+  const LOWT = -0.35; let trapTide = 0; const berth = B => { const HP = [[3.4, 0, -0.2], [-3.4, 0, -0.2], [1.8, 0.5, -0.15], [1.8, -0.5, -0.15], [-1.8, 0.5, -0.15], [-1.8, -0.5, -0.15], [0, 0, -0.9]], u0 = Math.max(-2.5, Math.min(2.5, PW.uOf(B.x, B.z)));
+    for (let d = 2.5; d < 12; d += 0.1) { const [x, z] = PW.at(u0, -d), [nx, nz] = bankN(x, z); let psi = Math.atan2(nz, -nx); if (Math.cos(psi - B.psi) < 0) psi += Math.PI; const s = Math.sin(psi), c = Math.cos(psi); if (HP.every(([a, b, lim]) => bankD(x - s * a + c * b, z - c * a - s * b) < lim - 0.05)) return [x + OX, z + OZ, psi]; } return [B.x + OX, B.z + OZ, B.psi]; };
+  const patrol = () => { if (!PW) { PW = makePatrol({ THREE, scene, figure, castWant, gY: (x, z) => { const D = window.majhiDebug; return D && D.fineH ? D.fineH(x, z) : gY(x, z); } /* the fine ground, as it is drawn near by */, tide: () => trapTide, clipOf, sfx, bankN, bankD, spot: trapW, makeDeer: mkDeer }); netRoll.add(PW.makeRoll()); } return PW; };
   const herdOn = () => { if (!herd) { const g = new THREE.Group(); scene.add(g); const [nx, nz] = bankN(...herdW), D = [0, 1, 2, 3].map(i => { const u = (i - 1.5) * 2.1, d = [0, 1.6, 0.4, 2.6][i], x = herdW[0] - nz * u + nx * d, z = herdW[1] + nx * u + nz * d, R = mkDeer(); g.add(R.g); return Object.assign(R, { x, z, x0: x, z0: z, yaw: i * 1.7, spd: 0, t: 0 }); }); herd = { g, D, n: [nx, nz], st: 'graze', t: 0 }; } return herd; };
   const herdReset = () => { const H = herdOn(); H.st = 'graze'; H.t = 0; H.g.visible = true; for (const D of H.D) { D.x = D.x0; D.z = D.z0; D.spd = 0; } };
   const herdTick = dt => { const H = herd; if (!H || !H.g.visible) return; H.t += dt; H.D.forEach((D, i) => { const late = i * 0.22; if (H.st === 'run' && H.t > late) { const want = Math.atan2(H.n[0] + (i - 1.5) * 0.12 * H.n[1], H.n[1] - (i - 1.5) * 0.12 * H.n[0]); let da = want - D.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); D.yaw += da * Math.min(1, dt * 5); D.spd += (8.4 - D.spd) * Math.min(1, dt * 2.2); D.x += Math.sin(D.yaw) * D.spd * dt; D.z += Math.cos(D.yaw) * D.spd * dt; D.pose('run', dt, 1); D.g.position.set(D.x, gY(D.x, D.z) + Math.abs(Math.sin(H.t * 7.2 + i)) * 0.3, D.z); }
@@ -414,7 +417,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   function feastShow(v) { if (!FE.built) return; FE.g.visible = v; if (!v) fireLight.intensity = 0; }
   const onFoot = () => document.body.classList.contains('onfoot') && window._foot;
   const seated = () => [rafiqInBoat, guardInBoat, guard2InBoat, kashemInBoat, jamalInBoat, ...bawaliInBoat, ...pilgInBoat, ...capsInBoat];
-  const showCargo = () => { const q = S.q || {}, sw = seated().map(f => f.visible); if (!(q.id === 'guard' && q.step === 4)) torchG.visible = false; if (q.id !== 'shrine') diyas.forEach(D => D.g.visible = false); feverInBoat.g.visible = q.id === 'fever' && q.step === 1; cargo.visible = S.stage === 'quest'; rafiqInBoat.visible = q.id === 'feast' && ((q.step === 1 && !(FE.rafiq && FE.rafiq.f.visible)) || q.step === 4 || (q.step === 5 && !sBaw.fs[1].visible) || (q.step === 2 && FE.rafiq && FE.rafiq.mode === 'wait' && !FE.rafiq.f.visible) || (q.step === 3 && FE.rafiq && FE.rafiq.mode === 'boat')); bawaliInBoat.forEach(f => f.visible = q.id === 'wood' && (q.step === 1 || q.step === 3 || q.step === 4 || (q.step === 2 && !!q.sat))); wood.visible = q.id === 'wood' && q.step >= 2; if (wood.visible) wood.children.forEach((b, i) => b.visible = i < (q.ld || 0)); if (!(q.id === 'wood' && (q.step === 1 || q.step === 2))) WW.hide(); { const G3 = q.id === 'guard' && q.step >= 1 && q.step <= 5 && !q.home, out = G3 && q.step === 3 && PW && PW.group.visible ? PW.men.map(m => m.st !== 'boat') : [false, false]; guardInBoat.visible = G3 && !out[0]; guard2InBoat.visible = G3 && !out[1]; guardInBoat.position.z = q.id === 'guard' ? -0.85 : -1.2; netRoll.visible = G3 && !!q.cut; if (!(G3 && q.step <= 4) && PW) PW.show(false); if (!(G3 && q.step <= 2) && herd) herd.g.visible = false; } baskets.visible = (q.id === 'block' && q.step >= 1) || (q.id === 'crab' && q.n > 0); kashemInBoat.visible = q.id === 'lost' && q.step === 4; jamalInBoat.visible = q.id === 'ransom' && (q.step === 2 || q.step === 3); pilgInBoat.forEach(f => f.visible = q.id === 'shrine' && (q.step === 1 || q.step === 2)); capsInBoat.forEach(f => f.visible = q.id === 'ghost' && (q.step === 4 || q.step === 5)); 
+  const showCargo = () => { const q = S.q || {}, sw = seated().map(f => f.visible); if (!(q.id === 'guard' && q.step === 4)) torchG.visible = false; if (q.id !== 'shrine') diyas.forEach(D => D.g.visible = false); feverInBoat.g.visible = q.id === 'fever' && q.step === 1; cargo.visible = S.stage === 'quest'; rafiqInBoat.visible = q.id === 'feast' && ((q.step === 1 && !(FE.rafiq && FE.rafiq.f.visible)) || q.step === 4 || (q.step === 5 && !sBaw.fs[1].visible) || (q.step === 2 && FE.rafiq && FE.rafiq.mode === 'wait' && !FE.rafiq.f.visible) || (q.step === 3 && FE.rafiq && FE.rafiq.mode === 'boat')); bawaliInBoat.forEach(f => f.visible = q.id === 'wood' && (q.step === 1 || q.step === 3 || q.step === 4 || (q.step === 2 && !!q.sat))); wood.visible = q.id === 'wood' && q.step >= 2; if (wood.visible) wood.children.forEach((b, i) => b.visible = i < (q.ld || 0)); if (!(q.id === 'wood' && (q.step === 1 || q.step === 2))) WW.hide(); { const G3 = q.id === 'guard' && q.step >= 1 && q.step <= 5 && !q.home, out = G3 && q.step === 3 && PW && PW.group.visible ? PW.men.map(m => m.st !== 'boat') : [false, false]; guardInBoat.visible = G3 && !out[0]; guard2InBoat.visible = G3 && !out[1]; guardInBoat.position.z = q.id === 'guard' ? -0.85 : -1.2; netRoll.visible = G3 && (!!q.cut || !!(PW && PW.state.laid && q.step === 3)); if (!(G3 && q.step <= 4) && PW) PW.show(false); if (!(G3 && q.step <= 2) && herd) herd.g.visible = false; } baskets.visible = (q.id === 'block' && q.step >= 1) || (q.id === 'crab' && q.n > 0); kashemInBoat.visible = q.id === 'lost' && q.step === 4; jamalInBoat.visible = q.id === 'ransom' && (q.step === 2 || q.step === 3); pilgInBoat.forEach(f => f.visible = q.id === 'shrine' && (q.step === 1 || q.step === 2)); capsInBoat.forEach(f => f.visible = q.id === 'ghost' && (q.step === 4 || q.step === 5)); 
     seated().forEach((f, i) => { if (f.userData.held) f.visible = sw[i]; else if (f.userData.left) f.visible = false; }); // someone being shown getting in or out, or who has already got out, is not switched on again
     // the net and the water pot make room when someone sits facing the majhi
     { const on = (q.id === 'tigervil' && q.step === 6) || (q.id === 'pugs' && q.step >= 1 && q.step <= 6) || [bawaliInBoat[0], pilgInBoat[0], kashemInBoat, jamalInBoat, capsInBoat[0], guard2InBoat].some(f => f.visible), n = boat.getObjectByName('netCoil'), k = boat.getObjectByName('kolshi'); if (n) { n.position.z = on ? -1.55 : 0.65; n.position.y = on ? -0.04 : -0.18; } if (k) k.position.set(on ? 0.36 : -0.3, -0.24, on ? -0.62 : 1.15); } };
@@ -617,19 +620,20 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       else if (q.step === 1) { if (!q.h0) { q.h0 = 1; herdReset(); patrol().show(false); PW.show(true); } herdTick(dt); PW.step(dt, {}); // chital grazing on the bank, until the boat comes round the bend
         obj('Row up the west khal with the guards', P.herd); const dH = Math.hypot(B.x - herdW[0], B.z - herdW[1]);
         if (dH < 34 && herd.st === 'graze') { herd.st = 'alert'; herd.t = 0; sfx.alarm && sfx.alarm(0.3, 0.9); } if (herd.st === 'alert' && herd.t > 0.9) { herd.st = 'run'; herd.t = 0; sfx.rustle && sfx.rustle(0.2, 0.9); sayNow(SAY.herd, 5); q.cry = 7; go(2); } }
-      else if (q.step === 2) { if (!PW || !PW.group.visible) patrol().show(true); herdTick(dt); PW.step(dt, {}); const dT = Math.hypot(mx - trapM[0], mz - trapM[1]); // the cries lead them to the net: louder and closer together as the boat comes near
+      else if (q.step === 2) { window._steps.hold(true, LOWT); if (!PW || !PW.group.visible) patrol().show(true); herdTick(dt); PW.step(dt, {}); const dT = Math.hypot(mx - trapM[0], mz - trapM[1]); // the cries lead them to the net: louder and closer together as the boat comes near
         obj(q.heard ? 'Follow the crying deer' : 'Row on, slowly, and listen', P.trap); q.cry = (q.cry ?? 1) - dt; if (q.cry <= 0) { q.cry = 2.4 + Math.min(5, dT / 30); sfx.deer && sfx.deer(Math.max(0.25, 1 - dT / 170), 0); if (!q.heard) { q.heard = 1; sayNow(SAY.cry, 4.5); } }
         if (dT < 34) { sayNow(SAY.snare, 4.5); go(3); } }
-      else if (q.step === 3) { tgt = null; if (!PW || !PW.group.visible) patrol().show(true); // the guards step ashore and take the trap down; the player hauls the head rope from the boat (hold E, touch: Pull)
+      else if (q.step === 3) { tgt = null; trapTide = env.tide; window._steps.hold(true, LOWT); if (!PW || !PW.group.visible) patrol().show(true); // the guards step ashore and take the trap down; the player hauls the head rope from the boat (hold E, touch: Pull)
         const dS = Math.hypot(mx - trapM[0], mz - trapM[1]), W3 = PW.state, near = dS < 13 && spd < 2.2;
-        if (!q.pin && !q.cut && near && !busy) { q.pin = [mx, mz, B.psi]; PW.land(B.x, B.z, boat.position.y + 0.25, [guardInBoat, guard2InBoat]); sfx.creak && sfx.creak(0.6); }
-        if (q.pin && !onFoot()) { B.x += (q.pin[0] - OX - B.x) * Math.min(1, dt * 2); B.z += (q.pin[1] - OZ - B.z) * Math.min(1, dt * 2); B.vx = B.vz = 0; B.r = 0; }
+        if (!q.pin && !q.cut && near && !busy) { q.pin = berth(B); sfx.creak && sfx.creak(0.6); }
+        if (q.pin) { const X = q.pin[0] - OX, Z = q.pin[1] - OZ, dx = X - B.x, dz = Z - B.z, L = Math.hypot(dx, dz), m = Math.min(L, Math.min(1.5, 0.15 + L * 1.2) * dt), dy = Math.atan2(Math.sin(q.pin[2] - B.psi), Math.cos(q.pin[2] - B.psi)), r = Math.sign(dy) * Math.min(Math.abs(dy), Math.min(0.45, 0.04 + Math.abs(dy)) * dt); if (L > 1e-4) { B.x += dx / L * m; B.z += dz / L * m; } window._turnBoat ? window._turnBoat(r) : B.psi += r; B.vx = B.vz = 0; B.r = 0; if (onFoot()) { window._foot.bx = B.x; window._foot.bz = B.z; }
+          if (W3.st === 'wait' && !busy && L < 0.12 && Math.abs(dy) < 0.05 && Math.abs(env.tide - LOWT) < 0.12) { PW.land(B.x, B.z, boat.position.y + 0.25, [guardInBoat, guard2InBoat]); sfx.creak && sfx.creak(0.6); } }
         let pulling = 0; if (q.pin && W3.st === 'work' && W3.p < 1 && !['hop', 'boat'].includes(PW.men[0].st)) { window._handsWant = 'Pull'; window._holdP = W3.p; pulling = window._hands ? 1 : 0; const c = Math.floor(W3.p * 7); if (pulling && c !== q.pc) { q.pc = c; sfx.creak && sfx.creak(0.6); } }
-        PW.step(dt, { pull: pulling, twins: [guardInBoat, guard2InBoat], boat: k => { const p = boat.localToWorld(new V3(k ? 0.16 : 0, 0.1, k ? 0.55 : -0.85)); return [p.x, p.y, p.z]; } });
+        PW.step(dt, { pull: pulling, twins: [guardInBoat, guard2InBoat], bed: netRoll, loc: (x, z) => { const p = boat.localToWorld(new V3(x, 0, z)); return [p.x, p.z]; }, boat: k => { const p = boat.localToWorld(new V3(k ? 0.16 : 0, 0.1, k ? 0.55 : -0.85)); return [p.x, p.y, p.z]; } });
         if (W3.st === 'wait') { q.cry = (q.cry ?? 0) - dt; if (q.cry <= 0) { q.cry = 2.6; sfx.deer && sfx.deer(0.9, 0); } } if (W3.freed && !q.fr) { q.fr = 1; sfx.alarm && sfx.alarm(0, 0.5); sayNow(SAY.free, 4.5); }
         const touch = document.body.classList.contains('touch'); tgt = q.pin ? null : trapM;
-        if (!busy && !q.pin && dS < 13) ask('slow'); if (!busy) { if (!q.pin) ui.objective('Bring the boat up to the trap', dS < 13 ? 'slow down first' : Math.round(dS) + ' m', null); else ui.objective(W3.p >= 1 ? 'The guards are bringing the net aboard' : W3.freed ? 'Take the rest of the net down' : 'Free the deer', W3.p >= 1 ? '' : Math.round(W3.p * 100) + '% \u00b7 ' + (pulling ? 'pulling the rope' : touch ? 'hold Pull to help the guards' : 'hold E to pull the rope and help'), null); }
-        if (PW.done && !q.cut) { q.cut = 1; q.pin = null; q.follow = 0; sfx.coin && sfx.coin(0.5); place(poach, P.pstart[0], P.pstart[1], 0); poach.g.visible = true; sayNow(SAY.pboat, 4.5); go(4); } }
+        if (!busy && !q.pin && dS < 13) ask('slow'); if (!busy) { if (!q.pin) ui.objective('Bring the boat up to the trap', dS < 13 ? 'slow down first' : Math.round(dS) + ' m', null); else if (W3.st === 'wait') ui.objective('Come alongside the bank', 'the guards will step ashore', null); else ui.objective(W3.p >= 1 ? 'The guards are bringing the net aboard' : W3.freed ? 'Take the rest of the net down' : 'Free the deer', W3.p >= 1 ? '' : Math.round(W3.p * 100) + '% \u00b7 ' + (pulling ? 'pulling the rope' : touch ? 'hold Pull to help the guards' : 'hold E to pull the rope and help'), null); }
+        if (PW.done && !q.cut) { q.cut = 1; q.pin = null; window._steps.hold(false); q.follow = 0; sfx.coin && sfx.coin(0.5); place(poach, P.pstart[0], P.pstart[1], 0); poach.g.visible = true; sayNow(SAY.pboat, 4.5); go(4); } }
       else if (q.step === 4) { if (PW) PW.step(dt, {}); if (!poach.g.visible) { place(poach, P.pstart[0], P.pstart[1], 0); poach.g.visible = true; q.follow = q.follow || 0; } const F = field(P.pend), nxt = stepOn(F, poach.x, poach.z, 8), d = Math.hypot(mx - poach.x, mz - poach.z);
         // hold E (touch: Torch): the guard shines his torch on their boat and reads the number much faster, but they see it and row for their lives
         const lit = d < 70 && !!window._hands; if (d < 70) window._handsWant = 'Torch'; torch(lit, poach.x, poach.z, B); if (d < 70) window._holdP = q.follow / 25; else if (!busy) watch('Get closer', q.follow / 25, Math.round(d) + ' m', true);
