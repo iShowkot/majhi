@@ -4,19 +4,19 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { Voice } from './voice.js?v=296';
-import { makeKantha } from './share.js?v=296';
-import { makeBazar, STALLS } from './bazar.js?v=296';
-import { makeJetty } from './jetty.js?v=296';
-import { createJourney } from './journey.js?v=296';
-import { makeHurricane } from './lantern.js?v=296';
-import { mergeStatic } from './merge.js?v=296';
+import { Voice } from './voice.js?v=302';
+import { makeKantha } from './share.js?v=302';
+import { makeBazar, STALLS } from './bazar.js?v=302';
+import { makeJetty } from './jetty.js?v=302';
+import { createJourney } from './journey.js?v=302';
+import { makeHurricane } from './lantern.js?v=302';
+import { mergeStatic } from './merge.js?v=302';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=296';
-import { tieWrists } from './hang.js?v=296';
-import { createLife } from './life.js?v=296';
-import { createSteps } from './steps.js?v=296';
-import { makeQuests, QUESTS } from './quests.js?v=296';
+import { makeMashal, mashalsLit } from './fire.js?v=302';
+import { tieWrists } from './hang.js?v=302';
+import { createLife } from './life.js?v=302';
+import { createSteps } from './steps.js?v=302';
+import { makeQuests, QUESTS } from './quests.js?v=302';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -518,6 +518,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   // Dec 21: Missions 2-4 (quests.js) share the jetties, scenes, faces and mooring of Mission 1
   let qAlarm = null;
   const RES = { quiet: () => { S.stage = 'done'; S.q = null; save(); Q.showCargo(); ui.subtitle(null); ui.objective(null); } /* the party ends without a result card */, pass: (pay, what, note) => endQuest(false, pay, what, note), fail: (what, note) => endQuest(true, 0, what, note), lampOff: () => freeLamp, setLamp: off => { if (freeLamp !== off) lamp(off); }, engine: () => !!(window.majhiEngineOn && window.majhiEngineOn()), setAlarm: a => { qAlarm = a; } };
+  // the result card (Dec 30): a pass shows only the note, so give one only when something went wrong or a true fact must be told ('' otherwise); a fail shows what and note
   function endQuest(failed, pay, what, note) { const q = S.q, kickT = q ? QUESTS[q.id].title : ''; qAlarm = null; S.stage = 'done'; S.q = null; save(); Q.showCargo(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: 0, pay, time: S.t, quest: { id: q ? q.id : '', kick: kickT, what, note, failed } }); }
   const Q = window._Q = makeQuests({ voice, lantern, glowsOf: g => glows.filter(G => { let p = G.s.parent; while (p && p !== g) p = p.parent; return !!p; }), vdur: id => VDUR[id] || 0, groundAt, glowTex, THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, woman, castWant, jettyAt, startMoor, getMoor: () => moor, runScene, faceShot, majhiShot, headOf, faceBoat, glow, litLantern, cord, lampPole, flame, makeMashal, makePot, get S() { return S; }, save, setWeather, isScene: () => !!scn, getB: () => lastB,
     bazarJ: () => bazarProps ? bazarProps.j : jettyAt(...BAZAR, 6),

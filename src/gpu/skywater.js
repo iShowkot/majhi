@@ -1,7 +1,7 @@
 // Sky and river of the new look. Clouds are marched through a real layer of air into a sheet that covers the dome, a small part each frame; the river's ripples are 36 trains of waves added up into one repeating sheet. Both run as compute work on the graphics chip, and the game's own sky and water shaders read the sheets.
 import * as W from 'three/webgpu';
 const T = W.TSL, { Fn, vec2, vec3, vec4, float, uint, uniform, texture3D, textureStore, mix, smoothstep, dot, fract, sin, cos, exp, pow, max, min, sqrt, Loop, If, Break, instanceIndex, uvec2 } = T;
-const U = { time: uniform(0) }, hash = Fn(([p]) => fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.5453)));
+const U = { time: uniform(0) };
 const swap = (s, a, b) => { if (!s.includes(a)) { console.warn('look: shader changed near', a.slice(0, 50)); return s; } return s.replace(a, () => b); };
 
 // ---------- one small block of repeating noise: soft shapes in red, crumbs in green ----------
@@ -15,6 +15,7 @@ function noiseBlock() {
 }
 
 // ---------- clouds: marched through a real layer of air, a small part of the dome each frame ----------
+// Four neighbours start at four different depths, and cloudAt() always reads the mean of just such four: no stripes and no grain (until Dec 30 each point started at a random depth, and soft edges looked speckled)
 function makeClouds(L, nt) {
   const S = 2048, PH = 256, tex = new W.StorageTexture(S, S); tex.type = W.HalfFloatType; tex.generateMipmaps = false; tex.minFilter = tex.magFilter = W.LinearFilter;
   const phase = uniform(0, 'uint'), R = 3e5, H0 = 800, H1 = 2300, n3 = p => texture3D(nt, p, 0);
@@ -23,7 +24,7 @@ function makeClouds(L, nt) {
   const dens = Fn(([p, fine]) => { const h = alt(p).toVar(), q = p.add(vec3(U.time.mul(9), 0, U.time.mul(-3))).toVar(), cov = n3(vec3(q.x.div(21000), .37, q.z.div(21000)).add(vec3(.13, 0, .41))).b.toVar(), base = n3(q.div(vec3(6200, 3600, 6200))).r;
     const prof = smoothstep(0, .1, h).mul(float(1).sub(smoothstep(.3, 1, h))), d = base.mul(prof.mul(.45).add(.55)).sub(mix(float(.66), float(.36), smoothstep(.36, .56, cov))).toVar(); d.subAssign(float(1).sub(n3(q.div(1150)).g).mul(.13).add(float(1).sub(n3(q.div(390)).g).mul(.06).mul(fine))); return d.mul(5).clamp(0, 1).mul(prof); });
   const run = Fn(() => { const y = instanceIndex.div(uint(S / PH)), x = instanceIndex.mod(uint(S / PH)).mul(uint(PH)).add(phase.add(y.mul(uint(101))).mod(uint(PH))), q = vec2(float(x), float(y)).add(.5).div(S).mul(2).sub(1).mul(1.03), r2 = dot(q, q).toVar(), out = vec4(0, 0, 0, 1).toVar();
-    If(r2.lessThan(1.06), () => { const d = vec3(q.x.mul(2), float(1).sub(r2), q.y.mul(2)).div(r2.add(1)).toVar(), uy = max(d.y, .004), t0 = shell(uy, H0).toVar(), t1 = shell(uy, H1), dt = min(t1.sub(t0), 9000).div(36).toVar(), t = t0.add(dt.mul(hash(vec2(float(x), float(y))).mul(.5).add(.25))).toVar(), s = dot(d, L.sun);
+    If(r2.lessThan(1.06), () => { const d = vec3(q.x.mul(2), float(1).sub(r2), q.y.mul(2)).div(r2.add(1)).toVar(), uy = max(d.y, .004), t0 = shell(uy, H0).toVar(), t1 = shell(uy, H1), dt = min(t1.sub(t0), 9000).div(36).toVar(), t = t0.add(dt.mul(float(x.bitAnd(uint(1)).mul(uint(2)).bitXor(y.bitAnd(uint(1)).mul(uint(3)))).mul(.25).add(.125))).toVar(), s = dot(d, L.sun);
       const hg = g => float(1 - g * g).div(pow(float(1 + g * g).sub(s.mul(2 * g)), 1.5)), ph = hg(.72).mul(.3).add(hg(.25).mul(.5)).add(hg(-.2).mul(.25)).min(2.1).toVar(), open = float(1).sub(pow(max(s, 0), 140).mul(.93)).toVar(), T0 = float(1).toVar(), C = vec3(0).toVar(), near = float(0).toVar();
       Loop(36, () => { const p = d.mul(t).toVar(), k = dens(p, float(1)).mul(open).toVar(); If(k.greaterThan(.004), () => { const od = float(0).toVar(); [70, 170, 340, 700, 1400].forEach((l, i, a) => od.addAssign(dens(p.add(L.sun.mul(l)), float(0)).mul(l - (a[i - 1] || 0))));
           const li = exp(od.mul(-.0062)).add(exp(od.mul(-.0014)).mul(.3)).mul(float(1).sub(exp(k.mul(-7))).mul(.6).add(.4)), h = alt(p).clamp(0, 1), amb = mix(L.hor.mul(.3).add(L.top.mul(.22)), L.top.mul(.62).add(L.hor.mul(.42)), h.sqrt()), hz = exp(t.mul(-.000052)), col = mix(L.hazeCol(d), L.sunC.mul(li).mul(ph).mul(.78).add(amb.mul(.56)), hz), a = exp(k.mul(dt).mul(-.0065));
@@ -62,7 +63,7 @@ export function makeSkyWater({ fogU, look, lamps = [] }) {
   let wT = -1, skip = 0, clouds = null, waves = null, was = '', left = 0, skyU = null; const V4 = () => Array.from({ length: NL }, () => new W.Vector4()), lkG = { value: 0 }, lkOwn = { value: -1 }, lkLp = { value: V4() }, lkLc = { value: V4() }, wp = new W.Vector3(), lkC = { value: 0 }, lkW = { value: 0 }, tCl = { value: null }, tWv = { value: null }, set = (n, v) => { if (Array.isArray(v) || ArrayBuffer.isView(v)) n.value.fromArray(v); else if (v.isColor) n.value.set(v.r, v.g, v.b); else n.value.copy(v); };
   const start = () => { if (clouds) return; clouds = makeClouds(k, noiseBlock()); waves = makeWaves(); tCl.value = clouds.tex; tWv.value = waves.tex; }; start(); const bounce = makeBounce(waves.tex);
   return { bounce, night: () => !!skyU && skyU.moon.value > .5, moonless: () => !!skyU && skyU.moon.value > .5 && skyU.disk.value < .5,
-    sky(m) { m._ls = true; skyU = m.uniforms; Object.assign(m.uniforms, { lkC, tCl }); let f = m.fragmentShader; f = swap(f, 'void main(){', 'uniform float lkC; uniform sampler2D tCl; vec4 cloudAt(vec3 d) { vec2 q = d.xz / (max(d.y, 0.0) + 1.0); return texture2D(tCl, q / 1.03 * 0.5 + 0.5); }\nvoid main(){');
+    sky(m) { m._ls = true; skyU = m.uniforms; Object.assign(m.uniforms, { lkC, tCl }); let f = m.fragmentShader; f = swap(f, 'void main(){', 'uniform float lkC; uniform sampler2D tCl; vec4 cloudAt(vec3 d) { vec2 q = d.xz / (max(d.y, 0.0) + 1.0); q = q / 1.03 * 0.5 + 0.5; const vec2 o = vec2(0.5, -0.5) / 2048.0; return (texture2D(tCl, q + o.xx) + texture2D(tCl, q + o.xy) + texture2D(tCl, q + o.yx) + texture2D(tCl, q + o.yy)) * 0.25; }\nvoid main(){');
       f = swap(f, 'vec2 q=d.xz/(up+.14)*.85', 'if(lkC>0.){c+=sunC*(pow(s,3200.)*30.+pow(s,420.)*.9);vec4 k=cloudAt(d);c=c*k.a+k.rgb;c+=sunC*pow(s,40.)*.1;c=mix(hazeCol(d),c,smoothstep(-.02,.13,y));gl_FragColor=vec4(c,0.);return;}\n    vec2 q=d.xz/(up+.14)*.85');
       f = swap(f, 'vec2 cp=d.xz/(y+.18)', 'if(lkC>0.&&moon<.5){c+=sunC*(pow(s,2200.)*30.+pow(s,60.)*.6+pow(s,6.)*.25);vec4 k=cloudAt(d);c=mix(c,c*k.a+k.rgb,smoothstep(.0,.1,y));c=mix(c,fogC,fogK*(1.-.4*smoothstep(.12,.8,y)));gl_FragColor=vec4(c,0.);return;}\n  vec2 cp=d.xz/(y+.18)'); m.fragmentShader = f; },
     water(m) { m._lw = true; Object.assign(m.uniforms, { lkW, tWv, lkOwn, lkG, lkLp, lkLc }); let f = m.fragmentShader; f = swap(f, 'void main(){vec2 p=vW.xz;', GLINT + `uniform float lkW; uniform sampler2D tWv;

@@ -3,9 +3,9 @@
 // History: হার্মাদ (from "Armada") was the people's name for the Portuguese raiders of the 1600s; captives had cane threaded through their palms and lay under
 // the deck (Shihabuddin Talish); Bernier saw the coast "entirely deserted"; it ended when Chittagong fell in January 1666.
 // Invented for the game: the drum warning, luring the galley aground, this khal's name and everybody in the tale.
-import { makeVillage } from './village.js?v=296';
-import { makeCrowdBaker } from './crowd.js?v=296';
-import { makeFire } from './fire.js?v=296';
+import { makeVillage } from './village.js?v=302';
+import { makeCrowdBaker } from './crowd.js?v=302';
+import { makeFire } from './fire.js?v=302';
 
 export const H28_LN = {
   h1: ['q_hm1', 'Old boatman', 'এই খালের নাম জানো, মাঝি? ফিরিঙ্গি খাল।', 'Do you know the name of this khal, majhi? Firingi Khal.'],
@@ -319,7 +319,7 @@ export function makeHarmad28(C) {
   function ending(q, B, res) { const A = T.ship, st = T.home; sfx.scene && sfx.scene('relief'); const saved3 = q.got || 0, lost = q.lost || 0;
     runScene([faceShot(T.cap1, LN.h14, 4.4), { dur: 5, cam: [way(LURE, LGROUND + 22, 0.4, 2.4), way(LURE, LGROUND + 28, 0.4, 4.6)], at: [on(A, 0, 2, 0)], act: (u, dt, t) => ui.black && ui.black(clamp((t - 3.8) / 1.1, 0, 1)) },
       { dur: 0.6, cam: [wp(0, 60, 0)], at: [wp(0, 80, -1)], start: () => { ui.black && ui.black(1); go(8); setWeather && setWeather('late'); window._skyMix = null; window._stars = null; A.g.visible = false; crews.forEach(m => { m.visible = false; }); T.torches.forEach(o => { o.M.g.visible = false; o.gl.k = 0; }); old(false); window._tideSnap = true; st.j.g.visible = true; const a = st.j.g.localToWorld(v3(1.7, 0, -st.len - 0.6)); B.x = a.x; B.z = a.z; B.psi = st.j.g.rotation.y + Math.PI; B.vx = B.vz = B.r = 0; Z.fin = [B.x, B.z, B.psi]; } },
-      { dur: 4.4, cam: [() => st.j.g.localToWorld(v3(6.2, 2.9, -11)), () => st.j.g.localToWorld(v3(5.2, 2.6, -9.4))], at: [() => st.j.g.localToWorld(v3(0.4, 1.6, 0))], act: (u, dt, t) => ui.black && ui.black(clamp(1 - t / 1.2, 0, 1)) }, faceShot(T.old, LN.h15, 7), faceShot(T.old, LN.h16, 6.4), majhiShot(LN.h17, 3, headOf(T.old)), faceShot(T.old, LN.h18, 5.4), { dur: 4.2, cam: [() => st.j.g.localToWorld(v3(0.4, 2.8, 3.5)), () => st.j.g.localToWorld(v3(0.4, 3.6, 4.6))], at: [() => st.j.g.localToWorld(v3(0.4, 1.2, -14))] }], scene, () => { hide(); go(9); res.pass(q.pay, 'The drum of Firingi Khal', saved3 === 3 ? 'Three ghats heard the drum, and twelve people came back from the ship.' : (saved3 === 2 ? 'Two ghats' : 'One ghat') + ' heard the drum in time, and twelve people came back from the ship. ' + (lost === 1 ? 'One ghat did not.' : 'Two ghats did not.')); }); }
+      { dur: 4.4, cam: [() => st.j.g.localToWorld(v3(6.2, 2.9, -11)), () => st.j.g.localToWorld(v3(5.2, 2.6, -9.4))], at: [() => st.j.g.localToWorld(v3(0.4, 1.6, 0))], act: (u, dt, t) => ui.black && ui.black(clamp(1 - t / 1.2, 0, 1)) }, faceShot(T.old, LN.h15, 7), faceShot(T.old, LN.h16, 6.4), majhiShot(LN.h17, 3, headOf(T.old)), faceShot(T.old, LN.h18, 5.4), { dur: 4.2, cam: [() => st.j.g.localToWorld(v3(0.4, 2.8, 3.5)), () => st.j.g.localToWorld(v3(0.4, 3.6, 4.6))], at: [() => st.j.g.localToWorld(v3(0.4, 1.2, -14))] }], scene, () => { hide(); go(9); res.pass(q.pay, 'The drum of Firingi Khal', saved3 === 3 ? '' : (lost === 1 ? 'One ghat' : 'Two ghats') + ' did not hear the drum in time.'); }); }
 
   return { update, reset, resume, hide, build, Z, SWEEP, get baked() { return next + '/' + list.length; }, get crews() { return crews; }, get T() { return T; }, WAY, LURE, K: { S0, SMOUTH, SHIDE, SSTOP, LMOUTH, LGROUND, LSHIP, LYOU } };
 }
