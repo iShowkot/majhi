@@ -3,6 +3,7 @@ import * as W from 'three/webgpu';
 import { ShaderChunk } from './chunks.js?v=278';
 import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=278';
 import { makeFinish } from './look.js?v=278';
+export { rainHits } from './rainhits.js?v=278';
 import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=278';
 export * from 'three/webgpu';
 export { ShaderChunk };
