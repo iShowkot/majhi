@@ -16,31 +16,31 @@ const gltfLoader = () => { const L = new GLTFLoader().setMeshoptDecoder(MeshoptD
 function lessTex(root, sharp) { const done = new Set(); root.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) for (const k of ['map', 'normalMap', 'metalnessMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = m[k], im = t && t.image; if (!im || done.has(t.source)) continue; done.add(t.source);
   const cap = k === 'map' && (m.name === 'head' || sharp) ? 1024 : 512, w = im.width, h = im.height; if (!w || Math.max(w, h) <= cap) continue; const c = document.createElement('canvas'), s = cap / Math.max(w, h); c.width = Math.round(w * s); c.height = Math.round(h * s);
   const g = c.getContext('2d'); if (!g) continue; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; if (im.close) im.close(); } }); }
-import { makeDeerRig } from './deer.js?v=313';
-import { turnedClips, turnedArms, upright } from './share.js?v=313';
-import { makeForest } from './forest.js?v=313';
+import { makeDeerRig } from './deer.js?v=314';
+import { turnedClips, turnedArms, upright } from './share.js?v=314';
+import { makeForest } from './forest.js?v=314';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { tally } from './tally.js?v=313';
-import { count } from './count.js?v=313'; // who plays, for how long
-import { makeCheats } from './cheats.js?v=313'; // test only, for now
-import { goldOwned, goldWanted, setGold } from './goldboat.js?v=313';
-import { S30_CLEAR } from './salt30.js?v=313';
-import { G26_CLEAR } from './gazi26.js?v=313';
-import { R24_CLEAR } from './raft24.js?v=313';
-import { B21_CLEAR } from './bhangon21.js?v=313';
-import { stampKali, kaliK, kaliOn } from './kalidaha.js?v=313';
-import { J_CLEAR } from './temple29.js?v=313';
-import { K18_CLEAR } from './kana18.js?v=313';
-import { P11_CLEAR } from './pugs11.js?v=313'; // the lane through the trees where Mission 11's tiger walks
-import { K23_CLEAR } from './dukhe23.js?v=313';
-import { H28_CLEAR } from './harmad28.js?v=313';
-import { fireBare } from './bon22.js?v=313';
-import { burnLook } from './blaze22.js?v=313';
-import { K27_CLEAR } from './ekattor27.js?v=313';
-import { N17_CLEAR } from './nishi17.js?v=313';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed, helm } from './physics.js?v=313';
-import { createTouch, touchText, RING } from './touch.js?v=313';
-import { createPrompt } from './prompt.js?v=313';
+import { tally } from './tally.js?v=314';
+import { count } from './count.js?v=314'; // who plays, for how long
+import { makeCheats } from './cheats.js?v=314'; // test only, for now
+import { goldOwned, goldWanted, setGold } from './goldboat.js?v=314';
+import { S30_CLEAR } from './salt30.js?v=314';
+import { G26_CLEAR } from './gazi26.js?v=314';
+import { R24_CLEAR } from './raft24.js?v=314';
+import { B21_CLEAR } from './bhangon21.js?v=314';
+import { stampKali, kaliK, kaliOn } from './kalidaha.js?v=314';
+import { J_CLEAR } from './temple29.js?v=314';
+import { K18_CLEAR } from './kana18.js?v=314';
+import { P11_CLEAR } from './pugs11.js?v=314'; // the lane through the trees where Mission 11's tiger walks
+import { K23_CLEAR } from './dukhe23.js?v=314';
+import { H28_CLEAR } from './harmad28.js?v=314';
+import { fireBare } from './bon22.js?v=314';
+import { burnLook } from './blaze22.js?v=314';
+import { K27_CLEAR } from './ekattor27.js?v=314';
+import { N17_CLEAR } from './nishi17.js?v=314';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed, helm } from './physics.js?v=314';
+import { createTouch, touchText, RING } from './touch.js?v=314';
+import { createPrompt } from './prompt.js?v=314';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -50,39 +50,39 @@ const NEWF = !/[?&]forest=0/.test(location.search), GARJ = []; // Dec 23: the ne
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // Dec 23 (Shawon: "On my iPad mini I couldnt play the game at all"): an iPad or iPhone closes a page that takes too much memory and opens it again, without a word to the page.
 // guard.js notices that (the last visit ended without a goodbye) and the game then opens in a lighter form: SAFE.
-import { createGuard } from './guard.js?v=313'; import { NAMES as GFXN, NOTES as GFXT, pickTable, makeLooks, LOOK_U, LOOK_HEAD, LOOK_BODY, hdrGrade } from './looks.js?v=313';
+import { createGuard } from './guard.js?v=314'; import { NAMES as GFXN, NOTES as GFXT, pickTable, makeLooks, LOOK_U, LOOK_HEAD, LOOK_BODY, hdrGrade } from './looks.js?v=314';
 const GUARD = createGuard(TOUCH), SAFE = GUARD.safe, TABLET = TOUCH && Math.min(screen.width, screen.height) >= 700;
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=313'; import { makeSea, seaShader } from './sea.js?v=313'; import { makeRain, rainWater } from './rain.js?v=313'; import { makeFireflies, flyH, flyS } from './fireflies.js?v=313';
+import { loadMap } from './worldmap.js?v=314'; import { makeSea, seaShader } from './sea.js?v=314'; import { makeRain, rainWater } from './rain.js?v=314'; import { touchWater, makeTouchWater } from './touchwater.js?v=314'; import { makeFireflies, flyH, flyS } from './fireflies.js?v=314';
 const MAP = await loadMap('map/'); stampKali(MAP);
 window.majhiMapHalf = MAP.half;
-import { createWake } from './wake.js?v=313';
-import { createHud } from './hud.js?v=313';
-import { buildNouka, dressNouka } from './nouka.js?v=313';
-import { mergeStatic } from './merge.js?v=313';
-import { createScore } from './score.js?v=313';
-import { R16_CLEAR } from './race16.js?v=313';
-import { createMission } from './mission.js?v=313';
-import { createBirds } from './birds.js?v=313';
-import { makeMeadows, makeUnder } from './meadow.js?v=313';
-import { makeHurricane } from './lantern.js?v=313';
-import { createPlaytest } from './playtest.js?v=313';
-import { makeFloats } from './flora.js?v=313';
-import { makeHifi, loadHifiModels } from './hifi.js?v=313';
-import { makeBank, bedByte } from './bank.js?v=313'; import { makeLogs } from './logs.js?v=313'; import { makeFresh } from './fresh.js?v=313';
-import { makeEngine } from './engine.js?v=313';
-import { lateTime, dayTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=313'; // the late afternoon look
-import { oilUniforms, oilWater, oilGround } from './oil.js?v=313';
-import { createShushuk } from './shushuk.js?v=313';
-import { createPirateBoat } from './pirateboat.js?v=313';
+import { createWake } from './wake.js?v=314';
+import { createHud } from './hud.js?v=314';
+import { buildNouka, dressNouka } from './nouka.js?v=314';
+import { mergeStatic } from './merge.js?v=314';
+import { createScore } from './score.js?v=314';
+import { R16_CLEAR } from './race16.js?v=314';
+import { createMission } from './mission.js?v=314';
+import { createBirds } from './birds.js?v=314';
+import { makeMeadows, makeUnder } from './meadow.js?v=314';
+import { makeHurricane } from './lantern.js?v=314';
+import { createPlaytest } from './playtest.js?v=314';
+import { makeFloats } from './flora.js?v=314';
+import { makeHifi, loadHifiModels } from './hifi.js?v=314';
+import { makeBank, bedByte } from './bank.js?v=314'; import { makeLogs } from './logs.js?v=314'; import { makeFresh } from './fresh.js?v=314';
+import { makeEngine } from './engine.js?v=314';
+import { lateTime, dayTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=314'; // the late afternoon look
+import { oilUniforms, oilWater, oilGround } from './oil.js?v=314';
+import { createShushuk } from './shushuk.js?v=314';
+import { createPirateBoat } from './pirateboat.js?v=314';
 goldenFog(THREE);
 // Mission 22 burns part of the forest: the shared fog then also blackens and lights what the fire has reached. Every mission starts on a fresh page, so no other one pays for it
 const FIRE22 = (() => { try { const m = JSON.parse(sessionStorage.getItem('majhi-mission') || 'null'); return !!(m && m.stage === 'quest' && m.q && m.q.id === 'fire'); } catch (e) { return false; } })(); if (FIRE22) burnLook(THREE);
-import { makeJetty } from './jetty.js?v=313';
-import { makeStars, starSky, starWater } from './stars18.js?v=313';
-import { makeBigMap } from './bigmap.js?v=313';
-import { makeHold, held } from './hush.js?v=313';
-import { createFaces } from './faces.js?v=313'; // lips, eyelids and brows of everybody who comes near
+import { makeJetty } from './jetty.js?v=314';
+import { makeStars, starSky, starWater } from './stars18.js?v=314';
+import { makeBigMap } from './bigmap.js?v=314';
+import { makeHold, held } from './hush.js?v=314';
+import { createFaces } from './faces.js?v=314'; // lips, eyelids and brows of everybody who comes near
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -109,7 +109,7 @@ TIMES.temple = { ...lateTime, sun: [-0.93, 0.235, 0.28], sunI: 6.2, hemiI: 2.9 }
 TIMES.temple2 = { ...lateTime, gold: 0.35, top: '#26305a', hor: '#c98a62', sun: [-0.95, 0.09, 0.28], sunC: '#ff9a5c', sunI: 1.5, hemiS: '#8088b4', hemiG: '#54463c', hemiI: 1.75, fog: '#8d7a7c', rays: 0.4, exp: 1.08 }; // and has gone down behind the trees
 TIMES.storm = { ...lateTime, gold: 0, top: '#252d36', hor: '#59656c', sun: [-0.2, 0.55, -0.6], sunC: '#a3b1ba', sunI: 0.55, hemiS: '#8d9ba6', hemiG: '#44423c', hemiI: 1.35, fog: '#59656c', fn: 5, ff: 175, mist: 0.3, rays: 0, exp: 1.0, chop: 2.0, mirror: 0.42, rain: 1 }; // Mission 14: the sky the late sun turns into (never chosen by itself)
 const POSTER_X = 0.68, posterD = () => 13.5 * (camera.aspect > 1.2 ? Math.max(1.1, 2.2 / camera.aspect) : 1.2); // title screen: how far to the side the boat waits, and from how far it is seen
-let misted = false, curtain = -1, curT = 0, curCalm = 0, state = {time:'dusk'}, cricketTimer = 2, posterMode = false, posterA = null;
+let misted = false, curtain = -1, curT = 0, curCalm = 0, state = {time:'dusk'}, cricketTimer = 2, posterMode = false, posterA = null, TW8 = null /* the opening screen's river under the pointer (touchwater.js) */;
 const shot = location.hash.startsWith('#shot');
 if (shot) { const t = location.hash.split('-')[1]; if (t in TIMES) state.time = t; }
 
@@ -336,7 +336,7 @@ const waterShader = {
   float al=clamp(max(thick,fr*.85)+lap*.12+min(dot(sunC,vec3(.33))*sp,1.),0.,1.);
   float f=smoothstep(fogN,fogF,length(cameraPosition-vW));gl_FragColor=vec4(mix(c,fogC,f),max(al,f));}`
 };
-starWater(waterShader, STARS()); goldenWater(waterShader); seaShader(waterShader, BEDN, THREE.Vector4); oilWater(waterShader, OILU); rainWater(waterShader);
+starWater(waterShader, STARS()); goldenWater(waterShader); seaShader(waterShader, BEDN, THREE.Vector4); oilWater(waterShader, OILU); rainWater(waterShader); touchWater(waterShader, THREE);
 // the old sheet over the rivers, and a much wider one from there to the horizon, so the sea has no edge
 const flatG = mergeGeometries([new THREE.PlaneGeometry(2 * TW + 60, 2 * TH + 60), new THREE.PlaneGeometry(4200, 2400).translate(0, -(TH + 30 + 1200), 0)]);
 const water = new Reflector(flatG, {textureWidth:512, textureHeight:512, clipBias:0.02, multisample:0 /* ripples hide the edges */, shader:waterShader});
@@ -907,7 +907,7 @@ south(true); if (underS.length) scene.add(...makeUnder(THREE, { pts: underS, rng
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=313' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=314' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -1081,7 +1081,7 @@ const boat = new THREE.Group();
   // person at about 3,000 triangles (gltfpack -si 0.1), without pictures or clips: its geometry is put on the full model's own mesh and skeleton beyond ~35 m (castCull).
   const LOD_N = new Set(['sonamia', 'badal', 'batik', 'bawali', 'bepari', 'boatman', 'bonbibi', 'bride', 'captive1', 'captive2', 'chairman', 'crab', 'crew1', 'crew2', 'crew3', 'dancer', 'doctor', 'elder', 'farmer', 'fishseller', 'fruitman', 'gbeard', 'gbrown', 'ggrey', 'gjeans', 'gshawl', 'gvest', 'guard', 'jamal', 'kashem', 'kid', 'mom', 'monir', 'mukti1', 'nana', 'nani', 'pak1', 'pak2', 'pcrew', 'razakar', ...FREE30, 'sardar', 'sareew', 'villager', 'wood1', 'wood2']), castLod = window._castLod = new Map();
   const LIGHT = !/[?&]light=0/.test(location.search); // far-away people use lighter models (Shawon, Dec 23: "Good to go"); ?light=0 shows the full ones everywhere
-  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=313').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=314').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(L => { const F = [], Lm = []; G.scene.traverse(o => { if (o.isSkinnedMesh) F.push(o); }); L.scene.traverse(o => { if (o.isSkinnedMesh) Lm.push(o); });
       F.forEach((f, k) => { const l = Lm.find(x => x.material.name === f.material.name) || Lm[k]; if (!l) return; const g = l.geometry, si = g.attributes.skinIndex, map = l.skeleton.bones.map(b => f.skeleton.bones.findIndex(x => x.name === b.name)); if (map.some(i => i < 0)) return;
         const arr = new Uint16Array(si.count * 4); for (let i = 0; i < arr.length; i++) arr[i] = map[si.array[i]]; g.setAttribute('skinIndex', new THREE.BufferAttribute(arr, 4)); g.boundingSphere = f.geometry.boundingSphere; g.boundingBox = f.geometry.boundingBox; castLod.set(f.geometry, g); }); }).catch(e => console.warn('cast lod ' + n, e)); };
@@ -1091,7 +1091,7 @@ const boat = new THREE.Group();
   const castFrame = () => new Promise(r => { const id = setTimeout(r, 60); requestAnimationFrame(() => { clearTimeout(id); r(); }); });
   const castTex = async g => { const T = new Set(); g.scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap']) if (m[k] && m[k].isTexture && m[k].image) T.add(m[k]); });
     for (const t of T) { try { renderer.initTexture(t); } catch (e) {} await castFrame(); } return g; };
-  const castGet = n => castGet1(n).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => castGet1(n))), /* a second try */ castGet1 = n => fetch('cast/' + n + '.txt?v=313').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); })).then(g => TOUCH ? castTex(g) : g); window.castBad = {};
+  const castGet = n => castGet1(n).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => castGet1(n))), /* a second try */ castGet1 = n => fetch('cast/' + n + '.txt?v=314').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gltfLoader().parse(b.buffer, '', ok, bad); })).then(g => TOUCH ? castTex(g) : g); window.castBad = {};
   const castDone = () => { window._castBusy--; window._castT = performance.now(); }, castTurn = f => { const p = (castTurn.q || Promise.resolve()).then(f), rest = t => new Promise(r => setTimeout(r, t)); castTurn.q = Promise.race([p.catch(() => {}), rest(12000)]).then(() => rest(TOUCH ? 150 : 0)); return p; } /* a phone unpacks one person at a time; one that fails or hangs does not hold up the others */, castLoad = n => castWait[n] || (window._castBusy = (window._castBusy || 0) + 1, window._castT = performance.now(), castWait[n] = (TOUCH ? castTurn(() => castGet(n)) : castGet(n).then(g => castTurn(() => castTex(g))))
     .then(async g => { g.who = n; for (const d of castShare[n] || []) { await castLoad(d); if (castSrc[d]) shareClips(g, castSrc[d]); } if (!STOOP.has(n)) upright(THREE, g); if (CAST_H[n]) fitH(g.scene, CAST_H[n]); castSrc[n] = g; castLodLoad(n, g); setTimeout(() => { const W = window.castClone && window.castClone(n); if (W) window.warmObj(W.g); }, 0); if (n === 'honeypot') window.potModel = g.scene; }).catch(e => { window.castBad[n] = true; console.warn('cast ' + n, e); }).then(castDone));
   for (const n of ['sardar', 'crew1', 'crew2', 'monir', 'pcrew']) castLoad(n);
@@ -1425,7 +1425,7 @@ document.getElementById('mus').addEventListener('click', () => { state.music = s
 document.getElementById('explore') && document.getElementById('explore').addEventListener('click', e => { e.stopPropagation(); exploreMode = true; document.getElementById('go').click(); });
 addEventListener('keydown', e => { if (posterMode && (e.key === 'x' || e.key === 'X') && document.getElementById('explore')) document.getElementById('explore').click(); }); // free explore without the mission: X on the title (Dec 21 the button left the title screen)
 let exploreMode = false;
-document.getElementById('go').addEventListener('click', () => { try { Sound.start(); } catch (e) {} if (TOUCH) goFull(); if (Sound.music) { Sound.music.explore(exploreMode); Sound.music.scene('calm'); } Sound.ui && Sound.ui('go'); posterMode = false; document.body.classList.remove('poster'); if (mission) { exploreMode ? (mission.explore(), count.explore()) : (mission.start(), count.start('honey')); } startOnFoot(); const i = document.getElementById('intro'); i.style.opacity = 0; i.style.pointerEvents = 'none'; setTimeout(() => i.remove(), 1700); setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 9000); });
+document.getElementById('go').addEventListener('click', () => { try { Sound.start(); } catch (e) {} if (TOUCH) goFull(); if (Sound.music) { Sound.music.explore(exploreMode); Sound.music.scene('calm'); } Sound.ui && Sound.ui('go'); posterMode = false; if (TW8) TW8.stop(); document.body.classList.remove('poster'); if (mission) { exploreMode ? (mission.explore(), count.explore()) : (mission.start(), count.start('honey')); } startOnFoot(); const i = document.getElementById('intro'); i.style.opacity = 0; i.style.pointerEvents = 'none'; setTimeout(() => i.remove(), 1700); setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 9000); });
 
 function resize() {
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; // the canvas's real size: on iPhone innerWidth/innerHeight and 100vw/100vh disagree, which stretched the picture
@@ -1595,7 +1595,7 @@ addEventListener('resize', () => { if (paused) menuMarks(); });
 // after all 30 a 31st stop appears on the path, with no word about what waits there; it is not counted as a mission (party31.js)
 const allDone = () => { const D = doneSet(); return MISSIONS.every(m => D.has(m)); };
 function partyStop() { const box = document.querySelector('#menu .ms'), has = box.querySelector('[data-q="party"]'), on = allDone() || doneSet().has('party'); if (has) { if (!on) has.remove(); else has.querySelector('.t').textContent = doneSet().has('party') ? 'মাঝি নাম্বার ওয়ান' : 'মধু বাজারের ডাক'; return; } if (!on) return;
-  const b = document.createElement('button'); b.dataset.q = 'party'; b.innerHTML = '<img src="tex/mis/31.webp?v=313" alt="" width="480" height="300" decoding="async"><b>★</b><span class="x"><span class="t" lang="bn"></span><span class="d">Word came from Modhu Bazar. They want you there. Nobody says why.</span><i class="tm">Afternoon</i><i class="ok" aria-label="done">✓</i></span>'; b.addEventListener('click', () => { setPaused(false); startQuest('party'); }); box.append(b); partyStop(); }
+  const b = document.createElement('button'); b.dataset.q = 'party'; b.innerHTML = '<img src="tex/mis/31.webp?v=314" alt="" width="480" height="300" decoding="async"><b>★</b><span class="x"><span class="t" lang="bn"></span><span class="d">Word came from Modhu Bazar. They want you there. Nobody says why.</span><i class="tm">Afternoon</i><i class="ok" aria-label="done">✓</i></span>'; b.addEventListener('click', () => { setPaused(false); startQuest('party'); }); box.append(b); partyStop(); }
 function goldRow() { let r = document.getElementById('goldR'); const on = goldOwned(); if (!r && on) { const p = document.getElementById('gfx').closest('.vr'); r = document.createElement('div'); r.id = 'goldR'; r.className = 'vr gq'; r.innerHTML = '<span class="vl">Boat</span><div class="gr" role="group" aria-label="Your boat"><button data-b="1">Golden, with goat</button><button data-b="0">Plain</button></div><span class="cn">For free rowing. Missions always use the plain boat.</span>'; { const c = document.createElement('style'); c.textContent = '#goldR[hidden]{display:none}#goldR .gr{display:flex;flex-wrap:wrap;gap:0 10px;margin-left:-9px}#goldR button{min-height:44px;padding:0 9px;font:700 21px/1 var(--hud-f);letter-spacing:.03em;opacity:.6;filter:url(#chalk)}#goldR button.sel{opacity:1;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;text-decoration-color:var(--amber)}#goldR button:hover{opacity:1;color:var(--amber)}'; document.head.append(c); } p.after(r); r.addEventListener('click', e => { const b = e.target.dataset && e.target.dataset.b; if (b) { setGold(b === '1'); goldRow(); } }); } if (!r) return; r.hidden = !on; r.querySelectorAll('[data-b]').forEach(b => { const s = (b.dataset.b === '1') === goldWanted(); b.classList.toggle('sel', s); b.setAttribute('aria-pressed', s); }); }
 const menuMarks = () => { partyStop(); goldRow(); const D = doneSet(), cur = mission && mission.quest ? mission.quest : (mission && mission.stage && mission.stage !== 'done' && mission.stage !== 'explore' ? 'honey' : null); let n = 0;
   document.querySelectorAll('#menu .ms [data-q]').forEach(b => { const d = D.has(b.dataset.q); if (d && b.dataset.q !== 'party') n++; b.classList.toggle('done', d); b.classList.toggle('cur', b.dataset.q === cur); b.classList.toggle('tried', !d && b.dataset.q !== cur && triedSet().has(b.dataset.q)); });
@@ -2067,7 +2067,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
     if ((cmpT -= dt) < 0) { cmpT = 0.3; cmpList = compassMarks(); } hud.compass(head, cmpList); }
   // hyacinth and leaves drift with the tide, so the current is visible
   floatG.children.forEach(o => { if (!o.userData.fl) return; const w = flow(o.position.x, o.position.z, tidePh, t, TUNE.current); o.position.x += w.vx * dt; o.position.z += w.vz * dt; if (Math.hypot(o.position.x - B.x, o.position.z - B.z) > 130 || bankD(o.position.x, o.position.z) > -0.5) { const p = waterNear(B.x, B.z, 110); if (p) o.position.set(p[0], 0.02, p[1]); } }); rafts.ride();
-  U.time.value = t; WU.time.value = t; WU.boat.value.copy(boat.position); WU.speed.value += (Math.min(1, spd / 3) - WU.speed.value) * dt * 2;
+  if (TW8) TW8.step(dt); U.time.value = t; WU.time.value = t; WU.boat.value.copy(boat.position); WU.speed.value += (Math.min(1, spd / 3) - WU.speed.value) * dt * 2;
   flyH.value = scenePass.ms.height; FLIES.update(dt, t, camera);
   mists.forEach(m => { m.position.x += Math.sin(t * 0.05 + m.userData.p) * 0.01; if (m.visible) m.material.opacity = mistK * Math.min(1, Math.max(0.12, (m.position.distanceTo(camera.position) - 8) / 30)); }); // a bank of mist right at the lens would wash the picture out
   pfm('hud+floats'); MEAD.update(dt, t, foot ? foot.x : B.x, foot ? foot.z : B.z);
@@ -2250,7 +2250,16 @@ function start() {
   camera.position.set(B.x + Math.sin(B.psi) * 11, 4, B.z + Math.cos(B.psi) * 11); wake.material.uniforms.uPx.value = innerHeight * dpr * 0.5 / Math.tan(camera.fov * Math.PI / 360);
   if (shot) liftLoad(); else curtain = 0; musBtn(); // on the way to the title the loading screen stays until the river is ready (curtainTick)
   if (shot || TILE) document.body.classList.remove('poster'); // the page starts as 'poster', so no game HUD shows while loading or on the title
-  if (!shot && !TILE) { posterMode = true; document.body.classList.add('poster'); const it = document.getElementById('intro'); it.addEventListener('click', e => { if (!e.target.closest('#go')) document.getElementById('go').click(); }); }
+  if (!shot && !TILE) { posterMode = true; document.body.classList.add('poster'); const it = document.getElementById('intro'); 
+    // Dec 31 (Shawon: "little interactive unless the game started"): the river answers the pointer, so a click on the river is a click on the river; Play (or Enter) starts the game
+    TW8 = makeTouchWater({ THREE, W: WU, camera, canvas, bankD, waterY: () => water.position.y, few: TOUCH, plop: k => Sound.plop && Sound.plop(k * 0.6) }); window._touchWater = TW8;
+    const off = e => !posterMode || e.target.closest('button,a,#load'); addEventListener('pointermove', e => { if (!posterMode) return; if (off(e)) { TW8.leave(); return; } TW8.lure(e.clientX, e.clientY); for (const q of e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]) TW8.move(q.clientX, q.clientY, q.timeStamp); }, { passive: true });
+    // a browser sends no click for a tap that comes right after a swipe, so the river and Play look at the finger itself
+    let down = null; it.addEventListener('pointerdown', e => { down = e.isPrimary ? [e.clientX, e.clientY] : null; }); it.addEventListener('pointercancel', () => { down = null; TW8.leave(); });
+    it.addEventListener('pointerup', e => { TW8.leave(); const d = down; down = null; if (d && !off(e) && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 12) { TW8.lure(e.clientX, e.clientY); TW8.tap(e.clientX, e.clientY); } });
+    { const go = document.getElementById('go'); go.addEventListener('touchend', e => { const p = e.changedTouches[0]; if (!posterMode || !p || !go.contains(document.elementFromPoint(p.clientX, p.clientY))) return; e.preventDefault(); go.click(); }); }
+    addEventListener('keydown', e => { if (posterMode && e.key === 'Enter' && !e.target.closest('button,a')) document.getElementById('go').click(); });
+    }
   try { if (!TILE && sessionStorage.getItem('majhi-autoplay')) { sessionStorage.removeItem('majhi-autoplay'); setTimeout(() => document.getElementById('go').click(), 300); } } catch (e) {}
   try { const id = sessionStorage.getItem('majhi-began'); sessionStorage.removeItem('majhi-began'); if (id && TILE) count.start(id); } catch (e) {} // a mission chosen in the menu, on its fresh page
   if (shot) { document.getElementById('intro').remove(); document.getElementById('hint').remove(); }
