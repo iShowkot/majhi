@@ -1,7 +1,7 @@
 // Mission 3 (Dec 23, Shawon: "when the deer trap appears, the guards should come down and remove the trap"):
 // a rope net staked along the bank with a chital caught in it. Both guards step out of the boat, one calms the deer and cuts it loose,
 // the other pulls the stakes; the player hauls the head rope from the boat. Then they roll the net up and carry it aboard.
-import { createHands } from './hilsa.js?v=304';
+import { createHands } from './hilsa.js?v=306';
 export function makePatrol(C) {
   const { THREE, scene, figure, castWant, gY, clipOf, sfx, bankN, spot, makeDeer } = C, V3 = THREE.Vector3; // spot: where the net's middle stands (world x, z)
   const G = new THREE.Group(); G.visible = false; scene.add(G);
