@@ -6,12 +6,12 @@ import { makeSkyWater } from './skywater.js?v=279';
 import { stepHits } from './rainhits.js?v=279';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 const Q = new URLSearchParams(location.search);
-export const look = { on: Q.get('look') === '0' ? 0 : 1, ao: 1, shaft: 1, mist: 1, sharp: 1, clouds: 1, water: 1 }; window._look = look;
+export const look = { on: Q.get('look') === '0' ? 0 : 1, ao: 1, shaft: 1, mist: 1, sharp: 1, clouds: 1, water: 1, glint: Q.get('glint') === '0' ? 0 : 1 /* the river as a real surface, Dec 30 */, lampK: 1 }; window._look = look;
 const swap = (s, a, b) => { if (!s.includes(a)) { console.warn('look: shader changed near', a.slice(0, 50)); return s; } return s.replace(a, () => b); };
 const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 const IGN = 'float ign(vec2 p) { return fract(52.9829189 * fract(dot(floor(p), vec2(0.06711056, 0.00583715)))); }\n';
 
-export function makeFinish({ ShaderMaterial, suns, fogU, fogText }) {
+export function makeFinish({ ShaderMaterial, suns, lamps, fogU, fogText }) {
   const mk = (uniforms, fragmentShader) => new FullScreenQuad(new ShaderMaterial({ uniforms, vertexShader: VS, fragmentShader, depthTest: false, depthWrite: false })), rt = o => new W.RenderTarget(4, 4, { depthBuffer: false, minFilter: W.NearestFilter, magFilter: W.NearestFilter, ...o });
   const Z = rt({ type: W.FloatType, format: W.RedFormat }), A = rt({ type: W.HalfFloatType }), B = rt({ type: W.HalfFloatType });
   const nf = { value: new W.Vector2(.1, 1000) }, ray = { value: new W.Vector2(1, 1) }, rot = { value: new W.Matrix3() }, eye = { value: new W.Vector3() }, tD = { value: new W.DepthTexture(4, 4) }, tS = { value: new W.DepthTexture(4, 4) }, sM = { value: new W.Matrix4() }, sD = { value: new W.Vector3(0, 1, 0) }, px = { value: new W.Vector2() }, time = { value: 0 }, on = { value: new W.Vector4() }, water = { value: 0 }, hasS = { value: 0 };
@@ -48,9 +48,9 @@ export function makeFinish({ ShaderMaterial, suns, fogU, fogText }) {
   const isGrade = m => m._lg !== undefined ? m._lg : (m._lg = /uniform float time,toe/.test(m.fragmentShader || '')), crisp = m => { m._lgd = true; m.uniforms.lkOn = on; m.uniforms.lkFull = full; let f = m.fragmentShader; f = swap(f, 'void main(){', 'uniform vec4 lkOn; uniform vec2 lkFull; void main(){');
     f = swap(f, 'float l=dot(c,vec3(.299,.587,.114));', `if (lkOn.w > 0.0) { vec3 a = texture2D(tDiffuse, vUv + vec2(lkFull.x, 0.0)).rgb, b = texture2D(tDiffuse, vUv - vec2(lkFull.x, 0.0)).rgb, u = texture2D(tDiffuse, vUv + vec2(0.0, lkFull.y)).rgb, w = texture2D(tDiffuse, vUv - vec2(0.0, lkFull.y)).rgb, lo = min(min(min(a, b), min(u, w)), c), hi = max(max(max(a, b), max(u, w)), c); vec3 k = sqrt(clamp(min(lo, 1.0 - hi) / max(hi, vec3(0.001)), 0.0, 1.0)) * -0.15 * lkOn.w * (1.0 - e); c = clamp(((a + b + u + w) * k + c) / (k * 4.0 + 1.0), 0.0, 1.0); }
   float l=dot(c,vec3(.299,.587,.114));`); m.fragmentShader = f; m.needsUpdate = true; }, full = { value: new W.Vector2() };
-  const sw = makeSkyWater({ fogU, look }); let ms = null, cam = null; const inv = new W.Matrix3();
+  const sw = makeSkyWater({ fogU, look, lamps }); let ms = null, cam = null; const inv = new W.Matrix3();
   return {
-    seen(r, t, camera) { if (!t || !t.depthTexture || !(t.samples > 1)) return; time.value = performance.now() / 1000 % 3600; ms = t; cam = camera; sw.step(r, time.value); }, // the main picture has just been drawn
+    seen(r, t, camera) { if (!t || !t.depthTexture || !(t.samples > 1)) return; time.value = performance.now() / 1000 % 3600; ms = t; cam = camera; sw.step(r, time.value, camera); }, // the main picture has just been drawn
     dress(m) { if (m._lx) return; m._lx = true; const f = m.fragmentShader || ''; if (/smoothstep\(\.42,\.72,cl\)/.test(f)) sw.sky(m); else if (/vec4 rp=vR;/.test(f)) sw.water(m); },
     before(r, m) { if (isGrade(m)) { if (!m._lgd) crisp(m); on.value.w = look.on * look.sharp; if (ms) full.value.set(1 / ms.width, 1 / ms.height); return; } if (!isMix(m)) return; if (!m._lkd) dress(m); if (!ms || !look.on) { on.value.x = 0; return; }
       const w = Math.max(1, Math.round(ms.width * .4)), h = Math.max(1, Math.round(ms.height * .4)); /* two fifths of the picture each way: a third less work than half, and the depth-aware step up hides it */ if (Z.width !== w || Z.height !== h) for (const t of [Z, A, B]) t.setSize(w, h); px.value.set(1 / w, 1 / h); tD.value = ms.depthTexture; ms.depthTexture._up = true;
