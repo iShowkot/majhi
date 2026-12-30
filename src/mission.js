@@ -523,7 +523,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const objective = () => S.stage === 'pickup' ? 'Row to the mouals waiting on the bank' : S.stage === 'loading' || S.stage === 'cutscene' ? 'Loading the honey…' : S.stage === 'carry' ? 'Carry the honey to Modhu Bazar' : '';
   function setStage(st) { S.stage = st; save(); showPots(); const t = target(); if (t && t !== fieldFor) buildField(t); }
   function explore() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; save(); showPots(); ui.subtitle(null); ui.objective(null); } // free roaming: no beats, no objective
-  function start() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; if (setWeather) setWeather('night'); setStage('pickup'); calls = 0; callNear = false; callOut(0.55); }
+  function start() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; dawn = 0; /* Dec 31: played again after its end, the trip began under the pink dawn of the last one, in pouring rain */ if (setWeather) setWeather('night'); setStage('pickup'); calls = 0; callNear = false; callOut(0.55); }
   // the moual's call: once at the start, twice more with longer and longer pauses, and a last time when the boat comes near (it used to come every 14 s all the way)
   function callOut(vol) { calls++; callT = 45 * calls; say(...LINES.call[0], 3); voice('call', vol); }
   // Dec 21: Missions 2-4 (quests.js) share the jetties, scenes, faces and mooring of Mission 1
