@@ -4,6 +4,7 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
+import { createPotBreak } from './potbreak.js?v=308';
 import { Voice } from './voice.js?v=308';
 import { makeKantha } from './share.js?v=308';
 import { makeBazar, STALLS } from './bazar.js?v=308';
@@ -307,6 +308,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const boatPots = []; for (let k = 0; k < POTS; k++) { const p = makePot(); p.position.set((k % 2 ? 1 : -1) * (0.2 - Math.floor(k / 2) * 0.012), -0.36 + Math.floor(k / 2) * 0.03, -1.0 - Math.floor(k / 2) * 0.42); p.visible = false; boat.add(p); boatPots.push(p); }
   const showPots = () => boatPots.forEach((p, k) => { p.visible = k < S.pots && (S.stage === 'carry' || ((S.stage === 'cutscene' || S.stage === 'arrive') && k < loadedN)); });
 
+  // Dec 31: a broken pot is felt (potbreak.js). Call it before S.pots goes down: the pots that go are the last ones shown
+  const PB = createPotBreak({ THREE, scene, boat, camera, sfx, makePot }), breakPots = (n, kind = 'break') => { for (let i = 1; i <= n; i++) { const k = S.pots - i; if (k >= 0) PB.go(kind, boatPots[k].position, k, PRICE.toLocaleString('en-IN')); } };
   // ---------- flow ----------
   let lineQ = [], lineT = 0, crackCool = 0, slowT = 0, nearSaid = false, callT = 0, calls = 0, callNear = false;
   const say = (bn, en, dur = 4.5, who = '', id = '') => { if (bn) lineQ.push([bn, en, dur, who, id]); }; // id: its voice (voice/<id>.mp3), played when the line shows
@@ -544,10 +547,10 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     let ax = wx + OX, az = wz + OZ, ad = fieldAt(ax, az) ?? d; for (let k = 0; k < 6; k++) { let bx = ax, bz = az; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const nd = fieldAt(ax + a * 2, az + b * 2); if (nd != null && nd < ad) { bx = ax + a * 2; bz = az + b * 2; ad = nd; } } ax = bx; az = bz; }
     const hx = ax - OX - wx, hz = az - OZ - wz; B.x = wx; B.z = wz; B.vx = B.vz = 0; B.r = 0; if (hx || hz) B.psi = Math.atan2(-hx, -hz); const l = Math.hypot(hx, hz) || 1; B.vx = -Math.sin(B.psi) * 1.5; B.vz = -Math.cos(B.psi) * 1.5;
   }
-  function loseHoney(n, line, crack) { const k = Math.min(n, S.pots); if (k <= 0) return; S.pots -= k; S.cracked += k; save(); showPots(); ui.subtitle(line[0], line[1], 'Majhi'); lineQ = []; lineT = 3.5; if (line[2]) voice(line[2]); }
+  function loseHoney(n, line, crack) { const k = Math.min(n, S.pots); if (k <= 0) return; if (k === 1) breakPots(1); /* three at once are pots handed over, not broken */ S.pots -= k; S.cracked += k; save(); showPots(); ui.subtitle(line[0], line[1], 'Majhi'); lineQ = []; lineT = 3.5; if (line[2]) voice(line[2]); }
   function update(dt, B, spd, env = { tide: 0, t: performance.now() / 1000 }) { if (S.stage !== 'carry') bilgeUI(-1); if (S.lampDay !== !!window._day) { S.lampDay = !!window._day; freeLamp = S.lampOff = S.lampDay; save(); } // day or night begins: his own lantern goes out or on; after that L decides
 
-    steps.tick(dt); castTick(dt); potTick(); lastB = B;
+    steps.tick(dt); castTick(dt); potTick(); lastB = B; if (S.stage === 'carry' && potSwapped) PB.build(); if (S.stage === 'carry' || S.stage === 'arrive') PB.tick(dt, env.tide); else if (PB.left || PB.busy) PB.clear();
     lights(dt, env, camera);
     if (S.stage === 'idle' || S.stage === 'done') { ui.subtitle(null); ui.objective(null);
       // free roaming / after the mission: the fireflies are still there along the route
@@ -581,7 +584,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       if (journey) journey.update(dt, B, spd, d, env);
       // Dec 22 (Shawon: missions should be more hands-on): the rain fills the boat; hold E (touch: Bail) to scoop it out. You can't row while you bail; a full boat is slow and floats a pot away.
       if (rainK > 0.15 && !moor && !scn) S.bilge = Math.min(1, (S.bilge || 0) + dt * rainK * 0.005);
-      if ((S.bilge || 0) >= 1 && S.pots > 0) { S.pots--; S.cracked++; S.bilge = 0.55; save(); showPots(); ui.subtitle('পানিতে একটা হাঁড়ি ভাইসা গেল!', 'The water took a pot!'); lineT = 2.5; voice('s_spill'); ui.flash(); }
+      if ((S.bilge || 0) >= 1 && S.pots > 0) { breakPots(1, 'float'); S.pots--; S.cracked++; S.bilge = 0.55; save(); showPots(); ui.subtitle('পানিতে একটা হাঁড়ি ভাইসা গেল!', 'The water took a pot!'); lineT = 2.5; voice('s_spill'); ui.flash(); }
       bilgeUI(scn || moor ? -1 : S.bilge || 0);
       const dist = (d == null ? Math.round(crow) + ' m' : (d > 950 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m')) + ' by water';
       if (!scn) ui.objective(objective(), moor ? 'Tying up at Modhu Bazar' : journey && journey.hint ? journey.hint + ' · ' + dist : dist, S.pots);
@@ -606,7 +609,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function bump(vn) { if (S.stage === 'quest') Q.bump(vn); // a hard bank hit can crack a pot
     if (S.stage === 'carry' && vn > 0.8) S.bilge = Math.min(0.98, (S.bilge || 0) + 0.06); // a hard knock ships water
     if (S.stage !== 'carry' || crackCool > 0 || vn < 0.8 || S.pots <= 0) return;
-    if (Math.random() < Math.min(1, (vn - 0.6) * 0.9)) { S.pots--; S.cracked++; crackCool = 1.5; save(); showPots(); ui.subtitle(...LINES.crack); lineT = 2.5; voice('s_crack'); ui.flash(); }
+    if (Math.random() < Math.min(1, (vn - 0.6) * 0.9)) { breakPots(1); S.pots--; S.cracked++; crackCool = 1.5; save(); showPots(); ui.subtitle(...LINES.crack); lineT = 2.5; voice('s_crack'); ui.flash(); }
   }
   function reset() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; save(); }
   if (S.stage === 'cutscene' || S.stage === 'loading' || S.stage === 'arrive') setStage('carry'); // a reload mid-scene skips to the river
