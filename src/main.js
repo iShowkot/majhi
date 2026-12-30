@@ -2244,7 +2244,10 @@ function start() {
     // Dec 31 (Shawon: "little interactive unless the game started"): the river answers the pointer, so a click on the river is a click on the river; Play (or Enter) starts the game
     TW8 = makeTouchWater({ THREE, W: WU, camera, canvas, bankD, waterY: () => water.position.y, few: TOUCH, plop: k => Sound.plop && Sound.plop(k * 0.6) }); window._touchWater = TW8;
     const off = e => !posterMode || e.target.closest('button,a,#load'); addEventListener('pointermove', e => { if (!posterMode) return; if (off(e)) { TW8.leave(); return; } TW8.lure(e.clientX, e.clientY); for (const q of e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]) TW8.move(q.clientX, q.clientY, q.timeStamp); }, { passive: true });
-    for (const n of ['pointerup', 'pointercancel']) it.addEventListener(n, () => TW8.leave()); it.addEventListener('click', e => { if (!off(e)) { TW8.lure(e.clientX, e.clientY); TW8.tap(e.clientX, e.clientY); } });
+    // a browser sends no click for a tap that comes right after a swipe, so the river and Play look at the finger itself
+    let down = null; it.addEventListener('pointerdown', e => { down = e.isPrimary ? [e.clientX, e.clientY] : null; }); it.addEventListener('pointercancel', () => { down = null; TW8.leave(); });
+    it.addEventListener('pointerup', e => { TW8.leave(); const d = down; down = null; if (d && !off(e) && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 12) { TW8.lure(e.clientX, e.clientY); TW8.tap(e.clientX, e.clientY); } });
+    { const go = document.getElementById('go'); go.addEventListener('touchend', e => { const p = e.changedTouches[0]; if (!posterMode || !p || !go.contains(document.elementFromPoint(p.clientX, p.clientY))) return; e.preventDefault(); go.click(); }); }
     addEventListener('keydown', e => { if (posterMode && e.key === 'Enter' && !e.target.closest('button,a')) document.getElementById('go').click(); });
     }
   try { if (!TILE && sessionStorage.getItem('majhi-autoplay')) { sessionStorage.removeItem('majhi-autoplay'); setTimeout(() => document.getElementById('go').click(), 300); } } catch (e) {}
