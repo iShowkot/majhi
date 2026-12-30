@@ -3,10 +3,10 @@
 // waited for a song on the radio, and swam to the ships at Mongla with mines tied to their chests, water plants on their heads. That much is history
 // (Operation Jackpot, the night of 15 August 1971). The people here, the fish over the mines and the three questions are the tale's own.
 // There is no game over: when it goes wrong the old man stops, says "no, it was not like that", and tells that part again.
-import { Voice } from './voice.js?v=298';
+import { Voice } from './voice.js?v=300';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeFloats } from './flora.js?v=298';
-import { hilsaGeometry, createHands } from './hilsa.js?v=298';
+import { makeFloats } from './flora.js?v=300';
+import { hilsaGeometry, createHands } from './hilsa.js?v=300';
 
 const ROLL = 0.35; // how the big hilsa lies on the hands
 export const K27_LN = {
