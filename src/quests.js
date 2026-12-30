@@ -5,6 +5,7 @@ import { mergeStatic } from './merge.js?v=297';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeKantha } from './share.js?v=297';
 import { makeFire } from './fire.js?v=297';
+import { flyCloud } from './fireflies.js?v=297';
 import { makeWoodWork } from './wood.js?v=297';
 import { makePatrol } from './patrol.js?v=297';
 import { makeBundle } from './jetty.js?v=297';
@@ -890,13 +891,13 @@ for (let k = Math.min(T.length - 1, d.k + 40); k > d.k; k--) if (Math.hypot(T[k]
   // Dec 23 (Shawon: "fade away as firefly inside the forest"): she and her deer come apart into fireflies that drift on between the trees, blink, and go out one by one
   const bbFlies = (() => { const N = 190, LIFE = 15, G = new THREE.BufferGeometry(), pos = new Float32Array(N * 3), col = new Float32Array(N * 3), D = []; let P = null, t = -1;
     G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const start = side => { const g = bonbibi.g; if (!g || !g.parent) return; if (!P) { P = new THREE.Points(G, new THREE.PointsMaterial({ map: C.glowTex || null, size: 0.4, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, sizeAttenuation: true })); P.frustumCulled = false; P.userData.noGround = true; }
+    const start = side => { const g = bonbibi.g; if (!g || !g.parent) return; if (!P) { P = new THREE.Points(G, flyCloud(THREE)); P.frustumCulled = false; P.userData.noGround = true; }
       g.parent.add(P); g.updateMatrixWorld(true); D.length = 0; t = 0; P.visible = true;
       for (let i = 0; i < N; i++) { const deer = i % 4 === 0, a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * (deer ? 0.32 : 0.27), p = g.parent.worldToLocal(g.localToWorld(new THREE.Vector3((deer ? 1.1 : 0) + Math.cos(a) * r, deer ? 0.35 + Math.random() * 0.8 : 0.1 + Math.random() * 1.6, (deer ? 0.1 : 0) + Math.sin(a) * r * (deer ? 1.7 : 1))));
         const far = 1.5 + Math.random() * 8; D.push({ p, dx: side * far + (Math.random() - 0.5) * (2 + far * 0.8), dy: 0.2 + Math.random() * 2.6, dz: far, d: Math.random() * 1.8, s: 5 + Math.random() * 5, ph: Math.random() * 6.283, f: 1.6 + Math.random() * 2.2, end: LIFE - 5 + Math.random() * 5 }); } };
     const tick = dt => { if (t < 0) return; t += dt; if (t > LIFE) return stop(); for (let i = 0; i < N; i++) { const q = D[i], u = Math.max(0, Math.min(1, (t - q.d) / q.s)), e = 1 - (1 - u) * (1 - u), w = Math.min(1, u * 3), k = i * 3;
         pos[k] = q.p.x + q.dx * e + Math.sin(t * 0.9 + q.ph) * 0.28 * w; pos[k + 1] = q.p.y + q.dy * e + Math.sin(t * 1.3 + q.ph * 2) * 0.2 * w; pos[k + 2] = q.p.z + q.dz * e + Math.cos(t * 0.7 + q.ph) * 0.28 * w;
-        const on = Math.min(1, t * 1.6) * Math.max(0, Math.min(1, (q.end - t) / 1.2)), b = on * (1 - w * 0.7 * (0.5 + 0.5 * Math.sin(t * q.f + q.ph))) * 3.2; col[k] = b * (1 - 0.2 * w); col[k + 1] = b * 0.95; col[k + 2] = b * (0.5 - 0.3 * w); } // gold as she is, then the yellow-green of real fireflies
+        const on = Math.min(1, t * 1.6) * Math.max(0, Math.min(1, (q.end - t) / 1.2)), b = on * (1 - w * 0.7 * (0.5 + 0.5 * Math.sin(t * q.f + q.ph))) * 1.1; col[k] = b * (1 - 0.2 * w); col[k + 1] = b * 0.95; col[k + 2] = b * (0.5 - 0.3 * w); } // gold as she is, then the yellow-green of real fireflies
       G.attributes.position.needsUpdate = G.attributes.color.needsUpdate = true; };
     const stop = () => { t = -1; if (P) P.visible = false; };
     return { start, tick, stop, get t() { return t; } }; })();
