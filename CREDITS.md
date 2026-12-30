@@ -47,6 +47,9 @@ Downloaded from Meshy's free community library (CC0), then remeshed, rigged and 
 - Dirty Indian Farmer T-Pose, by Gale Studio 27
 - Graceful Elder in Floral Sarong, by fahruwdynazahri
 - Village Chief (Batik Elder), by azuredev.id
+- The Harmad raiders (Mission 28): rugged portly pirate captain, by Yara Blythe; historical sailor in red shirt (skin recoloured), by Anya Frost; bearded man in green, by dap4perez; Dutch sailor, 16th century, by liberischa; conquistador guard in steel armor, by bravedrifter872
+- The bazar and the villages, men: village characters in saris and kurtas (man in a vest), by othakur57; Village Harvester, by jamessmith15789001; elder in a red turban and boy in a yellow turban, by support; Vietnamese farmer, by kixchainsvietart; traveling merchant, by melvinescobar0504; barefoot boy, by taspefokno; seated vegetable seller, by tkkspeaks
+- The bazar and the villages, women: woman in purple patterned saree, by Cove Studio 67; woman in a maroon saree (face repainted), by sarveshjha305; woman in a kurta, old woman in yellow and woman in a white headscarf, by Itopian; grandmother in a green saree, by CleverModel_; woman in a shawl, by tcardoso; seated spice seller, by tusharksahu229
 - Badal (`badal.txt`, Mission 27): the Village Sentinel above, with new clothes and a younger face painted for this game
 - The Nishi (`nishi.txt`, Mission 17): made from The Wretched Bride, by Drift Lab 60; mouth, teeth, eyes, wet cloth and poses were made for this game with code
 - Dukhe (`dukhe.txt`, Mission 23): made for this game from two of the CC0 models above, the body of one of Monir's men and the face of the village child
