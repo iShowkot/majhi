@@ -3,9 +3,10 @@
 // waited for a song on the radio, and swam to the ships at Mongla with mines tied to their chests, water plants on their heads. That much is history
 // (Operation Jackpot, the night of 15 August 1971). The people here, the fish over the mines and the three questions are the tale's own.
 // There is no game over: when it goes wrong the old man stops, says "no, it was not like that", and tells that part again.
+import { Voice } from './voice.js?v=280';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeFloats } from './flora.js?v=279';
-import { hilsaGeometry, createHands } from './hilsa.js?v=279';
+import { makeFloats } from './flora.js?v=280';
+import { hilsaGeometry, createHands } from './hilsa.js?v=280';
 
 const ROLL = 0.35; // how the big hilsa lies on the hands
 export const K27_LN = {
@@ -74,12 +75,12 @@ export function makeEkattor27(C) {
   // ---------- sound. All of it on Sound.ctx, so the pause menu stops it too
   const cd = new V3(), bearing = (x, z) => { const c = camera(); c.getWorldDirection(cd); return wrap(Math.atan2(x - c.position.x, -(z - c.position.z)) - Math.atan2(cd.x, -cd.z)); };
   const AU = {}; let drone = null, radio = null; const now = () => sfx.ctx.currentTime, ok = () => sfx.on !== false && sfx.ctx && sfx.master;
-  function voiceAt(id, vol, x, z) { if (!ok() || typeof Audio === 'undefined') return; const X = sfx.ctx; let a = AU[id]; if (!a) { const el = new Audio('voice/' + id + '.mp3'); a = AU[id] = { el, p: X.createStereoPanner(), g: X.createGain() }; try { X.createMediaElementSource(el).connect(a.p).connect(a.g).connect(X.destination); } catch (e) {} } a.g.gain.value = vol; a.p.pan.value = Math.sin(bearing(x, z)) * 0.9; try { a.el.currentTime = 0; a.el.play().catch(() => {}); } catch (e) {} }
+  function voiceAt(id, vol, x, z) { if (!ok()) return; const X = sfx.ctx; let a = AU[id]; if (!a) { const el = new Voice(X, 'voice/' + id + '.mp3'); a = AU[id] = { el, p: X.createStereoPanner(), g: X.createGain() }; el.out.connect(a.p).connect(a.g).connect(X.destination); } a.g.gain.value = vol; a.p.pan.value = Math.sin(bearing(x, z)) * 0.9; try { a.el.currentTime = 0; a.el.play().catch(() => {}); } catch (e) {} }
   // the gunboat's engines: two low saws a little out of tune, beating against each other, and the wash behind them
   function engine(vol, x, z, hard) { if (!ok()) return; const X = sfx.ctx; if (!drone) { const g = X.createGain(), p = X.createStereoPanner(), l = X.createBiquadFilter(), n = X.createBufferSource(), ng = X.createGain(); l.type = 'lowpass'; l.frequency.value = 170; g.gain.value = 0; ng.gain.value = 0.5; const o = [41, 43.6, 82.5].map(f => { const s = X.createOscillator(); s.type = 'sawtooth'; s.frequency.value = f; s.connect(l); s.start(); return s; }); n.buffer = sfx.brown; n.loop = true; n.connect(ng).connect(l); n.start(); l.connect(g).connect(p).connect(sfx.master); drone = { g, p, l, o, n }; }
     drone.g.gain.setTargetAtTime(vol, now(), 0.25); drone.p.pan.setTargetAtTime(Math.sin(bearing(x, z)) * 0.8, now(), 0.2); drone.l.frequency.setTargetAtTime(120 + 260 * vol + (hard ? 120 : 0), now(), 0.3); }
   // an old transistor radio: hiss, and somewhere in the hiss a dotara
-  function tuner(k, on) { if (!ok()) return; const X = sfx.ctx; if (!radio) { if (!on) return; const b = X.createBiquadFilter(), g = X.createGain(), n = X.createBufferSource(), hiss = X.createGain(), song = X.createGain(), el = new Audio('music/dotara.mp3'); b.type = 'bandpass'; b.frequency.value = 1500; b.Q.value = 0.9; n.buffer = sfx.white; n.loop = true; el.loop = true; hiss.gain.value = song.gain.value = 0; n.connect(hiss).connect(b); try { X.createMediaElementSource(el).connect(song).connect(b); } catch (e) {} b.connect(g).connect(sfx.master); n.start(); radio = { el, hiss, song, g }; }
+  function tuner(k, on) { if (!ok()) return; const X = sfx.ctx; if (!radio) { if (!on) return; const b = X.createBiquadFilter(), g = X.createGain(), n = X.createBufferSource(), hiss = X.createGain(), song = X.createGain(), el = new Voice(X, 'music/dotara.mp3'); b.type = 'bandpass'; b.frequency.value = 1500; b.Q.value = 0.9; n.buffer = sfx.white; n.loop = true; el.loop = true; hiss.gain.value = song.gain.value = 0; n.connect(hiss).connect(b); el.out.connect(song).connect(b); b.connect(g).connect(sfx.master); n.start(); radio = { el, hiss, song, g }; }
     radio.g.gain.setTargetAtTime(on ? 1 : 0, now(), 0.4); radio.hiss.gain.setTargetAtTime(on ? 0.05 * (1 - k) + 0.006 : 0, now(), 0.1); radio.song.gain.setTargetAtTime(on ? 2.2 * k * k : 0, now(), 0.12); if (on && radio.el.paused) radio.el.play().catch(() => {}); if (!on && !radio.el.paused) radio.el.pause(); }
   const tone = (f0, f1, dur, vol, x, z, type = 'sine') => { if (!ok()) return; const X = sfx.ctx, o = X.createOscillator(), g = X.createGain(), p = X.createStereoPanner(), t = now(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.03); g.gain.setValueAtTime(vol, t + dur * 0.8); g.gain.linearRampToValueAtTime(0, t + dur); p.pan.value = Math.sin(bearing(x, z)) * 0.9; o.connect(g).connect(p).connect(sfx.master); o.start(); o.stop(t + dur + 0.05); };
   const whistle = (x, z, v) => { tone(1500, 2150, 0.28, v, x, z); setTimeout(() => { if (live && sfx.ctx && sfx.ctx.state === 'running') tone(2150, 1650, 0.34, v, x, z); }, 330); };

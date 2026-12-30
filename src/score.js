@@ -25,8 +25,9 @@ export function createScore(ctx, dest, base = 'music/', ver = '4') {
   const duckG = ctx.createGain(); duckG.gain.value = 1; duckG.disconnect(); out.disconnect(); const userG = ctx.createGain(); userG.gain.value = 1; userG.connect(dest); duckG.connect(userG); out.connect(duckG); /* Dec 22: the player's music slider */
   const tracks = {}, songs = {}; let on = true, mood = 'dusk', scene = '', cur = null, restUntil = 0, explore = false; const idx = {};
   const now = () => ctx.currentTime;
+  const spare = []; // Dec 30: an iPhone plays an element by itself only if a finger once touched it. Empty ones are made ready under every touch (kick), and a new piece takes one of them
   function T(n) { let t = tracks[n]; if (t) return t;
-    const a = new Audio(base + n + '.mp3?v=' + ver); a.preload = 'auto'; const g = ctx.createGain(); g.gain.value = 0;
+    const a = spare.pop() || new Audio(); a.preload = 'auto'; a.src = base + n + '.mp3?v=' + ver; const g = ctx.createGain(); g.gain.value = 0;
     try { ctx.createMediaElementSource(a).connect(g); } catch (e) {} g.connect(out);
     t = tracks[n] = { n, a, g }; a.addEventListener('ended', () => { if (cur === t) { cur = null; const r = (SC[listName()] || SC.calm).rest || [30, 60]; restUntil = now() + r[0] + Math.random() * (r[1] - r[0]); } });
     return t; }
@@ -56,7 +57,7 @@ export function createScore(ctx, dest, base = 'music/', ver = '4') {
     song(n) { const w = M.songLoad(n), g = ctx.createGain(); g.gain.value = 0.62; g.connect(out); let src = null, t0 = 0, late = 0; const cut = () => { if (src) { try { src.stop(); } catch (e) {} src.disconnect(); src = null; } };
       return { get on() { return !!src; }, start(at) { if (!songs[n].buf || ctx.state !== 'running' || at < 0) return; cut(); src = ctx.createBufferSource(); src.buffer = songs[n].buf; src.connect(g); t0 = now() - at; late = ctx.outputLatency || ctx.baseLatency || 0; src.start(0, at); }, pos() { return src && ctx.state === 'running' ? now() - t0 - late : null; }, fade(v) { g.gain.setTargetAtTime(0.62 * v, now(), 0.6); }, stop(sec = 0.5) { g.gain.setTargetAtTime(0, now(), sec / 3); const s0 = src; src = null; if (s0) setTimeout(() => { try { s0.stop(); } catch (e) {} }, sec * 1000 + 200); } }; },
     get sceneName() { return scene; },
-    kick() { if (on && cur && cur.a.paused) cur.a.play().catch(() => {}); },
+    kick() { while (spare.length < 3) spare.push(new Audio()); for (const a of spare) try { a.load(); } catch (e) {} /* every time: a finger that lands does not count yet, one that lifts does */ if (on && cur && cur.a.paused) cur.a.play().catch(() => {}); },
     preload(list) { for (const n of list) T(n); },
     stop() { clearInterval(timer); for (const t of Object.values(tracks)) t.a.pause(); }
   };

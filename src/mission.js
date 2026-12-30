@@ -4,17 +4,18 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { makeKantha } from './share.js?v=279';
-import { makeBazar, STALLS } from './bazar.js?v=279';
-import { makeJetty } from './jetty.js?v=279';
-import { createJourney } from './journey.js?v=279';
-import { makeHurricane } from './lantern.js?v=279';
-import { mergeStatic } from './merge.js?v=279';
+import { Voice } from './voice.js?v=280';
+import { makeKantha } from './share.js?v=280';
+import { makeBazar, STALLS } from './bazar.js?v=280';
+import { makeJetty } from './jetty.js?v=280';
+import { createJourney } from './journey.js?v=280';
+import { makeHurricane } from './lantern.js?v=280';
+import { mergeStatic } from './merge.js?v=280';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=279';
-import { tieWrists } from './hang.js?v=279';
-import { createLife } from './life.js?v=279';
-import { makeQuests, QUESTS } from './quests.js?v=279';
+import { makeMashal, mashalsLit } from './fire.js?v=280';
+import { tieWrists } from './hang.js?v=280';
+import { createLife } from './life.js?v=280';
+import { makeQuests, QUESTS } from './quests.js?v=280';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -342,11 +343,11 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   let scn = null, camOut = null, loadedN = 0;
   const voices = {};
   let speakR = null;
-  function tapVoice(a) { if (a.an || !sfx.ctx) return; try { const src = sfx.ctx.createMediaElementSource(a); src.connect(sfx.ctx.destination); a.an = src; } catch (e) { a.an = null; } } // through the game's own sound, so that a pause stops it
+  const line = id => { let a = voices[id]; if (!a) { a = voices[id] = new Voice(sfx.ctx, 'voice/' + id + '.mp3'); a.out.connect(sfx.ctx.destination); } return a; }; // through the game's own sound: a pause stops it, and an iPhone allows it (voice.js)
   function speakRoot(f) { return f === 'majhi' ? boat.userData.majhi : f && f.userData && f.userData.real ? f.userData.real.g : null; }
   function setSpeaker(f) { speakR = f; window._faces && window._faces.speaker(speakRoot(f)); } // faces.js moves the lips, lids and brows of the one who speaks
-  function voice(id, vol = 0.95) { const who = ui.who ? ui.who() : ''; window._faces && window._faces.say(id, null, who); /* the lips move with the sound off too */ if (sfx.on === false || typeof Audio === 'undefined') return; /* Dec 22: quest (q_) lines now have ElevenLabs voices too */ try { let a = voices[id]; if (!a) { a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); } if (a.bad) return; tapVoice(a); window._faces && window._faces.say(id, a, who); a.currentTime = 0; a.volume = Math.max(0, Math.min(1, vol)); a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
-  const preloadVoices = ids => typeof Audio !== 'undefined' && ids.forEach(id => { if (!voices[id]) { const a = voices[id] = new Audio('voice/' + id + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { a.bad = true; }); a.addEventListener('canplaythrough', () => { a.ok = true; }); } });
+  function voice(id, vol = 0.95) { const who = ui.who ? ui.who() : ''; window._faces && window._faces.say(id, null, who); /* the lips move with the sound off too */ if (sfx.on === false || !sfx.ctx) return; /* Dec 22: quest (q_) lines now have ElevenLabs voices too */ try { const a = line(id); if (a.bad) return; window._faces && window._faces.say(id, a, who); a.currentTime = 0; a.volume = Math.max(0, Math.min(1, vol)); a.play().catch(() => {}); sfx.duck && sfx.duck(0.5, 3); } catch (e) {} }
+  const preloadVoices = ids => sfx.ctx && ids.forEach(id => { line(id).fetch(); });
   const voiceDbg = () => { const v = Object.values(voices); return v.length ? ' · voices ' + v.filter(a => a.ok).length + '/' + v.length + (v.some(a => a.bad) ? ' (missing ' + v.filter(a => a.bad).length + ')' : '') : ''; };
   window._moorTest = (g, len) => { startMoor({ j: { g }, len }, null); const m = moor; moor = null; return { x: m.x, z: m.z, psi: m.psi, par: m.par }; }; window._arriveNow = () => { if (bazarProps && lastB && !scn) startBazarScene(lastB); };
   window._scnNext = () => { if (scn) scn.t = 1e3; }; // test helper: jump to the next shot

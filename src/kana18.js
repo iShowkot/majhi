@@ -3,8 +3,9 @@
 // From then on the map, the sky and the goal may be false. Only the river is true: still water shows the real stars, and puffed rice
 // thrown on it goes where the tide goes. A wrong turn costs nothing but one more empty glass at the tea stall, and he sits a little nearer.
 // The controls never lie. Nobody ever sees his face.
-import { makeVillage } from './village.js?v=279';
-import { POLE } from './stars18.js?v=279';
+import { Voice } from './voice.js?v=280';
+import { makeVillage } from './village.js?v=280';
+import { POLE } from './stars18.js?v=280';
 
 export const K18_LN = {
   k1: ['q_kn1', 'Tea seller', 'ঘাট তো খালি, মাঝি। একলাই যাইবা?', 'The ghat is empty, majhi. Rowing home alone?'],
@@ -58,7 +59,7 @@ export function makeKana18(C) {
   // ---------- a voice from a place: the calls at the false ghat, and he who sits behind
   const AU = {}; const cd = new V3();
   const bearing = (x, z) => { const c = camera(); c.getWorldDirection(cd); return wrap(Math.atan2(x - c.position.x, -(z - c.position.z)) - Math.atan2(cd.x, -cd.z)); };
-  function play(id, vol, x, z) { if (sfx.on === false || typeof Audio === 'undefined') return; let a = AU[id]; if (!a) { const el = new Audio('voice/' + id + '.mp3'); el.preload = 'auto'; a = AU[id] = { el }; const X = sfx.ctx; if (X) try { a.p = X.createStereoPanner(); a.g = X.createGain(); X.createMediaElementSource(el).connect(a.p).connect(a.g).connect(X.destination); } catch (e) { a.g = null; } }
+  function play(id, vol, x, z) { if (sfx.on === false || !sfx.ctx) return; let a = AU[id]; if (!a) { const X = sfx.ctx, el = new Voice(X, 'voice/' + id + '.mp3'); a = AU[id] = { el }; try { a.p = X.createStereoPanner(); a.g = X.createGain(); el.out.connect(a.p).connect(a.g).connect(X.destination); } catch (e) { a.g = null; } }
     if (a.g) { a.g.gain.value = vol; a.p.pan.value = Math.sin(bearing(x, z)) * 0.9; } else a.el.volume = clamp(vol, 0, 1); try { a.el.currentTime = 0; a.el.play().catch(() => {}); } catch (e) {} }
   const hushAll = () => { for (const k in AU) AU[k].el.pause(); };
 
