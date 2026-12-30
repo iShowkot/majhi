@@ -138,7 +138,7 @@ const ASK = {
   'Run to the boat': { k: 'Shift', how: 'Hold W and Shift', t: 'Push the stick all the way', why: 'to run to the boat. They catch you only if you slow down', hi: 1 },
   rowaway: { k: 'W', how: 'Hold W', t: 'Push the stick', why: 'to row away. They can’t catch you while the boat keeps moving', hi: 1 },
   // Mission 20: the black river
-  hail: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to call out to the crew, then row toward the voice' },
+  hail: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'to call out to the crew, then row toward the voice', on: 1 },
   sneak: { k: 'S', how: 'Row slowly: let go of W', t: 'Push the stick only a little', why: 'to slip past them. Noise frightens them', on: 1 },
   drive: { k: 'W', how: 'Row slowly behind them', t: 'Push the stick gently', why: 'They swim away from the boat, but not into the oil' },
   ashore: { k: 'F', how: 'Press F', t: 'Tap Ashore', why: 'to step out of the boat', on: 1 },
