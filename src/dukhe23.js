@@ -3,7 +3,7 @@
 // You row the last of the seven. You cut the rope, go back alone against the tide, and find Dukhe before the tiger does.
 // What is from the old story: Dhona's seven boats, the bargain in a dream, the boy sent for firewood, the mother's advice to call Bonbibi, Rai's promise,
 // Seko the crocodile who carries Dukhe home, the mother who has gone blind with weeping. What is ours: the majhi who goes back.
-import { makeFire } from './fire.js?v=281';
+import { makeFire } from './fire.js?v=282';
 
 const D = 'Dhona', K = 'Dukhe', M = 'Majhi', R_ = 'Dakshin Rai', BB = 'Bonbibi', N = 'Old boatman', MA = 'Mother';
 export const K23_LN = {
@@ -155,7 +155,7 @@ export function makeDukhe23(C) {
     window._race = q.step === 1 || q.step === 2 && Math.hypot(B.x - T.shore[0], B.z - T.shore[1]) > 24 ? { back: 0, up: 0.3, look: 8 } : q.step === 6 ? { back: 0.5, up: 3.6, look: 13 } : null;
     if (window._sea) window._sea.want = q.step >= 1 && q.step <= 2 ? 0.2 : q.step === 6 ? 0.1 : 0;
     window._skyMix = q.step <= 1 ? null : q.step === 2 ? { a: 'late', b: 'dusk', k: clamp(((q.sun || 0) / LIGHT - 0.12) * 1.15, 0, 1) } : q.step === 6 ? { a: 'night', b: 'dawn', k: clamp((q.ks || 0) / R.len * 0.95, 0, 0.95) } : null;
-    T.jars.forEach((p, i) => { p.visible = q.step <= 5 && i >= q.jr; }); T.inBoat.visible = q.step === 6 || q.step === 7 && !q.end; T.home.j.g.visible = q.step >= 6; T.ma.visible = true; T.son.visible = !!q.end; T.gift.visible = !!q.gift; T.foam.m.visible = q.step === 1 || q.step === 2; T.rope.visible = false; T.logs.forEach(l => { l.visible = q.step === 6; });
+    T.jars.forEach((p, i) => { p.visible = q.step <= 5 && i >= q.jr; }); window._steps.vis(T.inBoat, q.step === 6 || q.step === 7 && !q.end); T.home.j.g.visible = q.step >= 6; T.ma.visible = true; window._steps.vis(T.son, !!q.end); T.gift.visible = !!q.gift; T.foam.m.visible = q.step === 1 || q.step === 2; T.rope.visible = false; T.logs.forEach(l => { l.visible = q.step === 6; });
     fleet(dt, t, q, B, env); smoke(t, q); woods(dt, t, q, fp); flies(dt, t); bbTick(dt, t); if (q.step < 4 || q.step > 5) T.brand.visible = false;
     document.body.classList.toggle('k23', q.step === 5);
     if (q.step === 0) { if (!q.op) { opening(q, B); } return; }
@@ -279,7 +279,7 @@ export function makeDukhe23(C) {
 
   // ---- step 7: his mother's ghat, at first light
   function homeScene(q, res) { q.end = 1; const J = T.home, s = C.getMoor() ? C.getMoor().side : 1, ma = T.ma, son = T.son; T.inBoat.visible = false; son.visible = true; T.gift.visible = false; son.rotation.y = Math.atan2(ma.position.x - son.position.x, ma.position.z - son.position.z); ma.rotation.y = Math.PI + 0.7; sfx.scene && sfx.scene('calm');
-    runScene([{ dur: 4, cam: [[s * 8, 3.1, -J.len - 8], [s * 5.6, 2.6, -J.len - 5.4]], at: [[0, 1.9, -J.len + 1.8]] }, faceShot(son, LN.e1, 3.4), { ...faceShot(ma, LN.e2, 5), start: () => { ma.rotation.y = Math.atan2(son.position.x - ma.position.x, son.position.z - ma.position.z); faceShot(ma, null, 1).start(); sfx.bell && sfx.bell(0.7); sfx.scene && sfx.scene('relief'); } },
+    runScene([window._steps.shot('land', [[son, T.inBoat]], J, C.getMoor), { dur: 4, cam: [[s * 8, 3.1, -J.len - 8], [s * 5.6, 2.6, -J.len - 5.4]], at: [[0, 1.9, -J.len + 1.8]] }, faceShot(son, LN.e1, 3.4), { ...faceShot(ma, LN.e2, 5), start: () => { ma.rotation.y = Math.atan2(son.position.x - ma.position.x, son.position.z - ma.position.z); faceShot(ma, null, 1).start(); sfx.bell && sfx.bell(0.7); sfx.scene && sfx.scene('relief'); } },
       { dur: 3.6, line: LN.e3, cam: [[s * 2.4, 2.7, -J.len + 0.6], [s * 1.9, 2.5, -J.len + 1.4]], at: [[-0.55, 1.35, -J.len + 3.6]], start: () => { q.gift = 1; T.gift.visible = true; sfx.chime && sfx.chime(); } }, { dur: 7, line: LN.e4, cam: [[s * 7, 3.0, -J.len - 6], [s * 12, 5.2, -J.len - 13]], at: [[0, 1.8, -J.len + 1.5]] }, { dur: 1, cam: [[s * 12, 5.2, -J.len - 13]], at: [[0, 1.8, -J.len + 1.5]], act: u => ui.black && ui.black(u) }], J.j.g, () => { ui.black && ui.black(0); const pay = q.pay + ((q.hits || 0) ? 0 : 300); hide(); go(20); res.pass(pay, 'Dukhe is home', 'Every jar you threw into the river was waiting on the ghat.' + ((q.hits || 0) ? '' : ' Seko’s rope never touched a trunk.')); }); }
 
   return { update, reset, resume, hide, build, shout, get canShout() { return !!(live && Z.can); }, get T() { return T; }, get R() { return R; }, get tig() { return tig; }, Z, at, wayAt, tide, F0 };
