@@ -24,13 +24,15 @@ const ROOF = `uniform mat4 boatI;uniform vec4 roof;
 export function makeRain(THREE, { scene, noMark, roof, water, touch }) {
   const GPU = !!THREE.rainHits, N1 = touch ? 6000 : 26000, N2 = touch ? 500 : GPU ? 2000 : 2200;
   const U = { time: { value: 0 }, fall: { value: 0 }, off: { value: new THREE.Vector2() }, wind: { value: new THREE.Vector2() }, camV: { value: new THREE.Vector3() }, px: { value: 0.001 }, waterY: { value: 0 }, thick: { value: 1 },
-    sky: { value: new THREE.Vector3() }, bolt: { value: new THREE.Vector3() }, lampP: { value: new THREE.Vector3(0, -99, 0) }, lampC: { value: new THREE.Vector3() }, boatI: { value: new THREE.Matrix4() }, boatV: { value: new THREE.Vector3() }, roof: { value: new THREE.Vector4(...roof) } };
+    sky: { value: new THREE.Vector3() }, bolt: { value: new THREE.Vector3() }, lampP: { value: new THREE.Vector3(0, -99, 0) }, lampC: { value: new THREE.Vector3() }, boatI: { value: new THREE.Matrix4() }, boatV: { value: new THREE.Vector3() }, ...(GPU ? { tFar: { value: new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1) }, late: { value: 0 } } : {}), roof: { value: new THREE.Vector4(...roof) } };
   let sd = 9; const rnd = () => (sd = Math.imul(sd, 1664525) + 1013904223 >>> 0) / 4294967296;
   const quad = n => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const a = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) a[i] = rnd(); g.setAttribute('seed', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n; return g; };
   const mesh = (g, uniforms, vertexShader, fragmentShader, order) => { const m = new THREE.Mesh(g, noMark(new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false, side: THREE.DoubleSide }))); m.frustumCulled = false; m.renderOrder = order; m.castShadow = m.receiveShadow = false; scene.add(m); return m; };
 
+  // with gpu/steady.js the rain is drawn last, straight on the full picture (it falls too fast to be put together from many): the picture's fourth number says what stands in front of it
+  const lateV = GPU ? 'varying vec4 vP;' : '', lateF = GPU ? 'uniform sampler2D tFar;uniform float late;varying vec4 vP;' : '', lateDo = GPU ? 'if(late>.5&&texture2D(tFar,vP.xy/vP.w*.5+.5).a<vP.z)discard;' : '', lateSet = GPU ? 'vP=vec4(gl_Position.xy,-(viewMatrix*vec4(q,1.)).z,gl_Position.w);' : '';
   // ---------- drops: six in ten within 9 m of the eye, the rest out to 32 m ----------
-  const drops = mesh(quad(N1), U, `attribute vec4 seed;uniform float time,fall,px,waterY,thick;uniform vec2 off,wind;uniform vec3 camV;varying vec2 vQ;varying vec4 vC;varying float vB;${LIGHT}${ROOF}
+  const drops = mesh(quad(N1), U, `attribute vec4 seed;uniform float time,fall,px,waterY,thick;uniform vec2 off,wind;uniform vec3 camV;varying vec2 vQ;varying vec4 vC;varying float vB;${lateV}${LIGHT}${ROOF}
   void main(){float far=step(.6,seed.w),s=fract(seed.w*37.7),k=.78+.22*floor(s*4.)/3.,v=9.*k;vec3 B=mix(vec3(18.,12.,18.),vec3(64.,26.,64.),far);
     vec3 p=seed.xyz*B;p.y-=fall*k;p.xz+=off;p=mod(p-cameraPosition+B*.5,B)-B*.5+cameraPosition;
     vec3 V=vec3(wind.x,-v,wind.y),R=V-camV;float sp=length(R);vec3 ax=R/sp,eye=p-cameraPosition;float d=length(eye);
@@ -39,15 +41,15 @@ export function makeRain(THREE, { scene, noMark, roof, water, touch }) {
     float a=min(1.,w/W*1.25)*smoothstep(.9,3.,d)*(1.-smoothstep(.62,1.,d/(B.x*.5)))*step(waterY,p.y)*(1.-dry(p));
     a*=mix(1.,.55+.75*smoothstep(.3,.7,sin(p.x*.13+off.x*.1+sin(p.z*.17)*1.7)*.5+.5),far); // the rain comes in veils
     vC=vec4(lit(p),a*thick*mix(.78,.6,far));vQ=vec2(position.x,position.y);vB=seed.x*40.+(1.-smoothstep(2.,5.,d))*100.;
-    gl_Position=a<.004?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(q,1.);}`,
-  `varying vec2 vQ;varying vec4 vC;varying float vB;void main(){float x=abs(vQ.x),y=vQ.y;float a=(1.-x*x)*smoothstep(0.,.3,y)*smoothstep(1.,.82,y);
+    gl_Position=a<.004?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(q,1.);${lateSet}}`,
+  `varying vec2 vQ;varying vec4 vC;varying float vB;${lateF}void main(){${lateDo}float x=abs(vQ.x),y=vQ.y;float a=(1.-x*x)*smoothstep(0.,.3,y)*smoothstep(1.,.82,y);
     if(vB>40.)a*=.8+.3*sin(y*21.+vB); // a falling drop trembles: close by its streak is beaded
     gl_FragColor=vec4(vC.rgb*(.86+.3*smoothstep(.55,.95,y)),clamp(a*vC.a,0.,1.));}`, 3);
 
   // ---------- hits ----------
   const hg = quad(N2), H = GPU ? THREE.rainHits(N2, U) : null; if (H) { hg.setAttribute('hit', H.hit); hg.setAttribute('kind', H.kind); }
   const HU = { ...U, tBedN: water.tBedN, tBedF: water.tBedF, uBox: water.uBox, bedS: water.bedS, onGpu: { value: 0 }, amp: { value: 0 } }, BEDN = water.BEDN;
-  const hits = mesh(hg, HU, `attribute vec4 seed;${GPU ? 'attribute vec4 hit,kind;' : ''}uniform float time,px,waterY,thick,onGpu,amp;uniform vec3 boatV,uBox;uniform vec4 bedS;uniform sampler2D tBedN,tBedF;varying vec2 vQ;varying vec4 vC;varying vec3 vA;${LIGHT}${ROOF}
+  const hits = mesh(hg, HU, `attribute vec4 seed;${GPU ? 'attribute vec4 hit,kind;' : ''}uniform float time,px,waterY,thick,onGpu,amp;uniform vec3 boatV,uBox;uniform vec4 bedS;uniform sampler2D tBedN,tBedF;varying vec2 vQ;varying vec4 vC;varying vec3 vA;${lateV}${LIGHT}${ROOF}
   float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   float bedY(vec2 p){vec2 q=abs(p-uBox.xy);float b=max(q.x,q.y)<uBox.z?texture2D(tBedN,((p-uBox.xy)/.6+90.5)/181.).r:texture2D(tBedF,((p-bedS.zw)/bedS.xy+.5)*(1.-1./${BEDN})+.5/${BEDN}).r;return b*5.-3.;}
   void main(){vec3 p=vec3(0.);float age=2.,wet=1.,sz=1.,sd=seed.w;
@@ -56,9 +58,9 @@ export function makeRain(THREE, { scene, noMark, roof, water, touch }) {
     vec3 e=p-cameraPosition;float d=length(e);sz=mix(.055,.085,wet)*(.65+.8*sd);float S=max(sz,px*d*1.6);vec3 up=vec3(0.,1.,0.),rt=normalize(vec3(-e.z,0.,e.x)+vec3(1e-4));
     vec3 v=e/d,u2=normalize(up-v*dot(up,v)*.55);vec3 q=p+vec3(0.,.004,0.)+rt*position.x*S+u2*(position.y*1.9-.35)*S-v*.03;
     float a=age>1.?0.:thick*mix(1.,.72,wet)*(1.-smoothstep(mix(9.,7.,onGpu),mix(14.,24.,onGpu),d))*min(1.,sz*sz/(S*S)*1.6)*smoothstep(.4,1.,d)*(1.-dry(p));
-    vC=vec4(lit(p)*1.2,a);vQ=vec2(position.x,position.y*1.9-.35);vA=vec3(age,wet,sd);gl_Position=a<.01?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(q,1.);}`,
-  `varying vec2 vQ;varying vec4 vC;varying vec3 vA;float hf(float n){return fract(sin(n*12.9898)*43758.5453);}
-  void main(){float a=vA.x,s=0.,f=1.-a;vec2 q=vQ;
+    vC=vec4(lit(p)*1.2,a);vQ=vec2(position.x,position.y*1.9-.35);vA=vec3(age,wet,sd);gl_Position=a<.01?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(q,1.);${lateSet}}`,
+  `varying vec2 vQ;varying vec4 vC;varying vec3 vA;float hf(float n){return fract(sin(n*12.9898)*43758.5453);}${lateF}
+  void main(){${lateDo}float a=vA.x,s=0.,f=1.-a;vec2 q=vQ;
     for(int i=0;i<6;i++){float n=float(i)+vA.z*31.,an=(float(i)+hf(n))*1.047,vx=cos(an)*(.35+.55*hf(n+3.)),vy=1.7+1.9*hf(n+7.);vec2 c=vec2(vx*(.25+a*.9),(vy*a-3.1*a*a)*.95+.02);float r=.06*(.5+hf(n+11.))*(1.-.4*a);vec2 o=(q-c)*vec2(1.,.55);s+=.75*smoothstep(r*1.3,0.,length(o))*step(-.05,c.y);} // crumbs thrown up, falling back
     float R=.16+.5*a,rim=length(vec2(q.x,(q.y-.02)*3.2))-R;s+=smoothstep(.13,.0,abs(rim))*f*(.45+.35*step(0.,q.y-.02));s+=.5*f*f*smoothstep(.34,.0,length(q*vec2(1.,.8)-vec2(0.,.1))); // the low cup they leave
     if(vA.y>.5){float h=.5*sin(min(a*1.7,1.)*3.1416);s+=smoothstep(.06,.0,abs(q.x))*step(0.,q.y)*smoothstep(h,h*.5,q.y)*.8*step(.12,h);} // on water a thin jet stands up in the middle
