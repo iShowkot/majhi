@@ -5,10 +5,7 @@ import { mergeStatic } from './merge.js?v=301';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeKantha } from './share.js?v=301';
 import { makeFire } from './fire.js?v=301';
-<<<<<<< HEAD
 import { flyCloud } from './fireflies.js?v=301';
-=======
->>>>>>> origin/main
 import { makeWoodWork } from './wood.js?v=301';
 import { makePatrol } from './patrol.js?v=301';
 import { makeBundle } from './jetty.js?v=301';

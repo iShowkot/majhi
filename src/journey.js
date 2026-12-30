@@ -1,9 +1,6 @@
 import { makeHurricane } from './lantern.js?v=301';
 import { makeFire } from './fire.js?v=301';
-<<<<<<< HEAD
 import { flyH, flyS, flyBlend, FLY_SIZE, FLY_LOOK } from './fireflies.js?v=301';
-=======
->>>>>>> origin/main
 import { makeLeap, SIZE as TIGER } from './leap1.js?v=301';
 // Mission 1 journey beats between the moual jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.

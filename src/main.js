@@ -21,10 +21,7 @@ import { turnedClips, turnedArms } from './share.js?v=301';
 import { makeForest } from './forest.js?v=301';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { tally } from './tally.js?v=301';
-<<<<<<< HEAD
-=======
 import { count } from './count.js?v=301'; // who plays, for how long
->>>>>>> origin/main
 import { makeCheats } from './cheats.js?v=301'; // test only, for now
 import { goldOwned, goldWanted, setGold } from './goldboat.js?v=301';
 import { S30_CLEAR } from './salt30.js?v=301';
@@ -56,11 +53,7 @@ const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^
 import { createGuard } from './guard.js?v=301'; import { NAMES as GFXN, NOTES as GFXT, pickTable, makeLooks, LOOK_U, LOOK_HEAD, LOOK_BODY, hdrGrade } from './looks.js?v=301';
 const GUARD = createGuard(TOUCH), SAFE = GUARD.safe, TABLET = TOUCH && Math.min(screen.width, screen.height) >= 700;
 import { createStroke, stepStroke } from './stroke.js';
-<<<<<<< HEAD
 import { loadMap } from './worldmap.js?v=301'; import { makeSea, seaShader } from './sea.js?v=301'; import { makeRain, rainWater } from './rain.js?v=301'; import { makeFireflies, flyH, flyS } from './fireflies.js?v=301';
-=======
-import { loadMap } from './worldmap.js?v=301'; import { makeSea, seaShader } from './sea.js?v=301'; import { makeRain, rainWater } from './rain.js?v=301';
->>>>>>> origin/main
 const MAP = await loadMap('map/'); stampKali(MAP);
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js?v=301';
