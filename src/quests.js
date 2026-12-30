@@ -1,36 +1,37 @@
-import { makeWounded } from './wounded.js?v=302';
-import { hangMan } from './hang.js?v=302';
-import { makeThaan } from './shrine.js?v=302';
-import { mergeStatic } from './merge.js?v=302';
+import { makeWounded } from './wounded.js?v=304';
+import { hangMan } from './hang.js?v=304';
+import { makeThaan } from './shrine.js?v=304';
+import { mergeStatic } from './merge.js?v=304';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeKantha } from './share.js?v=302';
-import { makeFire } from './fire.js?v=302';
-import { makeWoodWork } from './wood.js?v=302';
-import { makePatrol } from './patrol.js?v=302';
-import { makeBundle } from './jetty.js?v=302';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=302';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=302';
-import { makePugs11 } from './pugs11.js?v=302';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=302';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=302';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=302';
-import { makeOil20, O20_AT } from './oil20.js?v=302';
-import { makeParty31 } from './party31.js?v=302';
-import { makeGolden } from './goldboat.js?v=302';
-import { makeSalt30 } from './salt30.js?v=302';
-import { makeGazi26, G26_AT } from './gazi26.js?v=302';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=302';
-import { makeDinga25, D25_AT } from './dinga25.js?v=302';
-import { makeTemple29 } from './temple29.js?v=302';
-import { makeKana18, K18_AT } from './kana18.js?v=302';
-import { makeDukhe23 } from './dukhe23.js?v=302';
-import { makeRaft24 } from './raft24.js?v=302';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=302';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=302';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=302';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=302';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=302';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=302';
+import { makeKantha } from './share.js?v=304';
+import { makeFire } from './fire.js?v=304';
+import { flyCloud } from './fireflies.js?v=304';
+import { makeWoodWork } from './wood.js?v=304';
+import { makePatrol } from './patrol.js?v=304';
+import { makeBundle } from './jetty.js?v=304';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=304';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=304';
+import { makePugs11 } from './pugs11.js?v=304';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=304';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=304';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=304';
+import { makeOil20, O20_AT } from './oil20.js?v=304';
+import { makeParty31 } from './party31.js?v=304';
+import { makeGolden } from './goldboat.js?v=304';
+import { makeSalt30 } from './salt30.js?v=304';
+import { makeGazi26, G26_AT } from './gazi26.js?v=304';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=304';
+import { makeDinga25, D25_AT } from './dinga25.js?v=304';
+import { makeTemple29 } from './temple29.js?v=304';
+import { makeKana18, K18_AT } from './kana18.js?v=304';
+import { makeDukhe23 } from './dukhe23.js?v=304';
+import { makeRaft24 } from './raft24.js?v=304';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=304';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=304';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=304';
+import { makeEkattor27, K27_AT } from './ekattor27.js?v=304';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=304';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=304';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -890,13 +891,13 @@ for (let k = Math.min(T.length - 1, d.k + 40); k > d.k; k--) if (Math.hypot(T[k]
   // Dec 23 (Shawon: "fade away as firefly inside the forest"): she and her deer come apart into fireflies that drift on between the trees, blink, and go out one by one
   const bbFlies = (() => { const N = 190, LIFE = 15, G = new THREE.BufferGeometry(), pos = new Float32Array(N * 3), col = new Float32Array(N * 3), D = []; let P = null, t = -1;
     G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const start = side => { const g = bonbibi.g; if (!g || !g.parent) return; if (!P) { P = new THREE.Points(G, new THREE.PointsMaterial({ map: C.glowTex || null, size: 0.4, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, sizeAttenuation: true })); P.frustumCulled = false; P.userData.noGround = true; }
+    const start = side => { const g = bonbibi.g; if (!g || !g.parent) return; if (!P) { P = new THREE.Points(G, flyCloud(THREE)); P.frustumCulled = false; P.userData.noGround = true; }
       g.parent.add(P); g.updateMatrixWorld(true); D.length = 0; t = 0; P.visible = true;
       for (let i = 0; i < N; i++) { const deer = i % 4 === 0, a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * (deer ? 0.32 : 0.27), p = g.parent.worldToLocal(g.localToWorld(new THREE.Vector3((deer ? 1.1 : 0) + Math.cos(a) * r, deer ? 0.35 + Math.random() * 0.8 : 0.1 + Math.random() * 1.6, (deer ? 0.1 : 0) + Math.sin(a) * r * (deer ? 1.7 : 1))));
         const far = 1.5 + Math.random() * 8; D.push({ p, dx: side * far + (Math.random() - 0.5) * (2 + far * 0.8), dy: 0.2 + Math.random() * 2.6, dz: far, d: Math.random() * 1.8, s: 5 + Math.random() * 5, ph: Math.random() * 6.283, f: 1.6 + Math.random() * 2.2, end: LIFE - 5 + Math.random() * 5 }); } };
     const tick = dt => { if (t < 0) return; t += dt; if (t > LIFE) return stop(); for (let i = 0; i < N; i++) { const q = D[i], u = Math.max(0, Math.min(1, (t - q.d) / q.s)), e = 1 - (1 - u) * (1 - u), w = Math.min(1, u * 3), k = i * 3;
         pos[k] = q.p.x + q.dx * e + Math.sin(t * 0.9 + q.ph) * 0.28 * w; pos[k + 1] = q.p.y + q.dy * e + Math.sin(t * 1.3 + q.ph * 2) * 0.2 * w; pos[k + 2] = q.p.z + q.dz * e + Math.cos(t * 0.7 + q.ph) * 0.28 * w;
-        const on = Math.min(1, t * 1.6) * Math.max(0, Math.min(1, (q.end - t) / 1.2)), b = on * (1 - w * 0.7 * (0.5 + 0.5 * Math.sin(t * q.f + q.ph))) * 3.2; col[k] = b * (1 - 0.2 * w); col[k + 1] = b * 0.95; col[k + 2] = b * (0.5 - 0.3 * w); } // gold as she is, then the yellow-green of real fireflies
+        const on = Math.min(1, t * 1.6) * Math.max(0, Math.min(1, (q.end - t) / 1.2)), b = on * (1 - w * 0.7 * (0.5 + 0.5 * Math.sin(t * q.f + q.ph))) * 1.1; col[k] = b * (1 - 0.2 * w); col[k + 1] = b * 0.95; col[k + 2] = b * (0.5 - 0.3 * w); } // gold as she is, then the yellow-green of real fireflies
       G.attributes.position.needsUpdate = G.attributes.color.needsUpdate = true; };
     const stop = () => { t = -1; if (P) P.visible = false; };
     return { start, tick, stop, get t() { return t; } }; })();

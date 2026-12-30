@@ -1,6 +1,7 @@
-import { makeHurricane } from './lantern.js?v=302';
-import { makeFire } from './fire.js?v=302';
-import { makeLeap, SIZE as TIGER } from './leap1.js?v=302';
+import { makeHurricane } from './lantern.js?v=304';
+import { makeFire } from './fire.js?v=304';
+import { flyH, flyS, flyBlend, FLY_SIZE, FLY_LOOK } from './fireflies.js?v=304';
+import { makeLeap, SIZE as TIGER } from './leap1.js?v=304';
 // Mission 1 journey beats between the moual jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -210,21 +211,21 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     if (l < 0.3) { if (gl.pi < gl.path.length - 2) gl.pi++; } else { const st = Math.min(l, 0.6 * dt); bp.x += dx / l * st; bp.z += dz / l * st; Bb.g.rotation.y = Math.atan2(-dx, -dz); }
     bp.y = groundY(bp.x, bp.z) + Math.abs(Math.sin(t * 2.6)) * 0.02; }
 
-  // ---------- the firefly reach: thousands of fireflies over both banks and the water, pulsing in slow waves as the boat glides through ----------
+  // ---------- the firefly reach: thousands of fireflies (drawn as in fireflies.js, the far ones fainter so they never pile up into a white wall) over both banks and the water, pulsing in slow waves as the boat glides through ----------
   let fly = null; const FL0 = T_FLIES + 70, FL1 = T_FLIES - 110;
-  function makeFlies() { const n = 14000, pos = new Float32Array(n * 3), ph = new Float32Array(n), al = new Float32Array(n); let m = 0, cx = 0, cz = 0;
+  function makeFlies() { const n = 5000, pos = new Float32Array(n * 3), ph = new Float32Array(n), al = new Float32Array(n); let m = 0, cx = 0, cz = 0;
     for (let i = 0; i < n * 3 && m < n; i++) { const dd = FL1 + Math.random() * (FL0 - FL1), q = at(dd), [qx, qz] = L(q[0], q[1]); const a = Math.random() * 6.283, r = Math.pow(Math.random(), 0.7) * 30, x = qx + Math.cos(a) * r, z = qz + Math.sin(a) * r;
       if (!inTile(x, z)) continue; const bd = bankD(x, z), land = bd > 0.5; if (!land && Math.random() < 0.35) continue; // more over the banks, fewer over open water
       const y = land ? groundY(x, z) + 0.4 + Math.random() * (Math.random() < 0.3 ? 9 : 4) : 0.5 + Math.random() * 3.5; pos.set([x, y, z], m * 3); ph[m] = Math.random(); al[m] = dd; cx += x; cz += z; m++; }
     if (m < 100) return null;
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos.subarray(0, m * 3), 3)); geo.setAttribute('ph', new THREE.BufferAttribute(ph.subarray(0, m), 1)); geo.setAttribute('al', new THREE.BufferAttribute(al.subarray(0, m), 1));
-    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, k: { value: 0 } },
-      vertexShader: `attribute float ph; attribute float al; uniform float t; varying float vA; varying float vH;
+    const mat = new THREE.ShaderMaterial({ ...flyBlend(THREE), uniforms: { t: { value: 0 }, k: { value: 0 }, flyH, flyS },
+      vertexShader: `attribute float ph; attribute float al; uniform float t, k; varying float vH; ${FLY_SIZE}
         void main(){ vec3 p = position + vec3(sin(t*0.45+ph*40.0)*0.6, sin(t*0.6+ph*23.0)*0.35, cos(t*0.4+ph*31.0)*0.6);
           float wave = 0.5+0.5*sin(al*0.07 + t*1.1); float blink = pow(max(0.0, sin(t*(1.6+ph*0.8)+ph*6.283)), 6.0);
-          vA = 0.18 + 0.82*max(blink, smoothstep(0.55,1.0,wave)*(0.6+0.4*fract(ph*7.0))); vH = ph;
-          vec4 mv = modelViewMatrix*vec4(p,1.0); gl_PointSize = clamp(150.0/-mv.z, 2.0, 18.0); gl_Position = projectionMatrix*mv; }`,
-      fragmentShader: `uniform float k; varying float vA; varying float vH; void main(){ float d = length(gl_PointCoord-0.5); float a = smoothstep(0.5,0.0,d); vec3 c = mix(vec3(0.72,1.0,0.38), vec3(1.0,0.92,0.45), step(0.8,vH)); gl_FragColor = vec4(c, a*a*vA*k); }` });
+          float a = 0.03 + 0.97*max(blink, smoothstep(0.55,1.0,wave)*(0.6+0.4*fract(ph*7.0))); vH = ph;
+          vec4 mv = modelViewMatrix*vec4(p,1.0); flyDraw(mv, a*k*mix(0.1, 1.0, 1.0 - smoothstep(12.0, 120.0, -mv.z))); }`,
+      fragmentShader: `varying float vH; ${FLY_LOOK} void main(){ vec3 c = mix(vec3(0.62,1.0,0.2), vec3(1.0,0.82,0.3), step(0.8,vH)); gl_FragColor = flyLook(c, mix(c, vec3(1.0,1.0,0.6), 0.5)); }` });
     const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 3; pts.userData.noGround = true; scene.add(pts); return { pts, mat }; }
   function updateFlies(dt, B, d, env, free) { if (B_.flies === 2 && !free) return; if (!fly && d < FL0 + 120 && d > FL1) fly = makeFlies(); if (!fly) return;
     const inside = d < FL0 + 15 && d > FL1 - 5 && !pir, kw = d < FL0 + 40 && d > FL1 - 40 && !pir ? 1 : 0; fly.mat.uniforms.t.value = env.t; const k = fly.mat.uniforms.k; k.value += (kw - k.value) * Math.min(1, dt * 0.35);
