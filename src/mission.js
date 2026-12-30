@@ -4,19 +4,19 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { Voice } from './voice.js?v=309';
-import { makeKantha } from './share.js?v=309';
-import { makeBazar, STALLS } from './bazar.js?v=309';
-import { makeJetty } from './jetty.js?v=309';
-import { createJourney } from './journey.js?v=309';
-import { makeHurricane } from './lantern.js?v=309';
-import { mergeStatic } from './merge.js?v=309';
+import { Voice } from './voice.js?v=310';
+import { makeKantha } from './share.js?v=310';
+import { makeBazar, STALLS } from './bazar.js?v=310';
+import { makeJetty } from './jetty.js?v=310';
+import { createJourney } from './journey.js?v=310';
+import { makeHurricane } from './lantern.js?v=310';
+import { mergeStatic } from './merge.js?v=310';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=309';
-import { tieWrists } from './hang.js?v=309';
-import { createLife } from './life.js?v=309';
-import { createSteps } from './steps.js?v=309';
-import { makeQuests, QUESTS } from './quests.js?v=309';
+import { makeMashal, mashalsLit } from './fire.js?v=310';
+import { tieWrists } from './hang.js?v=310';
+import { createLife } from './life.js?v=310';
+import { createSteps } from './steps.js?v=310';
+import { makeQuests, QUESTS } from './quests.js?v=310';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -191,11 +191,15 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   let pickupProps = null, bazarProps = null, light = null;
   // stand-in figures are swapped for the real cast models (main.js window.castClone) as soon as those are parsed
   const castWant = [], castLive = []; const life = window._life = createLife({ THREE, boat, camera, cast: castLive }); // looks, chats and gestures for everyone (life.js)
+  // Dec 31 (Shawon: "I see the early figures sometimes on the boat"): whoever waits for his model is not drawn at all. Layers, not .visible: the missions set .visible every frame, and castMissing reads it.
+  // Lights stay on, so no shader is built again. A model that cannot be had (window.castBad) leaves the simple figure, so that a mission can still be played
+  const veil = (f, on) => f.traverse(o => { if (!(o.isMesh || o.isSprite || o.isPoints || o.isLine)) return; const u = o.userData; if (on) { if (o.layers.mask) { u.veil = o.layers.mask; o.layers.mask = 0; } } else if (u.veil) { o.layers.mask = u.veil; u.veil = 0; } });
+  castWant.push = (...W) => { for (const w of W) veil(w[0], true); return Array.prototype.push.apply(castWant, W); };
   const lifeHead = new THREE.Vector3();
   // heavy models are fetched only when their person is really there: shown, and within 260 m of the boat
   const castV = new THREE.Vector3(), castNear = f => { for (let o = f; o; o = o.parent) if (!o.visible) return false; f.getWorldPosition(castV); return Math.hypot(castV.x - boat.position.x, castV.z - boat.position.z) < 260; };
   const castNow = f => { const i = window.castClone ? castWant.findIndex(w => w[0] === f) : -1; if (i >= 0) castPut(i); return !!f.userData.real; }; // at once, even while he is hidden (steps.js)
-  function castPut(i) { const [f, n, sit, turn] = castWant[i], R = window.castClone(n); if (!R) return;
+  function castPut(i) { const [f, n, sit, turn] = castWant[i], R = window.castClone(n); if (!R) { veil(f, !(window.castBad && window.castBad[n])); return; } /* again each time: a bag or a lantern may have come into his hand since */ veil(f, false);
       if (f.userData.still) { f.add(R.g); R.g.traverse(o => { if (o.isMesh) { o.frustumCulled = true; o.material.color.setScalar(0.72); } }); castWant.splice(i, 1); return; } // a seller who is one piece with the goods: no bones, no life of their own
       let tie = null; for (const c of f.children) { if (c.userData.bound) tie = c; else if (!c.userData.keep) c.visible = false; } f.add(R.g); f.userData.real = R; if (sit) { f.scale.setScalar(f.userData.sitS || 1); R.sit(sit === 2); } if (tie) { R.mix.update(0); tieWrists(THREE, tie, R, f); } if (turn) window.castTint(R, turn); life.adopt(R, n); R.n0 = n; castLive.push(R); castWant.splice(i, 1); f.userData.late && f.userData.late(R); }
   // Dec 30: nobody slides. Whoever is moved over the ground while he only stands or talks gets the walk (or the run), and the steps keep to his real speed. Measured in the space of whatever carries him, so people standing in a moving boat are left alone
@@ -204,7 +208,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       const g = off ? null : R.gv > 2.6 && A.running ? 'running' : R.gv > (R.gait ? 0.2 : 0.35) ? (R.gait === 'running' && R.gv > 2 ? 'running' : wk) : null; if (g !== (R.gait || null)) { R.gait = g; R.redo(g ? 0.18 : 0.35); }
       if (off || f.userData.stepping) continue; const k = Math.max(0.6, Math.min(1, f.scale.y)); if (R.cur === W && R.gv > 0.25) W.timeScale = Math.max(0.55, Math.min(1.9, R.gv / 1.05 / k)); else if (A.running && R.cur === A.running && R.gv > 1) A.running.timeScale = Math.max(0.7, Math.min(1.5, R.gv / 3.2 / k)); } }
   function castTick(dt) {
-    for (let i = castWant.length - 1; i >= 0 && window.castClone; i--) { const [f, n] = castWant[i]; if (window.castLazy && window.castLazy[n] && !castNear(f)) continue; castPut(i); }
+    for (let i = castWant.length - 1; i >= 0 && window.castClone; i--) { const [f, n] = castWant[i]; if (window.castLazy && window.castLazy[n] && !castNear(f)) { if (!f.userData.veiled) { f.userData.veiled = true; veil(f, true); } /* what he was given after he was made */ continue; } castPut(i); }
     const ft = document.body.classList.contains('onfoot') && window._foot, rig = boat.userData.rig; if (ft) lifeHead.set(ft.x, ft.y + 1.5, ft.z); else if (rig && rig.Head) { const e = rig.Head.matrixWorld.elements; lifeHead.set(e[12], e[13] + 0.1, e[14]); } else boat.localToWorld(lifeHead.set(0, 1.0, 2.5));
     life.tick(dt, { speaker: speakR, scene: !!scn, wide: !!(scn && scn.over && scn.overI === scn.i), majhi: lifeHead, foot: !!ft, resting: !window._rowing });
     gaits(dt); for (const R of castLive) if (!R.far) R.mix.update(dt); }
@@ -368,7 +372,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   window._dakaitNow = () => journey && journey._catchNow && (lastB ? journey._catchNow() : 0); let lastB = null;
   function runScene(shots, frame, fin) { window._faces && window._faces.expect([...new Set(shots.map(s => s.over).filter(Boolean))].map(speakRoot)); shots.forEach(s => s.prep && s.prep()); scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); if (castMissing(frame)) { scn.hold = 0.001; ui.black && ui.black(1); } else nextShot(); }
   // Dec 23: a scene opens only when its people are really there; until then the screen stays dark (7 s at most), so a stand-in figure is never filmed
-  function castMissing(frame) { const o = frame.getWorldPosition(new V3()), p = new V3(); return castWant.some(([f]) => { for (let q = f; q; q = q.parent) if (!q.visible) return false; f.getWorldPosition(p); return Math.hypot(p.x - o.x, p.z - o.z) < 16; }); }
+  window._peopleMissing = () => castMissing(boat); // main.js: the loading screen waits for them
+  function castMissing(frame) { if (window._majhiComing()) { if (scn && scn.hold) scn.hold = Math.min(scn.hold, 6); return true; } /* no scene without the majhi, however slow the line */ const o = frame.getWorldPosition(new V3()), p = new V3(); return castWant.some(([f, n]) => { if (window.castBad && window.castBad[n]) return false; for (let q = f; q; q = q.parent) if (!q.visible) return false; f.getWorldPosition(p); return Math.hypot(p.x - o.x, p.z - o.z) < 16; }); }
   function endScene() { legsBack(); if (scn && (scn.hold || scn.open < 1)) ui.black && ui.black(0); glowWant = 1; setSpeaker(null); if (!scn) return; const f = scn.fin, L = scn.shots; scn = null; camOut = null; L.forEach(s => s.fin && s.fin()); /* whoever was on his way is there now */  ui.cine(false); ui.subtitle(null); f && f(); }
   function nextShot() { const pv = scn.shots[scn.i]; pv && pv.end && pv.end(); scn.i++; scn.t = 0; if (scn.i >= scn.shots.length) return endScene(); const sh = scn.shots[scn.i];
     if (sh.line) { ui.subtitle(sh.line[2], sh.line[3], sh.line[1]); voice(sh.line[0]); if (/^(j2|b1)$/.test(sh.line[0])) window.majhiWave && window.majhiWave(); } else ui.subtitle(null); sh.start && sh.start(); scn.cut = true; }
