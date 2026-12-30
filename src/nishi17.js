@@ -208,7 +208,7 @@ body.cine #ans17.on,body.poster #ans17.on,body.paused #ans17.on,body.bigmap #ans
       if (d < 24) { adv(3, q, B); } }
     else if (q.step === 3) { q.lap = q.lap || 0; 
       // a game saved by the old fault: he is still out on the river, or beside the boat he has not looked into yet
-      const md = field(P.n17mouth)(B.x + OX, B.z + OZ) ?? 0; if (q.lap === 0 && K.d > 9 && K.s < 20 && md > 30) { const e = Math.hypot(T.empty.x - B.x, T.empty.z - B.z); if (!q.b1 && !calls.cur && e < 14 && T.empty.b) { if (HT.seen) HT.gone(); B.vx *= 0.3; B.vz *= 0.3; look(q, B); return; } U.tgt(P.n17mouth); ui.objective(listen || 'Row up to the narrow khal he went into', listen ? lead(q) : U.dist(P.n17mouth), null); return; }
+      const md = field(P.n17mouth)(B.x + OX, B.z + OZ) ?? 0; if (q.lap === 0 && K.d > 20 && md > 20) { const e = Math.hypot(T.empty.x - B.x, T.empty.z - B.z); if (!q.b1 && !calls.cur && e < 14 && T.empty.b) { if (HT.seen) HT.gone(); B.vx *= 0.3; B.vz *= 0.3; look(q, B); return; } U.tgt(P.n17mouth); ui.objective(listen || 'Row up to the narrow khal he went into', listen ? lead(q) : U.dist(P.n17mouth), null); return; }
       U.tgt(Z.jump ? null : q.lap >= 1 && !q.tied ? [T.tree.x + OX, T.tree.z + OZ] : way(K.s < TREE ? TREE + 6 : L1 + 12)); loopTick(B, K, q); const dT = Math.hypot(T.tree.x - B.x, T.tree.z - B.z), free = !calls.cur && !Z.line && !Z.jump;
       if (free && q.lap === 0 && K.s > 30 && !q.c5) { q.c5 = 1; const [x, z] = woods(K.s + 6, 1, 34); callSet({ who: 'nishi', n: 1 + (Math.random() < 0.7 ? 1 : 0), voice: 'o', x, z }); }
       if (q.lap >= 1 && dT < 24 && !q.s1 && !q.tied) { q.s1 = 1; sayNow(SAY.ztree1, 3.4); sfx.hush && sfx.hush(true); treeStand(B, q); return; }
