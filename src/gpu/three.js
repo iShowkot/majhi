@@ -3,6 +3,7 @@ import * as W from 'three/webgpu';
 import { ShaderChunk } from './chunks.js?v=281';
 import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=281';
 import { makeFinish } from './look.js?v=281';
+import { makeSteady } from './steady.js?v=281';
 export { rainHits } from './rainhits.js?v=281';
 import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=281';
 export * from 'three/webgpu';
@@ -27,6 +28,7 @@ export class ShaderMaterial extends W.NodeMaterial {
     return super.setup(b); }
   setupOutput(b, o) { return o; } }
 export const RawShaderMaterial = ShaderMaterial;
+export const steady = () => makeSteady(ShaderMaterial); // the full picture put together from smaller ones
 
 // ---------- points: WebGPU draws them one pixel wide, so each becomes a small square that faces the eye ----------
 const CORNER = new W.BufferAttribute(new Float32Array([-.5, -.5, .5, -.5, .5, .5, -.5, .5]), 2), QUAD = new W.BufferAttribute(new Uint16Array([0, 1, 2, 0, 2, 3]), 1);
