@@ -53,7 +53,7 @@ const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^
 import { createGuard } from './guard.js?v=304'; import { NAMES as GFXN, NOTES as GFXT, pickTable, makeLooks, LOOK_U, LOOK_HEAD, LOOK_BODY, hdrGrade } from './looks.js?v=304';
 const GUARD = createGuard(TOUCH), SAFE = GUARD.safe, TABLET = TOUCH && Math.min(screen.width, screen.height) >= 700;
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=304'; import { makeSea, seaShader } from './sea.js?v=304'; import { makeRain, rainWater } from './rain.js?v=304';
+import { loadMap } from './worldmap.js?v=304'; import { makeSea, seaShader } from './sea.js?v=304'; import { makeRain, rainWater } from './rain.js?v=304'; import { makeFireflies, flyH, flyS } from './fireflies.js?v=304';
 const MAP = await loadMap('map/'); stampKali(MAP);
 window.majhiMapHalf = MAP.half;
 import { createWake } from './wake.js?v=304';
@@ -914,13 +914,13 @@ const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); sc
 let warmN = 3; const warmL = [], warmHeld = [];
 window.warmAll = (n = 2) => { warmN = Math.max(warmN, n); };
 window.warmObj = o => { if (!o) return; o.traverse(m => { if (m.isMesh) m.frustumCulled = false; m.userData.noGround = true; });
-  const add = () => { scene.add(o); warmL.push({ o, n: 3 }); }; // then one real draw picks up the shadow and occlusion variants
+  const add = () => { scene.add(o); const b = new THREE.Box3().setFromObject(o), r = b.isEmpty() ? 0 : Math.max(b.min.distanceTo(o.position), b.max.distanceTo(o.position)); warmL.push({ o, n: 3, back: 3 + Math.min(r, 40) }); /* a boat is longer than 3 m: its bow stuck through the lens for a moment */ }; // then one real draw picks up the shadow and occlusion variants
   try { const rt = renderer.getRenderTarget(); renderer.setRenderTarget(composer.readBuffer); const p = renderer.compileAsync(o, camera, scene); renderer.setRenderTarget(rt); p.then(add, add); } catch (e) { add(); } }; // compiles off the main thread where the browser allows it
 const warmFwd = new THREE.Vector3();
 // Dec 24: "once" used to mean the whole map in full, 70-110 million triangles in one frame, and an iPad's graphics chip gave up. What is out of sight now draws one triangle of
 // one copy: enough to compile its shader and send its data. What is in sight is left as it is
 const warmFr = new THREE.Frustum(), warmPM = new THREE.Matrix4();
-function warmPre() { camera.getWorldDirection(warmFwd); for (const w of warmL) { w.o.position.copy(camera.position).addScaledVector(warmFwd, -3); w.o.updateMatrixWorld(true); } // v242 works out all places before this line, so without the update a new model hung in the air for a moment
+function warmPre() { camera.getWorldDirection(warmFwd); for (const w of warmL) { w.o.position.copy(camera.position).addScaledVector(warmFwd, -w.back); w.o.updateMatrixWorld(true); } // v242 works out all places before this line, so without the update a new model hung in the air for a moment
   if (warmN <= 0) return; camera.updateMatrixWorld(); warmFr.setFromProjectionMatrix(warmPM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const seen = new Set(), rest = [];
   const walk = (o, hid) => { if (o.isLOD) { warmHeld.push([o, 'lod', o.autoUpdate]); o.autoUpdate = false; for (const l of o.levels) if (!l.object.visible) { warmHeld.push([l.object, 'vis', false]); l.object.visible = true; l.object.userData.warmHid = true; } }
     if (o.userData.warmHid) { hid = true; delete o.userData.warmHid; } if (o.userData.warm && !o.visible) { warmHeld.push([o, 'vis', false]); o.visible = true; hid = true; }
@@ -969,13 +969,7 @@ for (let i = 0; i < 70; i++) {
 }
 
 // fireflies
-const flyN = 900, flyPos = new Float32Array(flyN * 3), flyBase = [];
-for (let i = 0; i < flyN; i++) { const { x, z } = place(-1, 8, 1); flyBase.push([x, Math.max(0.6, height(x, z)) + 0.5 + rng() * 3, z, rng() * 6.28]); }
-const flyGeo = new THREE.BufferGeometry(); flyGeo.setAttribute('position', new THREE.BufferAttribute(flyPos, 3));
-const flyMat = new THREE.PointsMaterial({map:mistTex, size:0.4, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, fog:false});
-flyMat.color.setRGB(4, 5, 1.4);
-const flies = new THREE.Points(flyGeo, flyMat); flies.frustumCulled = false; scene.add(flies);
-
+for (let i = 0; i < 900; i++) { place(-1, 8, 1); rng(); rng(); } // the old fireflies drew these numbers: without them every tree planted after would move
 // birds (birds.js): egret flocks crossing the river, egrets on the mud that lift off near the boat, bats at night
 const birds = [];
 const birdSys = createBirds({ THREE, scene, bankD, bankN, height, inTile });
@@ -1196,8 +1190,9 @@ const nearByQ = () => { if (FOREST) FOREST.setNear(QUAL.near || [30, 24, 18, 12]
 nearByQ();
 // thin things that never covered the sun for the shafts (mist, rain, glows) leave the mark as it is
 const noMark = m => { if (!m || m.blending === THREE.CustomBlending) return m; const add = m.blending === THREE.AdditiveBlending; m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = add ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; return m; };
-for (const o of [flies, ...mists]) o && o.traverse(q => { for (const m of [].concat(q.material || [])) if (m.transparent) noMark(m); });
+for (const o of mists) o && o.traverse(q => { for (const m of [].concat(q.material || [])) if (m.transparent) noMark(m); });
 
+const FLIES = makeFireflies(THREE, { scene, bankD, groundY, inTile, touch: TOUCH, trees: FOREST && FOREST.trees }); window._flies = FLIES;
 const RAIN = makeRain(THREE, { scene, noMark, touch: TOUCH, roof: [0.88, -1.87, 0.29, 1.25], water: { ...WU, BEDN } }); window._rain = RAIN; let rainK = 0, rainNight = false, rainT = 0;
 const passVS = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const GradeShader = {
@@ -1404,7 +1399,7 @@ function applyTime(name, tObj) {
   hemi.color.set(t.hemiS); hemi.groundColor.set(t.hemiG); hemi.intensity = hemi.userData.base = t.hemiI;
   mists.forEach(m => { m.material.color.set(t.fog).lerp(new THREE.Color(t.sunC), 0.25); m.material.opacity = mistK = t.mist; m.visible = t.mist > 0.06; });
   WU.chop.value = t.chop; WU.mirror.value = t.mirror; WU.rain.value = t.rain; rainK = t.rain > 0.3 ? t.rain : 0; rainNight = name === 'night';
-  flies.visible = !!t.flies; rays.uniforms.sunC.value.set(t.sunC); if (window._forest) window._forest.U.uDim.value = state.time === 'night' ? 0.6 : 1; /* moonlit leaves stay darker than the sky and the water */ timeExp = t.exp; renderer.toneMappingExposure = timeExp * brightK;
+  FLIES.set(t.flies || 0); rays.uniforms.sunC.value.set(t.sunC); if (window._forest) window._forest.U.uDim.value = state.time === 'night' ? 0.6 : 1; /* moonlit leaves stay darker than the sky and the water */ timeExp = t.exp; renderer.toneMappingExposure = timeExp * brightK;
   if (!tObj) Sound.setTime(name);
 }
 
@@ -1687,14 +1682,14 @@ const lightW = { hemiS: WU.hemiS, sunC: WU.sunC, hull: WU.hull, boat: WU.boat },
 let frameNo = 0, frameCount = 0; { const P = THREE.Skeleton.prototype, up = P.update; P.update = function () { if (frameNo && this._fn === frameNo) return; this._fn = frameNo; up.call(this); }; }
 // the water's mirror renders the scene a second time; it was the biggest single cost on Shawon's Mac (18 -> 29 fps without it).
 // Draw only what a reflection needs: tree crowns and trunks near enough to see, not the floating plants, knees, roots, nets, rain, birds or spray
-{ const reflHide = [floatG, kneeM, nets, RAIN.drops, RAIN.hits, flies, wake.points, ...mists, ...birds, ...rootMeshes, branchM].map(o => o && (o._ck || o)).filter(Boolean), ob = water.onBeforeRender.bind(water), nothing = () => {}, mP = new THREE.Vector3(1e9, 0, 0), mD = new THREE.Vector3(), mv = new THREE.Vector3(); let rf = 0;
+{ const reflHide = [floatG, kneeM, nets, RAIN.drops, RAIN.hits, wake.points, ...mists, ...birds, ...rootMeshes, branchM].map(o => o && (o._ck || o)).filter(Boolean), ob = water.onBeforeRender.bind(water), nothing = () => {}, mP = new THREE.Vector3(1e9, 0, 0), mD = new THREE.Vector3(), mv = new THREE.Vector3(); let rf = 0;
   // Dec 23: it is drawn before the picture, not from inside it. three.js keeps a second set of lights for a drawing inside a drawing, and then every material was
   // set up anew twice a frame, hundreds of them: on the iMac about 10 ms of the processor's time.
   water.onBeforeRender = nothing; drawMirror = (r, sc, cam) => { if (!water.visible) return; cam.updateMatrixWorld(); cam.getWorldDirection(mv); const jump = mP.distanceToSquared(cam.position) > 1 || mv.dot(mD) < 0.97; // a cut to another camera: the last picture in the mirror belongs to another place
     if (SEA.on) water.updateMatrixWorld(); if ((qLev >= 1 || sharp < 1) && (rf++ & 1) && !jump && !still) return; mP.copy(cam.position); mD.copy(mv); // below the top quality: refresh the mirror every second frame
     const ghosts = (window._noMirror || []).filter(o => o.visible); ghosts.forEach(o => o.visible = false); /* the boat without a reflection (Mission 17) */ const vis = reflHide.map(o => o.visible); reflHide.forEach(o => o.visible = false); const R2 = Math.pow(QUAL.mirror || (qLev >= 2 ? 110 : 170), 2), cx = cam.position.x, cz = cam.position.z, cv = [];
     for (const c of chunks) if (c.visible) { const dx = Math.max(0, Math.abs(c.userData.cx - cx) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - cz) - CH / 2); if (dx * dx + dz * dz > (c.userData.range === 180 ? 900 : R2)) { c.visible = false; cv.push(c); } }
-    if (FOREST) FOREST.mirror(true); const sh = r.shadowMap.needsUpdate; r.shadowMap.needsUpdate = false; const sA = skyU.stA.value, sx = sA.x; if (sx) sA.x = 0; /* the river has its own stars (stars18.js) */ try { ob(r, sc, cam); } finally { sA.x = sx; r.shadowMap.needsUpdate = sh; if (FOREST) FOREST.mirror(false); reflHide.forEach((o, i) => o.visible = vis[i]); ghosts.forEach(o => o.visible = true); for (const c of cv) c.visible = true; } }; }
+    if (FOREST) FOREST.mirror(true); const sh = r.shadowMap.needsUpdate; r.shadowMap.needsUpdate = false; const sA = skyU.stA.value, sx = sA.x; if (sx) sA.x = 0; /* the river has its own stars (stars18.js) */ flyS.value = 0.5; try { ob(r, sc, cam); } finally { flyS.value = 1; sA.x = sx; r.shadowMap.needsUpdate = sh; if (FOREST) FOREST.mirror(false); reflHide.forEach((o, i) => o.visible = vis[i]); ghosts.forEach(o => o.visible = true); for (const c of cv) c.visible = true; } }; }
 // glowing water at night: a second, additive blue copy of every ripple and splash (like the plankton that lights up in the Sundarbans)
 const glowW = createWake(THREE, scene, 1600, lightW); glowW.material.blending = THREE.AdditiveBlending; glowW.material.uniforms.uCol.value.set('#47d4ff'); glowW.material.uniforms.uOp.value = 0; glowW.material.uniforms.uGlow.value = 1;
 { const e0 = wake.emit; wake.emit = (x, y, z, vx, vy, vz, life, s, kind) => { e0(x, y, z, vx, vy, vz, life, s, kind); if (glowW.material.uniforms.uOp.value > 0.05) glowW.emit(x, y, z, vx, vy, vz, life * 1.3, s * 0.8, kind); }; }
@@ -2062,7 +2057,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   // hyacinth and leaves drift with the tide, so the current is visible
   floatG.children.forEach(o => { if (!o.userData.fl) return; const w = flow(o.position.x, o.position.z, tidePh, t, TUNE.current); o.position.x += w.vx * dt; o.position.z += w.vz * dt; if (Math.hypot(o.position.x - B.x, o.position.z - B.z) > 130 || bankD(o.position.x, o.position.z) > -0.5) { const p = waterNear(B.x, B.z, 110); if (p) o.position.set(p[0], 0.02, p[1]); } }); rafts.ride();
   U.time.value = t; WU.time.value = t; WU.boat.value.copy(boat.position); WU.speed.value += (Math.min(1, spd / 3) - WU.speed.value) * dt * 2;
-  if (flies.visible) { flyBase.forEach(([x, y, z, ph], i) => { flyPos[i * 3] = x + Math.sin(t * 0.7 + ph) * 0.7; flyPos[i * 3 + 1] = y + Math.sin(t * 1.1 + ph * 2) * 0.35; flyPos[i * 3 + 2] = z + Math.cos(t * 0.5 + ph) * 0.7; }); flyGeo.attributes.position.needsUpdate = true; flyMat.opacity = 0.55 + 0.45 * Math.sin(t * 2.7); }
+  flyH.value = scenePass.ms.height; FLIES.update(dt, t, camera);
   mists.forEach(m => { m.position.x += Math.sin(t * 0.05 + m.userData.p) * 0.01; if (m.visible) m.material.opacity = mistK * Math.min(1, Math.max(0.12, (m.position.distanceTo(camera.position) - 8) / 30)); }); // a bank of mist right at the lens would wash the picture out
   pfm('hud+floats'); MEAD.update(dt, t, foot ? foot.x : B.x, foot ? foot.z : B.z);
   shopTick(dt); castCull(); window._faces && window._faces.tick(dt); pfm('meadow+shops');
