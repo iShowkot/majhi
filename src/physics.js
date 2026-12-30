@@ -38,7 +38,7 @@ export function stepBoat(b, inp, water, dt, T = TUNE) {
   b.vz += (Ff * fz + Fl * lz) / T.mass * dt;
   // the haal works as a rudder when water flows past it, and as a sculling oar when slow
   const steer = Math.max(-1, Math.min(1, inp.steer || 0));
-  const tau = steer * (T.rudder * Math.abs(uf) + T.scull * (inp.stroking ? 1 : 0.45) + T.assist * (inp.assist || 0)) // |uf|: going backwards, left stays left (it used to fade out and then flip)
+  const tau = steer * (T.rudder * Math.abs(uf) + T.scull * (inp.stroking ? 1 : 0.45) + T.assist * (inp.assist || 0)) // |uf|: going backwards, + still swings the bow left; the keys are turned round in helm() (it used to fade out and then flip)
    
     - (T.yawDrag * b.r * Math.abs(b.r) + T.yawLin * b.r) * sh;
   b.r += tau / T.inertia * dt;
@@ -50,6 +50,15 @@ export function stepBoat(b, inp, water, dt, T = TUNE) {
   b.pitch += (pitchT - b.pitch) * Math.min(1, dt * 4);
   b.roll += (rollT - b.roll) * Math.min(1, dt * 3);
   return b;
+}
+
+// The keys say which way the boat should GO; the haal says which way the bow swings. Going backwards those are opposite, like a car in reverse:
+// to go back and to the left the stern must swing left, so the bow swings right (Shawon, Dec 30: "while moving back, if I press left the boat goes right").
+// h: { rev, k }, k slides between 1 and -1 and multiplies the steering of the keys. Not for the thumb stick (stickBoat does it itself) nor for helmsmen that steer by heading.
+export function helm(h, uf, fwd, back, dt) {
+  h.rev = fwd ? false : back ? uf < (h.rev ? 0.6 : 0.2) : h.rev && uf < -0.15; // slowing down with S the bow still leads; gliding on backwards the stern still does
+  h.k += ((h.rev ? -1 : 1) - h.k) * Math.min(1, dt * 8);
+  return h.k;
 }
 
 export const speed = b => Math.hypot(b.vx, b.vz);
