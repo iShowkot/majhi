@@ -172,6 +172,10 @@ if (SAFE) { qLev = 3; QUAL = QLEV[3]; }
 // the level the player chose by name (Settings, Graphics); 'auto' = the game finds it by itself. "Cool running" was here until Dec 24: whoever had it on gets Low
 const GFX = pickTable(QLEV, TOUCH); let gfx = (() => { try { if (localStorage.getItem('majhi-cool')) { if (localStorage.getItem('majhi-cool') === '1' && !localStorage.getItem('majhi-gfx')) localStorage.setItem('majhi-gfx', 'low'); localStorage.removeItem('majhi-cool'); } return localStorage.getItem('majhi-gfx'); } catch (e) { return null; } })() || 'auto';
 if (SAFE || !GFX[gfx]) gfx = 'auto'; let autoLev = qLev, sharp = 1; if (GFX[gfx]) { qLev = GFX[gfx].lev; QUAL = GFX[gfx].q; }
+// Dec 30 (Shawon: "Every mission has glitch"): every mission is a fresh page, and each one began at full sharpness, ran at 45 frames for ten seconds and then changed its size in front of the player.
+// What this machine settled on for this level and window is kept for a day, so the next mission starts with it.
+const sharpWas = (() => { try { const o = JSON.parse(localStorage.getItem('majhi-sharp') || '0'); return o && gfx !== 'auto' && !SAFE && o.g === gfx && Math.abs(o.w / (innerWidth * innerHeight) - 1) < 0.15 && Date.now() - o.t < 864e5 && o.s > 0.3 && o.s <= 1 ? o : null; } catch (e) { return null; } })(); if (sharpWas) sharp = sharpWas.s;
+const sharpKeep = fail => { if (gfx !== 'auto') try { localStorage.setItem('majhi-sharp', JSON.stringify({ g: gfx, w: innerWidth * innerHeight, s: sharp, f: fail ? 1 : 0, t: Date.now() })); } catch (e) {} };
 const dprOf = Q => { const full = Math.min(devicePixelRatio || 1, Q.dpr * (SAFE ? 1.25 : TOUCH ? 1.6 : 1)); return sharp < 1 ? Math.max(Math.min(full, Q.least || 1), full * sharp) : full; }; // Dec 22 (iPhone 17 Pro looked blocky at 1 pixel per point on a 3x screen): phones draw 1.3-2.4x
 dpr = dprOf(QUAL);
 renderer.setPixelRatio(dpr); GUARD.watch(canvas);
@@ -1433,7 +1437,7 @@ function useLevel() {
   try { WU.fogF.value = scene.fog.far = farOf(TIMES[state.time]); } catch (e) {} }
 function setQuality(l) { qLev = autoLev = Math.max(0, Math.min(QLEV.length - 1, l)); QUAL = QLEV[qLev]; try { localStorage.setItem('majhi-q2', String(qLev)); } catch (e) {} useLevel(); }
 // Settings, Graphics: no argument tells the choice, a name makes it. The menu stands over a still picture, so that is drawn again at once
-window.majhiGfx = v => { if (v !== undefined && !SAFE && (v === 'auto' || GFX[v])) { gfx = v; sharp = 1; sharpLow = sharpFail = false; sharpFrom = 0; qAcc = qN = qGood = qBad = qProbe = 0; qDrop = null; qWait = 2; qHold = 0; try { localStorage.setItem('majhi-gfx', v); } catch (e) {}
+window.majhiGfx = v => { if (v !== undefined && !SAFE && (v === 'auto' || GFX[v])) { gfx = v; sharp = 1; sharpLow = sharpFail = false; sharpFrom = 0; qAcc = qN = qGood = qBad = qProbe = 0; qDrop = null; qWait = 2; qHold = 0; try { localStorage.setItem('majhi-gfx', v); localStorage.removeItem('majhi-sharp'); } catch (e) {}
     if (v === 'auto') { qFail = -1; batOK = false; setQuality(autoLev); } else { qLev = GFX[v].lev; QUAL = GFX[v].q; useLevel(); } redraw(); }
   return { pick: SAFE ? 'low' : gfx, now: ['hd', 'hd', 'medium', 'low'][qLev], safe: SAFE, dpr: +dpr.toFixed(2), sharp: +sharp.toFixed(2), full: gfx !== 'auto' && (sharp < 1 || sharpLow), list: ['auto', ...Object.keys(GFX)] }; };
 window.majhiQuality = l => l === undefined ? qLev : (gfx = 'auto', sharp = 1, setQuality(l));
@@ -1448,11 +1452,11 @@ let onBat = false, batOK = false, qpDown = false; try { navigator.getBattery && 
 let qProbe = 0, qpAcc = 0, qpN = 0, qK = 1; // qK: the pace the game is held at, against 60 (120 Hz screens, an idle window)
 // a level chosen by name keeps its look. Where the machine cannot hold it, the picture gives up some sharpness, in proportion to what is missing and never below QUAL.least (pixels per point).
 // If that brings no speed (the processor is the slow part, or the window is held at 30) all of it comes back and that is the end of it. While it is given up, Ultra also refreshes shadows and mirror every second frame
-let sharpUp = 0, sharpFrom = 0, sharpFail = false, sharpLow = false; // the speed before the first step; giving up sharpness did not help; there is no more to give
-function sharpWatch(fps) { if (sharpFrom && fps < sharpFrom * 1.08 && fps < 52 && (!TOUCH || dpr < (QUAL.least || 1) + 0.02)) { /* a phone waits for the screen: 30 a second stays 30 until there is room for 60, so it goes all the way down before it is judged */ sharp = 1; sharpFrom = 0; sharpFail = true; useLevel(); return; }
-  qBad = fps < 50 ? qBad + 1 : 0; if (sharpFail || sharpLow || !(qBad > 1 || fps < 40)) return;
-  const was = dpr, s0 = sharp; sharp *= Math.max(0.6, Math.min(0.9, Math.sqrt(fps / 54))); if (dprOf(QUAL) >= was - 0.01) { sharp = s0; sharpLow = true; return; } sharpFrom = sharpFrom || fps; qBad = 0; qWait = 1.5; useLevel(); }
-function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) { qProbe = 0; return; } if (qLoading()) { qAcc = qN = qGood = qProbe = 0; return; }
+let sharpUp = 0, sharpFrom = 0, sharpFail = !!(sharpWas && sharpWas.f), sharpLow = false; // the speed before the first step; giving up sharpness did not help; there is no more to give
+function sharpWatch(fps) { if (sharpFrom && fps < sharpFrom * 1.08 && fps < 52 && (!TOUCH || dpr < (QUAL.least || 1) + 0.02)) { /* a phone waits for the screen: 30 a second stays 30 until there is room for 60, so it goes all the way down before it is judged */ sharp = 1; sharpFrom = 0; sharpFail = true; sharpKeep(true); useLevel(); return; }
+  if (!TOUCH) sharpFrom = 0; /* the step paid: a heavier place later on is no reason to undo it */ qBad = fps < 50 ? qBad + 1 : 0; if (sharpFail || sharpLow || !(qBad > 1 || fps < 40)) return;
+  const was = dpr, s0 = sharp; sharp *= Math.max(0.6, Math.min(0.9, Math.sqrt(fps / 54))); if (dprOf(QUAL) >= was - 0.01) { sharp = s0; sharpLow = true; return; } sharpFrom = sharpFrom || fps; qBad = 0; qWait = 1.5; sharpKeep(false); useLevel(); }
+let qLong = 0; function qWatch(raw) { if (raw > 0.25 || document.hidden || paused) { qProbe = 0; return; } if (raw > 0.1) { if (++qLong < 4) return; } else qLong = 0; /* one short stop, such as a person's model arriving, is no slow machine: it made the picture softer in the middle of play */ if (qLoading()) { qAcc = qN = qGood = qProbe = 0; return; }
   if (qProbe) { if (++qProbe < 6) return; qpAcc += raw; qpN++; if (qpAcc < 1.5 && !(qpAcc > 0.25 && qpN / qpAcc * qK < 50)) return; const f = qpN / qpAcc * qK; /* clearly no room: stop after a quarter of a second, not one and a half */ qProbe = 0; qAcc = qN = qGood = 0; qWait = 4; if (qpDown) { if (f > 57 || qLev >= QLEV.length - 1) batOK = true; else { qFail = Math.max(qFail, qLev); setQuality(qLev + 1); } } else if (f > 57) setQuality(qLev - 1); else qFail = qLev - 1; try { sessionStorage.setItem('majhi-qf', String(qFail)); } catch (e) {} return; }
   if ((qWait -= raw) > 0) return; qAcc += raw; qN++;
   if (qAcc >= 3 || (gfx !== 'auto' && qAcc >= 1.5 && qN < 45)) { const fps = qN / qAcc * qK; qAcc = 0; qN = 0; if (gfx !== 'auto') { sharpWatch(fps); return; } qHold -= 3;
