@@ -88,12 +88,12 @@ export function makePugs11(C) {
     const st = q.step, say = (a, b) => { if (!busy) ui.objective(a, b || '', null); };
     window._footHold = false; window._stay = st === 6;
     if (fp) fp.pointAt = null;
-    pug.g.visible = st >= 1 && st <= 5; if (st >= 1 && st <= 6) sCamp.fs.forEach(f => { f.visible = false; }); else sCamp.fs.forEach(f => { f.visible = true; });
-    const row = (st === 1 || st === 2) && !fp || st === 6; inB.forEach((f, k) => { f.visible = row; f.position.set(k ? 0.12 : -0.08, -0.42, st === 6 ? (k ? -2.95 : -2.1) : (k ? 0.5 : -0.95)); f.rotation.y = st === 6 ? (k ? Math.PI - 0.2 : 0.15) : Math.PI + (k ? -0.3 : 0.1); });
+    pug.g.visible = st >= 1 && st <= 5; if (st >= 1 && st <= 6) sCamp.fs.forEach(f => { f.visible = false; }); else sCamp.fs.forEach(f => { window._steps.vis(f, true); });
+    const row = (st === 1 || st === 2) && !fp || st === 6; inB.forEach((f, k) => { window._steps.vis(f, row); f.position.set(k ? 0.12 : -0.08, -0.42, st === 6 ? (k ? -2.95 : -2.1) : (k ? 0.5 : -0.95)); f.rotation.y = st === 6 ? (k ? Math.PI - 0.2 : 0.15) : Math.PI + (k ? -0.3 : 0.1); });
     if (st < 2 || st > 5 || (st === 2 && !fp)) { g1.f.visible = g2.f.visible = false; g1.x = g2.x = null; }
     if (st < 5) { dart.visible = net.visible = gam.visible = false; }
 
-    if (st === 0) { moorAt(sCamp, 'Go to the forest camp: the guards need you', P.camp, () => C.scene2(sCamp, [[C.LN.t1, 0], [LN.t2], [LN.t3, 0]], () => { const m = C.getMoor(); if (m) m.release = true; go(1); })); return; }
+    if (st === 0) { moorAt(sCamp, 'Go to the forest camp: the guards need you', P.camp, () => C.scene2(sCamp, [[C.LN.t1, 0], [LN.t2], [LN.t3, 0]], () => { const m = C.getMoor(); if (m) m.release = true; go(1); }, null, { board: [[sCamp.fs[0], inB[0]], [sCamp.fs[1], inB[1]]] })); return; }
 
     // ---- the tiger ahead: from the river it is already standing among the trees; on the trail it keeps about 15 m in front, stops, looks back, limps on, and lies down in the glade
     if (st === 1 || st === 2) { q.ts = q.ts ?? 15; const ps = fp ? sOf(fp) : -5, nearB = Math.hypot(B.x - P.pbank[0] + OX, B.z - P.pbank[1] + OZ); if (Z.yaw == null) Z.yaw = 0;
