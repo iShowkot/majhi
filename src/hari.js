@@ -53,5 +53,31 @@ export function createHari({ THREE, boat, steps, sfx }) {
       A.hands = 0; A.drop = A.lean = 0; A.feet = 0; A.walk(0); A.look = null; }
     const end = () => { A.end(); C.end(); pot.parent && pot.parent.remove(pot); };
     return { lift, down, end, sd, zh, A, C, pot }; }
-  return { job };
+  // ---------- from hand to hand out of the boat (Dec 31): the majhi gives the haris up to the bepari at the bazar, and the pirates carry them off.
+  // o: giver, taker (figures; giver 'majhi' = the player's own man on his feet), slots: the haris in the boat, sd: the side they go to (boat's x), zh, gx, hx: where along the boat they
+  // are passed, where the giver stands and where the hari changes hands (boat's x), hy: its height there; edge: where the taker stands, spots: where the haris end, both in the taker's parent's space;
+  // face: the way he looks while he sets one down. take(t, k), give(t, k), put(t, n): one hari off the boards, over the side, onto its place. Each may be played alone, with a cut between
+  const majhi = () => { const W = window.makeWalker && window.makeWalker(); if (!W || !W.A.idle) return null; const f = new THREE.Group(), g = new THREE.Group(); f.add(g); g.add(W.g); W.g.rotation.y = Math.PI; /* he is built looking the other way */ let cur = 'idle'; f.userData.real = { g, bn: HN.bones(W.g), A: W.A, arms: null, play: k => { if (!W.A[k] || k === cur) return; W.A[cur].setEffectiveWeight(0); W.A[k].setEffectiveWeight(1); cur = k; } }; f.userData.own = W; return f; };
+  function pass(o) { const own = o.giver === 'majhi', f = own ? majhi() : o.giver, T = o.taker, seat = boat.userData.majhi; if (!f || !f.userData.real || !T.userData.real || !o.slots.length) return null; const { sd, zh, spots } = o, gx = o.gx ?? -0.06, hx = o.hx ?? 0.56, hy = o.hy ?? 0.84;
+    let top = boat; while (top.parent) top = top.parent; if (own) boat.add(f); const A = worker(T), C = worker(f), pot = makePotIn(o, top), set = spots.map(() => null), TP = T.parent; if (!own) boat.attach(f); A.pot = C.pot = pot; if (own) f.visible = false;
+    const a = new V3(), b = new V3(), c = new V3(), hand = new V3(), p = pot.position, inT = v => TP.worldToLocal(v.clone()); let shot = '';
+    const enter = (n, k) => { if (shot === n + k) return; shot = n + k; A.plant(); C.plant(); pot.visible = true; if (own) { f.visible = true; seat.visible = false; } };
+    const quiet = w => { w.hands = w.drop = 0; w.lean = 0.03; w.feet = 1; w.wide = 0.13; };
+    const stand = (w, x, y, z, r) => { w.f.position.set(x, y, z); w.f.rotation.set(0, r, 0); w.f.updateWorldMatrix(true, false); };
+    // u: 0 he holds it before his belly, 1.6 it stands on its place, 3.2 he is up again without it. Played backwards he picks it up
+    const lower = (w, at, u) => { const sq = seg(u, 0.45, 1.55) * (1 - seg(u, 2.25, 3.2)); w.feet = 1; w.wide = 0.15; w.drop = 0.04 + 0.5 * sq; w.lean = 0.05 + 1.0 * sq; w.hands = 1 - seg(u, 1.85, 2.2); w.belly(c, 1.0); p.copy(c).lerp(at, seg(u, 0.5, 1.6)); w.look = u < 2.5 ? p.clone() : null; };
+    const wait = () => stand(A, o.edge.x, o.edge.y, o.edge.z, yaw());
+    const yaw = () => { const q = inT(boat.localToWorld(new V3(sd * gx, 0, zh))); return Math.atan2(q.x - o.edge.x, q.z - o.edge.z); };
+    function take(t, k) { enter('take', k); const s = o.slots[k].position; stand(C, s.x * 0.35, FLOOR, s.z + 0.62, Math.PI - sd * 0.7 * seg(t, 2.7, 3.4)); lower(C, boat.localToWorld(a.copy(s)), clamp(3.3 - t, 0, 3.2)); pot.rotation.set(0, boat.rotation.y, 0); quiet(A); wait(); A.look = p.clone(); }
+    function give(t, k) { enter('give', k); stand(C, sd * gx, FLOOR, zh, sd * Math.PI / 2); wait(); const ben = seg(t, 0.5, 1.35) * (1 - seg(t, 1.95, 2.85)), w = o.bend ?? 1;
+      C.feet = A.feet = 1; C.hands = 1 - seg(t, 1.75, 2.1); C.lean = 0.03 + 0.12 * seg(t, 0.4, 1.2) * (1 - seg(t, 1.9, 2.5)); C.drop = 0.03; A.hands = seg(t, 0.75, 1.4); A.drop = 0.24 * ben * w; A.lean = 0.04 + 0.95 * ben * w; A.f.updateWorldMatrix(true, false);
+      C.belly(c, 1.0); boat.localToWorld(hand.set(sd * hx, hy, zh)); A.belly(b, 0.92); p.copy(c).lerp(hand, seg(t, 0.4, 1.4)).lerp(b, seg(t, 1.8, 2.75)); pot.rotation.set(0, 0.4, 0); A.look = p.clone(); C.look = p.clone().setY(p.y + 0.25 * seg(t, 1.6, 2.4)); }
+    function put(t, n) { enter('put', n); const s = spots[n], r = o.face; stand(A, s.x - Math.sin(r) * 0.6, o.edge.y, s.z - Math.cos(r) * 0.6, r); lower(A, TP.localToWorld(a.copy(s)), t); pot.rotation.set(0, 0.4, 0); quiet(C); stand(C, sd * gx, FLOOR, zh, sd * Math.PI / 2); C.look = p.clone(); }
+    // the haris that already stand there
+    const there = n => spots.forEach((s, i) => { if (i < n && !set[i]) { set[i] = o.makePot(); set[i].position.copy(s); TP.add(set[i]); } if (set[i]) set[i].visible = i < n; });
+    const end = () => { A.end(); C.end(); if (own) { f.removeFromParent(); seat.visible = true; } pot.removeFromParent(); };
+    const tick = dt => { if (own) { f.userData.own.mix.update(dt); const R = f.userData.real; R.tail && R.tail(); } };
+    return { take, give, put, there, end, tick, set, pot, A, C }; }
+  const makePotIn = (o, top) => { const pot = o.makePot(); top.add(pot); pot.userData.keep = true; return pot; };
+  return { job, pass };
 }

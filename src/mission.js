@@ -476,12 +476,13 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   }
   function startBazarScene(B) { const P = bazarProps; if (!P) return finishMission();
     S.stage = 'arrive'; save(); lineQ = []; lineT = 0; ui.subtitle(null); /* a call from the river must not hang over the bazar */ loadedN = S.pots; showPots(); sfx.scene && sfx.scene('bazar'); preloadVoices(['b1', 'b2', 'b2x', 'b3', 'b3x', 'b4']);
-    const close = (line, dur, fn) => { const m = majhiShot(line, dur, headOf(by)), st = m.start; m.start = () => { fn(); st(); }; return m; }; // his answers close up, as in every other talk
+    const close = (line, dur, fn) => { const m = majhiShot(line, dur, headOf(by)), st = m.start; m.start = () => { fn(); st(); const R = by.userData.real; if (R && !legsOut.includes(R.g)) { R.g.position.y -= 60; legsOut.push(R.g); } /* his lungi would fill the side of the picture */ }; return m; }; // his answers close up, as in every other talk
     const s = moor ? moor.side : 1, len = P.len, by = P.buyer, from = by.position.clone(), to = new V3(s * 0.55, 0, -len + 2.4 - 2.5), whole = S.pots === POTS, few = S.pots <= POTS / 2, cheer = (t, k) => P.crowd.forEach((f, i) => { const ud = f.userData, R = ud.real; if (R) { R.play('idle', 0.4); if (k > 0.3 && R.life && R.life.name !== 'help') life.start(R, 'help', { t: 2.2 + (i % 3) * 0.6 }); } ud.armR.rotation.z = 2.4 * k + Math.sin(t * 6 + i) * 0.4 * k + 0.14 * (1 - k); ud.armL.rotation.z = -2.4 * k - Math.sin(t * 6 + i * 1.7) * 0.4 * k - 0.14 * (1 - k); });
-    const hand = []; const handOver = () => { for (let k = 0; k < POTS; k++) if (boatPots[k].visible) hand.push({ k, t: -hand.length * 0.7, pot: null }); };
-    const stepHand = dt => { for (const F of hand) { F.t += dt; if (F.t < 0 || F.done) continue; if (!F.pot) { F.a = boatPots[F.k].getWorldPosition(new V3()); boatPots[F.k].visible = false; F.pot = makePot(); scene.add(F.pot); sfx.plop && sfx.plop(0.1); }
-        const n = hand.indexOf(F), b = P.j.g.localToWorld(new V3(s * (0.2 + (n % 3) * 0.36) + by.position.x * 0, 1.05 + Math.floor(n / 3) * 0.02, -len + 2.6 + Math.floor(n / 3) * 0.4)), u = Math.min(1, F.t / 0.8);
-        F.pot.position.lerpVectors(F.a, b, u); F.pot.position.y += Math.sin(u * Math.PI) * 0.8; if (u >= 1) { F.done = 1; P.j.g.attach(F.pot); sfx.plop && sfx.plop(0.15); } } };
+    // Dec 31: the majhi gets up, takes the haris off the boards and hands them up to the bepari (hari.js); none of them flies
+    const n = S.pots, E = new V3(0, 0, -len - 0.5); let give = null, sd = s; // E: where he stands at the edge of the ghat, known once the boat lies still
+    const G = () => { if (give) return give; boat.updateMatrixWorld(true); P.g.updateWorldMatrix(true, false); sd = Math.sign(boat.worldToLocal(P.j.g.localToWorld(new V3(0, 0, -len + 1))).x) || 1; E.copy(P.g.worldToLocal(boat.localToWorld(new V3(sd * ((steps.gate(sd) || { x: 1.2 }).x + 0.1), 0, 1.2)))).setY(0);
+      return give = HARI.pass({ giver: 'majhi', taker: by, slots: boatPots, sd, zh: 1.2, edge: E, spots: Array.from({ length: n }, (_, i) => new V3(E.x * 0.4 - s * (i % 3) * 0.4, 0, E.z + 1.55 + (Math.ceil(n / 3) - 1 - Math.floor(i / 3)) * 0.42)), face: 0, makePot }); }, left = k => { loadedN = k; showPots(); }, given = () => { if (give) { give.there(n); give.end(); give = null; } left(0); steps.hold(false); };
+    const work = (dur, cam, at, m, k, boatN, ghatN) => ({ dur, cam, at, start: () => { rest(by); G(); left(boatN); give && give.there(ghatN); }, act: (u, dt, t) => { if (!G()) return; /* asked again: his model may come a moment later */ give.there(ghatN); give[m](t, k); give.tick(dt); } }), BL = (x, y, z) => () => boat.localToWorld(new V3(x * -s, y, z)), GL = (x, y, z) => () => P.g.localToWorld(new V3(x, y, E.z + z));
     const shots = [
       { dur: 6.0, cam: [[s * 15, 4.6, -len - 13], [s * 10.5, 3.4, -len - 8.5]], at: [[0, 2.4, 5.0], [0, 2.2, 4.4]], start: () => { sfx.scene && sfx.scene('wonder'); sfx.bell && sfx.bell(0.8); } },
       // Dec 20 (Shawon): a long arrival that explores Modhu Bazar before the honey is handed over
@@ -492,29 +493,30 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       { dur: 4.5, cam: [[4.5, 3.2, 0.5], [2.0, 2.6, -1.5]], at: [[0, 1.6, 3.0], [0, 1.4, -len + 1.5]] }, // back down to the ghat where the boat lies
       { dur: 4.2, line: BAZAR_LINES.b1, cam: [[s * 4.3, 2.45, -len + 3.8], [s * 4.0, 2.4, -len + 3.3]], at: [headOf(by)], act: (u, dt, t) => { const k = Math.min(1, u * 1.6); by.position.lerpVectors(from, to, k); if (k < 1) by.rotation.y = by.userData.real ? Math.atan2(to.x - from.x, to.z - from.z) : Math.atan2(-(to.x - from.x), -(to.z - from.z)); else { if (!by._fb) { by._fb = 1; faceBoat([by], by.parent); } talk(by, u, t, true); } if (k < 1 && by.userData.real) by.userData.real.play('walking', 0.2); } },
       close(whole ? BAZAR_LINES.b2 : BAZAR_LINES.b2x, 4.6, () => rest(by)),
-      { dur: Math.max(5, 1.6 + S.pots * 0.7), cam: [[s * 6.5, 3.0, -len + 0.5], [s * 6.0, 3.2, -len + 2.0]], at: [[s * 0.9, 1.1, -len + 1.4], [s * 0.4, 1.3, -len + 2.6]], start: () => { rest(by); handOver(); }, act: (u, dt) => stepHand(dt) }, // the pots go up the ghat one by one to the bepari
-      { dur: few ? 6.0 : 4.4, line: few ? BAZAR_LINES.b3x : BAZAR_LINES.b3, cam: [faceCam(by, 1.5), faceCam(by, 1.2, 0.22)], at: [headOf(by)], start: () => { faceBoat([by], by.parent); by._ry = null; turnTo(by, 1.5, 0.3); glowWant = 0.3; setSpeaker(by); }, end: () => { glowWant = 1; setSpeaker(null); }, act: (u, dt, t) => { talk(by, u, t, !few); if (few) by.userData.head.rotation.y = Math.sin(t * 3.2) * 0.35 * Math.max(0, 1 - u * 2.2); /* a slow shake of the head at the few pots */ if (whole) cheer(t, Math.min(1, u * 3)); const n = Math.floor(u * 6); if (n !== scn.coinN) { scn.coinN = n; sfx.coin && sfx.coin(0.8); } loadedN = Math.max(0, Math.round(S.pots * (1 - u))); showPots(); } },
+      ...(n ? [
+        work(3.4, [BL(0.3, 0.55, -1.6), BL(0.24, 0.5, -1.4)], [BL(0, 0.55, 0.7), BL(0, 0.75, 0.7)], 'take', n - 1, n - 1, 0),
+        work(3.2, [GL(-s * 0.95, 1.75, -2.5), GL(-s * 0.8, 1.7, -2.3)], [() => boat.localToWorld(new V3(sd * 0.75, 1.05, 1.2))], 'give', n - 1, n - 1, 0),
+        { ...work(3.1, [GL(-s * 1.5, 1.5, 3.7), GL(-s * 1.35, 1.4, 3.5)], [GL(s * 0.25, 0.75, 1.1), GL(s * 0.25, 0.5, 1.3)], 'put', n - 1, 0, n - 1), end: () => { given(); by.position.copy(to); } }] : []),
+      { dur: few ? 6.0 : 4.4, line: few ? BAZAR_LINES.b3x : BAZAR_LINES.b3, cam: [faceCam(by, 1.5), faceCam(by, 1.2, 0.22)], at: [headOf(by)], start: () => { faceBoat([by], by.parent); by._ry = null; turnTo(by, 1.5, 0.3); glowWant = 0.3; setSpeaker(by); }, end: () => { glowWant = 1; setSpeaker(null); }, act: (u, dt, t) => { talk(by, u, t, !few); if (few) by.userData.head.rotation.y = Math.sin(t * 3.2) * 0.35 * Math.max(0, 1 - u * 2.2); /* a slow shake of the head at the few pots */ if (whole) cheer(t, Math.min(1, u * 3)); const n = Math.floor(u * 6); if (n !== scn.coinN) { scn.coinN = n; sfx.coin && sfx.coin(0.8); } } },
       close(BAZAR_LINES.b4, 3.0, () => { rest(by); by.userData.head.rotation.y = 0; if (whole) { cheer(0, 0); sfx.bell && sfx.bell(1); } }),
       { dur: 6.5, cam: [[s * 7, 4.0, -len - 5], [s * 12, 8.5, -len - 16]], at: [[0, 2.2, 4.5], [0, 2.0, 5.0]], start: () => sfx.scene && sfx.scene('relief') }
     ];
-    runScene(shots, P.j.g, finishMission);
+    steps.hold(true); runScene(shots, P.j.g, () => { given(); finishMission(); });
   }
   // ---------- caught by the pirates: their boat comes alongside, threats, a blow, the pots are taken ----------
   function startDakaitScene(p, B) {
     preloadVoices(DAKAIT_LINES.map(l => l[0])); lineQ = []; lineT = 0; ui.subtitle(null);
-    const [monir, , pc] = p.men, side = -1, mj = boat.userData.majhi;
+    const [monir, thief, pc] = p.men, side = -1, mj = boat.userData.majhi; let gap = 2.75;
     const glue = () => { // keep their boat tied alongside, bow to bow, and hold ours still
-      boat.updateMatrixWorld(true); const fw = new V3(0, 0, -1).transformDirection(boat.matrixWorld), w = boat.localToWorld(new V3(side * 2.75, 0, -0.6));
+      boat.updateMatrixWorld(true); const fw = new V3(0, 0, -1).transformDirection(boat.matrixWorld), w = boat.localToWorld(new V3(side * gap, 0, 2.2)); // their open foredeck beside our stern half, where the haris go across
       p.g.position.x = w.x; p.g.position.z = w.z; p.g.rotation.y = Math.atan2(-fw.x, -fw.z); B.vx *= 0.85; B.vz *= 0.85; B.r = (B.r || 0) * 0.85; p.g.updateMatrixWorld(true); };
     const faceMajhi = f => { const h = p.g.worldToLocal(majhiHead()); f.rotation.y = Math.atan2(h.x - f.position.x, h.z - f.position.z); };
     p.g.userData.foe = true; glue(); p.light.intensity = 7; sfx.scene && sfx.scene('caught'); sfx.bump && sfx.bump(0.9);
-    const out = []; let hit = 0;
-    const takePots = () => { for (let k = 0; k < POTS; k++) if (boatPots[k].visible) out.push({ k, t: -out.length * 0.55, pot: null }); };
-    const stepOut = dt => { for (let i = out.length - 1; i >= 0; i--) { const F = out[i]; F.t += dt; if (F.t < 0) continue;
-        if (!F.pot) { F.a = boatPots[F.k].getWorldPosition(new V3()); boatPots[F.k].visible = false; F.pot = makePot(); scene.add(F.pot); }
-        const b = p.g.localToWorld(new V3(0.1 * (F.k % 3 - 1), 0.45, 0.4 + 0.3 * Math.floor(F.k / 3))), u = Math.min(1, F.t / 0.7); F.pot.position.lerpVectors(F.a, b, u); F.pot.position.y += Math.sin(u * Math.PI) * 0.6;
-        if (u >= 1) { F.pot.position.copy(b); p.g.attach(F.pot); out.splice(i, 1); sfx.plop && sfx.plop(0.12); } } };
-    const keep = (u, dt) => { glue(); stepOut(dt); if (hit > 0) { hit -= dt; if (mj) { mj.rotation.z = Math.sin(Math.max(0, hit) * 9) * 0.25 * Math.max(0, hit) / 0.8; } } };
+    // Dec 31: one of them stands in our boat and hands the haris over to the other, who sets them down on their deck (hari.js)
+    let hit = 0, rob = null; const n = S.pots, spots = Array.from({ length: n }, (_, i) => new V3(-0.36 + (i % 3) * 0.36, 0.36, -0.95 + (Math.ceil(n / 3) - 1 - Math.floor(i / 3)) * 0.4)), ROB = () => rob || (rob = HARI.pass({ giver: thief, taker: pc, slots: boatPots, sd: side, zh: 1.0, gx: 0.1, hx: 0.8, hy: 0.95, bend: 0.55, edge: new V3(0.5, 0.35, -1.2), spots, face: Math.PI * 0, makePot }));
+    const left = k => { loadedN = k; boatPots.forEach((q, i) => { q.visible = i < k; }); }, robbed = () => { if (rob) { rob.there(n); rob.end(); } left(0); };
+    const grab = (dur, cam, at, m, k, boatN, deckN) => ({ dur, cam, at, start: () => { gap = 1.95; glue(); rest(monir); rest(pc); ROB(); left(boatN); rob && rob.there(deckN); }, act: (u, dt, t) => { keep(u, dt); if (!ROB()) return; rob.there(deckN); rob[m](t, k); } }), BL = (x, y, z) => () => boat.localToWorld(new V3(x, y, z)), PL = (x, y, z) => () => p.g.localToWorld(new V3(x, y, z));
+    const keep = (u, dt) => { glue(); if (hit > 0) { hit -= dt; if (mj) { mj.rotation.z = Math.sin(Math.max(0, hit) * 9) * 0.25 * Math.max(0, hit) / 0.8; } } };
     const shots = [
       { dur: 3.2, cam: [() => boat.localToWorld(new V3(4.5, 2.6, 6)), () => boat.localToWorld(new V3(3.2, 2.2, 4.5))], at: [() => p.g.localToWorld(new V3(0, 1.2, -1))], start: () => { faceMajhi(monir); faceMajhi(pc); }, act: keep },
       { ...faceShot(monir, DAKAIT_LINES[0], 2.6), act: (u, dt, t) => { talk(monir, u, t, true); keep(u, dt); } },
@@ -523,12 +525,15 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       { ...faceShot(pc, DAKAIT_LINES[3], 2.6), act: (u, dt, t) => { talk(pc, u, t, true); keep(u, dt); if (u > 0.72 && !scn.hitDone) { scn.hitDone = 1; hit = 0.8; ui.flash(); sfx.bump && sfx.bump(1.4); sfx.duck && sfx.duck(0.3, 1.5); } } },
       { ...majhiShot(null, 1.6, () => pc.getWorldPosition(new V3())), act: keep },
       { ...faceShot(monir, DAKAIT_LINES[4], 4.6), act: (u, dt, t) => { talk(monir, u, t, true); keep(u, dt); } },
-      { dur: 5.0, cam: [() => boat.localToWorld(new V3(1.6, 3.4, 5.5)), () => boat.localToWorld(new V3(1.0, 3.8, 4.6))], at: [() => boat.localToWorld(new V3(-1.2, 0.6, 0.6))], start: () => { takePots(); rest(monir); }, act: keep },
+      ...(n ? [
+        grab(3.3, [BL(0.3, 0.55, -1.6), BL(0.24, 0.5, -1.4)], [BL(0, 0.55, 0.7), BL(0, 0.75, 0.7)], 'take', n - 1, n - 1, 0),
+        grab(3.2, [BL(1.2, 2.35, -0.55), BL(1.05, 2.25, -0.4)], [BL(-0.75, 0.95, 1.05)], 'give', n - 1, n - 1, 0),
+        { ...grab(3.0, [PL(-2.9, 1.9, -1.9), PL(-2.6, 1.8, -1.7)], [PL(0.05, 0.85, -0.85)], 'put', n - 1, 0, n - 1), end: () => robbed() }] : []),
       { ...faceShot(monir, DAKAIT_LINES[5], 3.4), act: (u, dt, t) => { talk(monir, u, t, false); keep(u, dt); } },
       { dur: 5.5, cam: [() => boat.localToWorld(new V3(0.6, 2.2, 3.2)), () => boat.localToWorld(new V3(0.4, 2.6, 3.6))], at: [() => p.g.getWorldPosition(new V3()).add(new V3(0, 1, 0))],
-        start: () => { rest(monir); rest(pc); p.mode = 'leave'; p.t = 0; sfx.scene && sfx.scene('tense'); }, act: (u, dt) => { stepOut(dt); const fw = new V3(0, 0, -1).applyQuaternion(p.g.quaternion); p.g.position.addScaledVector(fw, 3 * u * dt); if (mj) mj.rotation.z *= 0.9; } }
+        start: () => { rest(monir); rest(pc); p.mode = 'leave'; p.t = 0; sfx.scene && sfx.scene('tense'); }, act: (u, dt) => { const fw = new V3(0, 0, -1).applyQuaternion(p.g.quaternion); p.g.position.addScaledVector(fw, 3 * u * dt); if (mj) mj.rotation.z *= 0.9; } }
     ];
-    runScene(shots, boat, () => { out.forEach(F => F.pot && scene.remove(F.pot)); if (mj) mj.rotation.z = 0; const k = S.pots; S.pots = 0; S.cracked += 0; S.robbed = k; save(); showPots(); p.g.position.y = -60; p.light.intensity = 0; robbedEnd(); });
+    runScene(shots, boat, () => { robbed(); if (rob) rob.set.forEach(q => q && q.removeFromParent()); if (mj) mj.rotation.z = 0; const k = S.pots; S.pots = 0; S.cracked += 0; S.robbed = k; save(); showPots(); p.g.position.y = -60; p.light.intensity = 0; robbedEnd(); });
   }
   function robbedEnd() { sfx.scene && sfx.scene('calm'); dawn = 0; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: POTS, pay: 0, time: S.t, robbed: true }); }
   function finishMission() { dawn = 1; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: S.pots, total: POTS, pay: S.pots * PRICE, time: S.t }); }
