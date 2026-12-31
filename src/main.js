@@ -1901,7 +1901,7 @@ function stickBoat(st, dt) { // -> { steer, power (0..1), dir (1 row, -1 back-wa
   const back = Math.abs(st.a) > 2.1 && Math.abs(boatRef) < 1, e = back ? wrapA(st.a + Math.PI) : wrapA(boatRef + st.a); // pulled back: back-water, the stern goes where the stick points
   const es = Math.sign(e) * Math.max(0, Math.abs(e) - 0.1); // a thumb is never exactly straight
   return { steer: Math.max(-1, Math.min(1, es * 1.15)) * Math.min(1, st.m * 1.4), power: st.m * (back ? 1 : Math.max(0.35, Math.cos(e))), dir: back ? -1 : 1 }; }
-function footStep(dt) { const k = keys, aim = window._aim && TOUCH, st = aim ? null : stickDir(), sx = aim ? k.sx || 0 : 0, sy = aim ? k.sy || 0 : 0; window._aim = false;
+function footStep(dt) { const k = keys, fine = window._aim && !TOUCH, aim = window._aim && TOUCH, st = aim ? null : stickDir(), sx = aim ? k.sx || 0 : 0, sy = aim ? k.sy || 0 : 0; window._aim = false;
   // holding a light on something (Mission 13): sideways turns him where he stands, up and down step closer and back, and dragging the view turns him too
   const run = !!(k.shift || (st && k.run)), fw = st || k.w || k.arrowup || sy < -0.45, bk = k.s || k.arrowdown || sy > 0.45;
   if (aim) { const d = yawOff * Math.min(1, dt * 10); yawOff -= d; foot.yaw += d - sx * Math.abs(sx) * 1.5 * dt; }
@@ -1909,7 +1909,7 @@ function footStep(dt) { const k = keys, aim = window._aim && TOUCH, st = aim ? n
     const e = wrapA(yawOff + st.a), d = Math.sign(e) * Math.min(Math.abs(e), 9 * dt); foot.yaw += d; yawOff = wrapA(yawOff - d); if (!drag) yawOff -= 1.1 * Math.max(0, Math.cos(yawOff)) * Math.sin(yawOff) * dt; }
   const wade = 1 - 0.55 * Math.min(1, Math.max(0, (uBank.tide.value - foot.y) / 0.55)), want = (fw ? (run ? 3.4 : 1.45) * (st ? Math.max(0.35, st.m) : 1) : bk ? -0.8 : 0) * wade; foot.spd += (want - foot.spd) * Math.min(1, dt * 4);
   foot.run = !!(run && fw); // Mission 7: nobody catches him while he runs, however slowly the water lets him
-  foot.yaw += (((k.a || k.arrowleft) ? 1 : 0) - ((k.d || k.arrowright) ? 1 : 0)) * 2.1 * dt;
+  { const t = ((k.a || k.arrowleft) ? 1 : 0) - ((k.d || k.arrowright) ? 1 : 0); foot.tt = t && t === foot.ts ? (foot.tt || 0) + dt : 0; foot.ts = t; foot.yaw += t * (fine ? 0.6 + 1.5 * Math.min(1, Math.max(0, foot.tt - 0.12) / 0.4) : 2.1) * dt; } // Dec 31: while a light must stay on something, a short press turns him only a little (it used to jump past the tiger), a long one as fast as ever
   const [nx, nz] = onLanding(foot.x - Math.sin(foot.yaw) * foot.spd * dt, foot.z - Math.cos(foot.yaw) * foot.spd * dt);
   // Dec 22 (Shawon: the view broke while the majhi was getting to the water): at high tide he waded in over his head. He now stops knee to thigh deep,
   // may always walk toward shallower water, and backs up the bank by himself when the tide rises round him.
