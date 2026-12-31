@@ -4,22 +4,22 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createPotBreak } from './potbreak.js?v=338';
-import { Voice } from './voice.js?v=338';
-import { makeKantha } from './share.js?v=338';
-import { makeBazar, STALLS } from './bazar.js?v=338';
-import { makeJetty } from './jetty.js?v=338';
-import { createJourney } from './journey.js?v=338';
-import { makeHurricane } from './lantern.js?v=338';
-import { mergeStatic } from './merge.js?v=338';
+import { createPotBreak } from './potbreak.js?v=340';
+import { Voice } from './voice.js?v=340';
+import { makeKantha } from './share.js?v=340';
+import { makeBazar, STALLS } from './bazar.js?v=340';
+import { makeJetty } from './jetty.js?v=340';
+import { createJourney } from './journey.js?v=340';
+import { makeHurricane } from './lantern.js?v=340';
+import { mergeStatic } from './merge.js?v=340';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=338';
-import { tieWrists } from './hang.js?v=338';
-import { createLife } from './life.js?v=338';
-import { createSteps } from './steps.js?v=338';
-import { createHari } from './hari.js?v=338';
-import { makeQuests, QUESTS } from './quests.js?v=338';
-import { createActing } from './acting.js?v=338';
+import { makeMashal, mashalsLit } from './fire.js?v=340';
+import { tieWrists } from './hang.js?v=340';
+import { createLife } from './life.js?v=340';
+import { createSteps } from './steps.js?v=340';
+import { createHari } from './hari.js?v=340';
+import { makeQuests, QUESTS } from './quests.js?v=340';
+import { createActing } from './acting.js?v=340';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -184,7 +184,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   let dayWas = null;
   function lights(dt, env, cam) { const night = window._day ? 0 : 1; if (dayWas !== night) { dayWas = night; mashalsLit(!!night); for (const F of flick) if (F.lamp) F.f.visible = !!night; }
     glowK += (glowWant - glowK) * Math.min(1, dt * 4); const push = clearFace((1 - glowK) / 0.7);
-    if (cam) { window._faceClose = !!speakR; clearLens(cam); faceL.intensity = Math.max(0, (1 - glowK) / 0.7) * (2.2 + push * 1.2) * (night || !window._sunAt ? 1 : 0.62 - 0.42 * Math.min(1, Math.max(0, _v.copy(cam.position).sub(speakR ? (speakR === 'majhi' ? majhiHead() : headOf(speakR)()) : boat.position).setY(0).normalize().dot(window._sunAt) * 1.5))); /* v339: by day the sun behind the camera lights the face by itself */ if (night && speakR === 'majhi') faceL.intensity *= Math.min(1.6, Math.max(1, cam.position.distanceTo(majhiHead()) * 1.1)); /* with the lantern out his face was nearly black (Mission 7) */ faceL.position.copy(cam.position); faceL.position.y += 0.35; } // flicker + aim the water streaks at the camera
+    if (cam) { window._faceClose = !!speakR; clearLens(cam); faceL.intensity = Math.max(0, (1 - glowK) / 0.7) * (2.2 + push * 1.2) * (night || !window._sunAt ? 1 : (speakR === 'majhi' ? 1.1 : 0.4) - (speakR === 'majhi' ? 0.7 : 0.24) * Math.min(1, Math.max(0, _v.copy(cam.position).sub(speakR ? (speakR === 'majhi' ? majhiHead() : headOf(speakR)()) : boat.position).setY(0).normalize().dot(window._sunAt) * 1.5))); /* v339: by day the sun behind the camera lights the face by itself */ if (speakR === 'majhi') faceL.intensity *= Math.min(1.6, Math.max(1, cam.position.distanceTo(majhiHead()) * 1.1)); /* with the lantern out his face was nearly black (Mission 7) */ faceL.position.copy(cam.position); faceL.position.y += 0.35; } // flicker + aim the water streaks at the camera
     const t = performance.now() / 1000;
     for (const F of flick) { const n = 0.82 + 0.1 * Math.sin(t * 9 + F.ph) + 0.08 * Math.sin(t * 23.7 + F.ph * 2);
       if (F.l) F.l.intensity = F.base * n * night; if (F.f) { F.f.scale.set(F.s * (0.9 + 0.15 * n), F.s * (0.7 + 0.5 * n), F.s * (0.9 + 0.15 * n)); } }
