@@ -1,8 +1,9 @@
 // Mission 14 "বিপদ সংকেত" (Dec 23). Shawon chose three new places by the sea; this is the first, Dublar Char.
 // The storm flags go up while five boats are still fishing. The majhi rows from boat to boat with a warning, in any order, while the sea rises;
 // the last boat has a dead engine and must be towed home, and then the whole camp walks to the cyclone shelter. Nobody is left behind.
-import { makeTow } from './tow.js?v=320';
-import { makeDublarCamp, seaBoat, DUB } from './dublar.js?v=320';
+import { makeTow } from './tow.js?v=321';
+import { makeDublarCamp, seaBoat, DUB } from './dublar.js?v=321';
+import { makeJetty } from './jetty.js?v=321';
 export const D14_LN = {
   a1: ['q_a1', 'Headman', 'আসো মাঝি, ঠিক সময়ে আইছো। পুব আকাশটা ভালা ঠেকতেছে না।', 'Come, majhi, you’re just in time. I don’t like the look of that sky.'],
   a2: ['q_a2', 'Majhi', 'মাছ তো সব বাইরে, চাচা!', 'All your fish is still outside, chacha!'],
@@ -39,6 +40,8 @@ export function makeDanger14(C) {
   const lam = o => new THREE.MeshLambertMaterial(o), turn = (f, w, k) => { f.rotation.y += Math.atan2(Math.sin(w - f.rotation.y), Math.cos(w - f.rotation.y)) * Math.min(1, k); };
   // the jetty and the headman are there in every game; the camp, the fleet and the crews come when the boat is near
   const sDub = site(P.dub, 7, [['gbeard', ['#e9e4d6', '#6b4a2e', null], 0, -0.6]], j => C.lampPole(j.g, 0.78, -6.4, 2.9)), J = sDub.j.g, head = sDub.fs[0], H = { f: head, k: 11, lag: 2.6 }, HP = { p: head.parent, x: head.position.clone() }, headOut = (u, d, to) => { if (head.parent !== G) G.attach(head); put(H, u, d, to); }, headBack = () => { if (head.parent !== HP.p) { HP.p.add(head); head.position.copy(HP.x); head.rotation.set(0, 0, 0); } }; // the headman leaves the jetty for the camp scenes
+  // Dec 31: the beach is so flat that the jetty ended over water, 1.35 m deep at high tide, and he could not step down: nobody could go ashore until the ebb. A plank way now leads on, down to the dry sand.
+  { const w = makeJetty(THREE, 6, 14.3), y0 = 1.03, k = 0.075; w.position.set(0, -6.2 * k, 7.35); w.rotation.x = k; J.add(w); window._decks.push({ g: J, w: 0.75, z0: 1.2, z1: 8.6, y: y0, h: z => y0 - Math.max(0, z - 1.22) * k }); }
   const W = (u, d) => { const c = Math.cos(J.rotation.y), s = Math.sin(J.rotation.y); return [J.position.x + u * c + d * s, J.position.z - u * s + d * c]; }, gAt = (u, d) => gY(...W(u, d)), pt = (u, d, h) => () => { const [x, z] = W(u, d); return new V3(x, Math.max(gY(x, z), 0.2) + h, z); };
   let V = null, G = null, t0 = 0, dark = 0, bolt = 8, kOf = 0; const crew = [], camp = [];
   const BO = FLEET.map((o, k) => ({ k, how: o.how, home: [o.at[0] - OX, o.at[1] - OZ], g: new THREE.Group(), x: 0, z: 0, psi: k * 1.3, v: 0, st: '', men: [] }));

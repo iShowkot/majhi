@@ -1,37 +1,37 @@
-import { makeWounded } from './wounded.js?v=320';
-import { hangMan } from './hang.js?v=320';
-import { makeThaan } from './shrine.js?v=320';
-import { mergeStatic } from './merge.js?v=320';
+import { makeWounded } from './wounded.js?v=321';
+import { hangMan } from './hang.js?v=321';
+import { makeThaan } from './shrine.js?v=321';
+import { mergeStatic } from './merge.js?v=321';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeKantha } from './share.js?v=320';
-import { makeFire } from './fire.js?v=320';
-import { flyCloud } from './fireflies.js?v=320';
-import { makeWoodWork } from './wood.js?v=320';
-import { makePatrol } from './patrol.js?v=320';
-import { makeBundle } from './jetty.js?v=320';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=320';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=320';
-import { makePugs11 } from './pugs11.js?v=320';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=320';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=320';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=320';
-import { makeOil20, O20_AT } from './oil20.js?v=320';
-import { makeParty31 } from './party31.js?v=320';
-import { makeGolden } from './goldboat.js?v=320';
-import { makeSalt30 } from './salt30.js?v=320';
-import { makeGazi26, G26_AT } from './gazi26.js?v=320';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=320';
-import { makeDinga25, D25_AT } from './dinga25.js?v=320';
-import { makeTemple29 } from './temple29.js?v=320';
-import { makeKana18, K18_AT } from './kana18.js?v=320';
-import { makeDukhe23 } from './dukhe23.js?v=320';
-import { makeRaft24 } from './raft24.js?v=320';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=320';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=320';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=320';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=320';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=320';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=320';
+import { makeKantha } from './share.js?v=321';
+import { makeFire } from './fire.js?v=321';
+import { flyCloud } from './fireflies.js?v=321';
+import { makeWoodWork } from './wood.js?v=321';
+import { makePatrol } from './patrol.js?v=321';
+import { makeBundle } from './jetty.js?v=321';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=321';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=321';
+import { makePugs11 } from './pugs11.js?v=321';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=321';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=321';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=321';
+import { makeOil20, O20_AT } from './oil20.js?v=321';
+import { makeParty31 } from './party31.js?v=321';
+import { makeGolden } from './goldboat.js?v=321';
+import { makeSalt30 } from './salt30.js?v=321';
+import { makeGazi26, G26_AT } from './gazi26.js?v=321';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=321';
+import { makeDinga25, D25_AT } from './dinga25.js?v=321';
+import { makeTemple29 } from './temple29.js?v=321';
+import { makeKana18, K18_AT } from './kana18.js?v=321';
+import { makeDukhe23 } from './dukhe23.js?v=321';
+import { makeRaft24 } from './raft24.js?v=321';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=321';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=321';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=321';
+import { makeEkattor27, K27_AT } from './ekattor27.js?v=321';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=321';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=321';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -282,6 +282,12 @@ export function makeQuests(C) {
     cand.sort((a, b) => MAP.hwAt(a[0], a[1]) - MAP.hwAt(b[0], b[1]) || a[2] - b[2]); const out = [], avoid = [P.thaan, P.pilg, P.khal, P.bazar]; for (const c of cand) { if (out.length >= 5) break; if (out.some(o => Math.hypot(o[0] - c[0], o[1] - c[1]) < 110) || avoid.some(o => Math.hypot(o[0] - c[0], o[1] - c[1]) < 60)) continue; out.push(c); } return out; })();
   const traps = trapPts.map(pt => { const g = new THREE.Group(); const [x, z] = L(pt[0], pt[1]); g.position.set(x, 0, z); const st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 2.2, 5), lam({ color: '#8a7a52' })); st.position.y = 0.7; st.rotation.z = 0.12; g.add(st);
     const fl = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), floatM); fl.position.set(0.35, 0.06, 0.2); g.add(fl); const rag = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.24), new THREE.MeshLambertMaterial({ color: '#c0392b', side: THREE.DoubleSide })); rag.position.set(0.18, 1.7, 0); g.add(rag); glow(g, 0, 1.2, 0, 2.0, 0.5, false, '#ffb070'); g.visible = false; scene.add(g); return { g, pt }; });
+  // Dec 31: the arrow used to lead to the trap nearest in a straight line, often the far side of a bank and a kilometre and a half by water; and six minutes were not enough for all
+  // five on any order. Now it leads along the shortest round by water, and the time is just enough for a boatman who keeps rowing and saves the engine for the open river.
+  const FLOOD = 600; let trapNext = null, trapAt = -9, trapN = 0;
+  const nextTrap = (mx, mz, t) => { const L = traps.filter(T => !T.got); if (trapNext && !trapNext.got && trapN === L.length && t - trapAt < 5 && t >= trapAt) return trapNext; trapAt = t; trapN = L.length;
+    const round = (T, x, z, left) => { const d = field(T.pt)(x, z) ?? 1e6, r = left.filter(o => o !== T); return d + (r.length ? Math.min(...r.map(o => round(o, T.pt[0], T.pt[1], r))) : 0); };
+    const cost = L.map(T => round(T, mx, mz, L)), k = cost.indexOf(Math.min(...cost)), was = L.indexOf(trapNext); return trapNext = was >= 0 && cost[was] - cost[k] < 60 /* no change of mind for a few metres */ ? trapNext : L[k]; };
   P.hide = snap(P.pend[0], P.pend[1]);
   // cargo in the boat: three bawalis (squatting), golpata bundles, or shutki baskets
   const cargo = new THREE.Group(); boat.add(cargo); cargo.visible = false;
@@ -447,6 +453,10 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   const dakShow = () => dak.forEach(d => { d.g.visible = true; d.fs.forEach(f => f.visible = true); if (d.beam) d.beam.visible = true; });
   const dakLost = () => !dak[0].x && !dak[0].z; // the map reloaded in the middle of a chase: nobody has placed them yet
 
+  // Dec 31: he rowed in bow first, and a khal is too narrow to turn in with pirates a boat's length away: while the screen is dark the men he freed push the boat round
+  const homeward = (B, p) => { const mx = B.x + OX, mz = B.z + OZ, n = stepOn(field(p), mx, mz, 10); if (!n) return; B.psi = Math.atan2(-(n[0] - mx), -(n[1] - mz)); B.vx = B.vz = 0; B.r = 0; };
+  const homeNear = (p, mx, mz) => (field(p)(mx, mz) ?? 1e9) < 260; // within call of the camp the pirates turn back
+
   // ---------- Mission 10 (Dec 22): The ghost boat ----------
   // A lit, empty boat drifts on foggy nights and whoever follows it vanishes. Follow it lantern-out, 25-90 m behind, to Monir's
   // hidden boat in a narrow khal where the missing jeles sit tied up; cut them loose and outrun the pirates home.
@@ -546,18 +556,32 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   // After all 30 missions: the party, and what stays from it, the golden boat and the goat (party31.js, goldboat.js)
   const GOLD = makeGolden({ THREE, scene, boat, castWant, sfx, bankD }); window._golden = GOLD;
   let N31 = null, tideNow = 0; const n31 = () => N31 || (N31 = makeParty31({ THREE, scene, boat, figure, woman, castWant, clipOf, sfx, ui, runScene, faceShot, majhiShot, headOf, getMoor, P, S, field, stepOn, bankD, OX, OZ, mkDhol, golden: GOLD, bazarJ: C.bazarJ, vdur: C.vdur, gltf: window.parseGlb, tide: () => tideNow, taka: () => { const t = localStorage.getItem('majhi-taka'); return t == null ? null : +t; } }));
+  // Dec 31: "Try again" in Missions 2 to 13 went back to the first jetty, up to ten minutes of rowing before the place where he had failed. As in the later missions it now begins at the
+  // last safe place. Each entry looks at the mission as it stands and says what to keep, or nothing; k tells two places in one step apart. Kept while he is in his boat and nothing is happening.
+  let safe = null, again = null; const far = (mx, mz, p) => Math.hypot(mx - p.x, mz - p.z);
+  const SAFE = {
+    wood: q => q.step === 3 && { ld: q.ld, hurt: q.hurt },
+    guard: q => q.step === 4 && { cut: 1, follow: 0 },
+    block: (q, mx, mz) => q.step === 1 && dak[0].g.visible && Math.min(...dak.map(d => far(mx, mz, d))) > 175 && ((field(P.bazar)(mx, mz) ?? 1e9) < field(P.bazar)(dak[0].x, dak[0].z) - 60 ? { k: 'past' } : far(mx, mz, dak[0]) < 340 && { k: 'before' }),
+    feast: (q, mx, mz) => q.step === 1 ? Math.hypot(mx - CAMP[0], mz - CAMP[1]) < 330 && {} : q.step === 4 && q.t < 1 && { cut: 1 }, // he sits with the bow to the way out
+    ransom: (q, mx, mz) => q.step === 1 ? dak[0].g.visible && far(mx, mz, dak[0]) < 300 && {} : q.step === 2 && q.t < 1 && {},
+    ghost: q => (q.step === 2 || q.step === 3 || (q.step === 4 && q.t < 1)) && {},
+    fever: (q, mx, mz) => q.step === 1 && q.d0 && q.fv < 0.8 && (field(P.bazar)(mx, mz) ?? 1e9) < q.d0 * 0.5 && { fv: Math.min(q.fv, 0.45), d0: q.d0, gu: 16 },
+    tigervil: q => q.step === 3 && { an: Math.min(q.an, 0.5), dart: 1, ash: 1 } };
+  const keepSafe = (q, B, mx, mz, res) => { const f = SAFE[q.id]; if (!f || onFoot()) return; const o = f(q, mx, mz), key = o && q.id + q.step + (o.k || ''); if (!o || (safe && safe.key === key)) return;
+    safe = { key, id: q.id, q: { ...o, step: q.step }, x: mx, z: mz, psi: B.psi, lampOff: !!res.lampOff() }; };
   const PAY = { party: 0, temple: 2700, dukhe: 2700, dinga: 3000, gazi: 2700, salt: 3000, feast: 2000, wood: 1200, guard: 900, block: 1500, lost: 1300, shrine: 800, ransom: 1800, crab: 1250, ghost: 1600, pugs: 2200, fever: 1400, tigervil: 1700, signal: 2200, char: 1900, race: 2500, nishi: 2400, kana: 2600, raft: 2700, cyclone: 3000, oil: 2700, bhangon: 2300, harmad: 2800, fire: 2800, ekattor: 2700 };
   function start(id) { seated().forEach(f => { f.userData.left = false; }); if (N31) N31.reset(); if (J29) J29.reset(); if (K23) K23.reset(); if (P11) P11.reset(); T13.reset(); D14.reset(); C15.reset(); R16.reset(); O20.reset(); if (N17) N17.reset(); if (K18) K18.reset(); if (D25) D25.reset(); if (R24) R24.reset(); if (G26) G26.reset(); if (Y19) Y19.reset(); if (S30) S30.reset(); if (B21) B21.reset(); if (H28) H28.reset(); if (B22) B22.reset(); if (K27) K27.reset(); mom.visible = kid.visible = false; comers.forEach(f => { f.visible = false; }); window._steps.flush(); window._steps.hold(false); ghost.g.visible = false; ghost.route = null; lair.g.visible = false; lair.fs.forEach(f => f.visible = true); pug.g.visible = false; if (pTiger) pTiger.g.visible = false; dak.forEach(d => d.g.visible = false); clueG.forEach(g => g.visible = false); sKash.g.visible = false; traps.forEach(T => { T.g.visible = false; T.got = false; }); resetFeast(); bride.visible = false; sBaw.fs[1].visible = true; S.stage = 'quest'; S.q = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }; S.t = 0; save(); showCargo(); }
   function jumpFor(id) { const st = id === 'wood' || id === 'crab' || id === 'feast' ? sBaw : id === 'guard' || id === 'pugs' ? sCamp : id === 'shrine' ? sPilg : id === 'tigervil' ? T13.sVil : id === 'signal' ? D14.sDub : id === 'char' ? C15.sLand : id === 'race' ? R16.sSt : id === 'cyclone' ? y19().sShel : id === 'oil' ? O20.sLand : sFish; st.j.g.updateMatrixWorld(true); const tip = st.j.g.localToWorld(new V3(0, 0, -st.len - 9)), at = st.j.g.localToWorld(new V3(0, 0, -st.len));
-    const nq = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }, ck = id === 'pugs' ? p11().resume(nq) : id === 'signal' ? D14.resume(nq) : id === 'char' ? C15.resume(nq) : id === 'oil' ? O20.resume(nq) : id === 'nishi' ? n17().resume(nq) : id === 'raft' ? r24().resume(nq) : id === 'temple' ? j29().resume(nq) : id === 'kana' ? k18().resume(nq) : id === 'dukhe' ? k23().resume(nq) : id === 'dinga' ? d25().resume(nq) : id === 'gazi' ? g26().resume(nq) : id === 'cyclone' ? y19().resume(nq) : id === 'salt' ? s30().resume(nq) : id === 'party' ? n31().resume(nq) : id === 'bhangon' ? b21().resume(nq) : id === 'harmad' ? h28().resume(nq) : id === 'fire' ? b22().resume(nq) || { x: B22_AT.start[0], z: B22_AT.start[1], psi: 0 } : id === 'ekattor' ? k27().resume(nq) : null;
-    return { mx: ck ? ck.x : tip.x + OX, mz: ck ? ck.z : tip.z + OZ, psi: ck ? ck.psi : Math.atan2(-(at.x - tip.x), -(at.z - tip.z)), state: { stage: 'quest', pots: 0, cracked: 0, t: 0, q: nq }, time: QUESTS[id].time }; }
+    const nq = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }, ck = again && again.id === id ? (Object.assign(nq, again.q), again) : id === 'pugs' ? p11().resume(nq) : id === 'signal' ? D14.resume(nq) : id === 'char' ? C15.resume(nq) : id === 'oil' ? O20.resume(nq) : id === 'nishi' ? n17().resume(nq) : id === 'raft' ? r24().resume(nq) : id === 'temple' ? j29().resume(nq) : id === 'kana' ? k18().resume(nq) : id === 'dukhe' ? k23().resume(nq) : id === 'dinga' ? d25().resume(nq) : id === 'gazi' ? g26().resume(nq) : id === 'cyclone' ? y19().resume(nq) : id === 'salt' ? s30().resume(nq) : id === 'party' ? n31().resume(nq) : id === 'bhangon' ? b21().resume(nq) : id === 'harmad' ? h28().resume(nq) : id === 'fire' ? b22().resume(nq) || { x: B22_AT.start[0], z: B22_AT.start[1], psi: 0 } : id === 'ekattor' ? k27().resume(nq) : null;
+    return { mx: ck ? ck.x : tip.x + OX, mz: ck ? ck.z : tip.z + OZ, psi: ck ? ck.psi : Math.atan2(-(at.x - tip.x), -(at.z - tip.z)), state: { stage: 'quest', pots: 0, cracked: 0, t: 0, q: nq, ...(ck && ck === again ? { lampOff: ck.lampOff, lampDay: !!window._day } : {}) }, time: QUESTS[id].time }; }
   const FN = makeFeverNight({ THREE, scene, glowTex: C.glowTex, SAY, sayNow: (l, d) => sayNow(l, d), vdur: id => C.vdur ? C.vdur(id) : 0, ui, sfx, bankD, OX, OZ, gY, save, keep: [[-227, 305], ...Object.values(P).filter(p => Array.isArray(p) && typeof p[0] === 'number')], routeStep: (mx, mz) => stepOn(field(P.bazar), mx, mz) }); // Mission 12's rough journey
   let tgt = null, lastSay = 0, crossing = false, stormUp = false; // stormUp: Mission 12's storm sound, switched on again after a map reload
   function target() { return tgt; }
   function nearMoor(st, mx, mz, B) { const tip = st.j.g.localToWorld(new V3(0, 0, -st.len)); return Math.hypot(B.x - tip.x, B.z - tip.z) < 26; }
   function update(dt, B, spd, env, res) { const q = S.q; crossing = false; if (!q) return; q.t += dt; kick(QUESTS[q.id].title); showCargo(); side = 0; ebb = 0; if (!(q.id === 'fever' && q.step === 1)) FN.idle(); if (!(q.id === 'wood' && q.step === 3)) gauge(-1); if (sCampFlag) sCampFlag.rotation.y = Math.sin(env.t * 2) * 0.2;
     if (lineT > 0 && (lineT -= dt) <= 0) ui.subtitle(null);
-    const mx = B.x + OX, mz = B.z + OZ, ST = window._steps, busy = isScene() || getMoor() || ST.busy;
+    const mx = B.x + OX, mz = B.z + OZ, ST = window._steps, busy = isScene() || getMoor() || ST.busy; if (SAFE[q.id]) { if (!busy) keepSafe(q, B, mx, mz, res); const lose = res.fail; if (!res.safe) res = { ...res, safe: 1, fail: (a, b) => { again = safe && safe.id === q.id ? safe : null; lose(a, b); } }; }
     { const m = getMoor(); window._qdbg = { scn: isScene(), moor: m ? { rel: m.release, rt: m.rt, ph: m.phase, tied: m.tied } : null, step: q.step, t: q.t }; }
     const obj = (txt, pt, extra) => { tgt = pt; if (busy) return; const F = pt ? field(pt) : null; ui.objective(txt, (extra ? extra + (pt ? ' · ' : '') : '') + (pt ? distTxt(F, mx, mz, pt) : ''), null); };
     // hands-on moments: hold E (touch: the named button) for a few seconds; the boat slows while his hands are off the oars
@@ -638,7 +662,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       else if (q.step === 4) { if (PW) PW.step(dt, {}); if (!poach.g.visible) { place(poach, P.pstart[0], P.pstart[1], 0); poach.g.visible = true; q.follow = q.follow || 0; } const F = field(P.pend), nxt = stepOn(F, poach.x, poach.z, 8), d = Math.hypot(mx - poach.x, mz - poach.z);
         // hold E (touch: Torch): the guard shines his torch on their boat and reads the number much faster, but they see it and row for their lives
         const lit = d < 70 && !!window._hands; if (d < 70) window._handsWant = 'Torch'; torch(lit, poach.x, poach.z, B); if (d < 70) window._holdP = q.follow / 25; else if (!busy) watch('Get closer', q.follow / 25, Math.round(d) + ' m', true);
-        const want = (d < 40 ? 5.4 : d > 110 ? 2.2 : 4.2) + (lit ? 1.1 : 0); poach.spd += (want - poach.spd) * Math.min(1, dt); if (nxt) moveTo(poach, nxt[0], nxt[1], poach.spd, dt); tgt = [poach.x, poach.z];
+        if (!q.away && (q.t > 25 || Math.cos(Math.atan2(-(poach.x - mx), -(poach.z - mz)) - B.psi) > 0.5)) q.away = 1; const want = q.away ? (d < 40 ? 5.4 : d > 110 ? 2.2 : 4.2) + (lit ? 1.1 : 0) : 1.2; /* Dec 31: they drift until the boat is turned towards them (it may lie by the bank facing the other way) */ poach.spd += (want - poach.spd) * Math.min(1, dt); if (nxt) moveTo(poach, nxt[0], nxt[1], poach.spd, dt); tgt = [poach.x, poach.z];
         if (d < 70) q.follow += dt * (lit ? 2.2 : 0.7); else if (d > 90 && q.t - lastSay > 8) { lastSay = q.t; sayNow(SAY.close, 3); }
         if (!busy) ui.objective('Follow the poachers\u2019 boat so the guard can read its number', Math.round(d) + ' m away · ' + Math.min(100, Math.round(q.follow / 25 * 100)) + '%' + (d < 70 ? (lit ? ' \u00b7 they have seen the light!' : document.body.classList.contains('touch') ? ' \u00b7 hold Torch to read faster' : ' \u00b7 hold E to shine the torch') : ''), null);
         if (q.follow >= 25) { sayNow(SAY.gotit, 4); torch(false); poach.g.visible = false; go(5); } else if (d > 220 || (!nxt && q.t > 5 && d > 60)) { torch(false); poach.g.visible = false; return res.fail('The poachers got away', 'Stay within 70 m of their boat. The engine (Shift) helps you catch up.'); } }
@@ -684,17 +708,18 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       if (q.step === 0) moorAt(sFish, 'Go to the jele camp: Monir has taken a fisherman', P.fish, () => scene2(sFish, [[LN.r1, 0], [LN.r2], [LN.r3, 0]], () => { go(1); setupRansom(); }));
       else if (q.step === 1) { if (!dak[0].g.visible) setupRansom(); const lampOn = !res.lampOff(), eng = res.engine(), D = dak[0], dG = Math.hypot(mx - D.x, mz - D.z), dC = Math.hypot(mx - poach.x, mz - poach.z);
         for (const d of dak) if (d.beam) d.beam.rotation.z = Math.sin(env.t * 0.5 + d.ph) * 0.4;
-        obj(lampOn ? 'Take the ransom to Monir\u2019s boat' : 'Lantern out: slip past Monir\u2019s boat to Jamal', lampOn ? [D.x, D.z] : [poach.x, poach.z], lampOn ? 'or put the lantern out (L) and steal him back' : 'keep 30 m clear, no engine');
+        obj(lampOn ? 'Take the ransom to Monir\u2019s boat' : 'Lantern out: slip past Monir\u2019s boat to Jamal', lampOn ? [D.x, D.z] : [poach.x, poach.z], lampOn ? 'or put the lantern out (L) and steal him back' : 'keep to the far bank, no engine');
         if (lampOn && !busy && dG < 300) ask('lampchoice');
+        if (!lampOn && !busy && dG < 60 && dC > 12) watch(dG < 23 ? 'Too close to Monir' : 'Slip past Monir', 1 - (dG - 17) / 43, Math.round(dG) + ' m', dG < 23);
         if (!busy) { if (lampOn && dG < 26) runScene(ST.dark([faceShot(D.fs[0], LN.r4, 4.2), majhiShot(null, 2.2, headOf(D.fs[0]))]), D.g, () => { q.paid = 1; poach.fs[0].visible = false; go(3); });
-          else if ((!lampOn && dG < (eng ? 80 : 26)) || (lampOn && dC < 14)) { sayNow(SAY.rseen, 3); go(5); ransomCaught(res); return; }
+          else if ((!lampOn && dG < (eng ? 80 : 17)) || (lampOn && dC < 14)) { sayNow(SAY.rseen, 3); go(5); ransomCaught(res); return; }
           else if (!lampOn && dC < 9 && hold('un', 'Untie', 3) < 1) ui.objective('Untie Jamal, quietly', q.un > 0.02 ? 'working the knot ' + Math.round(q.un * 100) + '%' : press('Untie', 'untie him'), null);
-          else if (!lampOn && dC < 9) runScene(ST.dark([faceShot(poach.fs[0], LN.r5, 3.8)]), poach.g, () => { poach.fs[0].visible = false; go(2); }); } }
-      else if (q.step === 2) { let near = 1e9; for (const d of dak) near = Math.min(near, Math.hypot(mx - d.x, mz - d.z));
+          else if (!lampOn && dC < 9) runScene(ST.dark([faceShot(poach.fs[0], LN.r5, 3.8)]), poach.g, () => { poach.fs[0].visible = false; homeward(B, P.fish); go(2); }); } }
+      else if (q.step === 2) { if (!dak[0].g.visible) { setupRansom(); poach.fs[0].visible = false; } let near = 1e9; for (const d of dak) near = Math.min(near, Math.hypot(mx - d.x, mz - d.z));
         if (q.t < 7) obj('Slip away with Jamal before they notice', P.fish);
         else { if (!q.ch) { q.ch = 1; sayNow(SAY.rseen, 3); sfx.duck && sfx.duck(0.4, 2); } for (const d of dak) moveTo(d, mx, mz, 6.4, dt); res.setAlarm({ lamp: !res.lampOff(), eng: !res.engine() }); tgt = P.fish;
           chase(near); if (!busy) ui.objective('Pirates! Engine (Shift), lose them!', Math.round(near) + ' m behind you', null);
-          if (near < 7) { go(5); ransomCaught(res); return; } if (near > 170 && q.t > 14) { sayNow(SAY.lost, 3); for (const d of dak) d.g.visible = false; res.setAlarm(null); go(3); } } }
+          if (near < 7) { go(5); ransomCaught(res); return; } if ((near > 170 || homeNear(P.fish, mx, mz)) && q.t > 14) { sayNow(SAY.lost, 3); for (const d of dak) d.g.visible = false; res.setAlarm(null); go(3); } } }
       else if (q.step === 3) moorAt(sFish, 'Bring Jamal home to the jele camp', P.fish, () => { for (const d of dak) d.g.visible = false; poach.g.visible = false; res.setAlarm(null); scene2(sFish, [[LN.r6, 0]], () => res.pass(q.paid ? 500 : q.pay, q.paid ? 'Jamal ransomed and home' : 'Jamal freed, the ransom saved', q.paid ? 'Monir kept the five thousand. Next time try it with the lantern out.' : ''), null, { land: [[comers[1], jamalInBoat]] }); });
     } else if (q.id === 'feast') { buildFeast(); const stB = { j: sBaw.j, g: sBaw.g, len: sBaw.len, fs: [sBaw.fs[1], bride] };
       const dCamp = Math.hypot(mx - CAMP[0], mz - CAMP[1]); if (FE.built) feastShow(((q.step >= 1 && q.step <= 4) || (q.step === 9 && isScene())) && dCamp < 700); // step 9 = caught: keep the camp up for the caught scene
@@ -738,7 +763,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
           const dF = Math.hypot(fp.x - FE.cx, fp.z - FE.cz);
           if (!busy && !res.lampOff() && dF < 60) { watch('Lantern out!', (q.litF || 0) / 5, '', true); if (!q.litF) sayNow(SAY.dlamp, 3.5); if ((q.litF = (q.litF || 0) + dt) > 5) { go(9); return feastCaught(res, 'light'); } } else q.litF = 0; // a lantern carried up to the camp gives you away
           if (!busy && (dF < 8.2 || (FE.crowd || []).some(d => Math.hypot(fp.x - d.f.position.x, fp.z - d.f.position.z) < 2.2) || FE.dancers.some(d => Math.hypot(fp.x - d.f.position.x, fp.z - d.f.position.z) < 1.8) || Math.hypot(fp.x - FE.monir.f.position.x, fp.z - FE.monir.f.position.z) < 2.3)) { go(9); return feastCaught(res, 'camp'); }
-          if (Math.hypot(fp.x - FE.box.x, fp.z - FE.box.z) < 1.8) { FE.box.loot.visible = false; FE.box.gl.s.visible = false; FE.carry = glow(fp.g, 0.3, 1.0, -0.25, 0.8, 0.8, false, '#ffd36a'); sayNow(SAY.grab, 2.5); sfx.coin && sfx.coin(1.4); q.stopT = 2.2; go(3); } } }
+          if (Math.hypot(fp.x - FE.box.x, fp.z - FE.box.z) < 1.8) { FE.box.loot.visible = false; FE.box.gl.s.visible = false; FE.carry = glow(fp.g, 0.3, 1.0, -0.25, 0.8, 0.8, false, '#ffd36a'); sayNow(SAY.grab, 2.5); sfx.coin && sfx.coin(1.4); q.stopT = 2.2; homeward(B, P.bawali); /* Dec 31: the boat waits with its bow to the way out (it lay nose to the camp, in a khal too narrow to turn in) */ go(3); } } }
       else if (q.step === 3) { const fp = onFoot(), R = FE.rafiq; lookTick(dt);
         if (!q.cut && (q.stopT -= dt) <= 0) { q.cut = 1; q.wade = 0; q.slow = -2.4; /* time to read what to press */ sfx.scene && sfx.scene('danger'); sayNow(SAY.stop, 3.5); for (const d of FE.crowd || []) clipOf(d, 'idle'); clipOf(FE.monir, 'idle'); FE.monir.f.position.y += 0.02; clipOf(FE.drummer, 'idle');
           FE.ch = [...FE.dancers.slice(0, 3), FE.look].map(o => ({ o, x: o.f.position.x, z: o.f.position.z, f: o.f, clip: '' })); FE.ch.forEach(c => { c.f.userData.real ? c.f.userData.real.play('running', 0.3) : 0; }); FE.dancers[3].f.userData.real && FE.dancers[3].f.userData.real.play('idle', 0.4); R.mode = 'run'; }
@@ -782,8 +807,9 @@ for (let k = Math.min(T.length - 1, d.k + 40); k > d.k; k--) if (Math.hypot(T[k]
         scene2(stB, [[LN.d8, 1], [LN.d9, 0]], () => res.pass(q.pay, 'The bride\u2019s gold brought home', q.t0lamp ? 'They nearly saw your light. Put the lantern out sooner (L).' : ''), null, { land: [[sBaw.fs[1], rafiqInBoat]] }); });
     } else if (q.id === 'crab') {
       for (const T of traps) T.g.visible = q.step === 1 && !T.got;
-      if (q.step === 0) { bawShow(4); moorAt(sBaw, 'Meet the crab catcher at the village ghat', P.bawali, () => scene2(stCrab, [[LN.k1, 0], [LN.k2]], () => { traps.forEach(T => T.got = false); q.n = 0; q.left = 360; go(1); })); }
-      else if (q.step === 1) { if (q.left == null) { q.left = 360; q.n = q.n || 0; } q.left -= dt; if (q.gl) traps.forEach((T, i) => { if (q.gl.includes(i)) T.got = true; }); /* lifted traps survive a map reload */ let best = null, bd = 1e9; for (const T of traps) { if (T.got) continue; const d = Math.hypot(mx - T.pt[0], mz - T.pt[1]); if (d < bd) { bd = d; best = T; } }
+      if (q.step === 0) { bawShow(4); moorAt(sBaw, 'Meet the crab catcher at the village ghat', P.bawali, () => scene2(stCrab, [[LN.k1, 0], [LN.k2]], () => { traps.forEach(T => T.got = false); q.n = 0; q.left = FLOOD; go(1); })); }
+      else if (q.step === 1) { if (q.left == null) { q.left = FLOOD; q.n = q.n || 0; } q.left -= dt; if (q.gl) traps.forEach((T, i) => { if (q.gl.includes(i)) T.got = true; }); /* lifted traps survive a map reload */ let best = null, bd = 1e9; for (const T of traps) { if (T.got) continue; const d = Math.hypot(mx - T.pt[0], mz - T.pt[1]); if (d < bd) { bd = d; best = T; } }
+        if (best && bd > 30) { best = nextTrap(mx, mz, env.t); bd = Math.hypot(mx - best.pt[0], mz - best.pt[1]); }
         if (best) obj('Lift the crab traps before the flood: ' + q.n + ' of ' + traps.length, best.pt, 'flood in ' + fmtT(Math.max(0, q.left)));
         // Dec 22 (more hands-on): beside a stake, hold E (touch: Haul) about 2 s to pull the trap up hand over hand; drift off and the rope slips back
         const near = best && bd < 9 && spd < 2.2; if (near) { window._handsWant = 'Haul'; if (window._hands) { const p0 = q.pull || 0; q.pull = p0 + dt / 2.2; if (Math.floor(p0 * 3) !== Math.floor(q.pull * 3)) sfx.splash && sfx.splash(0.3); } else q.pull = Math.max(0, (q.pull || 0) - dt * 0.6); window._holdP = q.pull; window._holdN = q.n + '/' + traps.length;
@@ -814,14 +840,14 @@ for (let k = Math.min(T.length - 1, d.k + 40); k > d.k; k--) if (Math.hypot(T[k]
         if (!busy && lampOn && dl < 160) watch('Lantern out!', 1 - (dl - 60) / 100, Math.round(dl) + ' m', true);
         if (!busy && ((lampOn && dl < 60) || (eng && dl < 90))) { sayNow(SAY.rseen, 3); go(4); q.alarm = 1; }
         else if (!busy && dl < 11 && spd < 2.2 && hold('ct', 'Cut', 3.2) < 1) ui.objective('Cut the jeles loose, quietly', q.ct > 0.02 ? 'cutting the rope ' + Math.round(q.ct * 100) + '%' : press('Cut', 'cut the rope'), null);
-        else if (!busy && dl < 11 && spd < 2.2) { faceBoat(lair.fs, lair.g); runScene(ST.dark([faceShot(lair.fs[0], LN.gh4, 4.4), majhiShot(null, 2.2, headOf(lair.fs[0]))]), lair.g, () => { lair.fs.forEach(f => f.visible = false); go(4); }); } }
+        else if (!busy && dl < 11 && spd < 2.2) { faceBoat(lair.fs, lair.g); runScene(ST.dark([faceShot(lair.fs[0], LN.gh4, 4.4), majhiShot(null, 2.2, headOf(lair.fs[0]))]), lair.g, () => { lair.fs.forEach(f => f.visible = false); homeward(B, P.fish); go(4); }); } }
       else if (q.step === 4) { if (q.t >= 0.3 && dakLost()) { wakeDak(mx, mz, 60, 110, mx, mz, 50); dakShow(); lair.g.visible = true; lair.fs.forEach(f => f.visible = false); }
-        if (q.t < 0.3) { lair.g.updateMatrixWorld(true); const lp = lair.g.getWorldPosition(new V3()); wakeDak(lp.x + OX, lp.z + OZ, 8, 60, mx, mz, 16); dakShow(); if (q.alarm) lair.fs.forEach(f => f.visible = false); sfx.scene && sfx.scene('danger'); }
+        if (q.t < 0.3) { lair.g.updateMatrixWorld(true); const lp = lair.g.getWorldPosition(new V3()); wakeDak(lp.x + OX, lp.z + OZ, 8, 60, mx, mz, 16); dakShow(); lair.fs.forEach(f => f.visible = false); sfx.scene && sfx.scene('danger'); }
         let near = 1e9; for (const d of dak) near = Math.min(near, Math.hypot(mx - d.x, mz - d.z));
         if (q.t > 8) { for (const d of dak) { moveTo(d, mx, mz, 6.2, dt); if (d.beam) d.beam.rotation.z = Math.sin(env.t * 0.5 + d.ph) * 0.4; } res.setAlarm({ lamp: !res.lampOff(), eng: !res.engine() }); }
         tgt = P.fish; chase(near); if (!busy) ui.objective(q.t < 8 ? 'Go! Get the jeles away before the pirates wake' : 'Pirates! Engine (Shift), lose them!', Math.round(near) + ' m behind you', null);
         if (!busy && q.t > 8 && near < 6) { go(9); for (const d of dak) d.g.visible = false; res.setAlarm(null); return res.fail('Monir\u2019s men caught you', 'Run on the engine the moment they come, and use the narrow khals to lose them.'); }
-        if (near > 170 && q.t > 14) { sayNow(SAY.lost, 3); for (const d of dak) d.g.visible = false; res.setAlarm(null); sfx.scene && sfx.scene('calm'); go(5); } }
+        if ((near > 170 || homeNear(P.fish, mx, mz)) && q.t > 14) { sayNow(SAY.lost, 3); for (const d of dak) d.g.visible = false; res.setAlarm(null); sfx.scene && sfx.scene('calm'); go(5); } }
       else if (q.step === 5) moorAt(sFish, 'Bring the jeles home to the camp', P.fish, () => { ghost.g.visible = false; lair.g.visible = false; sfx.scene && sfx.scene('relief'); scene2(sFish, [[LN.gh5, 0]], () => res.pass(q.pay, 'The missing jeles brought home', ''), null, { land: [[comers[2], capsInBoat[0]], [comers[3], capsInBoat[1]]] }); });
     } else if (q.id === 'fever') { // ---------- Mission 12 (Dec 22): The fever night. Row a sick girl to the doctor through a storm ----------
       const touch = document.body.classList.contains('touch');
