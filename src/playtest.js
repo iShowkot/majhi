@@ -1,10 +1,11 @@
 // Playtest kit (Dec 20, Shawon chose "Playtest kit first").
 // - A small frame-rate meter in the corner: average FPS over the last second and the slowest frame.
+// - Only with ?dev in the address (main.js, DEV); players never see it.
 // - Press P (or the "Note" button) to mark a moment: it grabs a small picture of the screen, where you are and what is
 //   happening, and lets you type a short note. Notes are kept in this browser (localStorage).
 // - "Notes" opens the list; "Save all" downloads one HTML file with every note and picture, to send back.
 // - Every 20 s the frame rate and place are logged too, so slow stretches show up even without a note.
-export function createPlaytest({ canvas, getState }) {
+export function createPlaytest({ canvas, getState, on }) {
   const KEY = 'majhi-playtest-1';
   let notes = []; try { notes = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
   const perf = []; let acc = 0, n = 0, worst = 0, fps = 0, logT = 0, want = false, open = false;
@@ -43,7 +44,7 @@ export function createPlaytest({ canvas, getState }) {
       + `<h2>Frame rate log</h2><pre>${esc(perf.map(p => p.join('  ')).join('\n'))}</pre></body>`;
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = 'majhi-playtest-' + Date.now() + '.html'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000); }
   bar.querySelector('.note').onclick = () => { want = true; }; allB.onclick = list;
-  addEventListener('keydown', e => { if (open) { if (e.key === 'Escape') close(); return; } if (e.key.toLowerCase() === 'p' && !e.repeat && !/INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) want = true; });
+  addEventListener('keydown', e => { if (open) { if (e.key === 'Escape') close(); return; } if (on() && e.key.toLowerCase() === 'p' && !e.repeat && !/INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) want = true; });
   return {
     get open() { return open; },
     tick(dt) { acc += dt; n++; worst = Math.max(worst, dt * 1000);
