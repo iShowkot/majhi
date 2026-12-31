@@ -3,10 +3,10 @@
 // Dec 24 (Shawon: "this mission can be more fearsome so that it can create more fear for the players"): the Nishi is seen now, though never for long and never clearly while it matters.
 // She stands on the bank, walks inside the ghost light, takes hold of the boat, passes in front of him in the dark, and at the end she runs after the two men. The scares are in haunt17.js, her body in nishiform.js, her sounds in dread.js.
 // Dec 24, later (Shawon): a woman, as people tell it, and a story that holds together: she called Sona Mia out in his sleeping wife's voice; he answered at the first call; she borrows faces, and nobody who saw her own came back.
-import { Voice } from './voice.js?v=331';
-import { makeCalls } from './calls17.js?v=331';
-import { makeHaunt, handShape } from './haunt17.js?v=331';
-import { SIGNS, SEEN, COPIES, makeStrip, mark17 } from './signs17.js?v=331';
+import { Voice } from './voice.js?v=334';
+import { makeCalls } from './calls17.js?v=334';
+import { makeHaunt, handShape } from './haunt17.js?v=334';
+import { SIGNS, SEEN, COPIES, makeStrip, mark17 } from './signs17.js?v=334';
 export const N17_LN = {
   z1: ['q_z13', 'Sona Mia’s wife', 'মাঝি, তিন রাইত আগে কে জানি সোনা মিয়ারে ডাইকা নিলো। আমার গলায়! আমি তো তহন ঘুমে।', 'Majhi, three nights ago something called Sona Mia away. In my voice! And I was asleep.'],
   z2: ['q_z2', 'Sona Mia’s wife', 'এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান।', 'This gamcha is his. And remember this song, it’s his own.'],
@@ -15,7 +15,7 @@ export const N17_LN = {
   z11: ['q_z11', 'Old man', 'আপন মানুষের গলায় ডাকে সে, মুখও ধার কইরা আনে। তার নিজের মুখ যে দেখছে, সে আর ফিরে নাই।', 'She calls in the voice of someone you love. She borrows their face too. Whoever has seen her own never came home.'],
   z15: ['q_z15', 'Old man', 'সোনা মিয়ার খালি নাওটা খালের মুখে ভাসতাছে। আগে ওইহানে যাও।', 'Sona Mia’s empty boat is adrift by the creek mouth. Go there first.'],
   z5: ['q_z5', 'Majhi', 'তিন ডাক। মনে থাকবো, চাচা।', 'Three calls. I’ll remember, chacha.'],
-  z6: ['q_z14', 'Majhi', 'তিন রাইত হইলো, বাত্তি এহনও জ্বলে… জ্বালাইলো কে?', 'Three nights gone, and the lamp still burns… who lit it?'],
+  z6: ['q_z14', 'Majhi', 'তিন রাইত হইলো বাত্তি এহনো জলে, খাবার ও কিভাবে টাটকা রইলো?', 'Three nights gone, and the lamp still burns. And the food, how is it still fresh?'],
   z7: ['q_z7', 'Sona Mia', 'তিনবার ডাকছি, মাঝি… তিনবার!', 'I called three times, majhi… three times!'],
   z12: ['q_z12', 'Sona Mia', 'আমার বউয়ের গলায় ডাকছিলো। এক ডাকেই বাইর হইয়া গেছি…', 'She called in my wife’s voice. I went out at the very first call…'],
   z8: ['q_z8', 'Majhi', 'হাত ধরো ভাই। বাড়ি চলো।', 'Take my hand, brother. Let’s go home.'],
