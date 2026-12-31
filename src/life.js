@@ -30,6 +30,9 @@ export function createLife({ THREE, boat, camera, cast }) {
     _t.set(dir[0], dir[1], dir[2]).addScaledVector(_c, -_c.dot(_t)); _n.addScaledVector(_c, -_c.dot(_n)); if (_t.lengthSq() > 0.02 && _n.lengthSq() > 0.02) { _t.normalize(); _n.normalize(); const an = clamp(Math.atan2(_f.crossVectors(_n, _t).dot(_c), _n.dot(_t)), -1.7, 1.7) * w; roll(F, g, _c, an * 0.55); roll(H, g, _c, an * 0.45); }
     for (const b of D.all) { _f.copy(b.children[0].position).normalize().applyQuaternion(b.quaternion); _t.copy(b.position).normalize(); _r.setFromUnitVectors(_f, _t); _q.identity().slerp(_r, 0.45 * w); b.quaternion.premultiply(_q); } };
 
+  // a closed fist (Dec 31): an open hand shaken in the air is a greeting, not a threat
+  const shut = (L, H, g, side, w) => { const D = digits(H, side); if (!D.mid || !D.thumb) return; const ax = new V3().crossVectors(_f.copy(D.mid.position).normalize(), D.palm).normalize().applyQuaternion(qOf(H, g, _w)); for (const b of D.all) { keep(L, b); spin(b, g, ax, 1.6 * w); } };
+
   // ---------- gestures. Each gives the right arm [upper, fore] and the left arm [upper, fore]; x is written for that arm's own side (+ = outward)
   const s = Math.sin;
   const ACTS = {
@@ -54,7 +57,7 @@ export function createLife({ THREE, boat, camera, cast }) {
     plead: { palm: [-0.35, 0.92, 0], R: t => [[0.26, -0.55, 0.74], [-0.12, 0.3 + 0.12 * s(t * 4), 0.92]], L: t => [[0.26, -0.55, 0.74], [-0.12, 0.3 + 0.12 * s(t * 4), 0.92]], hold: [2, 3.4] },
     calm: { palm: [-0.15, -0.9, 0.4], R: t => [[0.34, -0.5, 0.78], [0.05, 0.12 + 0.3 * s(t * 4), 0.95]], L: t => [[0.34, -0.5, 0.78], [0.05, 0.12 + 0.3 * s(t * 4), 0.95]], hold: [2, 3.4] },
     help: { palm: [0, 0.1, 1], R: t => [[0.5, 0.8, 0.2], [0.05 + 0.5 * s(t * 6), 0.95, 0.1]], L: t => [[0.5, 0.8, 0.2], [0.05 - 0.5 * s(t * 6), 0.95, 0.1]], hold: [3, 5] },
-    fist: { R: t => [[0.6, 0.35, 0.55], [-0.05, 0.92, 0.12 + 0.4 * s(t * 8)]], hold: [1.6, 2.8] },
+    fist: { shut: 1, R: t => [[0.6, 0.35, 0.55], [-0.05, 0.92, 0.12 + 0.4 * s(t * 8)]], hold: [1.6, 2.8] },
     shock: { R: () => [[0.5, -0.62, 0.55], [-0.4, 0.9, 0.0]], L: () => [[0.5, -0.62, 0.55], [-0.4, 0.9, 0.0]], hold: [1.4, 2.4] },
     tend: { R: t => [[0.16, -0.62, 0.72], [-0.2, -0.34 + 0.1 * s(t * 1.8), 0.9]], hold: [3, 6] },
     hug: { R: () => [[0.18, -0.92, 0.3], [-0.92, 0.12, 0.34]], L: () => [[0.18, -0.92, 0.3], [-0.92, 0.02, 0.38]], hold: [4, 8] },
@@ -97,7 +100,7 @@ export function createLife({ THREE, boat, camera, cast }) {
     spin(b.Head, g, FWD, L.tilt);
     // small steps while the body turns
     if (L.step > 0.05 && !R.sitQ) { const u = s(L.sph) * 0.3 * L.step; for (const [U, D, k] of [[b.LeftUpLeg, b.LeftLeg, Math.max(0, u)], [b.RightUpLeg, b.RightLeg, Math.max(0, -u)]]) { keep(L, U); keep(L, D); spin(U, g, RIGHT, -k); spin(D, g, RIGHT, k * 1.7); } }
-    if (L.act && L.aw > 0.002 && (!R.arms || L.one)) { const w = L.aw * L.aw * (3 - 2 * L.aw), A = L.act, arm = (sd, a) => { const x = sd === 'Right' ? -1 : 1, U = b[sd + 'Arm'], F = b[sd + 'ForeArm'], H = b[sd + 'Hand']; if (!U || !F || !H) return; keep(L, U); keep(L, F); aim(U, F, g, [a[0][0] * x, a[0][1], a[0][2]], w); aim(F, H, g, [a[1][0] * x, a[1][1], a[1][2]], w); if (A.palm) hand(L, F, H, g, sd, [A.palm[0] * x, A.palm[1], A.palm[2]], w); };
+    if (L.act && L.aw > 0.002 && (!R.arms || L.one)) { const w = L.aw * L.aw * (3 - 2 * L.aw), A = L.act, arm = (sd, a) => { const x = sd === 'Right' ? -1 : 1, U = b[sd + 'Arm'], F = b[sd + 'ForeArm'], H = b[sd + 'Hand']; if (!U || !F || !H) return; keep(L, U); keep(L, F); aim(U, F, g, [a[0][0] * x, a[0][1], a[0][2]], w); aim(F, H, g, [a[1][0] * x, a[1][1], a[1][2]], w); if (A.palm) hand(L, F, H, g, sd, [A.palm[0] * x, A.palm[1], A.palm[2]], w); if (A.shut) shut(L, H, g, sd, w); };
       if (A.point) { const d = L.dir || [0.3, 0.05, 1], sd = L.one || (d[0] > 0 ? 'Left' : 'Right'), x = sd === 'Right' ? -1 : 1; arm(sd, [[d[0] * x + 0.08, d[1] - 0.1, d[2]], [d[0] * x, d[1] + 0.05 * s(t * 5), d[2]]]); }
       else if (L.one) arm(L.one, A.R(t, L.at)); // the other hand holds something
       else if (L.side > 0) { arm('Right', A.R(t, L.at)); A.L && arm('Left', A.L(t, L.at)); } else arm('Left', A.R(t, L.at)); } };

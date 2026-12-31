@@ -2,6 +2,8 @@
 
 Majhi is a free, non-commercial game.
 
+Made by Showkot Shawon. Built together with Claude, by Anthropic.
+
 ## Sound
 - Tiger roar and growl: cut and layered from "tiger roar" by videog (https://freesound.org/people/videog/sounds/149190/, CC BY 4.0) and "Tiger Roar" by lauramellis (https://freesound.org/people/lauramellis/sounds/263115/, CC0). Trimmed, pitched lower, echo added.
 - All other sound and music is generated in the game.
