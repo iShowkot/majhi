@@ -5,7 +5,7 @@
 // At night the egrets roost and a few bats flit low over the water instead.
 // createBirds({ THREE, scene, bankD, bankN, height, inTile }) -> { update(dt, t, B, night), list }
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { mergeStatic } from './merge.js?v=318';
+import { mergeStatic } from './merge.js?v=319';
 export function createBirds({ THREE, scene, bankD, bankN, height, inTile }) {
   const lam = o => new THREE.MeshLambertMaterial(o);
   const white = lam({ color: '#f3f0e8', side: THREE.DoubleSide }), whiteS = lam({ color: '#e4e0d4' }), bill = lam({ color: '#1e1c18' }), legM = lam({ color: '#191714' }), feet = lam({ color: '#c9b13a' }), eye = lam({ color: '#e8c840' });
@@ -94,8 +94,10 @@ export function createBirds({ THREE, scene, bankD, bankN, height, inTile }) {
       if (d < 15 && !night) { standers.splice(i, 1); list.splice(list.indexOf(S.g), 1); takeOff(S, B); }
       else if (d > 200 || night) { scene.remove(S.g); list.splice(list.indexOf(S.g), 1); standers.splice(i, 1); } }
     // bats at night, low and erratic over the water near the boat
-    for (const b of bats) { b.g.visible = night; if (!night) continue; b.a += dt * b.w * (1 + 0.6 * Math.sin(t * 1.7 + b.ph)); const r = b.r + Math.sin(t * 0.9 + b.ph) * 4;
-      b.g.position.set(B.x + Math.cos(b.a) * r, tide + b.h + Math.sin(t * 3.1 + b.ph) * 0.8, B.z + Math.sin(b.a) * r); b.g.rotation.set(0, -b.a + Math.sin(t * 5 + b.ph) * 0.4, Math.sin(t * 4 + b.ph) * 0.3);
+    // Dec 31: they keep 7 m from the lens (one that crossed it filled a corner of the picture with a black shape), and none is out in a storm
+    const eye = window.majhiDebug && window.majhiDebug.camera.position, out = night && !window._gale;
+    for (const b of bats) { b.g.visible = out; if (!out) continue; b.a += dt * b.w * (1 + 0.6 * Math.sin(t * 1.7 + b.ph)); const r = b.r + Math.sin(t * 0.9 + b.ph) * 4;
+      b.g.position.set(B.x + Math.cos(b.a) * r, tide + b.h + Math.sin(t * 3.1 + b.ph) * 0.8, B.z + Math.sin(b.a) * r); if (eye) { const p = b.g.position, d = p.distanceTo(eye); if (d < 7) p.sub(eye).multiplyScalar(7 / Math.max(d, 0.01)).add(eye); } b.g.rotation.set(0, -b.a + Math.sin(t * 5 + b.ph) * 0.4, Math.sin(t * 4 + b.ph) * 0.3);
       const f = Math.sin(t * 22 + b.ph) * 0.9; b.L.rotation.z = f; b.R.rotation.z = -f; }
   }
   return { update, list };
