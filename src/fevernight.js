@@ -1,7 +1,7 @@
 // Dec 23 (Shawon): the crossing in Mission 12 is a rough journey. The storm shoves the boat, spins it or holds it back, lightning drops trees
 // across the way so he has to steer round them, crocodiles come for the boat, and what people say changes all the way.
 // quests.js calls step() on every frame of the crossing. What has already happened is kept in q (saved), so a map reload goes on from there.
-import { logGeo } from './logs.js?v=318';
+import { logGeo } from './logs.js?v=319';
 
 export const FEVER_SAY = {
   // gusts: said just before the wind hits, and true about where it comes from
@@ -147,6 +147,6 @@ export function makeFeverNight({ THREE, scene, glowTex, SAY, sayNow, vdur, ui, s
     const ask = croc && croc.mode === 'beside' ? null : gust && gust.kind === 'spin' ? (gust.s > 0 ? 'windA' : 'windD') : gust && gust.kind === 'head' ? 'windW' : nearTree && tree && tree.t > 1 && tree.t < 9 && !q.trP ? (q.tr[5] < 0 ? 'treeD' : 'treeA') : null; // the big instruction (prompt.js)
     return { ask, croc: !!(croc && croc.mode === 'beside'), tree: nearTree && tree && tree.fall >= 1 && !q.trP ? (q.tr[5] < 0 ? 'right' : 'left') : null, head: !!(gust && gust.kind === 'head'), danger: crocOn }; }
   // called on every frame the crossing is not running
-  function idle() { if (!last) return; last = null; if (croc && croc.mode) { croc.mode = ''; croc.g.visible = false; } if (tree && tree.on) treeHide(); gust = warn = look = null; lookT = sayT = 0; queue = []; window._gale = null; for (const r of rings) { r.t = 9; r.m.visible = false; } }
+  function idle() { if (!last) return; last = null; if (croc && croc.mode) { croc.mode = ''; croc.g.visible = false; } if (tree && tree.on) treeHide(); gust = warn = null; sayT = 0; queue = []; window._gale = null; for (const r of rings) { r.t = 9; r.m.visible = false; } }
   return { step, idle, tell: (q, n, d) => tell(q, n, d), line: (k, d) => { queue.length = 0; say(k, d); }, stroke() { if (croc && croc.mode === 'beside') { croc.slaps++; sfx.splash && sfx.splash(0.9); ring(croc.g.position.x, croc.g.position.z, croc.g.position.y); } }, get talking() { return sayT > 0; }, get dbg() { return { croc, tree, gust, warn, queue }; } };
 }
