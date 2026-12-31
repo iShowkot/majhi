@@ -4,21 +4,22 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createPotBreak } from './potbreak.js?v=335';
-import { Voice } from './voice.js?v=335';
-import { makeKantha } from './share.js?v=335';
-import { makeBazar, STALLS } from './bazar.js?v=335';
-import { makeJetty } from './jetty.js?v=335';
-import { createJourney } from './journey.js?v=335';
-import { makeHurricane } from './lantern.js?v=335';
-import { mergeStatic } from './merge.js?v=335';
+import { createPotBreak } from './potbreak.js?v=336';
+import { Voice } from './voice.js?v=336';
+import { makeKantha } from './share.js?v=336';
+import { makeBazar, STALLS } from './bazar.js?v=336';
+import { makeJetty } from './jetty.js?v=336';
+import { createJourney } from './journey.js?v=336';
+import { makeHurricane } from './lantern.js?v=336';
+import { mergeStatic } from './merge.js?v=336';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=335';
-import { tieWrists } from './hang.js?v=335';
-import { createLife } from './life.js?v=335';
-import { createSteps } from './steps.js?v=335';
-import { createHari } from './hari.js?v=335';
-import { makeQuests, QUESTS } from './quests.js?v=335';
+import { makeMashal, mashalsLit } from './fire.js?v=336';
+import { tieWrists } from './hang.js?v=336';
+import { createLife } from './life.js?v=336';
+import { createSteps } from './steps.js?v=336';
+import { createHari } from './hari.js?v=336';
+import { makeQuests, QUESTS } from './quests.js?v=336';
+import { createActing } from './acting.js?v=336';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -402,7 +403,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     // Dec 23 (Shawon: "characters ... don't interact with each other"): a longer line ends with a view from the side, so the two are seen talking to each other
     if (sh.over && sh.dur > 3.4 && scn.t > sh.dur * 0.56 - 0.35 && scn.askI !== scn.i) { scn.askI = scn.i; scn.ask = overCam(sh.over); scn.got = undefined; } if (scn.ask && scn.askI === scn.i && scn.got === undefined) { const a = scn.ask.next(); if (a.done) scn.got = a.value; }
     if (sh.over && sh.dur > 3.4 && scn.t > sh.dur * 0.56) { if (scn.overI !== scn.i) { scn.overI = scn.i; while (scn.got === undefined) { const a = scn.ask.next(); if (a.done) scn.got = a.value; } scn.over = scn.got; if (scn.over) camOut.cut = true; } if (scn.over) { const k = (scn.t / sh.dur - 0.56) / 0.44; camOut.p = scn.over.p.clone().addScaledVector(scn.over.d, 0.22 * k); camOut.t = scn.over.t.clone(); } }
-    sh.act && sh.act(u, dt, scn.t); if (scn.t >= sh.dur && scn) nextShot(); }
+    sh.act && sh.act(u, dt, scn.t); if (scn && scn.t >= sh.dur) { nextShot(); if (scn && scn.shots[scn.i].now) stepScene(0); } } // now: this shot moves boats or people as it opens, so its own view is there in the same picture (they were seen for one frame through the last one)
   const headOf = f => () => f.userData.real ? f.userData.real.head.getWorldPosition(new V3()).add(_q.set(0, 0.06, 0)) : f.localToWorld(_q.set(0, 1.6, 0)).clone();
   // close-ups (Shawon, Dec 20: every face must be seen closely while they talk): camera in front of the speaker's face, a slow push in
   // a tree trunk between the camera and the face: turn the camera round the speaker (up to 70 degrees) to the first clear side, chosen once when the shot starts
@@ -450,9 +451,9 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   // (the stern of the boat at its tied-up spot), for stand-ins and real models alike, before the shots are framed
   function faceBoat(fs, grp) { grp.updateMatrixWorld(true); const w = moor ? new V3(moor.x + Math.sin(moor.psi) * 2.5, 0, moor.z + Math.cos(moor.psi) * 2.5) : majhiAt(), b = grp.worldToLocal(w);
     for (const f of fs) f.rotation.y = Math.atan2(b.x - f.position.x, b.z - f.position.z); }
-  function talkStart(f) { const R = f.userData.real; R && R.play('talk'); }
+  function talkStart(f) { const R = f.userData.real; R && R.play(f._acts ? 'idle' : 'talk'); } // _acts: his hands follow a score (acting.js)
   const majhiAt = () => boat.localToWorld(_p.set(0, 1.3, 2.5)).clone();
-  function talk(f, u, t, big) { const ud = f.userData; if (ud.real) { ud.real.play('talk'); return; } if (!ud.head) return; ud.head.rotation.x = Math.sin(t * 8) * 0.07; if (big) { ud.armR.rotation.z = 0.14 + Math.max(0, Math.sin(t * 2.2)) * 0.9; ud.armR.rotation.x = -0.3; } }
+  function talk(f, u, t, big) { const ud = f.userData; if (ud.real) { ud.real.play(f._acts ? 'idle' : 'talk'); return; } if (!ud.head) return; ud.head.rotation.x = Math.sin(t * 8) * 0.07; if (big) { ud.armR.rotation.z = 0.14 + Math.max(0, Math.sin(t * 2.2)) * 0.9; ud.armR.rotation.x = -0.3; } }
   function rest(f) { const ud = f.userData; if (ud.real) ud.real.play('idle', 0.6); if (!ud.head) return; ud.head.rotation.x = 0; ud.armR.rotation.x = 0; ud.armR.rotation.z = 0.14; }
   // Dec 31: the haris go into the boat from hand to hand (hari.js)
   let hariJob = null; const HARI = createHari({ THREE, boat, steps, sfx });
@@ -522,6 +523,14 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     steps.hold(true); runScene(shots, P.j.g, () => { given(); finishMission(); });
   }
   // ---------- caught by the pirates: their boat comes alongside, threats, a blow, the pots are taken ----------
+  // Dec 31 (Shawon: their hands and bodies "look weird and unnatural"): what each of them does with a line, on its words. Between the moves they stand still and look at the majhi
+  const act = createActing(THREE), STAND = [{ t: 0, R: 0, L: 0, lean: 0, twist: 0, roll: 0, chin: 0, turn: 0 }], WATCH = [{ t: 0, R: 0, L: 'hip', lean: 0, twist: 0.06, roll: 0.02, chin: 0.04, turn: 0, w: 5 }], ACTED = {
+    d1: [{ t: 0, R: 0, L: 0, lean: 0, chin: 0, twist: 0 }, { t: 0.02, R: 'halt', lean: 0.1, twist: 0.12, w: 13 }, { t: 0.95, R: 'point', lean: 0.15, twist: 0.08, chin: 0.05, w: 11 }], // থাম! | নড়বি না!
+    d2: [{ t: 0, R: 0, L: 0, lean: 0.03, twist: 0, chin: -0.02 }, { t: 0.1, turn: 0.42, chin: -0.12, twist: 0.12, w: 8 }, { t: 0.95, turn: 0.1, chin: 0, w: 8 }, { t: 1.35, turn: 0, chin: -0.07, w: 9 }, { t: 1.95, R: 'want', lean: 0.12, twist: 0.1, chin: 0.03, w: 10 }, { t: 2.55, R: 'come', w: 15 }, { t: 2.8, R: 'want', w: 12 }], // he looks at the pots, back at the majhi, and holds out his hand
+    d4: [{ t: 0, R: 0, L: 0, lean: 0.02 }, { t: 0.02, R: 'point', lean: 0.12, twist: 0.1, chin: 0.05, w: 13 }, { t: 0.95, R: 'jab', lean: 0.17, w: 14 }, { t: 1.2, R: 'point', lean: 0.13, w: 12 }, { t: 1.62, R: 'windup', twist: -0.42, lean: 0.02, chin: 0, w: 13 }, { t: 2.0, R: 'strike', twist: 0.5, lean: 0.24, w: 25 }], // a finger at him, then the blow
+    d5: [{ t: 0, R: 0, L: 0, lean: 0, chin: -0.06, w: 8 }, { t: 0.1, R: 'chest', twist: -0.05, w: 10 }, { t: 1.3, R: 'point', lean: 0.12, chin: 0.05, twist: 0.08, w: 10 }, { t: 2.55, R: 0, lean: 0.03, w: 8 }, { t: 3.0, L: 'there', turn: 0.4, twist: 0.2, chin: 0, w: 11 }, { t: 4.1, L: 0, turn: 0, twist: 0, w: 6 }], // his own name, a warning, and the order to his men
+    d6: [{ t: 0, R: 0, L: 'hip', lean: -0.02, chin: -0.05, w: 6 }, { t: 0.55, R: 'flickA', w: 11 }, { t: 0.92, R: 'flickB', chin: -0.08, w: 19 }, { t: 1.5, R: 0, chin: 0.03, roll: 0.04, w: 7 }]
+  };
   function startDakaitScene(p, B) {
     preloadVoices(DAKAIT_LINES.map(l => l[0])); lineQ = []; lineT = 0; ui.subtitle(null);
     const [monir, thief, pc] = p.men, side = -1, mj = boat.userData.majhi; let gap = 2.75;
@@ -529,29 +538,34 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
       boat.updateMatrixWorld(true); const fw = new V3(0, 0, -1).transformDirection(boat.matrixWorld), w = boat.localToWorld(new V3(side * gap, 0, 2.2)); // their open foredeck beside our stern half, where the haris go across
       p.g.position.x = w.x; p.g.position.z = w.z; p.g.rotation.y = Math.atan2(-fw.x, -fw.z); B.vx *= 0.85; B.vz *= 0.85; B.r = (B.r || 0) * 0.85; p.g.updateMatrixWorld(true); };
     const faceMajhi = f => { const h = p.g.worldToLocal(majhiHead()); f.rotation.y = Math.atan2(h.x - f.position.x, h.z - f.position.z); };
+    // nobody rubs his neck, waves or offers an open hand while he waits: all three are acted
+    const own = p.men.map(f => f.userData.life), home = p.men.map(f => [f.position.clone(), f.rotation.y]), hold = () => p.men.forEach((f, i) => { f._acts = true; f.userData.life = { ...own[i], locked: true, mute: true, body: false }; }), say1 = (f, L, dur) => { const h = faceShot(f, L, dur); h.cam = [faceCam(f, 1.5), faceCam(f, 1.25, 0.22)]; h.over = null; /* no view from the side: the move that belongs to the word would be lost in the dark */ /* a step further off than in other talks: the hands belong to the picture */ return { ...h, start: () => { h.start(); act.play(f, ACTED[L[0]], true); }, act: (u, dt, t) => { h.act(u, dt, t); keep(u, dt); }, end: () => { h.end(); act.play(f, f === monir ? WATCH : STAND); } }; };
+    hold(); act.play(monir, WATCH, true); act.play(thief, STAND, true); act.play(pc, STAND, true);
     p.g.userData.foe = true; glue(); p.light.intensity = 7; sfx.scene && sfx.scene('caught'); sfx.bump && sfx.bump(0.9);
     // Dec 31: one of them stands in our boat and hands the haris over to the other, who sets them down on their deck (hari.js)
-    let hit = 0, rob = null; const n = S.pots, spots = Array.from({ length: n }, (_, i) => new V3(-0.36 + (i % 3) * 0.36, 0.36, -0.95 + (Math.ceil(n / 3) - 1 - Math.floor(i / 3)) * 0.4)), ROB = () => rob || (rob = HARI.pass({ giver: thief, taker: pc, slots: boatPots, sd: side, zh: 1.0, gx: 0.1, hx: 0.8, hy: 0.95, bend: 0.55, edge: new V3(0.5, 0.35, -1.2), spots, face: Math.PI * 0, makePot }));
-    const left = k => { loadedN = k; boatPots.forEach((q, i) => { q.visible = i < k; }); }, robbed = () => { if (rob) { rob.there(n); rob.end(); } left(0); };
-    const grab = (dur, cam, at, m, k, boatN, deckN) => ({ dur, cam, at, start: () => { gap = 1.95; glue(); rest(monir); rest(pc); ROB(); left(boatN); rob && rob.there(deckN); }, act: (u, dt, t) => { keep(u, dt); if (!ROB()) return; rob.there(deckN); rob[m](t, k); } }), BL = (x, y, z) => () => boat.localToWorld(new V3(x, y, z)), PL = (x, y, z) => () => p.g.localToWorld(new V3(x, y, z));
-    const keep = (u, dt) => { glue(); if (hit > 0) { hit -= dt; if (mj) { mj.rotation.z = Math.sin(Math.max(0, hit) * 9) * 0.25 * Math.max(0, hit) / 0.8; } } };
+    let hit = -1, rob = null; const n = S.pots, spots = Array.from({ length: n }, (_, i) => new V3(-0.36 + (i % 3) * 0.36, 0.36, -0.95 + (Math.ceil(n / 3) - 1 - Math.floor(i / 3)) * 0.4)), ROB = () => rob || (act.drop(thief), act.drop(pc), rob = HARI.pass({ giver: thief, taker: pc, slots: boatPots, sd: side, zh: 1.0, gx: 0.1, hx: 0.8, hy: 0.95, bend: 0.55, edge: new V3(0.5, 0.35, -1.2), spots, face: Math.PI * 0, makePot }));
+    const left = k => { loadedN = k; boatPots.forEach((q, i) => { q.visible = i < k; }); }, robbed = () => { if (rob && !rob.done) { rob.done = true; rob.there(n); rob.end(); pc.position.copy(home[2][0]); /* back to the engine */ act.play(thief, STAND, true); act.play(pc, STAND, true); } left(0); };
+    const grab = (dur, cam, at, m, k, boatN, deckN) => ({ dur, cam, at, start: () => { gap = 1.95; glue(); rest(monir); rest(pc); act.play(monir, WATCH, true); ROB(); left(boatN); rob && rob.there(deckN); }, act: (u, dt, t) => { keep(u, dt); if (!ROB()) return; rob.there(deckN); rob[m](t, k); } }), BL = (x, y, z) => () => boat.localToWorld(new V3(x, y, z)), PL = (x, y, z) => () => p.g.localToWorld(new V3(x, y, z));
+    const keep = (u, dt) => { glue(); if (hit >= 0) { hit += dt; const on = 1 - Math.exp(-hit * 18); if (mj) mj.rotation.z = side * 0.42 * on * Math.exp(-hit * 1.9); boat.userData.flinch = side * on * (hit < 1.4 ? 1 : Math.exp(-(hit - 1.4) * 1.3)); } /* the blow throws him to the far side at once; he comes up slowly and keeps his head down a while */ };
     const shots = [
       { dur: 3.2, cam: [() => boat.localToWorld(new V3(4.5, 2.6, 6)), () => boat.localToWorld(new V3(3.2, 2.2, 4.5))], at: [() => p.g.localToWorld(new V3(0, 1.2, -1))], start: () => { faceMajhi(monir); faceMajhi(pc); }, act: keep },
-      { ...faceShot(monir, DAKAIT_LINES[0], 2.6), act: (u, dt, t) => { talk(monir, u, t, true); keep(u, dt); } },
-      { ...faceShot(monir, DAKAIT_LINES[1], 3.6), act: (u, dt, t) => { talk(monir, u, t, true); keep(u, dt); } },
+      say1(monir, DAKAIT_LINES[0], 2.6),
+      say1(monir, DAKAIT_LINES[1], 3.6),
       { ...majhiShot(DAKAIT_LINES[2], 4.0, () => monir.getWorldPosition(new V3())), act: keep },
-      { ...faceShot(pc, DAKAIT_LINES[3], 2.6), act: (u, dt, t) => { talk(pc, u, t, true); keep(u, dt); if (u > 0.72 && !scn.hitDone) { scn.hitDone = 1; hit = 0.8; ui.flash(); sfx.bump && sfx.bump(1.4); sfx.duck && sfx.duck(0.3, 1.5); } } },
+      // he has come forward to their open deck, beside the majhi; the picture changes on the blow itself
+      (h => ({ ...h, dur: 2.24, start: () => { gap = 1.95; glue(); pc.position.set(0.42, 0.35, -0.95); faceMajhi(pc); thief.position.z = 1.3; /* out of the picture's edge */ h.start(); }, end: () => { thief.position.copy(home[1][0]); h.end(); }, act: (u, dt, t) => { h.act(u, dt, t); if (t > 2.1 && !scn.hitDone) { scn.hitDone = 1; hit = 0; ui.flash(); sfx.bump && sfx.bump(1.4); sfx.duck && sfx.duck(0.3, 1.5); } } }))(say1(pc, DAKAIT_LINES[3], 2.6)),
       { ...majhiShot(null, 1.6, () => pc.getWorldPosition(new V3())), act: keep },
-      { ...faceShot(monir, DAKAIT_LINES[4], 4.6), act: (u, dt, t) => { talk(monir, u, t, true); keep(u, dt); } },
+      (h => ({ ...h, start: () => { gap = 2.75; glue(); faceMajhi(monir); h.start(); } }))(say1(monir, DAKAIT_LINES[4], 4.6)),
       ...(n ? [
         grab(3.3, [BL(0.3, 0.55, -1.6), BL(0.24, 0.5, -1.4)], [BL(0, 0.55, 0.7), BL(0, 0.75, 0.7)], 'take', n - 1, n - 1, 0),
         grab(3.2, [BL(1.2, 2.35, -0.55), BL(1.05, 2.25, -0.4)], [BL(-0.75, 0.95, 1.05)], 'give', n - 1, n - 1, 0),
         { ...grab(3.0, [PL(-2.9, 1.9, -1.9), PL(-2.6, 1.8, -1.7)], [PL(0.05, 0.85, -0.85)], 'put', n - 1, 0, n - 1), end: () => robbed() }] : []),
-      { ...faceShot(monir, DAKAIT_LINES[5], 3.4), act: (u, dt, t) => { talk(monir, u, t, false); keep(u, dt); } },
-      { dur: 5.5, cam: [() => boat.localToWorld(new V3(0.6, 2.2, 3.2)), () => boat.localToWorld(new V3(0.4, 2.6, 3.6))], at: [() => p.g.getWorldPosition(new V3()).add(new V3(0, 1, 0))],
-        start: () => { rest(monir); rest(pc); p.mode = 'leave'; p.t = 0; sfx.scene && sfx.scene('tense'); }, act: (u, dt) => { const fw = new V3(0, 0, -1).applyQuaternion(p.g.quaternion); p.g.position.addScaledVector(fw, 3 * u * dt); if (mj) mj.rotation.z *= 0.9; } }
+      say1(monir, DAKAIT_LINES[5], 3.4),
+      { dur: 5.5, cam: [() => boat.localToWorld(new V3(0.6, 2.2, 3.2)), () => boat.localToWorld(new V3(0.4, 2.6, 3.6))], at: [() => p.g.localToWorld(new V3(0, 1.2, -3.2)), () => p.g.localToWorld(new V3(0, 1, 0))], // the eye follows the bow: looking at the middle of a boat this near, it began by staring down on the majhi's own head
+        start: () => { rest(monir); rest(pc); act.play(monir, WATCH); p.mode = 'leave'; p.t = 0; sfx.scene && sfx.scene('tense'); }, act: (u, dt) => { const fw = new V3(0, 0, -1).applyQuaternion(p.g.quaternion); p.g.position.addScaledVector(fw, 3 * u * dt); if (mj) mj.rotation.z *= 0.9; } }
     ];
-    runScene(shots, boat, () => { robbed(); if (rob) rob.set.forEach(q => q && q.removeFromParent()); if (mj) mj.rotation.z = 0; const k = S.pots; S.pots = 0; S.cracked += 0; S.robbed = k; save(); showPots(); p.g.position.y = -60; p.light.intensity = 0; robbedEnd(); });
+    shots.forEach(h => { h.now = true; });
+    runScene(shots, boat, () => { robbed(); act.clear(); p.men.forEach((f, i) => { f._acts = false; f.userData.life = own[i]; f.position.copy(home[i][0]); f.rotation.y = home[i][1]; f._ry = null; }); /* the same boat comes again after "Try again" */ if (rob) rob.set.forEach(q => q && q.removeFromParent()); if (mj) mj.rotation.z = 0; boat.userData.flinch = 0; const k = S.pots; S.pots = 0; S.cracked += 0; S.robbed = k; save(); showPots(); p.g.position.y = -60; p.light.intensity = 0; robbedEnd(); });
   }
   function robbedEnd() { sfx.scene && sfx.scene('calm'); dawn = 0; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: POTS, pay: 0, time: S.t, robbed: true }); }
   function finishMission() { dawn = 1; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: S.pots, total: POTS, pay: S.pots * PRICE, time: S.t }); }
