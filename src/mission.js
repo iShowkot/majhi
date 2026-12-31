@@ -235,6 +235,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     { const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.2, 10, 1, true), clay); ch.position.set(0, 1.1, 0.9); j.g.add(ch); flame(j.g, -0.05, 1.12, 0.9, 2.6); flame(j.g, 0.07, 1.12, 0.85, 1.8); } // a cooking fire in a clay chula at the bank end
     const stack = new THREE.Group(); for (let k = 0; k < POTS; k++) { const p = makePot(); p.position.set((k % 3 - 1) * 0.36, 0, 0.9 + Math.floor(k / 3) * 0.36); stack.add(p); } g.add(stack);
     pickupProps = { j, g, sardar, crew1, crew2, stack, len: 5 };
+    sardar.userData.life = { ...sardar.userData.life, front: true };
     castWant.push([sardar, 'sardar'], [crew1, 'crew1'], [crew2, 'crew2']);
     j.g.updateMatrixWorld(true);
     light = warmLight(j.g.localToWorld(new THREE.Vector3(0.5, 2.6, -4.6)), 7, 30); // the tip lantern lights the water where the boat comes in
@@ -459,32 +460,34 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
 
   // a line said with the hands at rest
   const calmFace = (f, line, dur) => { const h = faceShot(f, line, dur); let was, bowed; return { ...h, start: () => { was = f.userData.life; f.userData.life = { ...was, locked: true }; h.start(); const R = f.userData.real; if (R) { R.play('idle', 0); if (R.life) { R.life.act = null; R.life.aw = 0; } } bowed = false; }, act: (u, dt, t) => { if (!bowed && t > 0.5) { bowed = true; const R = f.userData.real; R && life.nod(R); } }, /* one nod with the word */ end: () => { f.userData.life = was; h.end(); } }; };
+  // Shawon (Dec 31): "avoid showing the side view of Sardar". So these views stand on the bank's side of him, where he looks, never beside or behind him
   // the first hari from the stack into the boat, one being set down beside the others, and the last one handed over
   function hariShots(P, s, len) { const on = () => { if (!hariJob && (hariJob = HARI.job(P, boatPots, makePot, k => { loadedN = Math.max(loadedN, k + 1); showPots(); }))) { const f = P.sardar, was = f.userData.life, J = hariJob, end = J.end; f.userData.life = { ...was, locked: true, focus: () => J.pot.position }; /* the sardar watches the work, his hands at rest */ J.end = () => { end(); f.userData.life = was; }; } return hariJob; }, have = n => { loadedN = n; showPots(); };
     const B = (x, y, z) => () => boat.localToWorld(new V3(x * -s, y, z));
     return [
-      { dur: 3.5, cam: [[-s * 2.5, 2.2, -0.9], [-s * 2.3, 2.1, -1.2]], at: [[0, 1.5, -2.6], [0, 1.65, -2.9]], start: () => { on(); have(0); }, act: (u, dt, t) => { const h = on(); h && h.lift(t, 0); } },
-      { dur: 2.8, cam: [[s * 0.5, 2.35, -6.9], [s * 0.55, 2.25, -6.6]], at: [[s * 0.75, 1.65, -3.8], [s * 0.95, 1.5, -3.8]], start: () => { on(); have(0); }, act: (u, dt, t) => { const h = on(); h && h.lift(3.5 + t, 0); } },
+      { dur: 3.5, cam: [[-s * 1.4, 2.3, 0.6], [-s * 1.2, 2.2, 0.3]], at: [[s * 0.1, 1.5, -3], [s * 0.2, 1.6, -3.2]], start: () => { on(); have(0); }, act: (u, dt, t) => { const h = on(); h && h.lift(t, 0); } },
+      { dur: 2.8, cam: [[s * 2.6, 2.3, -1.2], [s * 2.5, 2.25, -1.4]], at: [[s * 0.6, 1.6, -3.8]], start: () => { on(); have(0); }, act: (u, dt, t) => { const h = on(); h && h.lift(3.5 + t, 0); } },
       { dur: 3.2, cam: [B(0.3, 0.5, -1.55), B(0.24, 0.42, -1.3)], at: [B(0, 0.5, 0.7), B(0, 0.28, 0.7)], start: () => { on(); have(4); }, act: (u, dt, t) => { const h = on(); h && h.down(t, 4); } },
-      { dur: 2.8, cam: [[s * 3.5, 3.0, -5.9], [s * 3.3, 2.9, -5.6]], at: [[s * 0.8, 1.5, -3.6]], start: () => { on(); have(5); }, act: (u, dt, t) => { const h = on(); h && h.lift(3.3 + t, 5); }, end: () => finishLoad() }
+      { dur: 2.8, cam: [[s * 3.5, 2.9, -1.0], [s * 3.3, 2.8, -1.2]], at: [[s * 0.8, 1.5, -3.6]], start: () => { on(); have(5); }, act: (u, dt, t) => { const h = on(); h && h.lift(3.3 + t, 5); }, end: () => finishLoad() }
     ]; }
 
   function startJettyScene() { if (!pickupProps) { setStage('carry'); return; }
     setStage('cutscene'); lineQ = []; lineT = 0; preloadVoices(JETTY_LINES.map(l => l[0]));
     const P = pickupProps, s = moor ? moor.side : 1, len = P.len, sard = P.sardar;
     faceBoat([sard, P.crew1, P.crew2], P.g); steps.hold(true); // the water stands at a height from which one can hand something down
+    const his = shot => ({ ...shot, over: null }); // no view of the two from the side while the sardar talks
     const shots = [
       { dur: 5.5, cam: [[s * 13, 3.6, -len - 14], [s * 8.5, 2.7, -len - 9]], at: [[0, 1.9, -3.6]], start: () => { sfx.scene && sfx.scene('calm'); } },
-      faceShot(sard, JETTY_LINES[0], 3.6),
+      his(faceShot(sard, JETTY_LINES[0], 3.6)),
       majhiShot(JETTY_LINES[1], 2.8, headOf(sard)),
-      faceShot(sard, JETTY_LINES[2], 4.4),
+      his(faceShot(sard, JETTY_LINES[2], 4.4)),
       majhiShot(JETTY_LINES[3], 3.0, headOf(sard)),
       faceShot(P.crew2, JETTY_LINES[4], 4.8),
       faceShot(P.crew1, JETTY_LINES[5], 3.4),
-      faceShot(sard, JETTY_LINES[6], 5.2),
+      his(faceShot(sard, JETTY_LINES[6], 5.2)),
       majhiShot(JETTY_LINES[7], 2.6, headOf(sard)),
       ...hariShots(P, s, len),
-      calmFace(sard, JETTY_LINES[8], 2.6), // Shawon (Dec 31): the sardar's last word
+      his(calmFace(sard, JETTY_LINES[8], 2.6)), // Shawon (Dec 31): the sardar's last word
       { dur: 6.0, cam: [[s * 3.6, 3.0, -1.2], [s * 3.1, 3.7, 0.2]], at: [[s * 1.6, 0.9, -len - 3], [s * 1.6, 0.6, -len - 15]], start: () => { finishLoad(); const el = P.crew2.userData; el.armL.rotation.z = -2.6; el.armR.rotation.z = 2.6; if (moor) { moor.release = true; moor.fromPickup = true; } sfx.scene && sfx.scene('relief'); } }
     ];
     runScene(shots, P.j.g, () => { finishLoad(); steps.hold(false); rest(sard); if (moor && !moor.release) { moor.release = true; moor.fromPickup = true; } S.jump = 0; setStage('carry'); });
