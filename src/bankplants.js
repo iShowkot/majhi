@@ -34,7 +34,7 @@ export function makeBankPlants(THREE, { fineH, groundY, bankD, inTile, ox, oz, u
   const KIND = [
     { n: 6500, g: model(THREE, ring(3, 0, 0.5, 1, 1, 0.06, 0.1)) }, // wild rice, 1 m wide and high: scaled down
     { n: 700, g: model(THREE, [...ring(3, 0.5, 0.5, 1.1, 1, 0.1, 0.05), ...ring(3, 0.5, 0.5, 1, 0.82, 0.3, 0.16, 0.5)]) }, // reeds
-    { n: 2200, g: model(THREE, [...ring(3, 0, 0, 1, 1, 0.05, 0.12), ...ring(5, 0, 0, 0.95, 0.85, 0.2, 0.5, 0.6)]) }, // sea holly
+    { n: 2200, g: model(THREE, [...ring(3, 0, 0, 1, 1, 0.05, 0.1), ...ring(4, 0, 0, 0.95, 0.92, 0.2, 0.26, 0.6)]) }, // sea holly
     { n: 1500, g: (() => { const g = model(THREE, [{ u: 0.5, v: 0, x: 0, z: -0.5, a: 0, lean: 0, w: 1, h: 1, flat: 1 }]); g.rotateX(Math.PI / 2); g.attributes.normal.array.set([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]); return g; })() } ]; // creeper, flat on the ground
   const mat = new THREE.MeshLambertMaterial({ map, alphaTest: 0.38, side: THREE.DoubleSide, vertexColors: true }); mat.alphaToCoverage = true;
   mat.onBeforeCompile = sh => { sh.uniforms.uTime = uTime; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>

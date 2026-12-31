@@ -56,6 +56,7 @@ export function makeWakeField({ THREE, W, few }) {
     let b = boats.get(key); if (!b) { if (!free.length || Math.hypot(x - cx, z - cz) > SIZE) return; b = { s: free.pop(), P: [], x, z, v: 0, way: 0, ph: 0, seen: 0, sg: 1 }; boats.set(key, b); }
     b.seen = tick; if (dt <= 0) return; const vx = (x - b.x) / dt - (fl ? fl.vx : 0), vz = (z - b.z) / dt - (fl ? fl.vz : 0), sp = Math.hypot(vx, vz); b.x = x; b.z = z;
     if (sp > 40) { b.P.length = 0; b.v = 0; return; } // set down somewhere else
+    if (fl && key === 'own') { const d = W.wkD.value; d.x = (d.x + fl.vx * dt) % 23; d.y = (d.y + fl.vz * dt) % 23; } // the foam drifts with the current; 23 m = whole turns of both pictures of foam
     if (fl) for (const p of b.P) { p.x += fl.vx * dt; p.z += fl.vz * dt; }
     b.v += (sp - b.v) * Math.min(1, dt * 1.6); const fx = -Math.sin(psi), fz = -Math.cos(psi), sg = vx * fx + vz * fz < -0.15 ? -1 : 1; if (sg !== b.sg && sp > 0.3) { b.sg = sg; b.P.length = 0; }
     const k = Math.max(3, Math.min(10, 27 / Math.max(0.6, b.v) ** 2)); b.k = k; b.L = L; b.fx = fx * b.sg; b.fz = fz * b.sg; b.way += sp * dt; b.ph += sp * dt * k * 0.6;
