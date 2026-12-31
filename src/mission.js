@@ -4,22 +4,22 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createPotBreak } from './potbreak.js?v=337';
-import { Voice } from './voice.js?v=337';
-import { makeKantha } from './share.js?v=337';
-import { makeBazar, STALLS } from './bazar.js?v=337';
-import { makeJetty } from './jetty.js?v=337';
-import { createJourney } from './journey.js?v=337';
-import { makeHurricane } from './lantern.js?v=337';
-import { mergeStatic } from './merge.js?v=337';
+import { createPotBreak } from './potbreak.js?v=338';
+import { Voice } from './voice.js?v=338';
+import { makeKantha } from './share.js?v=338';
+import { makeBazar, STALLS } from './bazar.js?v=338';
+import { makeJetty } from './jetty.js?v=338';
+import { createJourney } from './journey.js?v=338';
+import { makeHurricane } from './lantern.js?v=338';
+import { mergeStatic } from './merge.js?v=338';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=337';
-import { tieWrists } from './hang.js?v=337';
-import { createLife } from './life.js?v=337';
-import { createSteps } from './steps.js?v=337';
-import { createHari } from './hari.js?v=337';
-import { makeQuests, QUESTS } from './quests.js?v=337';
-import { createActing } from './acting.js?v=337';
+import { makeMashal, mashalsLit } from './fire.js?v=338';
+import { tieWrists } from './hang.js?v=338';
+import { createLife } from './life.js?v=338';
+import { createSteps } from './steps.js?v=338';
+import { createHari } from './hari.js?v=338';
+import { makeQuests, QUESTS } from './quests.js?v=338';
+import { createActing } from './acting.js?v=338';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -395,7 +395,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     if (sh.line) { ui.subtitle(sh.line[2], sh.line[3], sh.line[1]); voice(sh.line[0]); } else ui.subtitle(null); sh.start && sh.start(); scn.cut = true; }
   const _p = new V3(), _q = new V3();
   function spot(spec, fr, out) { if (typeof spec === 'function') return out.copy(spec()); return fr.localToWorld(out.set(spec[0], spec[1], spec[2])); }
-  function stepScene(dt) { window._dark = !!scn.hold; if (scn.hold) { const h0 = scn.hold; scn.hold += dt; ui.black && ui.black(1); if (scn.hold < 7 && castMissing(scn.frame)) { if (h0 < 0.3 && scn.hold >= 0.3) ui.wait && ui.wait(2); return; } scn.hold = 0; window._dark = false; scn.open = 0; ui.wait && ui.wait(0); nextShot(); if (!scn) return; }
+  let footHid = null; function stepScene(dt) { window._dark = !!scn.hold; if (scn.hold) { const h0 = scn.hold; scn.hold += dt; ui.black && ui.black(1); if (scn.hold < 7 && castMissing(scn.frame)) { if (h0 < 0.3 && scn.hold >= 0.3) ui.wait && ui.wait(2); return; } scn.hold = 0; window._dark = false; scn.open = 0; ui.wait && ui.wait(0); nextShot(); if (!scn) return; }
     if (scn.open != null && scn.open < 1) { scn.open += dt / 0.6; ui.black && ui.black(1 - scn.open); }
     const sh = scn.shots[scn.i]; scn.t += dt; const u = Math.min(1, scn.t / sh.dur), e = u * u * (3 - 2 * u), fr = scn.frame;
     const a0 = spot(sh.cam[0], fr, new V3()), a1 = spot(sh.cam[1] || sh.cam[0], fr, new V3()), b0 = spot(sh.at[0], fr, new V3()), b1 = spot(sh.at[1] || sh.at[0], fr, new V3());
@@ -403,6 +403,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     // Dec 23 (Shawon: "characters ... don't interact with each other"): a longer line ends with a view from the side, so the two are seen talking to each other
     if (sh.over && sh.dur > 3.4 && scn.t > sh.dur * 0.56 - 0.35 && scn.askI !== scn.i) { scn.askI = scn.i; scn.ask = overCam(sh.over); scn.got = undefined; } if (scn.ask && scn.askI === scn.i && scn.got === undefined) { const a = scn.ask.next(); if (a.done) scn.got = a.value; }
     if (sh.over && sh.dur > 3.4 && scn.t > sh.dur * 0.56) { if (scn.overI !== scn.i) { scn.overI = scn.i; while (scn.got === undefined) { const a = scn.ask.next(); if (a.done) scn.got = a.value; } scn.over = scn.got; if (scn.over) camOut.cut = true; } if (scn.over) { const k = (scn.t / sh.dur - 0.56) / 0.44; camOut.p = scn.over.p.clone().addScaledVector(scn.over.d, 0.22 * k); camOut.t = scn.over.t.clone(); } }
+    // Dec 31 (Shawon's picture: a huge torn face beside Sona Mia): the majhi on foot stood where the camera of a close view stands, and it looked out through his own head. He is never in the close view of someone else
+    if (sh.who && !(scn.over && scn.overI === scn.i) && window._foot && window._foot.g.visible) { footHid = window._foot.g; footHid.visible = false; }
     sh.act && sh.act(u, dt, scn.t); if (scn && scn.t >= sh.dur) { nextShot(); if (scn && scn.shots[scn.i].now) stepScene(0); } } // now: this shot moves boats or people as it opens, so its own view is there in the same picture (they were seen for one frame through the last one)
   const headOf = f => () => f.userData.real ? f.userData.real.head.getWorldPosition(new V3()).add(_q.set(0, 0.06, 0)) : f.localToWorld(_q.set(0, 1.6, 0)).clone();
   // close-ups (Shawon, Dec 20: every face must be seen closely while they talk): camera in front of the speaker's face, a slow push in
@@ -441,7 +443,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const aboveBoat = p => { const v = boat.worldToLocal(p.clone()); return Math.abs(v.x) < 1.3 && Math.abs(v.z) < 4.6; };
   const boatSolids = () => { const L = [], me = boat.userData.majhi; (function w(o) { if (!o.visible || o === me || (o.userData && o.userData.real)) return; if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && o.material && !o.material.length && !o.material.transparent) L.push(o); o.children.forEach(w); })(boat); return L; };
   const fitDur = (line, dur) => line && VDUR[line[0]] ? Math.max(dur, VDUR[line[0]] + 0.7) : dur;
-  const faceShot = (f, line, dur, act) => ({ dur: fitDur(line, dur), line, over: line ? f : null, cam: [faceCam(f, 1.35), faceCam(f, 1.0, 0.22)], at: [f.userData.real ? headOf(f) : () => headOf(f)().add(_q.set(0, -0.1, 0))], start: () => { f._ry = f.rotation.y; turnTo(f, 1.35, 0.3); f._look = 0; talkStart(f); glowK = glowWant = 0.3; setSpeaker(f); }, act: (u, dt, t) => { talk(f, u, t, true); if (f._look < 3 && t > [0.05, 0.4, 1.1][f._look]) { f._look++; if (blocked(f, 1.25, 0.26)) turnTo(f, 1.25, 0.26); } /* whoever talks may still be turning when the shot opens: look again */ act && act(u, dt, t); }, end: () => { rest(f); if (f._ry != null) { f.rotation.y = f._ry; f._ry = null; } glowWant = 1; setSpeaker(null); } });
+  const faceShot = (f, line, dur, act) => ({ who: f, dur: fitDur(line, dur), line, over: line ? f : null, cam: [faceCam(f, 1.35), faceCam(f, 1.0, 0.22)], at: [f.userData.real ? headOf(f) : () => headOf(f)().add(_q.set(0, -0.1, 0))], start: () => { f._ry = f.rotation.y; turnTo(f, 1.35, 0.3); f._look = 0; talkStart(f); glowK = glowWant = 0.3; setSpeaker(f); }, act: (u, dt, t) => { talk(f, u, t, true); if (f._look < 3 && t > [0.05, 0.4, 1.1][f._look]) { f._look++; if (blocked(f, 1.25, 0.26)) turnTo(f, 1.25, 0.26); } /* whoever talks may still be turning when the shot opens: look again */ act && act(u, dt, t); }, end: () => { rest(f); if (f._ry != null) { f.rotation.y = f._ry; f._ry = null; } glowWant = 1; setSpeaker(null); } });
   const majhiShot = (line, dur, toward) => ({ dur: fitDur(line, dur), line, cam: [majhiCam(1.0, 1.05, toward), majhiCam(0.8, 0.85, toward)], at: [majhiHead], start: () => { majPick(1.0, 1.05, toward); clearLegs(majhiCam(1.0, 1.05, toward)()); setSpeaker(line ? 'majhi' : null); }, end: () => { legsBack(); setSpeaker(null); } });
   // whoever stands on the jetty above him would show only as legs or a hem in the top of his close-up: they step out for that shot
   const legsOut = []; function legsBack() { for (const g of legsOut) g.position.y += 60; legsOut.length = 0; }
@@ -581,7 +583,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const RES = { quiet: () => { S.stage = 'done'; S.q = null; save(); Q.showCargo(); ui.subtitle(null); ui.objective(null); } /* the party ends without a result card */, pass: (pay, what, note) => endQuest(false, pay, what, note), fail: (what, note) => endQuest(true, 0, what, note), lampOff: () => freeLamp, setLamp: off => { if (freeLamp !== off) lamp(off); }, engine: () => !!(window.majhiEngineOn && window.majhiEngineOn()), setAlarm: a => { qAlarm = a; } };
   // the result card (Dec 30): a pass shows only the note, so give one only when something went wrong or a true fact must be told ('' otherwise); a fail shows what and note
   function endQuest(failed, pay, what, note) { const q = S.q, kickT = q ? QUESTS[q.id].title : ''; qAlarm = null; S.stage = 'done'; S.q = null; save(); Q.showCargo(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: 0, pay, time: S.t, quest: { id: q ? q.id : '', kick: kickT, what, note, failed } }); }
-  const Q = window._Q = makeQuests({ voice, lantern, glowsOf: g => glows.filter(G => { let p = G.s.parent; while (p && p !== g) p = p.parent; return !!p; }), vdur: id => VDUR[id] || 0, groundAt, glowTex, THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, woman, castWant, jettyAt, startMoor, getMoor: () => moor, runScene, faceShot, majhiShot, headOf, faceBoat, glow, litLantern, cord, lampPole, flame, makeMashal, makePot, get S() { return S; }, save, setWeather, isScene: () => !!scn, getB: () => lastB,
+  const Q = window._Q = makeQuests({ voice, lantern, glowsOf: g => glows.filter(G => { let p = G.s.parent; while (p && p !== g) p = p.parent; return !!p; }), vdur: id => VDUR[id] || 0, groundAt, glowTex, THREE, scene, boat, OX, OZ, MAP, bankD, bankN, ui, sfx, figure, woman, castWant, jettyAt, startMoor, getMoor: () => moor, runScene, faceShot, faceCam, majhiShot, headOf, faceBoat, glow, litLantern, cord, lampPole, flame, makeMashal, makePot, get S() { return S; }, save, setWeather, isScene: () => !!scn, getB: () => lastB,
     bazarJ: () => bazarProps ? bazarProps.j : jettyAt(...BAZAR, 6),
     // Mission 12: the doctor in white with his bag comes down to the ghat; the girl is laid on a mat, and the last shot is at dawn
     doctorScene: ([dl, ml, tl], fin) => { const P = bazarProps; if (!P) return fin(); let D = P.doc; const bp = P.buyer.position;
@@ -626,7 +628,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     if (pickupProps && S.stage === 'pickup') { const a = performance.now() / 1000; pickupProps.sardar.userData.armR.rotation.z = 1.9 + Math.sin(a * 5) * 0.5; const far = Math.hypot(mx - PICKUP[0], mz - PICKUP[1]), near = !callNear && calls > 0 && far < 75; callT -= dt; if (far > 40 && callT < 0 && (calls < 3 || near)) { if (near) callNear = true; callOut(Math.max(0.18, 0.7 - far / 400)); } } // farther away = fainter
     if (steps.busy && !moor && !scn) { const k = Math.max(0, 1 - dt * 5); B.vx *= k; B.vz *= k; B.r *= k; }
     if (moor) stepMoor(dt, B);
-    if (scn) stepScene(dt);
+    if (footHid) { footHid.visible = true; footHid = null; } if (scn) stepScene(dt);
     if (bazarProps && bazarProps.lifeStep) bazarProps.lifeStep(dt, env.t, env.tide);
     Q.world(B, env);
     if (S.stage === 'quest') { Q.update(dt, B, spd, env, RES); rainK = S.q && S.q.id === 'block' ? 0.25 : S.q && (S.q.id === 'fever' || (S.q.id === 'raft' && S.q.step === 4)) ? 1 : Q.rain; dawn = 0; return; }

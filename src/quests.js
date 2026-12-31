@@ -1,37 +1,37 @@
-import { makeWounded } from './wounded.js?v=337';
-import { hangMan } from './hang.js?v=337';
-import { makeThaan } from './shrine.js?v=337';
-import { mergeStatic } from './merge.js?v=337';
+import { makeWounded } from './wounded.js?v=338';
+import { hangMan } from './hang.js?v=338';
+import { makeThaan } from './shrine.js?v=338';
+import { mergeStatic } from './merge.js?v=338';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeKantha } from './share.js?v=337';
-import { makeFire } from './fire.js?v=337';
-import { flyCloud } from './fireflies.js?v=337';
-import { makeWoodWork } from './wood.js?v=337';
-import { makePatrol } from './patrol.js?v=337';
-import { makeBundle } from './jetty.js?v=337';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=337';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=337';
-import { makePugs11 } from './pugs11.js?v=337';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=337';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=337';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=337';
-import { makeOil20, O20_AT } from './oil20.js?v=337';
-import { makeParty31 } from './party31.js?v=337';
-import { makeGolden } from './goldboat.js?v=337';
-import { makeSalt30 } from './salt30.js?v=337';
-import { makeGazi26, G26_AT } from './gazi26.js?v=337';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=337';
-import { makeDinga25, D25_AT } from './dinga25.js?v=337';
-import { makeTemple29 } from './temple29.js?v=337';
-import { makeKana18, K18_AT } from './kana18.js?v=337';
-import { makeDukhe23 } from './dukhe23.js?v=337';
-import { makeRaft24 } from './raft24.js?v=337';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=337';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=337';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=337';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=337';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=337';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=337';
+import { makeKantha } from './share.js?v=338';
+import { makeFire } from './fire.js?v=338';
+import { flyCloud } from './fireflies.js?v=338';
+import { makeWoodWork } from './wood.js?v=338';
+import { makePatrol } from './patrol.js?v=338';
+import { makeBundle } from './jetty.js?v=338';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=338';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=338';
+import { makePugs11 } from './pugs11.js?v=338';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=338';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=338';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=338';
+import { makeOil20, O20_AT } from './oil20.js?v=338';
+import { makeParty31 } from './party31.js?v=338';
+import { makeGolden } from './goldboat.js?v=338';
+import { makeSalt30 } from './salt30.js?v=338';
+import { makeGazi26, G26_AT } from './gazi26.js?v=338';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=338';
+import { makeDinga25, D25_AT } from './dinga25.js?v=338';
+import { makeTemple29 } from './temple29.js?v=338';
+import { makeKana18, K18_AT } from './kana18.js?v=338';
+import { makeDukhe23 } from './dukhe23.js?v=338';
+import { makeRaft24 } from './raft24.js?v=338';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=338';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=338';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=338';
+import { makeEkattor27, K27_AT } from './ekattor27.js?v=338';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=338';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=338';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -515,7 +515,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   const C15 = makeChar15({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, site, P, S, go: st => go(st), sayNow: (l, d) => sayNow(l, d), gauge: gauge2, onFoot, lampPole }); // Mission 15: the drowning char
   const O20 = makeOil20({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, MAP, site, P, S, go: st => go(st), sayNow: (l, d) => sayNow(l, d), gauge: gauge2, onFoot, lampPole }); // Mission 20: the black river
   // Mission 17: the Nishi's call (nishi17.js), built the first time it is played
-  let N17 = null; const n17 = () => N17 || (N17 = makeNishi17({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, sFish, go: st => go(st), sayNow: (l, d) => sayNow(l, d), onFoot, field, stepOn, snap, litLantern, glow, setWeather }));
+  let N17 = null; const n17 = () => N17 || (N17 = makeNishi17({ faceCam: C.faceCam, THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, sFish, go: st => go(st), sayNow: (l, d) => sayNow(l, d), onFoot, field, stepOn, snap, litLantern, glow, setWeather }));
   // ---------- flow ----------
   let lineT = 0; const sayNow = ([bn, en, who, id], d = 4) => { ui.subtitle(bn, en, who); lineT = Math.max(d, id && C.vdur ? C.vdur(id) + 0.4 : 0); if (id && C.voice) C.voice(id); };
   const kick = t => { const k = document.querySelector('#obj .kick'); if (k && k.dataset.t !== t) { k.dataset.t = t; k.innerHTML = '<i></i>' + t; } };
