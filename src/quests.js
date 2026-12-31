@@ -1,37 +1,37 @@
-import { makeWounded } from './wounded.js?v=320';
-import { hangMan } from './hang.js?v=320';
-import { makeThaan } from './shrine.js?v=320';
-import { mergeStatic } from './merge.js?v=320';
+import { makeWounded } from './wounded.js?v=321';
+import { hangMan } from './hang.js?v=321';
+import { makeThaan } from './shrine.js?v=321';
+import { mergeStatic } from './merge.js?v=321';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeKantha } from './share.js?v=320';
-import { makeFire } from './fire.js?v=320';
-import { flyCloud } from './fireflies.js?v=320';
-import { makeWoodWork } from './wood.js?v=320';
-import { makePatrol } from './patrol.js?v=320';
-import { makeBundle } from './jetty.js?v=320';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=320';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=320';
-import { makePugs11 } from './pugs11.js?v=320';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=320';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=320';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=320';
-import { makeOil20, O20_AT } from './oil20.js?v=320';
-import { makeParty31 } from './party31.js?v=320';
-import { makeGolden } from './goldboat.js?v=320';
-import { makeSalt30 } from './salt30.js?v=320';
-import { makeGazi26, G26_AT } from './gazi26.js?v=320';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=320';
-import { makeDinga25, D25_AT } from './dinga25.js?v=320';
-import { makeTemple29 } from './temple29.js?v=320';
-import { makeKana18, K18_AT } from './kana18.js?v=320';
-import { makeDukhe23 } from './dukhe23.js?v=320';
-import { makeRaft24 } from './raft24.js?v=320';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=320';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=320';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=320';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=320';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=320';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=320';
+import { makeKantha } from './share.js?v=321';
+import { makeFire } from './fire.js?v=321';
+import { flyCloud } from './fireflies.js?v=321';
+import { makeWoodWork } from './wood.js?v=321';
+import { makePatrol } from './patrol.js?v=321';
+import { makeBundle } from './jetty.js?v=321';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=321';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=321';
+import { makePugs11 } from './pugs11.js?v=321';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=321';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=321';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=321';
+import { makeOil20, O20_AT } from './oil20.js?v=321';
+import { makeParty31 } from './party31.js?v=321';
+import { makeGolden } from './goldboat.js?v=321';
+import { makeSalt30 } from './salt30.js?v=321';
+import { makeGazi26, G26_AT } from './gazi26.js?v=321';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=321';
+import { makeDinga25, D25_AT } from './dinga25.js?v=321';
+import { makeTemple29 } from './temple29.js?v=321';
+import { makeKana18, K18_AT } from './kana18.js?v=321';
+import { makeDukhe23 } from './dukhe23.js?v=321';
+import { makeRaft24 } from './raft24.js?v=321';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=321';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=321';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=321';
+import { makeEkattor27, K27_AT } from './ekattor27.js?v=321';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=321';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=321';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -563,7 +563,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     wood: q => q.step === 3 && { ld: q.ld, hurt: q.hurt },
     guard: q => q.step === 4 && { cut: 1, follow: 0 },
     block: (q, mx, mz) => q.step === 1 && dak[0].g.visible && Math.min(...dak.map(d => far(mx, mz, d))) > 175 && ((field(P.bazar)(mx, mz) ?? 1e9) < field(P.bazar)(dak[0].x, dak[0].z) - 60 ? { k: 'past' } : far(mx, mz, dak[0]) < 340 && { k: 'before' }),
-    feast: (q, mx, mz) => q.step === 1 ? Math.hypot(mx - CAMP[0], mz - CAMP[1]) < 330 && {} : q.step === 4 && q.t < 1 && { cut: 1 },
+    feast: (q, mx, mz) => q.step === 1 ? Math.hypot(mx - CAMP[0], mz - CAMP[1]) < 330 && {} : q.step === 4 && q.t < 1 && { cut: 1 }, // he sits with the bow to the way out
     ransom: (q, mx, mz) => q.step === 1 ? dak[0].g.visible && far(mx, mz, dak[0]) < 300 && {} : q.step === 2 && q.t < 1 && {},
     ghost: q => (q.step === 2 || q.step === 3 || (q.step === 4 && q.t < 1)) && {},
     fever: (q, mx, mz) => q.step === 1 && q.d0 && q.fv < 0.8 && (field(P.bazar)(mx, mz) ?? 1e9) < q.d0 * 0.5 && { fv: Math.min(q.fv, 0.45), d0: q.d0, gu: 16 },
@@ -662,7 +662,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       else if (q.step === 4) { if (PW) PW.step(dt, {}); if (!poach.g.visible) { place(poach, P.pstart[0], P.pstart[1], 0); poach.g.visible = true; q.follow = q.follow || 0; } const F = field(P.pend), nxt = stepOn(F, poach.x, poach.z, 8), d = Math.hypot(mx - poach.x, mz - poach.z);
         // hold E (touch: Torch): the guard shines his torch on their boat and reads the number much faster, but they see it and row for their lives
         const lit = d < 70 && !!window._hands; if (d < 70) window._handsWant = 'Torch'; torch(lit, poach.x, poach.z, B); if (d < 70) window._holdP = q.follow / 25; else if (!busy) watch('Get closer', q.follow / 25, Math.round(d) + ' m', true);
-        const want = (d < 40 ? 5.4 : d > 110 ? 2.2 : 4.2) + (lit ? 1.1 : 0); poach.spd += (want - poach.spd) * Math.min(1, dt); if (nxt) moveTo(poach, nxt[0], nxt[1], poach.spd, dt); tgt = [poach.x, poach.z];
+        if (!q.away && (q.t > 25 || Math.cos(Math.atan2(-(poach.x - mx), -(poach.z - mz)) - B.psi) > 0.5)) q.away = 1; const want = q.away ? (d < 40 ? 5.4 : d > 110 ? 2.2 : 4.2) + (lit ? 1.1 : 0) : 1.2; /* Dec 31: they drift until the boat is turned towards them (it may lie by the bank facing the other way) */ poach.spd += (want - poach.spd) * Math.min(1, dt); if (nxt) moveTo(poach, nxt[0], nxt[1], poach.spd, dt); tgt = [poach.x, poach.z];
         if (d < 70) q.follow += dt * (lit ? 2.2 : 0.7); else if (d > 90 && q.t - lastSay > 8) { lastSay = q.t; sayNow(SAY.close, 3); }
         if (!busy) ui.objective('Follow the poachers\u2019 boat so the guard can read its number', Math.round(d) + ' m away · ' + Math.min(100, Math.round(q.follow / 25 * 100)) + '%' + (d < 70 ? (lit ? ' \u00b7 they have seen the light!' : document.body.classList.contains('touch') ? ' \u00b7 hold Torch to read faster' : ' \u00b7 hold E to shine the torch') : ''), null);
         if (q.follow >= 25) { sayNow(SAY.gotit, 4); torch(false); poach.g.visible = false; go(5); } else if (d > 220 || (!nxt && q.t > 5 && d > 60)) { torch(false); poach.g.visible = false; return res.fail('The poachers got away', 'Stay within 70 m of their boat. The engine (Shift) helps you catch up.'); } }
@@ -763,7 +763,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
           const dF = Math.hypot(fp.x - FE.cx, fp.z - FE.cz);
           if (!busy && !res.lampOff() && dF < 60) { watch('Lantern out!', (q.litF || 0) / 5, '', true); if (!q.litF) sayNow(SAY.dlamp, 3.5); if ((q.litF = (q.litF || 0) + dt) > 5) { go(9); return feastCaught(res, 'light'); } } else q.litF = 0; // a lantern carried up to the camp gives you away
           if (!busy && (dF < 8.2 || (FE.crowd || []).some(d => Math.hypot(fp.x - d.f.position.x, fp.z - d.f.position.z) < 2.2) || FE.dancers.some(d => Math.hypot(fp.x - d.f.position.x, fp.z - d.f.position.z) < 1.8) || Math.hypot(fp.x - FE.monir.f.position.x, fp.z - FE.monir.f.position.z) < 2.3)) { go(9); return feastCaught(res, 'camp'); }
-          if (Math.hypot(fp.x - FE.box.x, fp.z - FE.box.z) < 1.8) { FE.box.loot.visible = false; FE.box.gl.s.visible = false; FE.carry = glow(fp.g, 0.3, 1.0, -0.25, 0.8, 0.8, false, '#ffd36a'); sayNow(SAY.grab, 2.5); sfx.coin && sfx.coin(1.4); q.stopT = 2.2; go(3); } } }
+          if (Math.hypot(fp.x - FE.box.x, fp.z - FE.box.z) < 1.8) { FE.box.loot.visible = false; FE.box.gl.s.visible = false; FE.carry = glow(fp.g, 0.3, 1.0, -0.25, 0.8, 0.8, false, '#ffd36a'); sayNow(SAY.grab, 2.5); sfx.coin && sfx.coin(1.4); q.stopT = 2.2; homeward(B, P.bawali); /* Dec 31: the boat waits with its bow to the way out (it lay nose to the camp, in a khal too narrow to turn in) */ go(3); } } }
       else if (q.step === 3) { const fp = onFoot(), R = FE.rafiq; lookTick(dt);
         if (!q.cut && (q.stopT -= dt) <= 0) { q.cut = 1; q.wade = 0; q.slow = -2.4; /* time to read what to press */ sfx.scene && sfx.scene('danger'); sayNow(SAY.stop, 3.5); for (const d of FE.crowd || []) clipOf(d, 'idle'); clipOf(FE.monir, 'idle'); FE.monir.f.position.y += 0.02; clipOf(FE.drummer, 'idle');
           FE.ch = [...FE.dancers.slice(0, 3), FE.look].map(o => ({ o, x: o.f.position.x, z: o.f.position.z, f: o.f, clip: '' })); FE.ch.forEach(c => { c.f.userData.real ? c.f.userData.real.play('running', 0.3) : 0; }); FE.dancers[3].f.userData.real && FE.dancers[3].f.userData.real.play('idle', 0.4); R.mode = 'run'; }
