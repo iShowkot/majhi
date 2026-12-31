@@ -21,7 +21,7 @@ const on = (q, t) => { let k = 0; while (k < q.a.length - 2 && q.a[k + 1] < t) k
 function stick(x, y, up, al) { const l = em * .5, w = em * .115; X.save(); X.globalAlpha = al * .3 * (1 - up * .5); X.translate(x + em * (.05 + up * .1), y + em * (.05 + up * .12)); X.rotate(-.92 + lean); X.fillStyle = '#120a05'; X.beginPath(); X.roundRect(0, -w / 2, l, w, w * .4); X.fill(); X.restore(); // its shadow, further off when it is lifted
   X.save(); X.globalAlpha = al; X.translate(x, y - up * em * .07); X.rotate(-.92 + lean); const g = X.createLinearGradient(0, -w / 2, 0, w / 2); g.addColorStop(0, '#fffaf0'); g.addColorStop(.45, '#f1e8d8'); g.addColorStop(1, '#b9a88f'); X.fillStyle = g; X.beginPath(); X.moveTo(0, 0); X.lineTo(w * .3, -w * .46); X.lineTo(l - w * .2, -w * .5); X.quadraticCurveTo(l + w * .08, 0, l - w * .2, w * .5); X.lineTo(w * .55, w * .5); X.closePath(); X.fill();
   X.fillStyle = 'rgba(255,252,244,.8)'; X.beginPath(); X.ellipse(l - w * .16, 0, w * .16, w * .44, 0, 0, 7); X.fill(); X.restore(); }
-let lean = 0, up = 1, show = 0, drawn = 0, sent = 0, had = 0; // 'ready' is said when the canvas has something on it: until then the sliding lettering stays
+let lean = 0, up = 1, show = 0, drawn = 0, told = 0; // 'ready' is said when the canvas has something on it: until then the sliding lettering stays
 function tick() { const n = now(), dt = Math.min(.05, (n - last) / 1000); last = n; const q = S[cur], g = over ? L : goal() * L;
   // the hand writes whole strokes at the pace of a hand and waits between them, until the loading has come that far
   let writing = false; if (cur < S.length) { if (rest && (over || g > q.t0 + (q.t1 - q.t0) * .3)) { rest = false; s = Math.max(s, q.t0); }
@@ -33,6 +33,6 @@ function tick() { const n = now(), dt = Math.min(.05, (n - last) / 1000); last =
   lean += ((writing ? Math.sin(s / em * 5) * .1 : 0) - lean) * Math.min(1, dt * 10); show += ((cur < S.length ? 1 : 0) - show) * Math.min(1, dt * (cur < S.length ? 6 : 9));
   if (writing) for (wrote += v * dt; wrote > th * .55; wrote -= th * .55) if (dust.length < 90) dust.push([tip[0] + (rnd() - .5) * th * .8, tip[1] + (rnd() - .5) * th * .8, (rnd() - .5) * em * .35, rnd() * em * .12, .5 + rnd() * .9, 0, Math.max(1, em * (.006 + rnd() * .012))]);
   X.clearRect(0, 0, W, H); X.drawImage(out, 0, 0); X.fillStyle = '#f6ead2'; for (const p of dust) { p[5] += dt; p[3] += em * 1.1 * dt; p[0] += p[2] * dt; p[1] += p[3] * dt; X.globalAlpha = Math.max(0, .75 * (1 - p[5] / p[4])); X.fillRect(p[0], p[1], p[6], p[6]); } X.globalAlpha = 1; dust = dust.filter(p => p[5] < p[4]); if (show > .02) stick(tip[0], tip[1], up, show);
-  if (++drawn === 3) postMessage('ready'); if (drawn > 3 && !sent && had !== done && (rest || drawn % 20 === 0)) { sent = 1; had = done; createImageBitmap(out).then(b => postMessage(b, [b])); }
+  if (++drawn === 3) postMessage('ready'); if (cur > told) { told = cur; postMessage({ n: cur }); } // the page keeps the finished strokes too
   if (over && cur >= S.length && !dust.length && show < .02) return; setTimeout(() => (self.requestAnimationFrame || (f => setTimeout(f, 16)))(tick)); }
-onmessage = e => { const d = e.data; if (d.canvas) begin(d).catch(x => postMessage('no')); else if (d.got) sent = 0; else if (d.done) { over = now() + d.done; } else { P = d.p; t0 = now() - (Date.now() - d.at); } };
+onmessage = e => { const d = e.data; if (d.canvas) begin(d).catch(x => postMessage('no')); else if (d.done) { over = now() + d.done; } else { P = d.p; t0 = now() - (Date.now() - d.at); } };
