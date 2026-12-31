@@ -1,8 +1,8 @@
 // Mission 15 "ডুবন্ত চর" (Dec 23). A family landed on a sandbank at dawn, their boat drifted off, and now the tide is coming over the sand.
 // Nothing is faked: main.js lets the real tide rise (ebb), so the bank shrinks from all sides while the majhi ferries seven people, three at a time.
 // Whoever notices their empty boat drifting south can tow it back, and then everyone leaves at once. The goat will not wade: somebody has to fetch it.
-import { makeTow } from './tow.js?v=296';
-import { seaBoat } from './dublar.js?v=296';
+import { makeTow } from './tow.js?v=324';
+import { seaBoat } from './dublar.js?v=324';
 export const C15_LN = {
   b1: ['q_b1', 'Grandmother', 'মাঝি! আমার পোলা আর নাতিরা ভোরে ওই চরে নামছে। জোয়ার আইতেছে, অহনও ফিরে নাই!', 'Majhi! My son and the little ones landed on that sandbank at dawn. The tide’s coming in, and they’re not back!'],
   b2: ['q_b2', 'Grandmother', 'ওই দেখো, কাপড় নাড়তেছে!', 'Look, there! They’re waving a cloth!'],
@@ -29,7 +29,7 @@ export const C15_AT = { land: [-92, 1158] };
 // the bank: its highest ground, and where each party stands on the first dry morning (map metres)
 const TOP = [-297, 1163], POLE = [-298.6, 1161.4], ADRIFT = [-262, 1276], SAFE = 1.2, START = -0.5;
 // g: 0 the mother and the two children, 1 the grandparents and a cousin, 2 the father
-const FOLK = [['mom', 0, [-288.4, 1166.4], '#b8433a'], ['kid', 0, [-287.5, 1167.6], '#d9a22f'], ['kid', 0, [-289.4, 1168.2], '#3f7f8f'], ['nana', 1, [-299.6, 1151.6], '#e9e4d6'], ['sareew', 1, [-298.0, 1151.0], '#4f7a4a'], ['villager', 1, [-301.2, 1152.6], '#7a5a3a'], ['farmer', 2, [-297.4, 1161.2], '#6a4a7a']];
+const FOLK = [['mom', 0, [-288.4, 1166.4], '#b8433a'], ['kid', 0, [-287.5, 1167.6], '#d9a22f'], ['boyb', 0, [-289.4, 1168.2], '#3f7f8f'], ['nana', 1, [-299.6, 1151.6], '#e9e4d6'], ['maroon', 1, [-298.0, 1151.0], '#4f7a4a'], ['villager', 1, [-301.2, 1152.6], '#7a5a3a'], ['farmer', 2, [-297.4, 1161.2], '#6a4a7a']];
 const SEATS = [0.75, -0.35, -1.25], NAMES = ['the mother and the children', 'the grandparents', 'the father'];
 
 export function makeChar15(C) {
@@ -37,7 +37,7 @@ export function makeChar15(C) {
   const floorY = (x, z) => window.standY ? window.standY(x, z) : C.gY(x, z), L = ([x, z]) => [x - OX, z - OZ], lam = o => new THREE.MeshLambertMaterial(o), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   const sLand = site(P.nlan, 7, [['nani', ['#e9e4d6', '#8a8578', null], 0, -0.6]], j => C.lampPole(j.g, 0.78, -6.4, 2.9)), J = sLand.j.g, nani = sLand.fs[0];
   const W = (u, d) => { const c = Math.cos(J.rotation.y), s = Math.sin(J.rotation.y); return [J.position.x + u * c + d * s, J.position.z - u * s + d * c]; }, pt = (u, d, h) => () => { const [x, z] = W(u, d); return new V3(x, Math.max(floorY(x, z), 0.2) + h, z); }, at = (mx, mz, y) => () => new V3(mx - OX, y, mz - OZ);
-  const mk = (cast, col, par, sit) => { const f = woman && (cast === 'mom' || cast === 'sareew') ? woman(col, '#4a3a5a', cast === 'mom', 1) : figure(col, '#5a4634', null, cast === 'kid' ? 0.7 : 1); par.add(f); castWant.push(sit ? [f, cast, 1] : [f, cast]); return f; };
+  const mk = (cast, col, par, sit) => { const f = woman && (cast === 'mom' || cast === 'sareew') ? woman(col, '#4a3a5a', cast === 'mom', 1) : figure(col, '#5a4634', null, cast === 'kid' || cast === 'boyb' ? 0.7 : 1); par.add(f); if (cast === 'kid' || cast === 'boyb') f.userData.sitS = 0.68; /* children sat in the boat as big as grown men */ castWant.push(sit ? [f, cast, 1] : [f, cast]); return f; };
   let G = null, pole = null, rag = null, goat = null, live = false, saved = null, tideWas = START; const folk = [], TB = { g: new THREE.Group(), x: 0, z: 0, psi: 0.9, v: 0, st: 'adrift' };
   function build() { if (G) return; G = new THREE.Group(); scene.add(G); TB.g.add(seaBoat(THREE, 2)); TB.g.children[0].scale.setScalar(0.82); scene.add(TB.g);
     FOLK.forEach(([cast, g, p, col], i) => { const f = mk(cast, col, G), s = mk(cast, col, cargo, true), n = FOLK.slice(0, i).filter(a => a[1] === g).length; s.scale.y *= 0.62; s.visible = false; folk.push({ f, s, g, i, n, cast, home: L(p), x: 0, z: 0, st: 'char' }); });
@@ -123,7 +123,7 @@ export function makeChar15(C) {
     if (all) return home(q, res, out); mark(q, B); const s = C.getMoor() ? C.getMoor().side : 1, m0 = folk[q.g[0] === 2 && n[0].g === 0 ? 0 : 3];
     runScene([...out, { dur: 3.6, line: m0.i === 0 ? ['s_cbye', 'Mother', SAY.cbye[0], SAY.cbye[1]] : ['s_cback', 'Majhi', SAY.cback[0], SAY.cback[1]], cam: [pt(s * 4.2, -1.6, 2.2), pt(s * 3.2, -0.6, 2.0)], at: [pt(0, 5.2, 1.1)] }], J, () => { const m = C.getMoor(); if (m) { m.release = true; m.rt = 9; } go(1); }); }
   function home(q, res, out = []) { q.end = 1; tideWas = 1.02; const k = folk[1]; C.faceBoat(sLand.fs, sLand.g); sfx.scene && sfx.scene('relief'); const s = C.getMoor() ? C.getMoor().side : 1, own = q.tb === 3;
-    runScene([...out, { dur: 4.6, cam: [pt(s * 9, -7, 3.2), pt(s * 6, -4.5, 2.6)], at: [pt(0, 4, 1.2)] }, faceShot(nani, LN.b8, 5), faceShot(k.f, LN.b9, 3.2), majhiShot(LN.b0, 5.2, headOf(nani)), { dur: 6.4, cam: [at(TOP[0] + 15, TOP[1] + 5, 2.5), at(TOP[0] + 11, TOP[1] + 3.5, 1.9)], at: [at(...POLE, 1.9)], start: () => { goat.visible = false; }, act: () => { } }], J, () => { saved = null; hide(); go(8); res.pass(q.pay + (own ? 500 : 0), 'Seven people and one goat', own ? 'You brought their own boat back, so nobody had to wait for the next trip.' : 'The char is under water now. Only the cloth on the pole still shows where it was.'); }); }
+    runScene([...out, { dur: 4.6, cam: [pt(s * 9, -7, 3.2), pt(s * 6, -4.5, 2.6)], at: [pt(0, 4, 1.2)] }, faceShot(nani, LN.b8, 5), faceShot(k.f, LN.b9, 3.2), majhiShot(LN.b0, 5.2, headOf(nani)), { dur: 6.4, cam: [at(TOP[0] + 15, TOP[1] + 5, 2.5), at(TOP[0] + 11, TOP[1] + 3.5, 1.9)], at: [at(...POLE, 1.9)], start: () => { goat.visible = false; }, act: () => { } }], J, () => { saved = null; hide(); go(8); res.pass(q.pay + (own ? 500 : 0), 'Seven people and one goat', own ? '' : 'Their own boat was still adrift. Tow it back and nobody has to wait.'); }); }
   const near = B => Math.hypot(B.x - J.position.x, B.z - J.position.z);
   const resume = q => { const c = saved; saved = null; if (!c) return null; Object.assign(q, { step: 1, g: c.g.slice(), st: c.st, met: c.met, ck: c }); return c; };
   return { q: () => S.q, sLand, update, reset: hide, hide, resume, near, folk, TB, get goat() { return goat; }, W, TOP };

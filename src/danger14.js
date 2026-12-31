@@ -1,8 +1,9 @@
 // Mission 14 "বিপদ সংকেত" (Dec 23). Shawon chose three new places by the sea; this is the first, Dublar Char.
 // The storm flags go up while five boats are still fishing. The majhi rows from boat to boat with a warning, in any order, while the sea rises;
 // the last boat has a dead engine and must be towed home, and then the whole camp walks to the cyclone shelter. Nobody is left behind.
-import { makeTow } from './tow.js?v=296';
-import { makeDublarCamp, seaBoat, DUB } from './dublar.js?v=296';
+import { makeTow } from './tow.js?v=324';
+import { makeDublarCamp, seaBoat, DUB } from './dublar.js?v=324';
+import { makeJetty } from './jetty.js?v=324';
 export const D14_LN = {
   a1: ['q_a1', 'Headman', 'আসো মাঝি, ঠিক সময়ে আইছো। পুব আকাশটা ভালা ঠেকতেছে না।', 'Come, majhi, you’re just in time. I don’t like the look of that sky.'],
   a2: ['q_a2', 'Majhi', 'মাছ তো সব বাইরে, চাচা!', 'All your fish is still outside, chacha!'],
@@ -39,6 +40,8 @@ export function makeDanger14(C) {
   const lam = o => new THREE.MeshLambertMaterial(o), turn = (f, w, k) => { f.rotation.y += Math.atan2(Math.sin(w - f.rotation.y), Math.cos(w - f.rotation.y)) * Math.min(1, k); };
   // the jetty and the headman are there in every game; the camp, the fleet and the crews come when the boat is near
   const sDub = site(P.dub, 7, [['gbeard', ['#e9e4d6', '#6b4a2e', null], 0, -0.6]], j => C.lampPole(j.g, 0.78, -6.4, 2.9)), J = sDub.j.g, head = sDub.fs[0], H = { f: head, k: 11, lag: 2.6 }, HP = { p: head.parent, x: head.position.clone() }, headOut = (u, d, to) => { if (head.parent !== G) G.attach(head); put(H, u, d, to); }, headBack = () => { if (head.parent !== HP.p) { HP.p.add(head); head.position.copy(HP.x); head.rotation.set(0, 0, 0); } }; // the headman leaves the jetty for the camp scenes
+  // Dec 31: the beach is so flat that the jetty ended over water, 1.35 m deep at high tide, and he could not step down: nobody could go ashore until the ebb. A plank way now leads on, down to the dry sand.
+  { const w = makeJetty(THREE, 6, 14.3), y0 = 1.03, k = 0.075; w.position.set(0, -6.2 * k, 7.35); w.rotation.x = k; J.add(w); window._decks.push({ g: J, w: 0.75, z0: 1.2, z1: 8.6, y: y0, h: z => y0 - Math.max(0, z - 1.22) * k }); }
   const W = (u, d) => { const c = Math.cos(J.rotation.y), s = Math.sin(J.rotation.y); return [J.position.x + u * c + d * s, J.position.z - u * s + d * c]; }, gAt = (u, d) => gY(...W(u, d)), pt = (u, d, h) => () => { const [x, z] = W(u, d); return new V3(x, Math.max(gY(x, z), 0.2) + h, z); };
   let V = null, G = null, t0 = 0, dark = 0, bolt = 8, kOf = 0; const crew = [], camp = [];
   const BO = FLEET.map((o, k) => ({ k, how: o.how, home: [o.at[0] - OX, o.at[1] - OZ], g: new THREE.Group(), x: 0, z: 0, psi: k * 1.3, v: 0, st: '', men: [] }));
@@ -49,7 +52,7 @@ export function makeDanger14(C) {
     L.forEach(([c, col, u, d, to, tint], k) => { const f = mk(c, [col, '#7a4e33'], G, tint), o = { f, k, u, d, to, x: 0, z: 0, old: k === 4, vol: k === 3 }; camp.push(o); put(o, u, d, to); });
     { const v = camp[3].f, m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.12, 0.26, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#e4e0d4', roughness: 0.5, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.userData.keep = true; m.visible = false; v.add(m); camp.mic = m; }
     fleetFolk(); }
-  let folk = false; function fleetFolk() { if (folk) return; folk = true; const CAST = [['villager', 'wood2'], ['batik', 'farmer'], ['villager', 'crew3'], ['elder', 'wood1'], ['crew2', 'villager']];
+  let folk = false; function fleetFolk() { if (folk) return; folk = true; const CAST = [['villager', 'wood2'], ['batik', 'harvest'], ['tank', 'crew3'], ['elder', 'hatman'], ['crew2', 'merchant']];
     BO.forEach((b, k) => CAST[k].slice(0, few ? 1 : 2).forEach((c, i) => { const f = mk(c, ['#3f6b45', '#7a4e33'], b.g, k * 1.1 + i, false); f.position.set(i ? -0.25 : 0.28, 0.24, i ? 0.55 : -0.7); f.rotation.y = i ? 0.5 : 2.4; const o = { f, b, i, x: 0, z: 0 }; b.men.push(o); crew.push(o); }));
     const rag = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.5, 6, 3).translate(0.38, 0, 0), new THREE.MeshLambertMaterial({ color: '#d42a22', side: THREE.DoubleSide })); rag.position.set(0.3, 2.45, -0.7); BO[4].g.add(rag); BO[4].rag = rag; }
   const put = (o, u, d, to) => { const [x, z] = W(u, d); o.x = x; o.z = z; o.f.position.set(x, floorY(x, z), z); if (to) { const [a, b] = W(...to); o.f.rotation.y = Math.atan2(a - x, b - z); } };
@@ -155,7 +158,7 @@ export function makeDanger14(C) {
     runScene([{ dur: 6.4, cam: [pt(-9, 26, 1.7), pt(-7.6, 27.4, 2.0)], at: [pt(u - 3.8, d - 5, 1.8)], act: (e, dt, t) => { gale(dt); up.forEach((o, k) => step(o, t * 1.5 - k * 0.62)); h.f.visible = false; } },
       { dur: 5.2, cam: [vp(u + 4.5, d - 3.4, 1.7), vp(u + 3.6, d - 3.4, 1.6)], at: [pt(-14, -30, 1.5)], start: () => { ui.bolt && ui.bolt(); sfx.thunder && sfx.thunder(1); (window._decks || (window._decks = [])).push(deck); onDeck(); head.visible = true; onV(h, u + 0.95); up.forEach((o, k) => { o.f.visible = k < 5; if (k < 5) onV(o, u - 5.0 + k * 0.85 + (k > 0 ? 1.2 : 0)); }); }, act: (e, dt) => gale(dt) },
       faceShot(head, LN.a8, 5.4, (a, dt) => { gale(dt); onDeck(); }), majhiFoot(LN.a9, 4, (e, dt) => { gale(dt); onDeck(); }),
-      { dur: 6.6, cam: [pt(-11, 3, 3.4), pt(-7, 1.5, 2.8)], at: [pt(10, -4, 1.2)], start: () => { down(); calm(); window._sea && (window._sea.want = window._sea.amp = 0.14); setWeather && setWeather('dawn'); sfx.scene && sfx.scene('relief'); V.raise(0); BO.forEach(b => { b.st = ''; }); }, act: () => { } }], scene, () => { down(); if (window._foot) window._foot.g.visible = true; saved = null; q.done = null; hide(); setWeather && setWeather('late'); go(8); res.pass(q.pay, 'Five boats out, five boats home', 'The storm took two roofs and a rack of fish. It did not take a single life.'); }); }
+      { dur: 6.6, cam: [pt(-11, 3, 3.4), pt(-7, 1.5, 2.8)], at: [pt(10, -4, 1.2)], start: () => { down(); calm(); window._sea && (window._sea.want = window._sea.amp = 0.14); setWeather && setWeather('dawn'); sfx.scene && sfx.scene('relief'); V.raise(0); BO.forEach(b => { b.st = ''; }); }, act: () => { } }], scene, () => { down(); if (window._foot) window._foot.g.visible = true; saved = null; q.done = null; hide(); setWeather && setWeather('late'); go(8); res.pass(q.pay, 'Five boats out, five boats home', ''); }); }
 
   const local = (x, z) => { const c = Math.cos(J.rotation.y), s = Math.sin(J.rotation.y), px = x - J.position.x, pz = z - J.position.z; return [px * c - pz * s, px * s + pz * c]; };
   const solid = (x, z, r) => { if (!V) return null; let [u, d] = local(x, z), hit = false; if (Math.abs(u) > 30 || d < -2 || d > 50) return null; for (const [a, b, R] of V.solids) { const dx = u - a, dz = d - b, L = Math.hypot(dx, dz), m = R + r; if (L < m && L > 1e-4) { u = a + dx / L * m; d = b + dz / L * m; hit = true; } } return hit ? W(u, d) : null; };

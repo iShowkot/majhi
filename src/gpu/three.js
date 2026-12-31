@@ -1,10 +1,10 @@
 // What the game gets when it asks for three.js where it draws with WebGPU (index.html chooses): the WebGPU build, with the few things it lacks filled in, so the game's own files stay as they are.
 import * as W from 'three/webgpu';
-import { ShaderChunk } from './chunks.js?v=296';
-import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=296';
-import { makeFinish } from './look.js?v=296';
-export { rainHits } from './rainhits.js?v=296';
-import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=296';
+import { ShaderChunk } from './chunks.js?v=324';
+import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=324';
+import { makeFinish } from './look.js?v=324';
+export { rainHits } from './rainhits.js?v=324';
+import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=324';
 export * from 'three/webgpu';
 export { ShaderChunk };
 const T = W.TSL;
@@ -109,16 +109,30 @@ R.shadowMap.autoUpdate = true; R.shadowMap.needsUpdate = false;
 let epoch = 0; const FULL = 2; const resize = () => { for (const l of suns) { const m = l.shadow._own, z = l.shadow.mapSize; if (m && (m.width !== z.x || m.height !== z.y)) { m.setSize(z.x, z.y); l.shadow.needsUpdate = true; epoch++; } } };
 { const X = R._textures, up = X.updateTexture.bind(X); X.updateTexture = (t, o) => { if (t.version > 0 && t.image === null && !t.isRenderTargetTexture && !t.isDepthTexture) t.version = 0; return up(t, o); }; } // a picture still on its way counts as not there yet
 // what comes into view for the first time during play is made ready in the background and shown when it is, a few frames later, so the game does not stop for it. Only for the world itself: a sheet that is painted once must be whole at once
-let world = null, drawn = 0, lazy = false; const later = []; { const P = R._pipelines, g = P.getForRender.bind(P); P.getForRender = (o, p = null) => { if (p || !lazy || P.get(o).pipeline) return g(o, p); const r = g(o, later); later.length = 0; return r; }; }
+let world = null, drawn = 0, lazy = false, making = 0; const later = []; { const P = R._pipelines, g = P.getForRender.bind(P); P.getForRender = (o, p = null) => { if (p || !lazy || P.get(o).pipeline) return g(o, p); const r = g(o, later); for (const q of later) { making++; const f = () => { making--; }; q.then(f, f); } later.length = 0; return r; }; }
+// Making a thing's shader ready takes the page itself 5 to 15 ms, and that part cannot go into the background. When ten people came into view in one picture the game stood still for 0.2 to 0.3 s
+// (Dec 31). So a thing that was never on the screen waits its turn: a few milliseconds of such work in one picture, the rest in the next ones. What has been seen already never waits, and
+// whatever must be whole at once says so with userData.must. What the player looks at comes first, then its mirror image and its shadow (world.userData.eye = the player's camera).
+// window._gpuLeft: how many are waiting or still being made. ?turns=0 = all at once
+let spent = 0, left = 0, eyeLeft = 0, eyeNow = 0, darkLeft = false; window._gpuLeft = 0; const TURN = /[?&]turns=0/.test(location.search) ? 1e9 : 5, shown = new WeakMap();
+R._renderObjectDirect = function (object, material, scene, camera, lightsNode, group, clippingContext, passId) { const N = this._nodes, o = this._objects.get(object, material, scene, camera, lightsNode, this._currentRenderContext, clippingContext, passId); o.drawRange = object.geometry.drawRange; o.group = group; let t = 0;
+  if (!o._ready) { if (lazy && !this._currentRenderBundle && N.get(o).nodeBuilderState === undefined && !N.nodeBuilderCache.has(o.initialCacheKey)) { const S = shown.get(object); const eye = camera === world.userData.eye && !material.isShadowPassMaterial; if ((spent >= TURN || (!eye && eyeLeft)) && !(S && S.has(camera)) && !object.userData.must) { left++; if (eye) eyeNow++; if (material.isShadowPassMaterial) darkLeft = true; return; } t = performance.now(); } }
+  if (this._currentRenderBundle !== null) { this.backend.get(this._currentRenderBundle).renderObjects.push(o); o.bundle = this._currentRenderBundle.bundleGroup; }
+  const r = N.needsRefresh(o); if (t) spent += performance.now() - t;
+  if (r === FULL) { N.updateBefore(o); this._geometries.updateForRender(o); N.updateForRender(o); this._bindings.updateForRender(o); } else if (r === 1) { N.updateBefore(o); N.updateForRender(o); this._bindings.updateSharedForRender(o); }
+  this._pipelines.updateForRender(o);
+  if (this._pipelines.isReady(o)) { if (!o._ready) { o._ready = true; let S = shown.get(object); if (!S) shown.set(object, S = new WeakSet()); S.add(camera); } this.backend.draw(o, this.info); if (r) N.updateAfter(o); } else if (this._currentRenderBundle !== null) this.backend.get(this._currentRenderBundle).version = -1; };
+R._handleObjectFunction = R._renderObjectDirect;
 { let on; R._heed = () => { const n = R._nodes; if (on === n || !n) return; on = n; const own = n.needsRefresh.bind(n), seen = new WeakMap(); n.needsRefresh = o => { const r = own(o); if ((seen.get(o) || 0) === epoch) return r; seen.set(o, epoch); return FULL; }; }; }
 
 let pend; const draw = R.render.bind(R), wipe = R.clear.bind(R), v0 = new W.Vector4(), s0 = new W.Vector4();
 R.clear = (...a) => { const t = R.getRenderTarget(); if (t && t.scissorTest && (t.scissor.x || t.scissor.y)) return; pend = t; }; // clearing is done as part of the next drawing, which is free; one tile of a sheet is never cleared by itself
 const finish = makeFinish({ ShaderMaterial, suns, lamps, fogU, fogText: () => '\n#define USE_FOG 1\n' + ShaderChunk.fog_pars_fragment.replace(/varying [^;]*;/g, '') }); dressed.fn = finish.dress;
-R.render = (scene, camera) => { R._heed(); resize(); lazy = scene === world && drawn > 150; if (scene.isMesh && scene.material.isShaderMaterial) finish.before(R, scene.material); const t = R.getRenderTarget(), ac = R.autoClear, sm = R.shadowMap; if (pend !== undefined) { if (pend === t) R.autoClear = true; pend = undefined; }
+const lifted = () => { const L = document.getElementById('load'); return !L || L.classList.contains('out'); }; let up = false;
+R.render = (scene, camera) => { const was = lazy; try { render1(scene, camera); } finally { lazy = was; } }; const render1 = (scene, camera) => { R._heed(); resize(); if (!up) up = lifted(); /* behind the loading screen everything is made at once */ lazy = scene === world && (up ? drawn > 3 : false); if (scene.isMesh && scene.material.isShaderMaterial) finish.before(R, scene.material); const t = R.getRenderTarget(), ac = R.autoClear, sm = R.shadowMap; if (pend !== undefined) { if (pend === t) R.autoClear = true; pend = undefined; }
   if (sm.enabled && (sm.autoUpdate || sm.needsUpdate)) { for (const l of suns) if (l.castShadow) l.shadow.needsUpdate = true; if (scene.isScene) sm.needsUpdate = false; }
   const c = R.getDrawingBufferSize(v2); pxOf.dpr = R.getPixelRatio(); pxOf.h = (t ? t.height : c.y) * .5;
-  if (!t) { const tm = R.toneMapping, cs = R.outputColorSpace; R.toneMapping = W.NoToneMapping; R.outputColorSpace = W.LinearSRGBColorSpace; if (OFF) { OFF.setSize(c.x, c.y); R.setRenderTarget(OFF); } try { draw(scene, camera); } finally { if (OFF) R.setRenderTarget(null); R.toneMapping = tm; R.outputColorSpace = cs; R.autoClear = ac; } return; }
+  if (!t) { window._gpuLeft = left + making; left = 0; spent = 0; eyeLeft = eyeNow; eyeNow = 0; if (darkLeft) { darkLeft = false; R.shadowMap.needsUpdate = true; } /* the shade of what came late */ const tm = R.toneMapping, cs = R.outputColorSpace; R.toneMapping = W.NoToneMapping; R.outputColorSpace = W.LinearSRGBColorSpace; if (OFF) { OFF.setSize(c.x, c.y); R.setRenderTarget(OFF); } try { draw(scene, camera); } finally { if (OFF) R.setRenderTarget(null); R.toneMapping = tm; R.outputColorSpace = cs; R.autoClear = ac; } return; }
   // tiles of a sheet are counted from below in the game and from above here
   const vp = t.viewport, sc = t.scissor, tile = vp.w !== t.height || vp.y; if (tile) { v0.copy(vp); s0.copy(sc); vp.y = t.height - vp.y - vp.w; sc.y = t.height - sc.y - sc.w; }
   try { draw(scene, camera); } finally { if (tile) { vp.copy(v0); sc.copy(s0); } R.autoClear = ac; } if (scene.isScene) { if (scene.fog) fogU.fogColor.value.copy(scene.fog.color); /* the mist on the water takes this colour; it was never filled in and stayed white, a bright striped band along every night river */ finish.seen(R, t, camera); } if (scene.isScene && t.samples > 1 && t.depthTexture) { world = scene; drawn++; } }; const v2 = new W.Vector2();

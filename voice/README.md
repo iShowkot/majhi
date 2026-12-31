@@ -6,9 +6,11 @@ Cast: Majhi = Razzak (Casual) · Moual = Dipankar (Natural, Calm Conversations) 
 
 Dec 24: every line of Missions 14 to 30 and the ending is made with Google Gemini 3.8 Flash TTS (Google AI Studio, free), in place of the older free MMS voices. Many lines of one or two speakers were recorded in one take, cut at the silences, and each cut was read back by a speech reader and compared with its line. Same trimming and loudness; far calls get the echo of open water. The takes, scripts and cast plan are in the project files, `game/voice/gemini-raw/`.
 
-Cast (Gemini voices): Majhi = Finn · Old boatman = Jett · Merchant and Dhona = Algieba · Captain, Goda, Daroga, Monir, Dakshin Rai = Algenib · Chairman and Organiser = Arlo · Headman and Sareng = Cruz · old men = Neno · old women = Gacrux (pitched up a little) · Villager, Father, Farmer, Informer = Enzo · Honey collector and Fisherman = Rasalgethi · Scroll singer = Knox · Molangi = Umbriel · Passenger, Sona Mia = Enceladus · the Nishi = Achernar · Behula and the wives = Rina · Selim = Riko · Badal, Crewman, Drummer = Puck · Volunteer and young men = Iapetus · Bank manager = Zeno (pitched up) · Razakar, Raider, Guard = Fenrir · Officer of 1971 (speaks Urdu) = Charon · Mothers = Zali · children = Leda · Bonbibi and Neta = Sulafat · Tea seller = Gero · Schoolmaster = Sadaltager
+Cast (Gemini voices): Majhi = Finn · Old boatman = Jett · Merchant and Dhona = Algieba · Captain, Goda, Daroga, Monir, Dakshin Rai = Algenib · Chairman and Organiser = Arlo · Headman and Sareng = Cruz · old men = Neno · old women = Gacrux (pitched up a little) · Villager, Father, Farmer, Informer = Enzo · Honey collector and Fisherman = Rasalgethi · Scroll singer = Knox · Molangi = Umbriel · Passenger = Enceladus · Sona Mia = Puck and the old man of Mission 17 = Algenib since Dec 31 (they sounded like the Majhi; his calls and songs are the older takes) · the Nishi = Achernar · Behula and the wives = Rina · Selim = Riko · Badal, Crewman, Drummer = Puck · Volunteer and young men = Iapetus · Bank manager = Zeno (pitched up) · Razakar, Raider, Guard = Fenrir · Officer of 1971 (speaks Urdu) = Charon · Mothers = Zali · children = Leda · Bonbibi and Neta = Sulafat · Tea seller = Gero · Schoolmaster = Sadaltager
 
 Dec 24 (v248): 19 lines of Missions 1 to 13 that had only a subtitle got a voice (rows at the end of the table; the majhi’s বনবিবি… after the tiger is q_o4). ElevenLabs had no credits left, so these few are Gemini voices next to the ElevenLabs ones.
+
+Dec 31: the Moual Sardar’s last line at the jetty (j9) is Gemini’s Puck, the nearest of the free voices to his ElevenLabs one, which had no credits left. It is another voice source, so record it again with Dipankar when there are credits.
 
 To replace with real recordings, save a file with the same name (mp3) here. The game plays whatever is at voice/<id>.mp3 when that line comes up.
 
@@ -23,6 +25,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | j6 | Moual | পানিতে হাত দিও না। কুমির। |
 | j7 | Moual | জলদস্যু দেখলে হারিকেন নিভায় দিবা, ইঞ্জিন চালায় পালাইবা। |
 | j8 | Majhi | জ্বি সর্দার, মনে থাকবো। |
+| j9 | Moual (Gemini, Puck) | সাবধানে যাও। |
 | b1 | Bepari | আইছো মাঝি? পথে কোনো ঝামেলা হয় নাই তো? |
 | b2 | Majhi | বাঘও দেখলাম, কুমিরও। তয় মধু ঠিক আছে। |
 | b2x | Majhi | বাঘ-কুমির সব দেখলাম। কয়ডা হাঁড়ি ভাঙছে। |
@@ -89,8 +92,12 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 
 | id | Speaker | Line |
 |---|---|---|
-| h1 | Jele | কি ও মাঝি, কি খবর? |
-| h2 | Majhi | এই তো ভাই, ভালোই! |
+| h4 | Jele elder (Gemini, Neno) | ও মাঝি…! কী খবর, ভালো? |
+| h5 | Majhi (Gemini, Finn) | ভালো, ভালো! আপনে কেমন আছেন? |
+| h6 | Jele elder (Gemini, Neno) | এই তো, আল্লাহর রহমতে ভালোই আছি। |
+| h7 | Jele (Gemini, Rasalgethi) | কে যায়…? আরে, মাঝি ভাই নাকি! |
+| h8 | Majhi (Gemini, Finn) | হ ভাই! মধু লইয়া বাজারে যাই। |
+| h9 | Jele (Gemini, Rasalgethi) | আইচ্ছা! সাবধানে যাইও, ভাই! |
 | h3 | Majhi | বাতি নিভে গেল! |
 | p1 | Dakat | এই, এদিকে কেউ আছে নাকি? |
 | p2 | Dakat | না রে, কিছু দেখি না। চল, সামনে যাই। |

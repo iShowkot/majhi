@@ -1,6 +1,6 @@
 // Joins the translated shader code (glsl.js) to three.js's WebGPU materials: values, attributes and textures go in, the game's own code runs unchanged in between.
 import * as W from 'three/webgpu';
-import { LIB, preprocess, translate } from './glsl.js?v=296';
+import { LIB, preprocess, translate } from './glsl.js?v=324';
 const T = W.TSL, lib = T.wgsl(LIB);
 export const WG = { float: 'f32', int: 'i32', bool: 'bool', vec2: 'vec2<f32>', vec3: 'vec3<f32>', vec4: 'vec4<f32>', mat2: 'mat2x2<f32>', mat3: 'mat3x3<f32>', mat4: 'mat4x4<f32>' };
 export const hashOf = s => { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b, 33) + c | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
@@ -13,6 +13,9 @@ const put = (n, v) => { if (v === null || v === undefined) return; if (typeof v 
 const nodes = new WeakMap(), hold = (h, key, make) => { let m = nodes.get(h); if (!m) nodes.set(h, m = {}); return m[key] || (m[key] = make()); };
 // each: true = the holder may change between two things drawn in the same pass (a material of its own); false = one value for the whole pass, sent once
 export const valueNode = (h, ty, each, ix = -1) => hold(h, ty + (each ? 'o' : 'r') + ix, () => { const n = T.uniform(START[ty](), ty === 'int' ? 'int' : undefined), read = () => { put(n, ix < 0 ? h.value : h.value && h.value[ix]); }; read(); if (!each) n.setGroup(T.renderGroup); n[each ? 'onObjectUpdate' : 'onRenderUpdate'](read); return n; });
+// A holder marked own: 'name' belongs to one material only (the turn of a person's clothes). The number is read from the material that is being drawn, so that all of them share one
+// shader: before, every person in other clothes had a shader of his own, 5 to 15 ms of work each, ten at once when a crowd came near (Dec 31)
+let ownOf = null; export const ownFrom = f => { ownOf = f; }; const ownNodes = new Map(), ownNode = (n, ty) => { const k = n + ty; let x = ownNodes.get(k); if (!x) { x = T.uniform(START[ty](), ty === 'int' ? 'int' : undefined).onObjectUpdate(({ material }, s) => { const u = ownOf(material), h = u && u[n]; if (h) put(s, h.value); }); ownNodes.set(k, x); } return x; };
 export const textureNode = (h, each) => hold(h, 't' + each, () => { const n = T.texture(h.value || white); n._mergeable = false; n.updateType = each ? 'object' : 'render'; n.update = () => { n.value = h.value || white; }; return n; });
 const upsideDown = t => !!t && (t.isRenderTargetTexture || t._up); // _up: a depth picture; three.js's own mark would change how it cleans up
 const flipNode = h => hold(h, 'flip', () => T.uniform(upsideDown(h.value) ? 1 : 0).onObjectUpdate((f, s) => { s.value = upsideDown(h.value) ? 1 : 0; }));
@@ -28,7 +31,7 @@ export function stageCall(b, src, { stage, tag, defs, known, uniforms, env, attr
   // pictures the game has drawn itself lie the other way up in WebGPU
   for (const n of R.sampled) { const nn = R.N(n), h = uniforms[n], x = tex[n]; if (x || !each) { const f = x ? x.flip : upsideDown(h.value); pre.push(`fn gl_uv_${nn}(u: vec2<f32>) -> vec2<f32> { return ${f ? 'vec2<f32>(u.x, 1.0 - u.y)' : 'u'}; }`); } else { pre.push(`var<private> gl_flip_${nn}: f32;\nfn gl_uv_${nn}(u: vec2<f32>) -> vec2<f32> { return vec2<f32>(u.x, mix(u.y, 1.0 - u.y, gl_flip_${nn})); }`); P.push(`p_flip_${n}: f32`); A.push(flipNode(h)); I.push(`gl_flip_${nn} = p_flip_${n};`); } }
   for (const n of R.use) { if (R.tex.includes(n) || /^sampler/.test((R.uniforms[n] || {}).ty)) continue; const g = R.N(n), u = R.uniforms[n], a = R.attributes[n], v = R.varyings[n];
-    if (u && !known[n]) { const h = uniforms[n]; if (!h) { console.warn('gpu: no value for', n); continue; } const ty = u.ty === 'bool' ? 'float' : u.ty; if (u.len) for (let i = 0; i < u.len; i++) { arg(n + '_' + i, ty, valueNode(h, ty, each, i)); I.push(`${g}[${i}] = p_${n}_${i};`); } else { arg(n, ty, over[n] || valueNode(h, ty, each)); I.push(`${g} = ${u.ty === 'bool' ? `p_${n} != 0.0` : `p_${n}`};`); } }
+    if (u && !known[n]) { const h = uniforms[n]; if (!h) { console.warn('gpu: no value for', n); continue; } const ty = u.ty === 'bool' ? 'float' : u.ty; if (u.len) for (let i = 0; i < u.len; i++) { arg(n + '_' + i, ty, valueNode(h, ty, each, i)); I.push(`${g}[${i}] = p_${n}_${i};`); } else { arg(n, ty, over[n] || (h.own ? ownNode(h.own, ty) : valueNode(h, ty, each))); I.push(`${g} = ${u.ty === 'bool' ? `p_${n} != 0.0` : `p_${n}`};`); } }
     else if (a) { arg(n, a.ty, attr(n, a.ty)); I.push(`${g} = p_${n};`); }
     else if (v) { if (stage === 'fragment') { arg(n, v.ty, T.varyingProperty(v.ty, 'gv_' + n)); I.push(`${g} = p_${n};`); } }
     else if (known[n]) { const e = env(n); if (e) { arg(n, known[n], e); I.push(`${g} = p_${n};`); } } }

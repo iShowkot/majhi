@@ -1,7 +1,7 @@
 // Mission 13 "গ্রামে বাঘ" (Dec 23). Shawon: "Tiger in the village sounds interesting, it can be interesting if we can make the story interactive with tasks and excitements."
 // A tiger swam the river in the night and lies in a cowshed. The Chairman sends the majhi for the forest guards; he turns the angry crowd back with a hand mic,
 // follows the prints between the houses, keeps the torch on the tiger while the guard aims the dart, and rows it home asleep. Nobody is hurt, and neither is the tiger.
-import { makeVillage } from './village.js?v=296';
+import { makeVillage } from './village.js?v=324';
 export const T13_LN = {
   v1: ['q_v1', 'Chairman', 'মাঝি! রাইতে গাঙ সাঁতরাইয়া একটা বাঘ গ্রামে উঠছে। ওই গোয়ালঘরে ঢুইকা আছে।', 'Majhi! A tiger swam the river in the night. It’s inside that cowshed.'],
   v2: ['q_v2', 'Majhi', 'মানুষজন ঠিক আছে তো, চেয়ারম্যান সাব?', 'Is everyone all right, Chairman shaheb?'],
@@ -62,7 +62,7 @@ export function makeTiger13(C) {
   let g1 = null, g2 = null, chair = null, gun = null, marks = null;
   let folk = false; function build() { if (V) return; V = makeVillage(THREE, { gAt }); V.g.position.set(J.position.x, 0, J.position.z); V.g.rotation.y = J.rotation.y; scene.add(V.g); V.g.updateMatrixWorld(true); (window._yards || (window._yards = [])).push({ g: V.g, y: V.yardY }); G = new THREE.Group(); scene.add(G); }
   function people() { if (folk) return; folk = true; // people live in world space
-    const cast = [['villager', 0], ['farmer', 2.1], ['wood1', 0], ['batik', 0], ['fruitman', 0], ['wood2', 0], ['villager', 3.0], ['farmer', -1.7]].slice(0, few ? 5 : 8);
+    const cast = [['villager', 0], ['farmer', 2.1], ['wood1', 0], ['batik', 0], ['fruitman', 0], ['wood2', 0], ['tank', 0], ['harvest', 0]].slice(0, few ? 5 : 8);
     cast.forEach(([n, t], k) => { const f = mk(n, t, ['#3f6b45', '#7a4e33']), eye = new V3(), st = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 1.45 + rnd(k) * 0.4, 6).translate(0, 0.35, 0), stickM); st.castShadow = true; st.userData.keep = true; f.add(st); const o = { f, k, stick: st, st: 'mob', t: 0 }; f.userData.life = { role: 'mob', focus: () => { if (S.q && S.q.step > 3 || (o.st === 'home' && Math.sin(o.t * 0.5 + k * 2) > -0.55)) return null; const [x, z] = W(3, 34); return eye.set(x, gY(x, z) + 0.8, z); } }; men.push(o); place(o, 3 + (k - 3.5) * 1.3, 28); });
     g1 = { f: mk('guard', 0, ['#4d5a32', '#8f8a5a', '#2f3d1e'], 1.02) }; g2 = { f: mk('guard', 0, ['#4d5a32', '#8f8a5a', '#2f3d1e'], 0.98) }; chair = { f: mk('chairman', 0, ['#e9e4d6', '#e9e4d6']) }; { const c = new V3(), seen = () => { const m = men.find(m => m.st === 'mob') || men[0]; return m && m.x != null ? c.set(m.x, gY(m.x, m.z) + 1.4, m.z) : null; }, step = () => S.q ? S.q.step : 0; g1.f.userData.life = { role: 'guard', mute: true, get body() { return step() === 5 ? false : undefined; }, get one() { return step() === 5 ? null : 'Left'; } }; // the gun rests in the right hand until he aims
       g2.f.userData.life = { role: 'guard', focus: () => step() === 3 ? seen() : null, get act() { return step() === 3 ? 'calm' : null; } }; chair.f.userData.life = { focus: () => step() === 3 ? seen() : null, get act() { return step() === 3 ? ['calm', 'point', 'calm', 'open'][Math.floor(Math.random() * 4)] : null; } }; } gun = mkGun(); gun.userData.keep = true; gun.visible = false; g1.f.add(gun);
@@ -162,6 +162,6 @@ export function makeTiger13(C) {
         { dur: 6.4, cam: [rp(1.7, 4.4, 1.2), rp(1.3, 6.0, 1.1)], at: [() => { const a = at(Math.min(3.2, g)); return new V3(a[0], gY(...a) + 0.6, a[1]); }], start: () => { g = 0; sheet.visible = true; }, act: (u, dt, t) => { if (t < 2.7) { g += dt * 1.15; const a = at(g); stand(a[0], a[1], inl); pose('cat_walk', dt); } else { const k = Math.min(1, (t - 2.7) / 0.9), a = at(g); stand(a[0], a[1], inl + k * 2.35); pose(k < 1 ? 'cat_walk' : 'cat_idle', dt, 0.8); } } },
         { dur: 6, cam: [rp(1.0, 1.2, 1.5), rp(0.7, 2.6, 1.4)], at: [rp(0.1, 12, 0.6), rp(0.1, 17, 0.7)], start: () => { }, act: (u, dt, t) => { const k = Math.min(1, t / 0.8); if (k >= 1) g += dt * 1.6; const a = at(g); stand(a[0], a[1], inl + (1 - k) * 2.35); pose('cat_walk', dt, 1.15); if (t > 5.4) T.g.visible = false; } },
         { ...faceShot(sVil.fs[0], LN.v12, 4.6) }
-      ], scene, () => { if (T) T.g.visible = false; hide(); go(8); res.pass(q.pay - (q.bad || 0) * 150, 'The tiger is home, and nobody was hurt', 'The village will tell this one for years. The Chairman paid your fare from his own pocket.'); }); sVil.fs[0].visible = true; }
+      ], scene, () => { if (T) T.g.visible = false; hide(); go(8); res.pass(q.pay - (q.bad || 0) * 150, 'The tiger is home, and nobody was hurt', q.bad ? 'You went too close to the tiger. Keep back and hold the light on it.' : ''); }); sVil.fs[0].visible = true; }
   return { sVil, update, shout, bump, reset, hide, get canShout() { const q = S.q; return !!(q && q.id === 'tigervil' && q.step === 3 && onFoot()); }, near: B => Math.hypot(B.x - J.position.x, B.z - J.position.z), build, tick: t => V && V.tick(t), solid, camIn, W, get V() { return V; }, get T() { return T; }, men, get g1() { return g1; }, rig };
 }

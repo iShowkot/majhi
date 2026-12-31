@@ -6,14 +6,14 @@
 //   faces.chat(root, k)         chatter without a recording (life.js)
 //   faces.expect(roots)         people about to be seen close: their faces are made ahead
 // ?faces=0 switches all of it off
-import { SHAPES } from './face.js?v=296';
-import DATA from './facedata.js?v=296';
+import { SHAPES } from './face.js?v=324';
+import DATA from './facedata.js?v=324';
 const N = SHAPES.length, S = Object.fromEntries(SHAPES.map((s, i) => [s, i])), MOUTH = [S.aa, S.e, S.i, S.o, S.u, S.cons, S.press];
 // what a mood does to the face at full strength
 const MOODS = { h: { smile: 0.6, browUp: 0.18 }, g: { smile: 0.28, browUp: 0.1, worry: 0.06 }, s: { sad: 0.55, worry: 0.6, blink: 0.14 }, w: { worry: 0.65, browUp: 0.2, sad: 0.12 }, f: { browUp: 0.8, worry: 0.5 }, a: { frown: 0.85, sad: 0.12 }, q: { browUp: 0.42, smile: 0.08 }, t: { frown: 0.25 } };
 // how somebody looks who has a part to play (userData.life.role, see life.js), while nobody speaks
 const ROLES = { sick: { worry: 0.5, sad: 0.35, blink: 0.42 }, mother: { worry: 0.55, sad: 0.15 }, mob: { frown: 0.8 }, help: { browUp: 0.6, worry: 0.6 }, bound: { worry: 0.6, sad: 0.2 }, tired: { sad: 0.25, blink: 0.25 }, guard: { frown: 0.15 }, sleep: { blink: 1 }, pray: { blink: 0.55 } };
-const WOMEN = new Set(['nani', 'mom', 'batik', 'sareew', 'bride', 'bonbibi', 'dancer']), SHE = /mother|nani|grandmother|woman|wife|bride|ratna|bonbibi|behula|daughter|girl|sister|দিদি|মা$/i, KID = /child|boy|dukhe|^son$|badal/i, KIDS = new Set(['kid', 'dukhe']);
+const WOMEN = new Set(['nani', 'mom', 'batik', 'sareew', 'bride', 'bonbibi', 'dancer', 'purple', 'maroon', 'kurta', 'yellow', 'didima', 'shawlw', 'scarf', 'spicew']), SHE = /mother|nani|grandmother|woman|wife|bride|ratna|bonbibi|behula|daughter|girl|sister|দিদি|মা$/i, KID = /child|boy|dukhe|^son$|badal/i, KIDS = new Set(['kid', 'dukhe', 'boyb', 'boyt']);
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t);
 
 // one line of voice/talk.json: three signs a key: time since the last key (1/50 s, two signs in base 90 would be wasteful: longer waits are split), shape, strength 0-9
@@ -26,18 +26,18 @@ export function createFaces({ THREE, camera, boat, touch, warm }) {
   if (/[?&]faces=0/.test(location.search)) return { tick() {}, say() {}, speaker() {}, chat() {}, expect() {}, off: true };
   const FULL = new Map(), people = new Map(), made = new Map(), warmed = new Set(), _v = new THREE.Vector3(), LEAD = 0.03;
   let talk = null, worker, jobN = 0, busy = false, scanT = 0, now = 0, line = null, root = null, expected = [], expectT = 0;
-  fetch('voice/talk.json?v=296').then(r => r.json()).then(j => { talk = j; }).catch(e => console.warn('talk', e));
+  fetch('voice/talk.json?v=324').then(r => r.json()).then(j => { talk = j; }).catch(e => console.warn('talk', e));
   const jobs = new Map();
 
   // ---------- making a face
   const raw = a => { const d = a.isInterleavedBufferAttribute ? a.data : a; return { a: d.array.slice(), n: a.count, s: a.itemSize, st: d.stride || a.itemSize, o: a.offset || 0, z: !!a.normalized }; }; // the numbers as they are stored; the worker unpacks them
-  const plain = () => import('./face.js?v=296').then(M => (g, rest, p) => { try { return M.buildFace(M.unpack(g), rest, p); } catch (e) { console.warn('face', e); return null; } });
+  const plain = () => import('./face.js?v=324').then(M => (g, rest, p) => { try { return M.buildFace(M.unpack(g), rest, p); } catch (e) { console.warn('face', e); return null; } });
   function build(g, rest, p) { const A = g.attributes, d = { pos: raw(A.position), nor: raw(A.normal), uv: raw(A.uv), bones: raw(A.skinIndex), weights: raw(A.skinWeight), index: g.index.array.slice() };
-    if (worker === undefined) { try { worker = new Worker(new URL('./faceworker.js?v=296', import.meta.url), { type: 'module' }); worker.onmessage = e => { const f = jobs.get(e.data.id); jobs.delete(e.data.id); f && f(e.data.f); };
+    if (worker === undefined) { try { worker = new Worker(new URL('./faceworker.js?v=324', import.meta.url), { type: 'module' }); worker.onmessage = e => { const f = jobs.get(e.data.id); jobs.delete(e.data.id); f && f(e.data.f); };
       worker.onerror = () => { worker = null; for (const f of jobs.values()) f(undefined); jobs.clear(); }; } catch (e) { worker = null; } } // an old browser without module workers: made on the spot
     const here = () => plain().then(f => f(d, rest, p)); if (!worker) return here();
     return new Promise(ok => { jobs.set(++jobN, ok); worker.postMessage({ id: jobN, g: d, rest, p }); }).then(f => f === undefined ? here() : f); }
-  const geoOf = (m, src) => { const g = new THREE.BufferGeometry(), at = (n, a, k) => a && g.setAttribute(n, new THREE.BufferAttribute(a, k)); at('position', m.pos, 3); at('normal', m.nor, 3); at('uv', m.uv, 2); at('color', m.color, 3); at('skinIndex', m.bones, 4); at('skinWeight', m.weights, 4);
+  const geoOf = (m, src) => { const g = new THREE.BufferGeometry(), at = (n, a, k) => a && g.setAttribute(n, new THREE.BufferAttribute(a, k)); at('position', m.pos, 3); at('normal', m.nor, 3); at('uv', m.uv, 2); at('color', m.color, 3); at('skinIndex', window._gpu ? Uint32Array.from(m.bones) : m.bones, 4); at('skinWeight', m.weights, 4);
     g.setIndex(new THREE.BufferAttribute(m.index, 1)); g.morphAttributes.position = m.morphs.map(a => new THREE.BufferAttribute(a, 3)); g.morphTargetsRelative = true; g.boundingBox = src.boundingBox; g.boundingSphere = src.boundingSphere; return g; };
   const innerMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: 0.08 }); innerMat.name = 'mouth';
   function make(P) { const c = { n: P.n, st: 'wait', used: now, users: 0 }, d = DATA[P.n]; made.set(P.n, c); busy = true;
@@ -48,9 +48,9 @@ export function createFaces({ THREE, camera, boat, touch, warm }) {
   // ---------- putting it on and taking it off
   const meshesOf = (P, c) => { const m = P.mesh, W = P.w; const mk = (g, mat, shadow) => { const s = new THREE.SkinnedMesh(g, mat); s.bind(m.skeleton, m.bindMatrix); s.morphTargetInfluences = W; s.morphTargetDictionary = {}; s.frustumCulled = false; s.castShadow = shadow; s.receiveShadow = m.receiveShadow; s.layers.mask = m.layers.mask; s.renderOrder = m.renderOrder; s.userData.face = true; s.userData.noGround = m.userData.noGround; if (m.customDepthMaterial) s.customDepthMaterial = m.customDepthMaterial; return s; };
     return [mk(c.skin, m.material, m.castShadow), mk(c.inside, innerMat, false)]; };
-  function put(P, c) { const key = P.mesh.material.type + '|' + (P.mesh.material.customProgramCacheKey ? P.mesh.material.customProgramCacheKey() : '') + '|' + ['map', 'normalMap', 'roughnessMap', 'metalnessMap'].filter(k => P.mesh.material[k]).join();
-    if (!P.on) { P.on = meshesOf(P, c); P.c = c; c.users++; if (warm && !warmed.has(key)) { warmed.add(key); const G = new THREE.Group(); G.add(...P.on); warm(G); P.at = now + (warm.wait || 0.25); return; } P.at = now; } // the first face of its kind is drawn over the old one for a moment, so that its shaders are ready when it counts
-    if (now < P.at || P.worn) return; P.mesh.add(...P.on); P.worn = true; P.mesh._fullG = c.without; P.mesh.geometry = c.without; }
+  function put(P, c) { const key = P.mesh.material.type + '|' + (P.mesh.material.customProgramCacheKey ? P.mesh.material.customProgramCacheKey() : '') + '|' + ['map', 'normalMap', 'roughnessMap', 'metalnessMap'].filter(k => P.mesh.material[k]).join() + (window._gpu ? P.n : ''); // WebGPU: every model's face has its own shader
+    if (!P.on) { P.on = meshesOf(P, c); P.c = c; c.users++; if (warm && !warmed.has(key)) { warmed.add(key); const G = new THREE.Group(); G.add(...P.on); warm(G); P.warm = G; P.at = now + (warm.wait || 0.25); return; } P.at = now; } // the first face of its kind is drawn over the old one for a moment, so that its shaders are ready when it counts
+    if (now < P.at || P.worn || (P.warm && window._gpu && !P.warm.userData.warmed && now < P.at + 3)) return; P.warm = null; for (const s of P.on) s.userData.must = true; /* a head is never drawn without its face */ P.mesh.add(...P.on); P.worn = true; P.mesh._fullG = c.without; P.mesh.geometry = c.without; }
   function off(P) { if (!P.on) return; for (const s of P.on) s.removeFromParent(); if (P.worn) { P.mesh._fullG = P.full; if (P.mesh.geometry === P.c.without) P.mesh.geometry = P.full; } P.on = null; P.worn = false; P.c.users--; P.c.used = now; P.c = null; }
   const tidy = () => { const max = touch() ? 3 : 8; const L = [...made.values()].filter(c => c.st === 'ready' && !c.users).sort((a, b) => a.used - b.used); let k = [...made.values()].filter(c => c.st === 'ready').length; while (k > max && L.length) { const c = L.shift(); c.skin.dispose(); c.inside.dispose(); made.delete(c.n); k--; } };
 

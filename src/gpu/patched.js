@@ -1,8 +1,8 @@
 // The game changes three.js's standard materials by editing their GLSL text (onBeforeCompile). Here the same edits are run on a small stand-in text that has the same marks in the
 // same order; the result is translated, and its colour, roughness, glow, normal and shade go into three.js's WebGPU lighting.
 import * as W from 'three/webgpu';
-import { ShaderChunk } from './chunks.js?v=296';
-import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf } from './compile.js?v=296';
+import { ShaderChunk } from './chunks.js?v=324';
+import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, ownFrom } from './compile.js?v=324';
 const T = W.TSL, inc = L => L.map(n => `#include <${n}>\n`).join(''), NONE = W.Material.prototype.onBeforeCompile;
 const VS = '#include <common>\nvoid main() {\n' + inc(['uv_vertex', 'color_vertex', 'beginnormal_vertex', 'morphnormal_vertex', 'skinbase_vertex', 'skinnormal_vertex', 'defaultnormal_vertex', 'normal_vertex', 'begin_vertex', 'morphtarget_vertex', 'skinning_vertex', 'project_vertex', 'worldpos_vertex', 'shadowmap_vertex', 'fog_vertex']) + '}';
 const FS = '#include <common>\nvoid main() {\nvec4 diffuseColor = vec4(gpBase, 1.0);\nvec3 totalEmissiveRadiance = gpGlow;\n' + inc(['map_fragment', 'color_fragment', 'alphamap_fragment', 'alphatest_fragment', 'roughnessmap_fragment', 'metalnessmap_fragment', 'normal_fragment_begin', 'normal_fragment_maps', 'emissivemap_fragment', 'lights_fragment_begin', 'lights_fragment_maps', 'lights_fragment_end', 'aomap_fragment', 'opaque_fragment', 'fog_fragment']) + '}';
@@ -30,7 +30,8 @@ export function infoOf(m) { if (m.onBeforeCompile === NONE || !m.onBeforeCompile
   const sh = { uniforms: {}, vertexShader: VS, fragmentShader: FS, defines: m.defines || {} }; m.onBeforeCompile.call(m, sh, null); const v = sh.vertexShader, f = sh.fragmentShader;
   i = { version: m.version, fn: m.onBeforeCompile, uniforms: sh.uniforms, defs: { ...(m.defines || {}) }, v, f, plainF: f === FS, N: /transformedNormal/.test(v) || !f.includes('#include <normal_fragment_begin>'), proj: !v.includes('#include <project_vertex>'), clip: !v.includes('#include <project_vertex>') && /gl_Position/.test(v), nor: !v.includes('#include <beginnormal_vertex>'),
     rough: /roughnessFactor/.test(f), glow: /totalEmissiveRadiance/.test(f.replace('vec3 totalEmissiveRadiance = gpGlow;', '')), ao: /reflectedLight\.indirectDiffuse/.test(f), flip: !!(m.map && m.map.isRenderTargetTexture) };
-  i.key = 'gp' + hashOf(v + '|' + f + '|' + JSON.stringify(i.defs) + '|' + Object.keys(sh.uniforms).map(k => k + idOf(sh.uniforms[k])).join() + (i.flip ? 'f' : '') + (/burnAt/.test(f) ? hashOf(ShaderChunk.fog_pars_fragment) : '')); infos.set(m, i); return i; }
+  i.key = 'gp' + hashOf(v + '|' + f + '|' + JSON.stringify(i.defs) + '|' + Object.keys(sh.uniforms).map(k => k + (sh.uniforms[k].own ? 'own' : idOf(sh.uniforms[k]))).join() + (i.flip ? 'f' : '') + (/burnAt/.test(f) ? hashOf(ShaderChunk.fog_pars_fragment) : '')); infos.set(m, i); return i; }
+ownFrom(m => { const i = infoOf(m); return i && i.uniforms; });
 const mapM = T.uniform(new W.Matrix3()).onObjectUpdate(({ material }, s) => { const t = material.map; if (t) { if (t.matrixAutoUpdate) t.updateMatrix(); s.value.copy(t.matrix); } });
 const defsOf = (i, m, b) => { const d = { ...i.defs }; if (m.map) d.GP_MAP = ''; if (i.N) d.GP_N = ''; if (/mvPosition/.test(i.v)) d.GP_PROJ = ''; if (b.object.isInstancedMesh) d.USE_INSTANCING = ''; if (m.side === W.DoubleSide) d.GP_DOUBLE = ''; if (m.isMeshStandardMaterial) d.STANDARD = ''; if (m.fog !== false && b.scene && b.scene.fog) d.USE_FOG = ''; return d; };
 
