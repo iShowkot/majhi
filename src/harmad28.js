@@ -3,9 +3,9 @@
 // History: হার্মাদ (from "Armada") was the people's name for the Portuguese raiders of the 1600s; captives had cane threaded through their palms and lay under
 // the deck (Shihabuddin Talish); Bernier saw the coast "entirely deserted"; it ended when Chittagong fell in January 1666.
 // Invented for the game: the drum warning, luring the galley aground, this khal's name and everybody in the tale.
-import { makeVillage } from './village.js?v=321';
-import { makeCrowdBaker } from './crowd.js?v=321';
-import { makeFire } from './fire.js?v=321';
+import { makeVillage } from './village.js?v=322';
+import { makeCrowdBaker } from './crowd.js?v=322';
+import { makeFire } from './fire.js?v=322';
 
 export const H28_LN = {
   h1: ['q_hm1', 'Old boatman', 'এই খালের নাম জানো, মাঝি? ফিরিঙ্গি খাল।', 'Do you know the name of this khal, majhi? Firingi Khal.'],
@@ -138,7 +138,7 @@ export function makeHarmad28(C) {
   const RAID = ['rred', 'rgreen', 'rsail', 'rsold'], HATS = new Set(['rcapt', 'rred', 'rgreen', 'rsail', 'rsold']); // HATS: these wear something on the head already
   const KIT = { pull: RAID.map(n => [n, 12, pull, [], 1]), row: [['farmer', 12, row(1), [paddle], 1], ['gbrown', 12, row(-1), [paddle], 1]], tied: [['villager', 10, bound, [cane], 1], ['mom', 10, bound, [cane], 1], ['fruitman', 10, bound, [cane], 1]], folk: [['merchant', 12, cheer, [], 0], ['hatman', 12, shake, [], 0], ['maroon', 12, cheer, [], 0], ['ggrey', 12, shake, [], 0]] };
   const baked = {}, list = Object.entries(KIT).flatMap(([k, a]) => a.map((d, i) => [k, i, d])); let next = 0, tried = 0, crews = [];
-  function bake() { if (next >= list.length) return true; if (tried++ % 3) return false; const [k, i, [n, N, pose, props, sit]] = list[next], b = B0.make(n, N, pose, props, { sit }); if (b) { (baked[k] = baked[k] || [])[i] = b; next++; if (next >= list.length) settle(); } else if (tried > 3600) { next++; if (next >= list.length) settle(); } return false; }
+  function bake() { if (next >= list.length) return true; if (!B0.busy && tried++ % 3) return false; const [k, i, [n, N, pose, props, sit]] = list[next], b = B0.make(n, N, pose, props, { sit }); if (b) { (baked[k] = baked[k] || [])[i] = b; next++; if (next >= list.length) settle(); } else if (tried > 3600) { next++; if (next >= list.length) settle(); } return false; }
   const rnd = (() => { let s = 77; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const crew = (kind, i, men, tag) => { const b = baked[kind] && baked[kind][i]; if (!b || !men.length) return; const m = b.put(men); m.frustumCulled = false; m.visible = false; m.userData.tag = tag; m.userData.bake = b; scene.add(m); crews.push(m); };
   function settle() { const A = T.ship, L = T.long; for (let i = 0, n = KIT.pull.length; i < n; i++) { const men = []; for (const b of [A, L]) b.zs.forEach((z, k) => { for (const s of [-1, 1]) if ((k + (s > 0 ? 2 : 0)) % n === i) men.push({ b, lx: s * (b.o.big ? 0.36 + (b.wide(z / b.o.L * 2, b.deck + 0.4) - 0.42) * 0.55 : 0.36), ly: b.deck + 0.02, lz: z + 0.42, lr: 0, x: 0, y: 0, z: 0, jit: (rnd() - 0.5) * 0.04, turn: rnd() * 6.283, s: 0.97 + rnd() * 0.06 }); }); crew('pull', i, men, 'raid'); }

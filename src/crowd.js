@@ -1,6 +1,7 @@
 // Many people for the price of a few (Dec 23, the boat race). A person of the cast is posed frame by frame once; where every point of the body goes is kept
 // in a small picture, and the graphics card then draws any number of them in one call, each at a moment of the movement of its own.
-// make(name, frames, pose(R, u, T), props) returns null until that person has loaded; call it again later.
+// make(name, frames, pose(R, u, T), props) returns null until that person has loaded and is ready; call it again later, every step while `busy` says that somebody is half done.
+// One person takes 20 to 45 ms, which was a stop each (Dec 31): the frames of the movement are worked out in pieces of a few milliseconds.
 export function makeCrowdBaker(THREE) {
   const V3 = THREE.Vector3, Q = THREE.Quaternion, W = 1024, UP = new V3(0, 1, 0);
   const a = new V3(), b = new V3(), c = new V3(), d = new V3(), q = new Q(), q1 = new Q(), q2 = new Q();
@@ -12,18 +13,21 @@ export function makeCrowdBaker(THREE) {
     reach(side, to, pole) { const s = P(side + 'Arm'), e = P(side + 'ForeArm'), h = P(side + 'Hand'), l1 = s.distanceTo(e), l2 = e.distanceTo(h), dir = to.clone().sub(s), L = Math.min(dir.length(), (l1 + l2) * 0.995); dir.normalize(); const k = Math.max(-1, Math.min(1, (l1 * l1 + L * L - l2 * l2) / (2 * l1 * L))), side1 = pole.clone().addScaledVector(dir, -pole.dot(dir)).normalize(), el = s.clone().addScaledVector(dir, l1 * k).addScaledVector(side1, l1 * Math.sqrt(1 - k * k)); T.aim(side + 'Arm', side + 'ForeArm', el.sub(s)); T.aim(side + 'ForeArm', side + 'Hand', to.clone().sub(P(side + 'ForeArm'))); } }; return T; };
   const wave = new THREE.DataTexture(new Uint8Array(4), 1, 1); wave.needsUpdate = true;
   // props: [{ geo, kind: 1 the team's colour | 2 its own colour, col, at(R, u, T) -> Matrix4 }]
-  function make(name, N, pose, props = [], opt = {}) {
+  let job = null; const dark = () => { const L = document.getElementById('load'); return window._dark || (L && !L.classList.contains('out')); }; // nobody sees a stop then
+  function make(name, N, pose, props, opt) { if (!job || job.name !== name || job.pose !== pose) job = { name, pose, it: work(name, N, pose, props, opt) }; job.end = dark() ? Infinity : performance.now() + (touch() ? 10 : 5); const r = job.it.next(); if (!r.done) return null; job = null; return r.value; }
+  const touch = () => matchMedia('(pointer: coarse)').matches;
+  function* work(name, N, pose, props = [], opt = {}) {
     const R = window.castClone && window.castClone(name); if (!R) return null; const lite = window._castLod, src = R.meshes.filter(m => m.isSkinnedMesh)[0]; if (!src) return null;
-    const geo = lite && lite.get(src.geometry); if (!geo && lite && !(R.tries > 9) && (make.wait = (make.wait || 0) + 1) < 240) return null; // the light body is on its way
+    const geo = lite && lite.get(src.geometry); if (!geo && lite && !(R.tries > 9) && (work.wait = (work.wait || 0) + 1) < 240) return null; // the light body is on its way
     const G = geo || src.geometry, g0 = new THREE.Group(); g0.add(R.g); if (opt.sit) R.sit(false, true); const nB = G.attributes.position.count; let nV = nB; const list = props.map(p => { const g = p.geo, o = { ...p, at0: nV, n: g.attributes.position.count }; nV += o.n; return o; });
     const rows = Math.ceil(nV / W), data = new Float32Array(W * rows * N * 4), T = tools(R), was = src.geometry; src.geometry = G;
     const pos = G.attributes.position, nor = G.attributes.normal; if (!G.boundingSphere) G.computeBoundingSphere(); const eps = Math.max(1e-6, G.boundingSphere.radius * 0.01); const p0 = new Float32Array(nV * 3), n0 = new Float32Array(nV * 3), box = new THREE.Box3();
     const oct = v => { const s = Math.abs(v.x) + Math.abs(v.y) + Math.abs(v.z) || 1; let x = v.x / s, y = v.y / s; if (v.z < 0) { const x1 = x; x = (1 - Math.abs(y)) * (x1 < 0 ? -1 : 1); y = (1 - Math.abs(x1)) * (y < 0 ? -1 : 1); } return Math.round((x * 0.5 + 0.5) * 2047) * 2048 + Math.round((y * 0.5 + 0.5) * 2047); };
-    for (let f = 0; f < N; f++) { const u = f / N; R.mix.update(f ? 1e-4 : 0); g0.updateMatrixWorld(true); pose(R, u, T); g0.updateMatrixWorld(true); src.skeleton.update();
+    for (let f = 0; f < N; f++) { if (performance.now() > job.end) { src.geometry = was; yield; src.geometry = G; } const u = f / N; R.mix.update(f ? 1e-4 : 0); g0.updateMatrixWorld(true); pose(R, u, T); g0.updateMatrixWorld(true); src.skeleton.update();
       const o0 = f * rows * W * 4, put = i => { const o = o0 + i * 4; data[o] = a.x; data[o + 1] = a.y; data[o + 2] = a.z; data[o + 3] = oct(b); box.expandByPoint(a); if (!f) { p0.set([a.x, a.y, a.z], i * 3); n0.set([b.x, b.y, b.z], i * 3); } };
       for (let i = 0; i < nB; i++) { a.fromBufferAttribute(pos, i); b.fromBufferAttribute(nor, i).normalize().multiplyScalar(eps).add(a); src.applyBoneTransform(i, a); a.applyMatrix4(src.matrixWorld); src.applyBoneTransform(i, b); b.applyMatrix4(src.matrixWorld).sub(a).normalize(); put(i); }
       for (const p of list) { const m = p.at(R, u, T), nm = new THREE.Matrix3().getNormalMatrix(m); for (let i = 0; i < p.n; i++) { a.fromBufferAttribute(p.geo.attributes.position, i).applyMatrix4(m); b.fromBufferAttribute(p.geo.attributes.normal, i).applyMatrix3(nm).normalize(); put(p.at0 + i); } } }
-    src.geometry = was;
+    src.geometry = was; if (performance.now() > job.end) yield;
     const out = new THREE.BufferGeometry(), uv = new Float32Array(nV * 2), aV = new Float32Array(nV * 2), aC = new Float32Array(nV * 3), I = []; { const U = G.attributes.uv; for (let i = 0; i < nB; i++) { uv[i * 2] = U.getX(i); uv[i * 2 + 1] = U.getY(i); } const X = G.index; for (let i = 0; i < X.count; i++) I.push(X.getX(i)); }
     for (let i = 0; i < nV; i++) aV[i * 2] = i; for (const p of list) { const cc = new THREE.Color(p.col || '#fff'), X = p.geo.index; for (let i = 0; i < p.n; i++) { aV[(p.at0 + i) * 2 + 1] = p.kind; aC.set([cc.r, cc.g, cc.b], (p.at0 + i) * 3); } if (X) for (let i = 0; i < X.count; i++) I.push(p.at0 + X.getX(i)); else for (let i = 0; i < p.n; i++) I.push(p.at0 + i); }
     out.setAttribute('position', new THREE.BufferAttribute(p0, 3)); out.setAttribute('normal', new THREE.BufferAttribute(n0, 3)); out.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); out.setAttribute('aV', new THREE.BufferAttribute(aV, 2)); out.setAttribute('aC', new THREE.BufferAttribute(aC, 3)); out.setIndex(I); out.boundingBox = box; out.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
@@ -46,5 +50,5 @@ export function makeCrowdBaker(THREE) {
       m.userData.place = i => { const p = people[i]; q.setFromAxisAngle(UP, p.ry || 0); d.setScalar(p.s || 1); m.setMatrixAt(i, new THREE.Matrix4().compose(a.set(p.x, p.y, p.z), q, d)); }; people.forEach((p, i) => m.userData.place(i)); m.computeBoundingSphere();
       // Dec 24 (Shawon: the people at the boat race sank into the bank): they were set down once, on the coarse ground that is drawn far away, and the fine ground near the camera lies up to 1.2 m off it. Call this each time that ground moves
       m.userData.reseat = yAt => { const A = m.instanceMatrix.array; let on = false; people.forEach((p, i) => { const y = yAt(p.x, p.z); if (Math.abs(y - p.y) < 0.004) return; p.y = y; if (A[i * 16 + 5] !== 0) { A[i * 16 + 13] = y; on = true; } }); if (on) m.instanceMatrix.needsUpdate = true; }; return m; } }; }
-  return { make };
+  return { make, get busy() { return !!job; } };
 }
