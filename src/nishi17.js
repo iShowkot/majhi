@@ -15,7 +15,7 @@ export const N17_LN = {
   z11: ['q_z11', 'Old man', 'আপন মানুষের গলায় ডাকে সে, মুখও ধার কইরা আনে। তার নিজের মুখ যে দেখছে, সে আর ফিরে নাই।', 'She calls in the voice of someone you love. She borrows their face too. Whoever has seen her own never came home.'],
   z15: ['q_z15', 'Old man', 'সোনা মিয়ার খালি নাওটা খালের মুখে ভাসতাছে। আগে ওইহানে যাও।', 'Sona Mia’s empty boat is adrift by the creek mouth. Go there first.'],
   z5: ['q_z5', 'Majhi', 'তিন ডাক। মনে থাকবো, চাচা।', 'Three calls. I’ll remember, chacha.'],
-  z6: ['q_z14', 'Majhi', 'তিন রাইত হইলো, বাত্তি এহনও জ্বলে… জ্বালাইলো কে?', 'Three nights gone, and the lamp still burns… who lit it?'],
+  z6: ['q_z14', 'Majhi', 'তিন রাইত হইলো বাত্তি এহনো জলে, খাবার ও কিভাবে টাটকা রইলো?', 'Three nights gone, and the lamp still burns. And the food, how is it still fresh?'],
   z7: ['q_z7', 'Sona Mia', 'তিনবার ডাকছি, মাঝি… তিনবার!', 'I called three times, majhi… three times!'],
   z12: ['q_z12', 'Sona Mia', 'আমার বউয়ের গলায় ডাকছিলো। এক ডাকেই বাইর হইয়া গেছি…', 'She called in my wife’s voice. I went out at the very first call…'],
   z8: ['q_z8', 'Majhi', 'হাত ধরো ভাই। বাড়ি চলো।', 'Take my hand, brother. Let’s go home.'],
