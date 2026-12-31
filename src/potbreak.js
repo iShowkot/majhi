@@ -3,7 +3,7 @@
 // and the pot in the counter swells, splits and falls away with what it was worth. The spilt honey and the pieces stay in the boat for the rest of the trip.
 // A pot the water takes (a boat left full) is not broken: it floats out over the side, tips and sinks.
 // Everything happens once and dies away; nothing blinks. The view is never turned and time never slowed. Pieces are drawn with instances: about 6 draws, none when it is over.
-import { createHoneyGlass } from './honeyglass.js?v=336';
+import { createHoneyGlass } from './honeyglass.js?v=338';
 const FLY = 34, KEEP = 42, DROPS = 34, G = 9.8, FLOOR = -0.21, rnd = (a, b) => a + Math.random() * (b - a), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = u => 1 - Math.pow(1 - cl(u), 3);
 export function createPotBreak({ THREE, scene, boat, camera, sfx, makePot }) {
   const V3 = THREE.Vector3, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new V3(), P = new V3(), up = new V3(), rt = new V3(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
