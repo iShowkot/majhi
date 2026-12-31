@@ -99,7 +99,7 @@ export function makeRace16(C) {
     folk: [['tank', 14, cheer, [], 0], ['merchant', 14, clap, [], 0], ['harvest', 14, wave, [cloth], 0], ['hatman', 14, cheer, [], 0], ['maroon', 14, clap, [], 0], ['mom', 14, clap, [], 0], ['kid', 14, cheer, [], 0], ['batik', 14, wave, [cloth], 0], ['fruitman', 14, wave, [cloth], 0]] };
   const baked = {}, list = Object.entries(KIT).flatMap(([k, a]) => a.map((d, i) => [k, i, d])); let next = 0, tried = 0, crews = [], folkM = [], ready = false;
   // one person every few frames, so nothing stalls while the first scene plays
-  function bake() { if (next >= list.length) { if (!ready) { ready = true; settle(); } return; } if (tried++ % 3) return; const [k, i, [n, N, pose, props, sit]] = list[next], b = B0.make(n, N, pose, props, { sit }); if (b) { (baked[k] = baked[k] || [])[i] = b; next++; } else if (tried > 3600) next++; }
+  function bake() { if (next >= list.length) { if (!ready) { ready = true; settle(); } return; } if (!B0.busy && tried++ % 3) return; const [k, i, [n, N, pose, props, sit]] = list[next], b = B0.make(n, N, pose, props, { sit }); if (b) { (baked[k] = baked[k] || [])[i] = b; next++; } else if (tried > 3600) next++; }
   const rnd = (() => { let s = 77; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const boats = TEAMS.map((T, i) => ({ T, i, g: null, s: 0, l: 0, v: 0, ph: 0, x: 0, z: 0, psi: 0 }));
   function settle() { // seats in the three boats
