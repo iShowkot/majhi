@@ -25,7 +25,7 @@ export function createPirateBoat({ THREE, load }) {
     const HL = makeHurricane(THREE, { tone: 'tin', rust: 0.8 }); HL.g.scale.setScalar(0.85); HL.g.position.set(0.1, 1.2, 0.82); g.add(HL.g); // hung from the front hoop
     eng = eng || makeEngine(THREE).g; const e = eng.clone(true); e.position.set(-0.3, DECK + 0.02, 4.18); g.add(e); // the smoky "shallow" engine beside the helmsman
     g.userData.rags = rags; g.userData.wave = t => rags.forEach((r, k) => { r.rotation.y = r.userData.ry + Math.sin(t * 1.7 + k * 1.3) * 0.22; r.rotation.x = 0.14 + Math.sin(t * 3.1 + k * 2) * 0.1; r.rotation.z = Math.sin(t * 2.3 + k) * 0.08; });
-    g.userData.hull = true; g.userData.floor = DECK; g.traverse(o => o.userData.noGround = true); g.userData.wave(0); return g; } // hull, floor: life.js puts the men's feet on the deck
+    g.userData.hull = true; g.userData.floor = DECK; g.traverse(o => o.userData.noGround = true); g.userData.wave(0); if (window._wakeF) window._wakeF.track(g, 8.6); return g; } // hull, floor: life.js puts the men's feet on the deck
   function dress(done) { if (src) return done(build()); wait.push(done); if (asked) return; asked = true;
     load(async s => { const step = window._step || { tex() {}, rest() {} }; s.traverse(o => { if (o.isMesh) { o.material.roughness = 0.72; o.material.metalness = 0; o.material.color.setScalar(1.3); o.material.emissive.set('#ff9a60'); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.07; } }); // one thing a picture, so that the game does not stop when the boat comes: pictures, engine, shaders, then each boat
       try { await step.tex({ scene: s }); await step.rest(); eng = eng || makeEngine(THREE).g; await step.rest(); } catch (e) { console.warn('pirate boat', e); }

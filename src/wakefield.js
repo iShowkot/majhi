@@ -44,7 +44,7 @@ export function makeWakeField({ THREE, W, few }) {
         float ws=.3+.045*max(S,0.)+.075*smoothstep(2.6,5.,v)*max(S,0.),st=max(S,0.)/max(v,.6),ce=exp(-y*y/(ws*ws));
         float foam=S>-.3?ce*smoothstep(-.3,.5,S)*exp(-st*.42)*(smoothstep(.7,2.6,v)*.34+smoothstep(2.6,5.,v)*.62):0.;
         foam+=a.z*exp(-X*.3)*smoothstep(.9,2.6,v)*1.05+b.z*exp(-max(S,0.)*.35)*smoothstep(1.2,3.,v)*.5;
-        if(X>.5&&S<.4){float q=(y-.68)/.13;foam+=exp(-q*q)*(smoothstep(.5,2.4,v)*.45+smoothstep(2.8,6.,v)*.45)*smoothstep(.5,1.6,X);}foam*=.86+.14*sin(vT.w*.9+Y*2.)+.1*sin(vT.w*.37);
+        if(X>.5&&S<.4){float q=(y-.68*sqrt(L/5.7))/.13;foam+=exp(-q*q)*(smoothstep(.5,2.4,v)*.45+smoothstep(2.8,6.,v)*.45)*smoothstep(.5,1.6,X);}foam*=.86+.14*sin(vT.w*.9+Y*2.)+.1*sin(vT.w*.37);
         vec2 F=normalize(vT.xy+vec2(1e-5)),R=vec2(-F.y,F.x);
         gl_FragColor=vec4((F*w.x+R*w.y)*A,foam*A,S>0.?exp(-y*y/(ws*ws*3.))*exp(-st*.16)*smoothstep(.3,1.6,v)*A:0.);}` });
   const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; const scene = new THREE.Scene(); scene.add(mesh); const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -74,9 +74,12 @@ export function makeWakeField({ THREE, W, few }) {
         put(p.x, p.z, dx, dz, h + b.way - p.way, h * b.k * 0.6 + b.ph - p.ph, p.k, p.v, Math.min(1, (n - 1 - j) / 9) * Math.max(0, 1 - p.a / 15), turn); } }
     const last = Math.max(0, i - 1) * 3 * 4 + base * 4; for (; i < M; i++) for (let s = 0; s < 3; s++) { const o = (base + i * 3 + s) * 4; C[o] = n > 1 ? C[last + 4] : 1e5; C[o + 1] = n > 1 ? C[last + 5] : 1e5; C[o + 3] = 0; K[o + 3] = 0; }
   }
-  return { boat, ring, rt, mesh,
+  // other boats: whoever builds one hands it over once; it leaves a wake whenever it is shown, near and moving
+  const hulls = []; const track = (o, L = 6) => { if (!hulls.some(h => h.o === o)) hulls.push({ o, L }); };
+  const follow = dt => { for (const h of hulls) { const m = h.o.matrixWorld.elements, x = m[12], z = m[14]; if (Math.abs(x - cx) > SIZE * 0.7 || Math.abs(z - cz) > SIZE * 0.7) continue; let on = true, top = h.o; for (let p = h.o; p; p = p.parent) { if (!p.visible) on = false; top = p; } if (on && top.isScene) boat(h, x, z, Math.atan2(m[8], m[10]), dt, h.L); } };
+  return { boat, ring, track, rt, mesh,
     // once a picture, after the boats have moved: x, z = what the map is centred on
-    step(dt, x, z) { tick++; for (const [key, b] of boats) if (b.seen < tick - 1) { b.P.length = 0; free.push(b.s); boats.delete(key); clear(b.s); }
+    step(dt, x, z) { follow(dt); tick++; for (const [key, b] of boats) if (b.seen < tick - 1) { b.P.length = 0; free.push(b.s); boats.delete(key); clear(b.s); }
       cx = x; cz = z; let any = false; for (const b of boats.values()) { lay(b, b.s * M * 3); if (b.P.length > 1) any = true; }
       const C = aC.array, T = aT.array, K = aK.array; rings.forEach((r, i) => { r.a += dt; const f = 0.12 + r.a * 0.85, k = r.a > 2.6 ? 0 : r.k * Math.max(0, 1 - r.a / 2.6) ** 1.5 * Math.min(1, r.a * 8 + 0.2), R = f * 1.7 + 0.6; if (k) any = true; for (let q = 0; q < 4; q++) { const o = (BOATS * M * 3 + i * 4 + q) * 4, sx = q === 1 || q === 2 ? R : -R, sz = q > 1 ? R : -R; C[o] = r.x + sx * (k ? 1 : 0); C[o + 1] = r.z + sz * (k ? 1 : 0); C[o + 3] = 0.9; T[o] = sx; T[o + 1] = sz; T[o + 2] = f; T[o + 3] = k; K[o + 3] = 1; } });
       aC.needsUpdate = aT.needsUpdate = aK.needsUpdate = true; on = any; const x0 = Math.floor((x - SIZE / 2) / PX) * PX, z0 = Math.floor((z - SIZE / 2) / PX) * PX; uB.value.set(x0, z0, 1 / SIZE, 0); W.wkB.value.set(x0, z0, 1 / SIZE, 1); dirty = true; },

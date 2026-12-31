@@ -116,6 +116,7 @@ export function makeHarmad28(C) {
     const om = bag(); om.rod(0.035, v3(0, 0, 0), v3(0, 1, 0), '#8f6c45'); const LO = o.big ? 4.6 : 3.1, og = bag().rod(0.038, v3(-LO * 0.3, 0, 0), v3(LO * 0.62, 0, 0), '#8f6c45', 0.03).box(LO * 0.2, 0.025, 0.2, '#7a5535', LO * 0.7, 0, 0).geo(), oars = new THREE.InstancedMesh(og, std({ vertexColors: true, roughness: 0.7 }), zs.length * 2); oars.frustumCulled = false; oars.castShadow = true; G.add(oars);
     const X = new THREE.Object3D(); G.traverse(q => { q.userData.noGround = true; }); G.userData.hull = true; G.userData.floor = deck;
     const fires = tips.map(([x, y, zz, h]) => { const M = makeMashal(THREE, { h }); M.g.position.set(x, y - 0.1, zz); M.g.rotation.z = x > 0 ? -0.12 : 0.1; G.add(M.g); const gl = glow(G, x + (x > 0 ? 0.15 : -0.1), y + h + 0.25, zz, o.big ? 4.2 : 3.4, 0.8, false, '#ff9a4a'); return { M, gl }; }); G.visible = false; scene.add(G);
+    if (window._wakeF) window._wakeF.track(G, L * 0.9);
     const R = { g: G, o, half, sheer, wide, zs, deck, x: 0, z: 0, psi: 0, v: 0, ph: 0, rate: 0.4, roll: 0, fires, gun: o.gun, pull: 1,
       // where it stands this frame, and the oars: u = 0 the blades go in ahead, 0.45 they come out
       pose(env, dt) { const b = R, y = (b.aground || 0) * 0.35; b.ph += dt * b.rate * b.pull; G.position.set(b.x, env.tide + y + Math.sin(env.t * 0.9 + L) * 0.03, b.z); G.rotation.set(Math.sin(env.t * 0.7) * 0.008 + (b.aground || 0) * -0.035, b.psi, Math.sin(env.t * 0.8) * 0.014 + (b.aground || 0) * 0.1, 'YXZ');
