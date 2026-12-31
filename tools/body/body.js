@@ -1,0 +1,41 @@
+const THREE=await import('three'),n='NAME',V=THREE.Vector3,M4=THREE.Matrix4,wait=ms=>new Promise(r=>setTimeout(r,ms));let R=null;
+if(n==='majhi'){const w=makeWalker();R={meshes:[],w};w.g.traverse(o=>{if(o.isSkinnedMesh)R.meshes.push(o)})}else for(let i=0;i<200&&!R;i++){R=castClone(n);if(!R){castReady(n);await wait(150)}}
+const ms=R.meshes.filter(m=>m.isSkinnedMesh),nm=b=>b.name.replace(/^mixamorig:?/,'');const tris=[],strip=[];let ref=null,pts=null,note=[],armPts={Left:[],Right:[]};
+for(const m of ms){const G=m.geometry,S=m.skeleton.bones,si=G.attributes.skinIndex,sw=G.attributes.skinWeight,P=G.attributes.position,N=P.count,I=G.index,ix=a=>S.findIndex(b=>nm(b)===a),hi=m.skeleton.boneInverses[ix('Hips')],toH=hi.clone().multiply(m.bindMatrix);
+ const bp=a=>{const i=ix(a);return i<0?null:new V().setFromMatrixPosition(hi.clone().multiply(m.skeleton.boneInverses[i].clone().invert()))};
+ const Q=new Float32Array(N*3),v=new V();for(let i=0;i<N;i++){v.fromBufferAttribute(P,i).applyMatrix4(toH);v.toArray(Q,i*3)}
+ if(!ref){const up=(bp('Neck')||bp('Head')||bp('Spine2')).sub(bp('LeftUpLeg').add(bp('RightUpLeg')).multiplyScalar(.5)).normalize(),lat=bp('LeftArm').sub(bp('RightArm'));lat.addScaledVector(up,-lat.dot(up)).normalize();const fw=new V().crossVectors(lat,up),Lf=bp('LeftForeArm').distanceTo(bp('LeftHand'))/2+bp('RightForeArm').distanceTo(bp('RightHand'))/2;
+  ref={up,lat,fw,Lf,cell:Lf*.115,T:hi.clone().multiply(m.skeleton.boneInverses[(ix('Spine1')<0?ix('Spine2'):ix('Spine1'))].clone().invert())}}
+ const W=(i,re)=>{let s=0,T=0;for(const k of ['X','Y','Z','W']){const w=sw['get'+k](i);T+=w;if(re.test(S[si['get'+k](i)].name))s+=w}return s/(T||1)};
+ const key=new Map(),id=new Int32Array(N);for(let i=0;i<N;i++){const k=Q[i*3].toPrecision(5)+Q[i*3+1].toPrecision(5)+Q[i*3+2].toPrecision(5);if(!key.has(k))key.set(k,i);id[i]=key.get(k)}
+ const nb=new Map(),add=(a,b)=>{let s=nb.get(a);if(!s)nb.set(a,s=[]);s.push(b)};for(let i=0;i<I.count;i+=3){const a=id[I.getX(i)],b=id[I.getX(i+1)],c=id[I.getX(i+2)];add(a,b);add(b,c);add(c,a);add(b,a);add(c,b);add(a,c)}
+ const out=new Uint8Array(N),up5=new Uint8Array(N);for(let i=0;i<N;i++){if(W(i,/(Left|Right)(Arm|ForeArm|Hand)/)>.5)out[i]=1}
+ const st1=[];for(const s of ['Left','Right']){const E=bp(s+'ForeArm'),H=bp(s+'Hand'),re=new RegExp(s+'(ForeArm|Hand)'),ax=H.clone().sub(E),L=ax.length();ax.normalize();const low=i=>v.fromArray(Q,i*3).sub(E).dot(ax)>.15*L;let seed=-1,sd=1e9;const t=bp(s+'HandMiddle3')||H;
+  for(let i=0;i<N;i++){if(id[i]!==i||W(i,new RegExp(s+'Hand'))<.8)continue;const d=v.fromArray(Q,i*3).distanceTo(t);if(d<sd){sd=d;seed=i}}
+  if(seed<0)continue;const F=new Set([seed]),st=[seed];while(st.length)for(const b of nb.get(st.pop()))if(!F.has(b)&&low(b)){F.add(b);st.push(b)}
+  let leak=0,arm=0;for(let i=0;i<N;i++)if(F.has(id[i])){arm++;if(W(i,re)<.2)leak++}
+  if(leak/arm>.05){note.push(s+' fused');for(let i=0;i<N;i++)if(W(i,re)>.3){out[i]=1;if(W(i,re)>.9)armPts[s].push(v.fromArray(Q,i*3).clone())}continue}
+  let mx=0;const lo=[];for(let i=0;i<N;i++){const w=W(i,re);if(F.has(id[i])){out[i]=1;armPts[s].push(v.fromArray(Q,i*3).clone())}else if(low(i)&&w>.02){lo.push(i);mx=Math.max(mx,w)}}
+  if(mx<.45&&lo.length>20){note.push(s+' cloth tied to the arm: '+lo.length);for(const i of lo){out[i]=0;st1.push(i)}}}
+ strip.push([...new Set(st1)].sort((a,b)=>a-b));for(let i=0;i<I.count;i+=3){const a=I.getX(i),b=I.getX(i+1),c=I.getX(i+2);if(out[a]||out[b]||out[c])continue;tris.push([a,b,c].map(k=>new V().fromArray(Q,k*3)))}
+ if(!pts){pts={};for(const s of ['Left','Right'])for(const b of ['Arm','ForeArm','Hand'])pts[s+b]=bp(s+b)}}
+// how thick the arm is: at the elbow, in the middle, at the wrist (in cells)
+const c=ref.cell,rad={};for(const s of ['Left','Right']){const E=pts[s+'ForeArm'],H=pts[s+'Hand'],d=H.clone().sub(E),L=d.length();d.normalize();rad[s]=[.25,.6,.95].map(t=>{const r=armPts[s].map(p=>{const q=p.clone().sub(E),a=q.dot(d);return Math.abs(a-t*L)<.1*L?q.addScaledVector(d,-a).length()/c:-1}).filter(x=>x>=0).sort((a,b)=>a-b);return r.length?+r[Math.floor(r.length*.6)].toFixed(2):1.1})}
+// upright box, in cells
+const co=p=>[p.dot(ref.lat)/c,p.dot(ref.up)/c,p.dot(ref.fw)/c],T=tris.map(t=>t.map(co)),sh=Math.max(co(pts.LeftArm)[1],co(pts.RightArm)[1]),reach=Math.max(...['Left','Right'].map(s=>pts[s+'Arm'].distanceTo(pts[s+'ForeArm'])+pts[s+'ForeArm'].distanceTo(pts[s+'Hand'])))/c+Lx();function Lx(){return .75/.115*1}
+const y0=Math.floor(sh-reach),y1=Math.ceil(sh);let b=[1e9,1e9,-1e9,-1e9];for(const t of T){if(Math.max(t[0][1],t[1][1],t[2][1])<y0||Math.min(t[0][1],t[1][1],t[2][1])>y1)continue;for(const p of t){b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[2]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[2])}}
+const x0=Math.floor(b[0])-3,z0=Math.floor(b[1])-3,nx=Math.ceil(b[2])+4-x0,nz=Math.ceil(b[3])+4-z0,ny=y1-y0+1,K=3,fx=nx*K,fy=ny*K,fz=nz*K;
+const hits=new Map();for(const t of T){const [a,B,C]=t,ay=(a[1]-y0)*K,by=(B[1]-y0)*K,cy=(C[1]-y0)*K,az=(a[2]-z0)*K,bz=(B[2]-z0)*K,cz=(C[2]-z0)*K,D=(by-ay)*(cz-az)-(cy-ay)*(bz-az);if(Math.abs(D)<1e-9)continue;for(let y=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5));y<fy&&y+.5<=Math.max(ay,by,cy);y++)for(let z=Math.max(0,Math.ceil(Math.min(az,bz,cz)-.5));z<fz&&z+.5<=Math.max(az,bz,cz);z++){const py=y+.5-ay+1e-5,pz=z+.5-az+1.3e-5,u=(py*(cz-az)-(cy-ay)*pz)/D,w=((by-ay)*pz-py*(bz-az))/D;if(u<0||w<0||u+w>1)continue;const k=y*fz+z;let h=hits.get(k);if(!h)hits.set(k,h=[]);h.push([(a[0]+u*(B[0]-a[0])+w*(C[0]-a[0])-x0)*K,D>0?1:-1])}}
+const occ=new Uint8Array(fx*fy*fz),gap=.14/.031*K;for(const [k,h] of hits){h.sort((a,b)=>a[0]-b[0]);let w=0;for(let i=0;i<h.length-1;i++){w+=h[i][1];if(w===0&&i%2===1&&h[i+1][0]-h[i][0]>gap)continue;const y=Math.floor(k/fz),z=k%fz;for(let x=Math.max(0,Math.round(h[i][0]));x<Math.min(fx,Math.round(h[i+1][0]));x++)occ[(y*fz+z)*fx+x]=1}}
+{const o2=occ.slice();for(let y=0;y<fy;y++){const c4=new Uint8Array(fx*fz),b=y*fz*fx;for(let z=0;z<fz;z++){for(const d of [1,-1]){let h=0;for(let q=0;q<fx;q++){const x=d>0?q:fx-1-q,i=z*fx+x;if(o2[b+i])h=1;c4[i]+=h}}}for(let x=0;x<fx;x++)for(const d of [1,-1]){let h=0;for(let q=0;q<fz;q++){const z=d>0?q:fz-1-q,i=z*fx+x;if(o2[b+i])h=1;c4[i]+=h}}for(let i=0;i<fx*fz;i++)if(c4[i]>=3)occ[b+i]=1}}
+const edt=sg=>{const f=new Float32Array(occ.length);for(let i=0;i<f.length;i++)f[i]=occ[i]===sg?0:1e6;const pass=(n,st,starts)=>{const g=new Float64Array(n),v=new Int32Array(n),z=new Float64Array(n+1);for(const s of starts){for(let i=0;i<n;i++)g[i]=f[s+i*st];let k=0;v[0]=0;z[0]=-1e20;z[1]=1e20;for(let q=1;q<n;q++){let t;while((t=((g[q]+q*q)-(g[v[k]]+v[k]*v[k]))/(2*q-2*v[k]))<=z[k])k--;k++;v[k]=q;z[k]=t;z[k+1]=1e20}k=0;for(let q=0;q<n;q++){while(z[k+1]<q)k++;f[s+q*st]=(q-v[k])**2+g[v[k]]}}};
+ let s=[];for(let i=0;i<fy*fz;i++)s.push(i*fx);pass(fx,1,s);s=[];for(let y=0;y<fy;y++)for(let x=0;x<fx;x++)s.push(y*fz*fx+x);pass(fz,fx,s);s=[];for(let i=0;i<fz*fx;i++)s.push(i);pass(fy,fz*fx,s);return f.map(Math.sqrt)};
+const dO=edt(1),dI=edt(0),B8=new Uint8Array(nx*ny*nz);let sol=0;for(let y=0;y<ny;y++)for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){let s=0;const i=((y*K+1)*fz+z*K+1)*fx+x*K+1;sol+=occ[i];const at=q=>dO[q]>0?dO[q]-.5:.5-dI[q];s=at(i)/K; B8[(y*nz+z)*nx+x]=Math.max(0,Math.min(63,Math.round((s+6)*8)))}
+// hips-local -> cells (corner cell centres at whole numbers), and the same from Spine1-local
+const A=new M4().set(...ref.lat.toArray().map(k=>k/c),-x0-.5,...ref.up.toArray().map(k=>k/c),-y0-.5,...ref.fw.toArray().map(k=>k/c),-z0-.5,0,0,0,1),Bm=A.clone().multiply(ref.T);
+const runs=strip.map(l=>{const o=[];let p=-1,s=0;for(const i of l){if(o.length&&i===o[o.length-1]+1+0&&0);if(p>=0&&i===p+1){o[o.length-1]++}else o.push(i-(p<0?0:p),1);p=i}return o});
+// runs of the same number: value, count
+const enc=[];for(let i=0;i<B8.length;){let r=1;while(i+r<B8.length&&B8[i+r]===B8[i]&&r<255)r++;if(r>1)enc.push(B8[i]+64,r);else enc.push(B8[i]);i+=r}
+let bin='';for(const q of enc)bin+=String.fromCharCode(q);
+if(R.w){}else{const i=_castAll.indexOf(R);if(i>=0)_castAll.splice(i,1)}
+const f5=x=>+x.toPrecision(6);return n+'|'+JSON.stringify({n:[nx,ny,nz],a:A.elements.map(f5),b:Bm.elements.map(f5),r:[rad.Left,rad.Right],...(runs.some(r=>r.length)?{s:runs}:{})})+'\n'+btoa(bin)+'|'+note.join('; ')+' solid '+sol+' of '+B8.length;
