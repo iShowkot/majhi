@@ -3,10 +3,10 @@
 // waited for a song on the radio, and swam to the ships at Mongla with mines tied to their chests, water plants on their heads. That much is history
 // (Operation Jackpot, the night of 15 August 1971). The people here, the fish over the mines and the three questions are the tale's own.
 // There is no game over: when it goes wrong the old man stops, says "no, it was not like that", and tells that part again.
-import { Voice } from './voice.js?v=322';
+import { Voice } from './voice.js?v=323';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeFloats } from './flora.js?v=322';
-import { hilsaGeometry, createHands } from './hilsa.js?v=322';
+import { makeFloats } from './flora.js?v=323';
+import { hilsaGeometry, createHands } from './hilsa.js?v=323';
 
 const ROLL = 0.35; // how the big hilsa lies on the hands
 export const K27_LN = {
@@ -156,7 +156,7 @@ export function makeEkattor27(C) {
     { const K = kit(); for (let i = 0; i < 9; i++) K.cyl('#5d4d34', 0.05, 0.065, 4.6, Math.cos(i * 0.52 + 3.5) * (6.4 + (i % 2) * 0.5), 0.2, Math.sin(i * 0.52 + 3.5) * (6.2 + (i % 3) * 0.4), (i % 3 - 1) * 0.06, 0, (i % 2 - 0.5) * 0.12, 6); const m = K.done({ roughness: 1 }); m.position.set(P.ekstakes[0] - OX, 0, P.ekstakes[1] - OZ); T.stakes = m; sea.add(m); m.visible = false; }
     { const m = new THREE.Mesh(new THREE.RingGeometry(0.965, 1, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd68a', transparent: true, opacity: 0.38, depthWrite: false, fog: false })); m.renderOrder = 2; m.visible = false; sea.add(m); T.ring = m; }
     T.sh = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ff5a36', transparent: true, opacity: 0, depthWrite: false, fog: false })); m.renderOrder = 2; m.visible = false; sea.add(m); return { m, t: -1, x: 0, z: 0 }; });
-    T.gb = gunboat(); T.ships = [0, 1, 2].map(ship); T.flag = flag(); { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); for (let i = 0; i < 46; i++) { const a = i * 2.4, q = Math.sqrt(i / 46) * 40, x = 64 + Math.cos(a) * q, y = 64 + Math.sin(a) * q, R = 13 + (i * 7) % 11, l = g.createRadialGradient(x, y, 0, x, y, R); l.addColorStop(0, 'rgba(255,255,255,.34)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(0, 0, 128, 128); } T.soft = new THREE.CanvasTexture(c); }
+    T.gb = gunboat(); if (window._wakeF) window._wakeF.track(T.gb.g, 18); T.ships = [0, 1, 2].map(ship); T.flag = flag(); { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); for (let i = 0; i < 46; i++) { const a = i * 2.4, q = Math.sqrt(i / 46) * 40, x = 64 + Math.cos(a) * q, y = 64 + Math.sin(a) * q, R = 13 + (i * 7) % 11, l = g.createRadialGradient(x, y, 0, x, y, R); l.addColorStop(0, 'rgba(255,255,255,.34)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(0, 0, 128, 128); } T.soft = new THREE.CanvasTexture(c); }
     T.puff = Array.from({ length: few ? 60 : 110 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.soft, transparent: true, depthWrite: false, opacity: 0, fog: false, rotation: Math.random() * 6 })); s.visible = false; sea.add(s); return { s, t: 9, T: 1 }; }); T.pi = 0; T.gear = ['netCoil', 'drum'].map(n => boat.getObjectByName(n)).concat(boat.userData.eng).filter(Boolean); [T.nana, ...T.men, ...T.post.fs].forEach(f => { f.rotation.y = Math.PI; }); hide(); return T; }
 
   // ---------- smoke, water and fire: soft round pictures thrown up and left to fall

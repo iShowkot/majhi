@@ -1,6 +1,6 @@
 // Mission 16 "নৌকা বাইচ" (Dec 23). Modhu Bazar's helmsman has a fever, so the majhi steers the long red boat: fourteen men, one drum, two rivals, one bend.
 // The drum is the engine: every stroke called on the beat of the song makes the boat faster. Rowers and crowd are drawn by crowd.js, the song is our own (music/race.mp3).
-import { makeCrowdBaker } from './crowd.js?v=322';
+import { makeCrowdBaker } from './crowd.js?v=323';
 export const R16_LN = {
   r1: ['q_race1', 'Organiser', 'মাঝি! মধু বাজারের হালের মাঝির জ্বর। তুমি হাল ধরবা?', 'Majhi! Modhu Bazar’s helmsman is down with a fever. Will you steer?'],
   r2: ['q_race2', 'Majhi', 'বাইচের নাও বাতাসের লাহান ছুটে। আমি কি পারুম?', 'A race boat flies like the wind. Can I do it?'],
@@ -139,7 +139,7 @@ export function makeRace16(C) {
   const splash = (x, y, z, n, k = 1) => { const w = window._wakeEmit; if (!w) return; for (let i = 0; i < n; i++) w(x, y, z, (Math.random() - 0.5) * 1.4, 0.8 + Math.random() * 1.3 * k, (Math.random() - 0.5) * 1.4, 0.9, 0.09 + Math.random() * 0.09, 1); };
   function dress(on) { const ud = boat.userData, R = ud.rig; if (on) { hidden = []; const keep = new Set([ud.majhi]); let o = ud.oar; while (o && o !== boat) { keep.add(o); o = o.parent; } const walk = g => { for (const c of g.children) { if (keep.has(c)) { if (c !== ud.majhi && c !== ud.oar) walk(c); continue; } if (c.visible) { c.visible = false; hidden.push(c); } } }; walk(boat); } else { hidden.forEach(c => { c.visible = true; }); hidden = []; }
     if (on && R && R.Head && !redBand) { const sk = []; ud.majhi.traverse(m => { if (m.isSkinnedMesh) sk.push(m); }); if (sk.length) { boat.rotation.set(0, 0, 0); boat.updateMatrixWorld(true); const k = ringOf({ bn: { Head: R.Head }, meshes: sk }, -0.12); redBand = new THREE.Mesh(band.geo, new THREE.MeshStandardMaterial({ color: '#c8281e', roughness: 0.9, side: THREE.DoubleSide })); redBand.matrixAutoUpdate = false; redBand.matrix.multiplyMatrices(k.inv, k.m).multiply(T4(0, -0.012, 0, 0, 0, 0, [0.92, 1.1, 0.93])); redBand.castShadow = true; R.Head.add(redBand); } } if (redBand) redBand.visible = on; }
-  function show(v) { boats.forEach(b => { if (v && !b.g) b.g = hull(b.T); if (b.g) b.g.visible = v; }); if (v) decorate(); if (deco) deco.visible = v; crews.forEach(m => { m.visible = v; }); folkM.forEach(m => { m.visible = v; }); }
+  function show(v) { boats.forEach(b => { if (v && !b.g) { b.g = hull(b.T); if (window._wakeF) window._wakeF.track(b.g, LEN * 0.9); } if (b.g) b.g.visible = v; }); if (v) decorate(); if (deco) deco.visible = v; crews.forEach(m => { m.visible = v; }); folkM.forEach(m => { m.visible = v; }); }
   function line() { boats.forEach((b, i) => { b.s = S0; b.l = [0, 6.2, -6.2][i]; b.v = 0; b.ph = 0; b.r = 0; b.fin = 0; const [x, z, a] = off(b.s, b.l); b.x = x; b.z = z; b.psi = a; }); }
   function enter() { live = true; ready = ready && crews.length > 0; show(true); line(); taps = 0; if (window._sea) window._sea.want = 0.05; }
   function hide() { sfx.cheer && sfx.cheer(0); if (song) { song.stop(0.6); song = null; } if (!live) return; live = false; show(false); dress(false); window._race = null; if (lane) hud(false); window._skyMix = null; }

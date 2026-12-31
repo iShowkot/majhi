@@ -15,12 +15,12 @@ export function createWake(THREE, scene, N = 900, light = {}) {
       if(aQ.y>.5){vec2 q=vec2(c*position.x*1.35-e*position.y,e*position.x*1.35+c*position.y)*s*3.4;w+=vec3(q.x,dot(q,aS),q.y);mv=viewMatrix*vec4(w,1.);mv.xyz*=.988;}
       else{mv=viewMatrix*vec4(w,1.);mv.xy+=position.xy*s;}
       vXZ=w.xz;gl_Position=projectionMatrix*mv;}`,
-    fragmentShader: `uniform vec3 uCol,hemiS,sunC,hull,boat;uniform float uOp,uGlow;varying vec3 vA;varying vec2 vC;varying vec2 vXZ;
+    fragmentShader: `${light.tFoam ? 'uniform sampler2D tFoam;' : ''}uniform vec3 uCol,hemiS,sunC,hull,boat;uniform float uOp,uGlow;varying vec3 vA;varying vec2 vC;varying vec2 vXZ;
       float fh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
       float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1.,0.)),f.x),mix(fh(i+vec2(0.,1.)),fh(i+vec2(1.,1.)),f.x),f.y);}
-      void main(){float r=length(vC)*2.,a=0.;if(r>1.)discard;
+      void main(){float r=length(vC)*2.,a=0.;${light.tFoam ? 'vec2 fgx=dFdx(vXZ)/1.7,fgy=dFdy(vXZ)/1.7;' : ''}if(r>1.)discard;
       if(vA.y>.5){if(hull.z>.5){vec2 q=vXZ-boat.xz;float al=abs(dot(q,hull.xy))/3.6;if(al<.8&&abs(q.x*hull.y-q.y*hull.x)<.74*(1.-pow(al/.8,4.)))discard;}
-        float n=fn(vXZ*6.5+vA.x*.7),m=fn(vXZ*19.-vA.x),e=1.-abs(n*2.-1.);a=smoothstep(.42+.36*vA.x,1.12,e*.72+m*.4)*smoothstep(0.,.55,1.-r)*pow(1.-vA.x,.9)*smoothstep(0.,.1,vA.x)*uOp*2.;}
+        ${light.tFoam ? 'float w=textureGrad(tFoam,vXZ/1.7+vA.x*.03,fgx,fgy).r,fd=.86*(1.-vA.x);a=smoothstep(1.-fd,1.3-fd*.7,w)*smoothstep(0.,.6,1.-r)*smoothstep(0.,.1,vA.x)*uOp*2.;' : 'float n=fn(vXZ*6.5+vA.x*.7),m=fn(vXZ*19.-vA.x),e=1.-abs(n*2.-1.);a=smoothstep(.42+.36*vA.x,1.12,e*.72+m*.4)*smoothstep(0.,.55,1.-r)*pow(1.-vA.x,.9)*smoothstep(0.,.1,vA.x)*uOp*2.;'}}
       else a=smoothstep(1.,.15,r)*pow(1.-vA.x,1.4)*uOp*1.15*vA.z;
       gl_FragColor=vec4(uGlow>.5?uCol:uCol*(hemiS*.75+sunC*.35),clamp(a,0.,1.));}`
   });
