@@ -198,7 +198,7 @@ if (!/[?&]lamps=0/.test(location.search)) { const C = THREE.ShaderChunk, sw = (a
 		directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap`); }
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xffffff, 20, 300);
-const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 1400);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 1400); scene.userData.eye = camera; // gpu/three.js: what he sees is made ready first
 
 const U = {nearR:{value:-1e9}, time:{value:0}, sunView:{value:new THREE.Vector3()}, sunC:{value:new THREE.Color()}};
 const sunDir = new THREE.Vector3();
