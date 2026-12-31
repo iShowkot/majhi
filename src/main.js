@@ -211,7 +211,7 @@ scene.fog = new THREE.Fog(0xffffff, 20, 300);
 const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 1400); scene.userData.eye = camera; // gpu/three.js: what he sees is made ready first
 
 const U = {nearR:{value:-1e9}, time:{value:0}, sunView:{value:new THREE.Vector3()}, sunC:{value:new THREE.Color()}};
-const sunDir = new THREE.Vector3();
+const sunDir = window._sunAt = new THREE.Vector3();
 const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
 const sun = new THREE.DirectionalLight(0xffffff, 2);
 sun.castShadow = true; sun.shadow.mapSize.set(HI ? 4096 : QUAL.shadow, HI ? 4096 : QUAL.shadow);
@@ -1975,6 +1975,7 @@ function footStep(dt) { const k = keys, fine = window._aim && !TOUCH, aim = wind
   const sp = Math.abs(foot.spd), wr = Math.min(1, Math.max(0, (sp - 1.6) / 1.4)), ww = Math.min(1, sp / 1.2) * (1 - wr), A = foot.A;
   A.walking && (A.walking.setEffectiveWeight(ww), A.walking.timeScale = (foot.spd < 0 ? -0.8 : Math.max(0.7, sp / 1.35)));
   A.running && (A.running.setEffectiveWeight(wr), A.running.timeScale = Math.max(0.8, sp / 3.2)); A.idle && A.idle.setEffectiveWeight(Math.max(0, 1 - ww - wr));
+  if (A.idle && window._ownT > 0) { window._ownT--; if (!foot.still) { foot.still = 1; A.idle.time = 1.5; } A.idle.timeScale = 0; } else if (foot.still) { foot.still = 0; A.idle.timeScale = 1; } // v339: his standing clip turns him 70 degrees to each side; in his own close view he turned away from the camera (Missions 21, 22, 23)
   { const LF = window._life; LF && LF.undo(foot); foot.mix.update(dt); LF && LF.walker(foot, dt); }
   if (footHintT <= 0 && Math.hypot(foot.x - B.x, foot.z - B.z) < 6) ambient('in', '<kbd>F</kbd> get in the boat');
   B.x = foot.bx; B.z = foot.bz; B.vx = B.vz = 0; B.r = 0; // the boat waits, tied up at the bank
@@ -2173,7 +2174,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   tmp.copy(camera.position).addScaledVector(sunDir, Math.min(900, camera.far * 0.85)).project(camera); rays.uniforms.sunPos.value.set((tmp.x + 1) / 2, (tmp.y + 1) / 2);
   camera.getWorldDirection(fwdV); const facing = Math.max(0, fwdV.dot(sunDir));
   const onScreen = 1 - Math.min(1, Math.max(0, Math.max(Math.abs(tmp.x), Math.abs(tmp.y)) - 1) * 1.5);
-  rays.uniforms.strength.value = TIMES[state.time].rays * Math.pow(facing, 2) * (tmp.z < 1 ? onScreen : 0) * (document.body.classList.contains('cine') ? 0.4 : 1); // softer in close-ups: a face against the sun must not wash out
+  rays.uniforms.strength.value = TIMES[state.time].rays * Math.pow(facing, 2) * (tmp.z < 1 ? onScreen : 0) * (document.body.classList.contains('cine') ? (window._faceClose ? 0.14 : 0.4) : 1); // softer in close-ups: a face against the sun must not wash out. Softer still while someone speaks: the elder in Mission 5 stood in a white haze at 0.4 (Jan 1)
   pfm('occlusion'); shF = (shF + 1) & 1023; renderer.shadowMap.needsUpdate = (shF & (TOUCH && sharp < 1 ? 3 : 1)) === 0 || (!!QUAL.ao && sharp === 1); // the shadows are redrawn every second frame; every frame on Ultra
   grade.uniforms.time.value = t;
   RAIN.update(Math.min(0.1, Math.max(0, t - rainT)), camera, scenePass.ms.height, { k: rainK, share: [1, 0.8, 0.6, 0.4][qLev], sky: { hor: skyU.hor.value, top: skyU.top.value }, night: rainNight, lamp: boat.userData.lamp, boat, bolt: boltK, gale: window._gale, tide, sea: SEA.on && window._sea ? window._sea.want : 0 }); rainT = t;

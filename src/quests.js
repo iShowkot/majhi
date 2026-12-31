@@ -591,7 +591,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), watch = (label, p, txt, hi) => { window._watch = { label, p, txt, hi: !!hi }; }, chase = near => { if (!busy) watch('Lose them', near / 170, Math.round(near) + ' m', near < 40); };
     const ask = id => { window._ask = id; }; // the big instruction on the screen (prompt.js)
     const press = (label, verb) => (document.body.classList.contains('touch') ? 'hold ' + label : 'hold E to ' + verb);
-    const moorAt = (st, txt, pt, then) => { obj(txt, pt); if (!busy && nearMoor(st, mx, mz, B)) startMoor({ j: st.j, len: st.len, w: st.w }, then); };
+    const moorAt = (st, txt, pt, then) => { obj(txt, pt); if (!busy && !onFoot() && nearMoor(st, mx, mz, B)) startMoor({ j: st.j, len: st.len, w: st.w }, then); };
     if (q.id === 'temple') { j29().update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, ask, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
     if (q.id === 'pugs') { p11().update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, ask, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
     if (q.id === 'tigervil') { T13.update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, ask, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
@@ -739,7 +739,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       if (q.step === 0) { bawShow(1); bride.visible = true; moorAt(sBaw, 'Go to the bawali ghat: the bride\u2019s family is waiting', P.bawali, () => scene2(stB, [[LN.d0, 1], [LN.d1, 0], [LN.d2], [LN.d3, 0]], () => { sBaw.fs[1].visible = false; bride.visible = false; go(1); }, null, { board: [[sBaw.fs[1], rafiqInBoat]] })); }
       else if (q.step === 1) { if (!FE.boats) { FE.boats = 1; feastBoats(); }
         const lampOn = !res.lampOff(); obj('Row to the pirates\u2019 landing deep in the north forest', P.dland, lampOn ? 'put the lantern out (L) before you get close' : 'lantern out · row quietly');
-        if (!busy && nearMoor(sDland, mx, mz, B)) startMoor({ j: sDland.j, len: sDland.len }, () => landScene());
+        if (!busy && !onFoot() && nearMoor(sDland, mx, mz, B)) startMoor({ j: sDland.j, len: sDland.len }, () => landScene());
         { const fp = onFoot(); if (fp && !busy && FE.built && !fp.intro && Math.hypot(fp.x - FE.cx, fp.z - FE.cz) < 130) { ashoreScene(fp); return; } } // Shawon Dec 22: he stepped ashore away from the landing and walked in: Rafiq never got out and nobody could catch him
         if (!busy && lampOn && dCamp < 240 && (q.lw = (q.lw || 0) - dt) <= 0) { q.lw = 7; sayNow(SAY.dlamp, 3.5); }
         if (!busy && lampOn && dCamp < 85) { watch('Lantern out!', (q.litT || 0) / 2.5, '', true); if ((q.litT = (q.litT || 0) + dt) > 2.5) { go(9); return feastCaught(res, 'light'); } } else q.litT = 0; // a moment's grace to put it out

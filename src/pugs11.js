@@ -88,7 +88,7 @@ export function makePugs11(C) {
     const st = q.step, say = (a, b) => { if (!busy) ui.objective(a, b || '', null); };
     window._footHold = false; window._stay = st === 6;
     if (fp) fp.pointAt = null;
-    pug.g.visible = st >= 1 && st <= 5; if (st >= 1 && st <= 6) sCamp.fs.forEach(f => { f.visible = false; }); else sCamp.fs.forEach(f => { window._steps.vis(f, true); });
+    pug.g.visible = st >= 1 && st <= 5; if (st >= 1 && st <= 6 && !q.end) sCamp.fs.forEach(f => { f.visible = false; }); else sCamp.fs.forEach(f => { window._steps.vis(f, true); });
     const row = (st === 1 || st === 2) && !fp || st === 6; inB.forEach((f, k) => { window._steps.vis(f, row); f.position.set(k ? 0.12 : -0.08, -0.42, st === 6 ? (k ? -2.95 : -2.1) : (k ? 0.5 : -0.95)); f.rotation.y = st === 6 ? (k ? Math.PI - 0.2 : 0.15) : Math.PI + (k ? -0.3 : 0.1); });
     if (st < 2 || st > 5 || (st === 2 && !fp)) { g1.f.visible = g2.f.visible = false; g1.x = g2.x = null; }
     if (st < 5) { dart.visible = net.visible = gam.visible = false; }
