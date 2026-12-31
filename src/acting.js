@@ -2,7 +2,7 @@
 // open palm or waved while he shouted "Stop!". Here a line is acted: a short list of moves, each on the word it belongs to, and stillness in between.
 // Nothing runs on a sine: arms, wrists, fingers and back each follow their target like a weight on a spring, the back first, then the arm, then the wrist and the fingers.
 // act.play(f, score): score = [{ t: seconds, R, L: a pose of HANDS or 0 (hangs down), lean, twist, roll, chin, turn (radians), w: quickness }]. Only what a key names changes.
-import { createHands } from './hilsa.js?v=335';
+import { createHands } from './hilsa.js?v=336';
 // p: the wrist, seen from the shoulder in arm lengths; f: where the fingers point; n: where the palm looks; e: where the elbow hangs; c: how far [index, other fingers, thumb] are closed.
 // x is written for that arm's own side (+ = outward), y up, z ahead
 export const HANDS = {
