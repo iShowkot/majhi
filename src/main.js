@@ -1848,6 +1848,7 @@ function poseMajhi(dt, t, oar) {
   if (R.Head) { L2W(0, 1, 0, _e).sub(boat.getWorldPosition(_c)).normalize(); turnBone(R.Head, _e.clone(), (Math.sin(t * 0.21) * 0.18 * (1 - rw * 0.6) + Math.sin(t * 0.53) * 0.04) * (1 - ud.lookW));
     // he looks at whoever talks to him (life.js); _e is still the boat's up
     if (Math.abs(ud.lookY) > 1e-3) { const up2 = _e.clone(); if (R.Spine2) turnBone(R.Spine2, up2, ud.lookY * 0.2); if (R.Neck) turnBone(R.Neck, up2, ud.lookY * 0.3); turnBone(R.Head, up2, ud.lookY * 0.5); turnBone(R.Head, mAx, ud.lookP); }
+    if (ud.flinch) { const up3 = _e.clone(), k = Math.abs(ud.flinch); if (R.Neck) turnBone(R.Neck, up3, ud.flinch * 0.3); turnBone(R.Head, up3, ud.flinch * 0.55); turnBone(R.Head, mAx, -0.42 * k); } // struck: his face is turned away and down (mission.js, the robbery)
     if (ud.talkW > 0.01) turnBone(R.Head, mAx, -ud.talkW * (0.035 * Math.max(0, Math.sin(t * 4.1)) + 0.02 * Math.sin(t * 1.7))); } // small nods as he talks
   // legs: knees up, feet flat on the floorboards ahead of the plank
   for (const [sd, U, Lg, F] of [[1, R.RightUpLeg, R.RightLeg, R.RightFoot], [-1, R.LeftUpLeg, R.LeftLeg, R.LeftFoot]]) {
