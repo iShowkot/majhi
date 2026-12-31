@@ -1,10 +1,10 @@
 // What the game gets when it asks for three.js where it draws with WebGPU (index.html chooses): the WebGPU build, with the few things it lacks filled in, so the game's own files stay as they are.
 import * as W from 'three/webgpu';
-import { ShaderChunk } from './chunks.js?v=315';
-import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=315';
-import { makeFinish } from './look.js?v=315';
-export { rainHits } from './rainhits.js?v=315';
-import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=315';
+import { ShaderChunk } from './chunks.js?v=316';
+import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=316';
+import { makeFinish } from './look.js?v=316';
+export { rainHits } from './rainhits.js?v=316';
+import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=316';
 export * from 'three/webgpu';
 export { ShaderChunk };
 const T = W.TSL;
