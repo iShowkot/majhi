@@ -4,21 +4,21 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createPotBreak } from './potbreak.js?v=317';
-import { Voice } from './voice.js?v=317';
-import { makeKantha } from './share.js?v=317';
-import { makeBazar, STALLS } from './bazar.js?v=317';
-import { makeJetty } from './jetty.js?v=317';
-import { createJourney } from './journey.js?v=317';
-import { makeHurricane } from './lantern.js?v=317';
-import { mergeStatic } from './merge.js?v=317';
+import { createPotBreak } from './potbreak.js?v=318';
+import { Voice } from './voice.js?v=318';
+import { makeKantha } from './share.js?v=318';
+import { makeBazar, STALLS } from './bazar.js?v=318';
+import { makeJetty } from './jetty.js?v=318';
+import { createJourney } from './journey.js?v=318';
+import { makeHurricane } from './lantern.js?v=318';
+import { mergeStatic } from './merge.js?v=318';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=317';
-import { tieWrists } from './hang.js?v=317';
-import { createLife } from './life.js?v=317';
-import { createSteps } from './steps.js?v=317';
-import { createHari } from './hari.js?v=317';
-import { makeQuests, QUESTS } from './quests.js?v=317';
+import { makeMashal, mashalsLit } from './fire.js?v=318';
+import { tieWrists } from './hang.js?v=318';
+import { createLife } from './life.js?v=318';
+import { createSteps } from './steps.js?v=318';
+import { createHari } from './hari.js?v=318';
+import { makeQuests, QUESTS } from './quests.js?v=318';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -536,7 +536,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const objective = () => S.stage === 'pickup' ? 'Row to the mouals waiting on the bank' : S.stage === 'loading' || S.stage === 'cutscene' ? 'Loading the honey…' : S.stage === 'carry' ? 'Carry the honey to Modhu Bazar' : '';
   function setStage(st) { S.stage = st; save(); showPots(); const t = target(); if (t && t !== fieldFor) buildField(t); }
   function explore() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; save(); showPots(); ui.subtitle(null); ui.objective(null); } // free roaming: no beats, no objective
-  function start() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; if (setWeather) setWeather('night'); setStage('pickup'); calls = 0; callNear = false; callOut(0.55); }
+  function start() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; dawn = 0; /* Dec 31: played again after its end, the trip began under the pink dawn of the last one, in pouring rain */ if (setWeather) setWeather('night'); setStage('pickup'); calls = 0; callNear = false; callOut(0.55); }
   // the moual's call: once at the start, twice more with longer and longer pauses, and a last time when the boat comes near (it used to come every 14 s all the way)
   function callOut(vol) { calls++; callT = 45 * calls; say(...LINES.call[0], 3); voice('call', vol); }
   // Dec 21: Missions 2-4 (quests.js) share the jetties, scenes, faces and mooring of Mission 1
