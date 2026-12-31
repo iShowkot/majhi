@@ -1,7 +1,7 @@
 // Mission 22 "বনে আগুন" (Dec 24). Shawon: "fire spreads with the wind in the dry season. You carry water and people, cut a gap to stop it, and leave a way out for the deer."
 // The fire is real enough to lose to (blaze22.js): it comes north on the south wind towards Gangpar village. The men cut a bare line from the river to the khal,
 // but one place on it is the deer's own path, and that is closed last. Then the sparks that fly over the line, the two honey collectors behind the fire, and whose torch it was.
-import { makeBlaze } from './blaze22.js?v=325';
+import { makeBlaze } from './blaze22.js?v=326';
 export const B22_LN = {
   f1: ['q_ag1', 'Chairman', 'মাঝি! বনে আগুন লাগছে! দখিনা বাতাসে আগুন গ্রামের দিকে আইতেছে!', 'Majhi! The forest is on fire! The south wind is bringing it to the village!'],
   f2: ['q_ag2', 'Majhi', 'তিন মাস বৃষ্টি নাই, চাচা। পাতা সব শুকাইয়া খড় হইয়া আছে।', 'No rain for three months, chacha. Every leaf is dry as straw.'],
@@ -34,7 +34,8 @@ const STN = [3, 10, 17, 25, 33, 40, 47], GAP = 3, PATH = [[-712, 262], [-714, 24
 const SPOTS = [[-733, 202], [-723, 192], [-715, 181], [-718, 170]], FILL = [[-739, 203], [-735.5, 191], [-731, 180], [-727.5, 170]], TRAP = [-752.5, 350.5];
 // bare ground for this mission only: the line, the deer's path, and the way between the line, the river and the village
 const CAP = [[...A, ...E, 4], ...PATH.slice(0, 7).map((p, i) => [...p, ...PATH[i + 1], i < 3 ? 1.8 : 3.2]).slice(0, 6), [-737, 206, -723, 192, 3.6], [-723, 192, -716, 178, 3.2], [-716, 178, -716, 160, 2.8], ...SPOTS.map((p, i) => [...p, ...FILL[i], 1.9]), [-754, 344, -751, 352, 2.6], [-709, 189, -703, 197, 5]];
-export const fireBare = (x, z, more = 0) => CAP.some(([a, b, c, d, r]) => { const ux = c - a, uz = d - b, k = Math.max(0, Math.min(1, ((x - a) * ux + (z - b) * uz) / (ux * ux + uz * uz))), q = x - a - ux * k, w = z - b - uz * k; return q * q + w * w < (r + more) * (r + more); });
+const CBOX = CAP.reduce((b, [x, z, u, v, r]) => [Math.min(b[0], x - r, u - r), Math.min(b[1], z - r, v - r), Math.max(b[2], x + r, u + r), Math.max(b[3], z + r, v + r)], [1e9, 1e9, -1e9, -1e9]); // most of the forest is nowhere near them
+export const fireBare = (x, z, more = 0) => x > CBOX[0] - more && z > CBOX[1] - more && x < CBOX[2] + more && z < CBOX[3] + more && CAP.some(([a, b, c, d, r]) => { const ux = c - a, uz = d - b, k = Math.max(0, Math.min(1, ((x - a) * ux + (z - b) * uz) / (ux * ux + uz * uz))), q = x - a - ux * k, w = z - b - uz * k; return q * q + w * w < (r + more) * (r + more); });
 
 export function makeBon22(C) {
   const { THREE, scene, boat, cargo, figure, castWant, clipOf, sfx, ui, runScene, faceShot, majhiShot, headOf, bankD, OX, OZ, P, S, go, sayNow, gauge, onFoot, mkDeer, fireLight, T13 } = C, V3 = THREE.Vector3, LN = B22_LN, SAY = B22_SAY, few = document.body.classList.contains('touch');
