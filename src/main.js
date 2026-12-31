@@ -56,7 +56,7 @@ import { createStroke, stepStroke } from './stroke.js';
 import { loadMap } from './worldmap.js?v=322'; import { makeSea, seaShader } from './sea.js?v=322'; import { makeRain, rainWater } from './rain.js?v=322'; import { touchWater, makeTouchWater } from './touchwater.js?v=322'; import { makeFireflies, flyH, flyS } from './fireflies.js?v=322';
 const MAP = await loadMap('map/'); stampKali(MAP);
 window.majhiMapHalf = MAP.half;
-import { createWake } from './wake.js?v=322';
+import { createWake } from './wake.js?v=322'; import { wakeWater, makeWakeField } from './wakefield.js?v=322';
 import { createHud } from './hud.js?v=322';
 import { buildNouka, dressNouka } from './nouka.js?v=322';
 import { mergeStatic } from './merge.js?v=322';
@@ -69,7 +69,7 @@ import { makeHurricane } from './lantern.js?v=322';
 import { createPlaytest } from './playtest.js?v=322';
 import { makeFloats } from './flora.js?v=322';
 import { makeHifi, loadHifiModels } from './hifi.js?v=322';
-import { makeBank, bedByte } from './bank.js?v=322'; import { makeLogs } from './logs.js?v=322'; import { makeFresh } from './fresh.js?v=322';
+import { makeBank, bedByte } from './bank.js?v=322'; import { makeLogs } from './logs.js?v=322'; import { makeBankPlants } from './bankplants.js?v=322'; import { makeFresh } from './fresh.js?v=322';
 import { makeEngine } from './engine.js?v=322';
 import { lateTime, dayTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=322'; // the late afternoon look
 import { oilUniforms, oilWater, oilGround } from './oil.js?v=322';
@@ -338,7 +338,7 @@ const waterShader = {
   float al=clamp(max(thick,fr*.85)+lap*.12+min(dot(sunC,vec3(.33))*sp,1.),0.,1.);
   float f=smoothstep(fogN,fogF,length(cameraPosition-vW));gl_FragColor=vec4(mix(c,fogC,f),max(al,f));}`
 };
-starWater(waterShader, STARS()); goldenWater(waterShader); seaShader(waterShader, BEDN, THREE.Vector4); oilWater(waterShader, OILU); rainWater(waterShader); touchWater(waterShader, THREE);
+starWater(waterShader, STARS()); goldenWater(waterShader); seaShader(waterShader, BEDN, THREE.Vector4); oilWater(waterShader, OILU); rainWater(waterShader); touchWater(waterShader, THREE); const NEWWAKE = !/[?&]wake=0/.test(location.search); if (NEWWAKE) wakeWater(waterShader, THREE);
 // the old sheet over the rivers, and a much wider one from there to the horizon, so the sea has no edge
 const flatG = mergeGeometries([new THREE.PlaneGeometry(2 * TW + 60, 2 * TH + 60), new THREE.PlaneGeometry(4200, 2400).translate(0, -(TH + 30 + 1200), 0)]);
 const water = new Reflector(flatG, {textureWidth:512, textureHeight:512, clipBias:0.02, multisample:0 /* ripples hide the edges */, shader:waterShader});
@@ -802,7 +802,7 @@ let bankFirst = true;
 // eyes get used to the shade: under the leaves the sky light and the exposure rise, slowly, and fall again at the water
 let shadeK = 0; const shadeEye = dt => { const x = camera.position.x, z = camera.position.z, d = inTile(x, z) ? bankD(x, z) : 0, want = d > 3 && FOREST && FOREST.crowns(x, z) ? sstep(3, 9, d) * (state.time === 'night' ? 0.4 : 1) : 0; shadeK += (want - shadeK) * Math.min(1, dt * 1.6);
   if (!shadeEye.g) shadeEye.g = [...new Set([...terrainTiles, ...(bankPatch ? bankPatch.meshes : [])].map(m => (m._ck || m).material).filter(m => m && m.color))].map(m => [m, m.color.clone()]); for (const [m, c] of shadeEye.g) m.color.copy(c).multiplyScalar(1 + shadeK * 0.8); };
-const cullChunks = dt => { if (FOREST) { FOREST.tick(camera, scene.fog.far); LOGS.tick(camera); shadeEye(dt || 0.016); } if (nearLeaves) nearLeaves.tick(dt, camera); if (bankPatch) { bankPatch.step(camera.position.x, camera.position.z, bankFirst); bankFirst = false; } if (warm > 0) { warm--; chunkT = 0; for (const c of chunks) c.userData.warm = warm > 0; /* the far ones are sent to the chip by warmPre, one plant each */ } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + Math.min(20, QUAL.cull), px = camera.position.x, pz = camera.position.z;
+const cullChunks = dt => { if (FOREST) { FOREST.tick(camera, scene.fog.far); LOGS.tick(camera); shadeEye(dt || 0.016); } if (nearLeaves) nearLeaves.tick(dt, camera); if (PLANTS) PLANTS.step(camera.position.x, camera.position.z, bankFirst); if (bankPatch) { bankPatch.step(camera.position.x, camera.position.z, bankFirst); bankFirst = false; } if (warm > 0) { warm--; chunkT = 0; for (const c of chunks) c.userData.warm = warm > 0; /* the far ones are sent to the chip by warmPre, one plant each */ } chunkT -= dt; if (chunkT > 0) return; chunkT = 0.4; const R = scene.fog.far + Math.min(20, QUAL.cull), px = camera.position.x, pz = camera.position.z;
   for (const c of chunks) { const dx = Math.max(0, Math.abs(c.userData.cx - px) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - pz) - CH / 2), r = Math.min(R, c.userData.range); c.visible = dx * dx + dz * dz < r * r; } }; // distance to the chunk's nearest edge, not its centre: with centre distance a 125 m chunk whose trees were 40 m away could vanish (Shawon: 'the whole forest disappeared for a while')
 trunks.count = ti;
 
@@ -831,6 +831,7 @@ const CLEAR2 = [...J_CLEAR /* the temple and the road to it (Mission 29) */, ...
 const CLEARN = NEWF ? CLEAR.concat(CLEAR2) : CLEAR, bare = (x, z) => CLEARN.some(c => (x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < c[2] * c[2]) || beachK(x, z) > 0.12 || (FIRE22 && fireBare(x + OX, z + OZ));
 const bankPatch = TOUCH ? null : makeBank(THREE, { material: groundMat(true), fineH, groundY, colorAt: groundCol, bankD, inTile, ox: OX, oz: OZ, uBox: uBank.box, uBed: WU.tBedN, canvasTex, uTime: U.time, meadowK, floor: !HI, clear: bare, sand: (x, z) => beachK(x, z) > 0.4 });
 if (bankPatch) { scene.add(bankPatch.group); window._bankPatch = bankPatch; }
+const PLANTS = !bankPatch || /[?&]plants=0/.test(location.search) ? null : makeBankPlants(THREE, { fineH, groundY, bankD, inTile, ox: OX, oz: OZ, uTime: U.time, clear: bare, sand: (x, z) => beachK(x, z) > 0.12 }); if (PLANTS) { scene.add(PLANTS.group); window._plants = PLANTS; }
 const FOREST = NEWF ? makeForest(THREE, { renderer, bark: barkPhoto, barkN: barkPhotoN, stain, uTime: U.time, uSunV: U.sunView, uSunC: U.sunC, near: 32, lite: TOUCH /* phones: quarter-size tree pictures, 33 MB instead of 132 */, nmax: SAFE ? 60 : TOUCH ? 120 : 480, OX, OZ, bankD: (x, z) => inTile(x, z) ? bankD(x, z) : -99, bankN, groundY, vnoise, golWall, hw: (x, z) => MAP.hwAt(x + OX, z + OZ), extra: GARJ,
   skip: (x, z) => bare(x, z) || meadowK(x, z) > 0.3 }) : null;
 if (FOREST) { scene.add(FOREST.group); window._forest = FOREST; }
@@ -1202,7 +1203,7 @@ scene.add(boat);
 // Until Dec 23 the whole scene was drawn a second time, small, only to learn what covers the sun. The picture itself knows: the sky leaves 0 in its fourth channel and everything solid leaves 1.
 const occRT = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
 // slower machines get a shorter ring of 3D leaves, and the lowest level drops them and the grass
-const nearByQ = () => { if (FOREST) FOREST.setNear(QUAL.near || [30, 24, 18, 12][qLev]); if (nearLeaves) { U.nearR.value = [30, 26, 18, 0][qLev]; for (const m of nearLeaves.meshes) m.visible = qLev < 3; } if (bankPatch && bankPatch.floor) bankPatch.floor.grass.visible = bankPatch.floor.leaf.visible = qLev < 3; };
+const nearByQ = () => { if (FOREST) FOREST.setNear(QUAL.near || [30, 24, 18, 12][qLev]); if (nearLeaves) { U.nearR.value = [30, 26, 18, 0][qLev]; for (const m of nearLeaves.meshes) m.visible = qLev < 3; } if (PLANTS) PLANTS.share = [1, 1, 0.75, 0.45][qLev]; if (bankPatch && bankPatch.floor) bankPatch.floor.grass.visible = bankPatch.floor.leaf.visible = qLev < 3; };
 nearByQ();
 // thin things that never covered the sun for the shafts (mist, rain, glows) leave the mark as it is
 const noMark = m => { if (!m || m.blending === THREE.CustomBlending) return m; const add = m.blending === THREE.AdditiveBlending; m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = add ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; return m; };
@@ -1699,7 +1700,7 @@ function flow(x, z, tidePhase, t, peak) {
   if (window._flow) { const w = window._flow(x, z); return { ...w, shallow: sstep(0.95, 0.3, depth), depth, state: 'ebb', speed: Math.hypot(w.vx, w.vz) }; } // a river that a mission needs to run one way (Mission 27)
   return { vx: m * gx, vz: m * gz, shallow: sstep(0.95, 0.3, depth), depth, state: Math.abs(ty) < 0.2 ? 'slack' : ty > 0 ? 'flood' : 'ebb', speed: Math.abs(m) };
 }
-const lightW = { hemiS: WU.hemiS, sunC: WU.sunC, hull: WU.hull, boat: WU.boat }, wake = createWake(THREE, scene, 1600, lightW); window._wakeEmit = wake.emit; let drawMirror = () => {};
+const lightW = { hemiS: WU.hemiS, sunC: WU.sunC, hull: WU.hull, boat: WU.boat, ...(NEWWAKE ? { tFoam: WU.tFoam } : {}) }, wake = createWake(THREE, scene, 1600, lightW); window._wakeEmit = wake.emit; const WAKEF = NEWWAKE ? makeWakeField({ THREE, W: WU, few: TOUCH }) : null; window._wakeF = WAKEF; let drawMirror = () => {};
 // a person's bones cannot move between two drawings of the same frame: they are worked out and sent to the graphics card once
 let frameNo = 0, frameCount = 0; { const P = THREE.Skeleton.prototype, up = P.update; P.update = function () { if (frameNo && this._fn === frameNo) return; this._fn = frameNo; up.call(this); }; }
 // the water's mirror renders the scene a second time; it was the biggest single cost on Shawon's Mac (18 -> 29 fps without it).
@@ -1839,9 +1840,9 @@ function poseMajhi(dt, t, oar) {
   ik2(R.LeftArm, R.LeftForeArm, R.LeftHand, mL, mP);
   if (LIE.p) lieDown(ud, window._lieK);
 }
-const FRESH = /[?&]fresh=0/.test(location.search) ? null : makeFresh(THREE, scene, { keep: [boat, sky, water, floatG, terrain, ...(FOREST ? [FOREST.group, LOGS.group] : []), ...(bankPatch ? [bankPatch.group] : [])], far: () => camera.far }); window._fresh = FRESH;
+const FRESH = /[?&]fresh=0/.test(location.search) ? null : makeFresh(THREE, scene, { keep: [boat, sky, water, floatG, terrain, ...(FOREST ? [FOREST.group, LOGS.group] : []), ...(bankPatch ? [bankPatch.group] : []), ...(PLANTS ? [PLANTS.group] : [])], far: () => camera.far }); window._fresh = FRESH;
 let tallyT = 0, bumpAt = -9; // for the count of knocks: one long scrape is one knock
-function drawWorld(dt) { frameNo = ++frameCount; try { drawMirror(renderer, scene, camera); composer.render(dt); if (qProbe) composer.render(0); if (window._afterDraw) { const f = window._afterDraw; window._afterDraw = null; f(renderer.domElement); } /* a picture for the certificate */ } finally { frameNo = 0; if (FRESH) FRESH.end(); } }
+function drawWorld(dt) { frameNo = ++frameCount; try { drawMirror(renderer, scene, camera); if (WAKEF) WAKEF.draw(renderer); composer.render(dt); if (qProbe) composer.render(0); if (window._afterDraw) { const f = window._afterDraw; window._afterDraw = null; f(renderer.domElement); } /* a picture for the certificate */ } finally { frameNo = 0; if (FRESH) FRESH.end(); } }
 // the picture behind the pause menu: a new size or a new level wipes it, and the loop rests. Draw it once more
 let still = false; function redraw() { if (!paused || posterMode || noDraw || (window._big && window._big.open)) return; if (FOREST) FOREST.tick(camera, scene.fog.far); renderer.shadowMap.needsUpdate = still = true; try { if (FRESH) FRESH.begin(camera); drawWorld(0); } finally { still = false; } }
 // ---------- pace (Dec 23, a player's MacBook ran hot) ----------
@@ -2061,9 +2062,9 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   // ---- wake, bow ripples, stroke splash
   oar.updateMatrixWorld(true); bladeP.set(0, -2.9, 0); oar.localToWorld(bladeP);
   for (const e of so.events) if (e.type === 'catch') for (let k = 0; k < 14 * e.q; k++) wake.emit(bladeP.x, tide + 0.05, bladeP.z, (Math.random() - 0.5) * 1.2, 1.2 + Math.random() * 1.6, (Math.random() - 0.5) * 1.2, 1.2, 0.12 + Math.random() * 0.1, 1);
-  if (ringAt) { ringAt = 0; for (let k = 0; k < 22; k++) { const a = k / 22 * 6.283; wake.emit(bladeP.x + Math.cos(a) * 0.25, tide + 0.02, bladeP.z + Math.sin(a) * 0.25, Math.cos(a) * 0.9, 0, Math.sin(a) * 0.9, 2.2, 0.16, 0); } }
-  if (strokeS.phase === 'drive' && Math.random() < dt * 30) wake.emit(bladeP.x, tide, bladeP.z, (Math.random() - 0.5) * 0.4, 0, (Math.random() - 0.5) * 0.4, 2.5, 0.2, 0);
-  if ((wakeTimer -= dt) < 0 && spd > 0.2) { wakeTimer = 0.07 + Math.random() * 0.05;
+  if (ringAt && WAKEF) { ringAt = 0; WAKEF.ring(bladeP.x, bladeP.z, 1); } if (ringAt) { ringAt = 0; for (let k = 0; k < 22; k++) { const a = k / 22 * 6.283; wake.emit(bladeP.x + Math.cos(a) * 0.25, tide + 0.02, bladeP.z + Math.sin(a) * 0.25, Math.cos(a) * 0.9, 0, Math.sin(a) * 0.9, 2.2, 0.16, 0); } }
+  if (!WAKEF && strokeS.phase === 'drive' && Math.random() < dt * 30) wake.emit(bladeP.x, tide, bladeP.z, (Math.random() - 0.5) * 0.4, 0, (Math.random() - 0.5) * 0.4, 2.5, 0.2, 0);
+  if (!WAKEF && (wakeTimer -= dt) < 0 && spd > 0.2) { wakeTimer = 0.07 + Math.random() * 0.05;
     const k = Math.min(1, spd / 2.4);
     for (const sd of [-1, 1]) {
       tmpP.set(sd * (0.45 + Math.random() * 0.25), 0, 3.3 + Math.random() * 0.4); boat.localToWorld(tmpP); tmpD.set(sd * 0.35 * spd, 0, 0).applyAxisAngle(downV, B.psi);
@@ -2071,6 +2072,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
       tmpP.set(sd * 0.5, 0, -2.9); boat.localToWorld(tmpP); tmpD.set(sd * 0.7 * spd, 0, 0).applyAxisAngle(downV, B.psi);
       if (k > 0.35) wake.emit(tmpP.x, tide, tmpP.z, -tmpD.x, 0, -tmpD.z, 1.6, 0.12 * k, 0);
     } }
+  if (WAKEF) { WAKEF.boat('own', B.x, B.z, B.psi, dt, 5.7, W); WAKEF.step(dt, B.x + Math.sin(B.psi) * 7, B.z + Math.cos(B.psi) * 7); }
   wake.update(dt, tide, (x, z) => flow(x, z, tidePh, t, TUNE.current));
   { const gu = glowW.material.uniforms.uOp, want = state.time === 'night' ? 0.55 * (1 - Math.min(1, (mission && mission.dawn || 0) * 1.6)) * (1 - 0.9 * Math.min(1, WU.rain.value)) : 0; /* a river full of rain and mud does not glow */ gu.value += (want - gu.value) * Math.min(1, dt * 0.8);
     if (gu.value > 0.05) { if (spd > 0.4 && Math.random() < dt * spd * 9) { const sd = Math.random() < 0.5 ? -1 : 1, al = (Math.random() - 0.3) * 3; glowW.emit(B.x + Math.cos(B.psi) * 0.75 * sd - Math.sin(B.psi) * al, tide + 0.02, B.z - Math.sin(B.psi) * 0.75 * sd - Math.cos(B.psi) * al, Math.cos(B.psi) * sd * 0.3, 0, -Math.sin(B.psi) * sd * 0.3, 1.6, 0.07 + Math.random() * 0.06, 0); }
