@@ -10,6 +10,8 @@ Cast (Gemini voices): Majhi = Finn · Old boatman = Jett · Merchant and Dhona =
 
 Dec 24 (v248): 19 lines of Missions 1 to 13 that had only a subtitle got a voice (rows at the end of the table; the majhi’s বনবিবি… after the tiger is q_o4). ElevenLabs had no credits left, so these few are Gemini voices next to the ElevenLabs ones.
 
+Dec 31: the Moual Sardar’s last line at the jetty (j9) is Gemini’s Puck, the nearest of the free voices to his ElevenLabs one, which had no credits left. It is another voice source, so record it again with Dipankar when there are credits.
+
 To replace with real recordings, save a file with the same name (mp3) here. The game plays whatever is at voice/<id>.mp3 when that line comes up.
 
 | id | who | line |
@@ -23,6 +25,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | j6 | Moual | পানিতে হাত দিও না। কুমির। |
 | j7 | Moual | জলদস্যু দেখলে হারিকেন নিভায় দিবা, ইঞ্জিন চালায় পালাইবা। |
 | j8 | Majhi | জ্বি সর্দার, মনে থাকবো। |
+| j9 | Moual (Gemini, Puck) | সাবধানে যাও। |
 | b1 | Bepari | আইছো মাঝি? পথে কোনো ঝামেলা হয় নাই তো? |
 | b2 | Majhi | বাঘও দেখলাম, কুমিরও। তয় মধু ঠিক আছে। |
 | b2x | Majhi | বাঘ-কুমির সব দেখলাম। কয়ডা হাঁড়ি ভাঙছে। |
