@@ -19,7 +19,7 @@ export function rainWater(sh) {
 }
 
 const LIGHT = `uniform vec3 sky,lampP,lampC,bolt;
-  vec3 lit(vec3 p){vec3 l=lampP-p,v=normalize(p-cameraPosition);float d2=dot(l,l),k=max(dot(v,l/sqrt(d2+.01)),0.);vec3 L=lampC*(.16+1.1*k*k*k*k)/(1.2+d2*.3)*smoothstep(260.,60.,d2);return sky+bolt+L/(1.+max(L.r,L.g)*2.2);}`;
+  vec3 lit(vec3 p){vec3 l=lampP-p,v=normalize(p-cameraPosition);float d2=dot(l,l),k=max(dot(v,l/sqrt(d2+.01)),0.);vec3 L=lampC*(.16+1.1*k*k*k*k)/(1.2+d2*.3)*smoothstep(260.,60.,d2);return sky+bolt+L/(1.+max(L.r,L.g)*3.4);}`;
 const ROOF = `uniform mat4 boatI;uniform vec4 roof;
   float dry(vec3 p){vec3 b=(boatI*vec4(p,1.)).xyz;return abs(b.x)<roof.x&&b.z>roof.y&&b.z<roof.z&&b.y<roof.w&&b.y>-.6?1.:0.;}`;
 
@@ -40,7 +40,7 @@ export function makeRain(THREE, { scene, noMark, roof, water, touch }) {
     vec3 side=cross(ax,eye/d);side/=max(length(side),.05);vec3 q=p+ax*(position.y-.5)*len+side*position.x*W;
     float a=min(1.,w/W*1.25)*smoothstep(1.4,4.5,d)*(1.-smoothstep(.62,1.,d/(B.x*.5)))*step(waterY,p.y)*(1.-dry(p));
     a*=mix(1.,.55+.75*smoothstep(.3,.7,sin(p.x*.13+off.x*.1+sin(p.z*.17)*1.7)*.5+.5),far)*mix(1.,smoothstep(12.,26.,d),deep); // the rain comes in veils
-    vC=vec4(lit(p),a*thick*mix(.5,.55,far));vQ=vec2(position.x,position.y);vB=seed.x*40.+(1.-smoothstep(2.,5.,d))*100.;
+    vC=vec4(lit(p),a*thick*mix(.42,.48,far));vQ=vec2(position.x,position.y);vB=seed.x*40.+(1.-smoothstep(2.,5.,d))*100.;
     gl_Position=a<.004?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(q,1.);}`,
   `varying vec2 vQ;varying vec4 vC;varying float vB;void main(){float x=abs(vQ.x),y=vQ.y;float a=(1.-x*x)*smoothstep(0.,.3,y)*smoothstep(1.,.82,y);
     if(vB>40.)a*=.8+.3*sin(y*21.+vB); // a falling drop trembles: close by its streak is beaded
@@ -57,7 +57,7 @@ export function makeRain(THREE, { scene, noMark, roof, water, touch }) {
     {float c=time/.3+seed.z*9.,n=floor(c);age=c-n;vec2 r=vec2(hs(seed.xy+n*.137),hs(seed.yx+n*.211+3.)),B=vec2(22.);p.xz=mod(r*B-cameraPosition.xz,B)-B*.5+cameraPosition.xz;float b=bedY(p.xz);wet=step(b,waterY);p.y=max(b,waterY);sd=r.x;if(wet*amp>.5)age=2.;/* no flat splashes over a swell */vec3 q=(boatI*vec4(p,1.)).xyz;if(abs(q.z)<3.7&&abs(q.x)<.72)age=2.;}
     vec3 e=p-cameraPosition;float d=length(e);sz=mix(.055,.085,wet)*(.65+.8*sd);float S=max(sz,px*d*1.6);vec3 up=vec3(0.,1.,0.),rt=normalize(vec3(-e.z,0.,e.x)+vec3(1e-4));
     vec3 v=e/d,u2=normalize(up-v*dot(up,v)*.55);vec3 q=p+vec3(0.,.004,0.)+rt*position.x*S+u2*(position.y*1.9-.35)*S-v*.03;
-    float a=age>1.?0.:thick*mix(.5,.6,wet)*(1.-smoothstep(mix(9.,7.,onGpu),mix(14.,mix(24.,44.,wet),onGpu),d))*min(1.,sz*sz/(S*S)*1.6)*smoothstep(.4,1.,d)*(1.-dry(p));
+    float a=age>1.?0.:thick*mix(.26,.42,wet)*(1.-smoothstep(mix(9.,7.,onGpu),mix(14.,mix(24.,44.,wet),onGpu),d))*min(1.,sz*sz/(S*S)*1.6)*smoothstep(.4,1.,d)*(1.-dry(p));
     vC=vec4(lit(p),a);vQ=vec2(position.x,position.y*1.9-.35);vA=vec3(age,wet,sd);gl_Position=a<.01?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(q,1.);}`,
   `varying vec2 vQ;varying vec4 vC;varying vec3 vA;float hf(float n){return fract(sin(n*12.9898)*43758.5453);}
   void main(){float a=vA.x,s=0.,f=1.-a;vec2 q=vQ;
@@ -76,7 +76,7 @@ export function makeRain(THREE, { scene, noMark, roof, water, touch }) {
       const gx = gale ? gale[0] : 0, gz = gale ? gale[1] : 0, w = U.wind.value; w.x += (0.9 + gx * 1.6 - w.x) * Math.min(1, dt * 2); w.y += (0.35 + gz * 1.6 - w.y) * Math.min(1, dt * 2); U.off.value.addScaledVector(w, dt);
       if (dt > 0) { v.subVectors(camera.position, last).divideScalar(dt); if (v.length() > 14 || !was) v.set(0, 0, 0); U.camV.value.lerp(v, Math.min(1, dt * 8)); v.subVectors(boat.position, bLast).divideScalar(dt); if (v.length() > 14 || !was) v.set(0, 0, 0); U.boatV.value.copy(v); } last.copy(camera.position); bLast.copy(boat.position); was = 1;
       U.px.value = 2 * Math.tan(camera.fov * Math.PI / 360) / camera.zoom / Math.max(200, height); U.waterY.value = tide; U.thick.value = Math.min(1, 0.55 + k * 0.45) * (night ? 0.8 : 1);
-      c.copy(sky.hor).lerp(sky.top, 0.25); if (night) { const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; c.lerp(GREY.setRGB(l, l, l), 0.55).multiplyScalar(8); } else c.multiplyScalar(1.4); /* at night a drop gathers the whole sky and stands paler than the forest behind it */ U.sky.value.set(c.r, c.g, c.b); const b = Math.min(1, bolt || 0) * 1.6; U.bolt.value.set(b * 0.85, b * 0.93, b);
+      c.copy(sky.hor).lerp(sky.top, 0.25); if (night) { const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; c.lerp(GREY.setRGB(l, l, l), 0.45).multiplyScalar(7.5 / (1 + l * 24)); } else c.multiplyScalar(1.2); /* at night a drop gathers the whole sky and stands a little paler than the forest behind it, but never white: under a brighter sky (a night turning to dawn) it gains less and less */ U.sky.value.set(c.r, c.g, c.b); const b = Math.min(1, bolt || 0) * 1.6; U.bolt.value.set(b * 0.85, b * 0.93, b);
       lamp.updateWorldMatrix(true, false); U.lampP.value.setFromMatrixPosition(lamp.matrixWorld); const li = Math.min(9, lamp.intensity) * 0.55; U.lampC.value.set((lamp.color.r * 0.7 + 0.3) * li, (lamp.color.g * 0.7 + 0.3) * li, (lamp.color.b * 0.7 + 0.3) * li) /* water is clear: a drop shows the flame paler than wood does */;
       boat.updateWorldMatrix(true, false); U.boatI.value.copy(boat.matrixWorld).invert();
       drops.geometry.instanceCount = Math.floor(N1 * share * Math.max(0.06, k)); hits.geometry.instanceCount = Math.floor(N2 * share * Math.max(0.1, k));
