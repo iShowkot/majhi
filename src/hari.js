@@ -1,7 +1,7 @@
 // Dec 31 (Shawon: "1st mission the way they load the Modhu is fake. Fake hand movements"): the honey goes into the boat by hand. One man squats at the stack, takes a hari
 // between both palms, stands up with it, carries it to the edge of the jetty, bends and holds it out; the other stands on the floor boards, takes it from his hands, turns and
 // sets it down under the chhoi. A hari is always on the planks, on the boards or between somebody's hands: it never flies. The feet stay where they stand while a body bends.
-import { createHands } from './hilsa.js?v=316';
+import { createHands } from './hilsa.js?v=317';
 export function createHari({ THREE, boat, steps, sfx }) {
   const V3 = THREE.Vector3, Q4 = THREE.Quaternion, HN = createHands(THREE), UP = new V3(0, 1, 0), FLOOR = -0.38, ANK = 0.09, GRIP = 0.17; // GRIP: how high up the hari's side the palms lie
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), seg = (t, a, b) => { const u = clamp((t - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
