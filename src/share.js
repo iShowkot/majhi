@@ -39,14 +39,15 @@ export function turnedArms(THREE, G, from) {
 // Dec 30 (Shawon: "The bodys are implemented ridiculously"): the library's standing clips are a fighter's: knees bent, belly pushed out, back round, neck forward.
 // The bodies themselves are right as they rest, so each person now stands as his own body rests. Only the small movements of the clip are kept (breath, a sway of the
 // hips), the feet stay where they are with the legs worked out to them, and the arms keep their own way. Walking keeps its legs and gets the straight back.
-export function upright(THREE, G) {
+// pause: with it the work is done clip by clip, with a rest between them, so that the game goes on while a new person is made ready; it then gives back a promise
+export function upright(THREE, G, pause) {
   const Q = THREE.Quaternion, V = THREE.Vector3, L = [], by = {}, rest = new Map(), rp = new Map(); G.scene.updateMatrixWorld(true);
   G.scene.traverse(b => { if (!b.isBone) return; const n = b.name.replace(/^mixamorig:?/, ''), P = rest.get(b.parent), p = rp.get(b.parent); L.push(b); by[n] = b; rest.set(b, P ? P.clone().multiply(b.quaternion) : b.quaternion.clone()); rp.set(b, P ? b.position.clone().applyQuaternion(P).add(p) : b.position.clone()); });
   const B = n => by[n], SP = ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head'], LEG = ['Left', 'Right'].map(s => [B(s + 'UpLeg'), B(s + 'Leg'), B(s + 'Foot'), B(s + 'ToeBase')]); if (!B('Hips') || !B('Spine2') || !B('Head') || LEG.some(l => l.some(b => !b))) return;
   const hips = B('Hips'), up = rp.get(hips).clone().sub(rp.get(LEG[0][2]).clone().add(rp.get(LEG[1][2])).multiplyScalar(0.5)), tall = up.length(); up.normalize();
   const mean = (l, f) => { const m = [0, 0, 0, 0]; let a = null; for (const q of l) { const s = a && a.dot(q) < 0 ? -1 : 1; a = a || q; m[0] += q.x * s; m[1] += q.y * s; m[2] += q.z * s; m[3] += q.w * s; } return new Q(...m).normalize(); };
   const turn = (q, from, to) => new Q().setFromUnitVectors(from.clone().normalize(), to.clone().normalize()).multiply(q);
-  G.raw = G.animations; G.animations = G.animations.map(clip => { const stand = /^(idle|talk)/i.test(clip.name), walk = /^walking/i.test(clip.name); if (!stand && !walk) return clip;
+  const one = clip => { const stand = /^(idle|talk)/i.test(clip.name), walk = /^walking/i.test(clip.name); if (!stand && !walk) return clip;
     const S = {}; let hp = null; for (const t of clip.tracks) { const i = t.name.lastIndexOf('.'), n = t.name.slice(0, i), k = t.name.slice(i + 1); if (k === 'quaternion') S[n] = t.createInterpolant(); else if (k === 'position' && n === hips.name) hp = t.createInterpolant(); }
     const times = []; for (let t = 0; t < clip.duration - 1e-3; t += 1 / 20) times.push(t); times.push(clip.duration);
     const F = times.map(t => { const l = new Map(), W = new Map(), P = new Map(); for (const b of L) { const s = S[b.name], q = s ? new Q().fromArray(s.evaluate(t)).normalize() : b.quaternion.clone(), pw = W.get(b.parent), at = b === hips && hp ? new V().fromArray(hp.evaluate(t)) : b.position.clone(); l.set(b, q); W.set(b, pw ? pw.clone().multiply(q) : q.clone()); P.set(b, pw ? at.applyQuaternion(pw).add(P.get(b.parent)) : at); } return { l, W, P }; });
@@ -63,7 +64,9 @@ export function upright(THREE, G) {
         const fw = r(T).clone().sub(r(A)); fw.addScaledVector(ax, -fw.dot(ax)).normalize(); const c = (l1 * l1 + d * d - l2 * l2) / (2 * d), kn = a.clone().addScaledVector(ax, c).addScaledVector(fw, Math.sqrt(Math.max(0, l1 * l1 - c * c)));
         set(U, turn(rest.get(U), r(D).clone().sub(r(U)), kn.clone().sub(a))); set(D, turn(rest.get(D), r(A).clone().sub(r(D)), z.clone().sub(kn))); set(A, rest.get(A).clone()); set(T, rest.get(T).clone()); } });
     const tr = clip.tracks.filter(t => !/\.quaternion$/.test(t.name) && !(stand && t.name === hips.name + '.position')); if (stand) tr.push(new THREE.VectorKeyframeTrack(hips.name + '.position', times, hv));
-    for (const b of L) if (S[b.name] || M.has(b)) tr.push(new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', times, out.get(b))); return new THREE.AnimationClip(clip.name, clip.duration, tr); });
+    for (const b of L) if (S[b.name] || M.has(b)) tr.push(new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', times, out.get(b))); return new THREE.AnimationClip(clip.name, clip.duration, tr); };
+  if (!pause) { G.raw = G.animations; G.animations = G.animations.map(one); return; }
+  return (async () => { const A = G.animations, L2 = []; for (const c of A) { await pause(); L2.push(one(c)); } G.raw = A; G.animations = L2; })();
 }
 // a kantha: the quilt of old saris stitched together with rows of running stitch. A soft shape laid over someone lying down
 export function makeKantha(THREE, w = 0.24, h = 0.15, l = 0.42) {
