@@ -1,7 +1,7 @@
 // Dec 31 (Shawon: "1st mission the way they load the Modhu is fake. Fake hand movements"): the honey goes into the boat by hand. One man squats at the stack, takes a hari
 // between both palms, stands up with it, carries it to the edge of the jetty, bends and holds it out; the other stands on the floor boards, takes it from his hands, turns and
 // sets it down under the chhoi. A hari is always on the planks, on the boards or between somebody's hands: it never flies. The feet stay where they stand while a body bends.
-import { createHands } from './hilsa.js?v=349';
+import { createHands } from './hilsa.js?v=350';
 export function createHari({ THREE, boat, steps, sfx }) {
   const V3 = THREE.Vector3, Q4 = THREE.Quaternion, HN = createHands(THREE), UP = new V3(0, 1, 0), FLOOR = -0.38, ANK = 0.09, GRIP = 0.17; // GRIP: how high up the hari's side the palms lie
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), seg = (t, a, b) => { const u = clamp((t - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -37,20 +37,20 @@ export function createHari({ THREE, boat, steps, sfx }) {
     const A = worker(st.crew1), C = worker(st.crew2), pot = makePot(); let top = boat; while (top.parent) top = top.parent; top.add(pot); pot.userData.keep = true; A.pot = C.pot = pot;
     const zh = 1.2, inJ = p => J.worldToLocal(p.clone()), edge = inJ(boat.localToWorld(new V3(sd * (G.x + 0.1), 0, zh))), toBoat = (() => { const p = inJ(boat.localToWorld(new V3(0, 0, zh))); return Math.atan2(p.x - edge.x, p.z - edge.z); })();
     boat.attach(C.f); const a = new V3(), b = new V3(), c = new V3(), hand = new V3(); let last = -1, set = false, put = -1;
-    const yawPot = y => { pot.rotation.set(0, y, 0); };
+    const yawPot = y => { pot.rotation.set(0, y, 0); }, again = () => { for (const w of [A, C]) w.R.tail && w.R.tail(); }; // the bones were set before the men moved: the first picture after a cut gets its own pose
     // from: 0 the whole way, or the moment (s) at which this picture begins
-    function lift(t, k) { if (last !== k) { last = k; A.plant(); C.plant(); pot.visible = true; st.stack.children.forEach((p, i) => { p.visible = i > k; }); } const S = st.stack.children[k].position, x0 = S.x * 0.8, z0 = S.z - 0.47, dir = Math.atan2(edge.x - x0, edge.z - z0);
+    function lift(t, k) { const cut = last !== k; A.pot = C.pot = pot; /* down() ties his hands to the hari on the boards: without this he reached back for that one, one arm through his body (Shawon, Jan 1) */ if (last !== k) { last = k; A.plant(); C.plant(); pot.visible = true; st.stack.children.forEach((p, i) => { p.visible = i > k; }); } const S = st.stack.children[k].position, x0 = S.x * 0.8, z0 = S.z - 0.47, dir = Math.atan2(edge.x - x0, edge.z - z0);
       const sq = seg(t, 0.1, 0.95) * (1 - seg(t, 1.3, 2.2)), go = clamp((t - 2.3) / 1.5, 0, 1), gone = go < 0.2 ? go * go * 2.5 : go > 0.8 ? 1 - (1 - go) * (1 - go) * 2.5 : 0.1 + (go - 0.2) / 0.6 * 0.8, ben = seg(t, 3.95, 4.75) * (1 - seg(t, 5.35, 6.2));
       A.f.position.set(x0 + (edge.x - x0) * gone, 0, z0 + (edge.z - z0) * gone); A.f.rotation.set(0, wrap(dir) * seg(t, 2.05, 2.75) + wrap(toBoat - dir) * seg(t, 3.35, 3.9), 0);
       A.drop = 0.47 * sq + 0.24 * ben; A.lean = 0.95 * sq + 0.95 * ben + 0.04; A.walk(go > 0.02 && go < 0.97 ? 1 : 0); A.feet = t < 3 ? 1 - seg(t, 2.02, 2.2) : seg(t, 3.75, 3.95); A.hands = t < 3 ? seg(t, 0.45, 1.02) : 1 - seg(t, 5.2, 5.5); A.wide = 0.13 + 0.05 * sq; A.f.updateWorldMatrix(true, false);
       C.f.position.set(-sd * 0.06, FLOOR, zh); C.f.rotation.set(0, sd * Math.PI / 2, 0); C.feet = 1; C.hands = seg(t, 4.15, 4.8); C.lean = 0.12 * seg(t, 4.1, 4.7) * (1 - seg(t, 5.3, 5.8)) + 0.03; C.drop = 0.03 + 0.03 * seg(t, 5.0, 5.4); C.f.updateWorldMatrix(true, false);
       // the hari: on the planks, at his belly, out over the water, at the other one's chest
       st.stack.localToWorld(a.copy(S)); A.belly(b, 0.9 + (go > 0 && go < 1 ? 0.012 * Math.sin(t * 9) : 0)); boat.localToWorld(hand.set(sd * 0.56, 0.84, zh)); C.belly(c, 1.0);
-      const p = pot.position; p.copy(a).lerp(b, seg(t, 1.2, 2.15)); p.lerp(hand, seg(t, 4.0, 4.85)); p.lerp(c, seg(t, 5.3, 6.1)); yawPot(0.4); A.look = t > 3.6 ? (t < 5.5 ? pot.position.clone() : null) : t < 2.1 ? pot.position.clone() : null; C.look = t > 3.9 ? pot.position.clone().setY(pot.position.y + 0.2) : A.f.localToWorld(new V3(0, 1.5, 0)); }
-    function down(t, k) { if (put !== k) { put = k; C.plant(); set = false; pot.visible = true; } const s = slots[k].position, sq = seg(t, 0.45, 1.55) * (1 - seg(t, 2.25, 3.2)), z1 = s.z + 0.62;
+      const p = pot.position; p.copy(a).lerp(b, seg(t, 1.2, 2.15)); p.lerp(hand, seg(t, 4.0, 4.85)); p.lerp(c, seg(t, 5.3, 6.1)); yawPot(0.4); A.look = t > 3.6 ? (t < 5.5 ? pot.position.clone() : null) : t < 2.1 ? pot.position.clone() : null; C.look = t > 3.9 ? pot.position.clone().setY(pot.position.y + 0.2) : A.f.localToWorld(new V3(0, 1.5, 0)); if (cut) again(); }
+    function down(t, k) { const cut = put !== k; if (put !== k) { put = k; C.plant(); set = false; pot.visible = true; } const s = slots[k].position, sq = seg(t, 0.45, 1.55) * (1 - seg(t, 2.25, 3.2)), z1 = s.z + 0.62;
       C.f.position.set(s.x * 0.35, FLOOR, z1); C.f.rotation.set(0, Math.PI - sd * (1 - seg(t, -0.3, 0.5)) * 0.7, 0); C.feet = 1; C.wide = 0.15; C.drop = 0.04 + 0.5 * sq; C.lean = 0.05 + 1.0 * sq; C.hands = 1 - seg(t, 1.85, 2.2); C.f.updateWorldMatrix(true, false); C.belly(c, 1.0); slots[k].getWorldPosition(a); pot.position.copy(c).lerp(a, seg(t, 0.5, 1.6)); yawPot(0.4 * (1 - seg(t, 0.5, 1.6)) + boat.rotation.y * seg(t, 0.5, 1.6)); C.look = t < 2.4 ? pot.position.clone() : null;
       if (!set && t > 1.6) { set = true; sfx.plop && sfx.plop(0.15); } if (t > 1.62) { onSet(k); pot.visible = false; C.pot = slots[k]; } else C.pot = pot;
-      A.hands = 0; A.drop = A.lean = 0; A.feet = 0; A.walk(0); A.look = null; }
+      A.hands = 0; A.drop = A.lean = 0; A.feet = 0; A.walk(0); A.look = null; if (cut) again(); }
     const end = () => { A.end(); C.end(); pot.parent && pot.parent.remove(pot); };
     return { lift, down, end, sd, zh, A, C, pot }; }
   // ---------- from hand to hand out of the boat (Dec 31): the majhi gives the haris up to the bepari at the bazar, and the pirates carry them off.
