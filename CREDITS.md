@@ -56,6 +56,9 @@ Downloaded from Meshy's free community library (CC0), then remeshed, rigged and 
 - The Nishi (`nishi.txt`, Mission 17): made from The Wretched Bride, by Drift Lab 60; mouth, teeth, eyes, wet cloth and poses were made for this game with code
 - Dukhe (`dukhe.txt`, Mission 23): made for this game from two of the CC0 models above, the body of one of Monir's men and the face of the village child
 
+## Behula
+Behula (`behula.txt`, Mission 24) was generated in Meshy for this game; her face was reworked with code from reference photos.
+
 ## River dolphin
 The shushuk (Ganges river dolphin, `shushuk.txt`) was modelled for this game in Blender with code.
 

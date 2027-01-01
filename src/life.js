@@ -73,7 +73,7 @@ export function createLife({ THREE, boat, camera, cast }) {
     shoulder: { R: t => [[0.12, -0.36, 0.92], [-0.86, 0.45 + 0.06 * s(t * 7), 0.2]], hold: [1.4, 2.4] }, // sets the gamcha right
   };
   const HABIT = ['hips', 'hip', 'fold', 'behind', 'chin', 'neck', 'brow', 'wipe', 'scratch', 'stretch', 'rub', 'dust', 'peer', 'shoulder', 'point'], HABIT_W = ['fold', 'hip', 'chin', 'hug', 'rub', 'wipe', 'dust', 'shoulder', 'point'], HABIT_SIT = ['chin', 'neck', 'brow', 'point', 'wipe', 'scratch', 'rub', 'shoulder'], TALK = ['open', 'both', 'beat', 'count', 'chest', 'shrug', 'open', 'both'], SPEAK = ['open', 'chest', 'both', 'open', 'count'];
-  const FOE = ['point', 'fist', 'open', 'hip'], WOMEN = new Set(['mom', 'sareew', 'nani', 'bride', 'dancer', 'bonbibi', 'purple', 'maroon', 'kurta', 'yellow', 'didima', 'shawlw', 'scarf', 'spicew']);
+  const FOE = ['point', 'fist', 'open', 'hip'], WOMEN = new Set(['mom', 'sareew', 'nani', 'bride', 'behula', 'dancer', 'bonbibi', 'purple', 'maroon', 'kurta', 'yellow', 'didima', 'shawlw', 'scarf', 'spicew']);
 
   const HUSH_NOT = new Set(['help', 'mother', 'sick', 'mob']);
   const state = R => R.life || (R.life = { yaw: 0, pit: 0, body: 0, want: 0, lookT: 0, tgt: null, sy: 0, sp: 0, act: null, aw: 0, at: 0, ae: 0, next: rnd(1, 6), nod: 0, nk: 0, ph: rnd(0, 20), px: 0, pz: 0, py: 0, still: 0, saved: [], met: 0, laugh: 0, hx: 0, hy: 0, hz: 0, on: false, step: 0, grp: null, mouth: 0 });
