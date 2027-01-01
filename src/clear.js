@@ -4,7 +4,7 @@
 // an arm that is inside is turned outward at the shoulder just so far that it lies on the cloth. Hands that hold something (R.arms, R.tail) and seated people are left alone.
 export function createClear({ THREE, bytes, camera }) {
   const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, maps = {}, wait = {};
-  const load = (n, meshes) => wait[n] || (wait[n] = fetch('cast/body/' + n + '.txt?v=354').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => { const i = t.indexOf('\n'), H = JSON.parse(t.slice(0, i)), b = bytes(t.slice(i + 1)), [x, y, z] = H.n, D = new Float32Array(x * y * z); let k = 0;
+  const load = (n, meshes) => wait[n] || (wait[n] = fetch('cast/body/' + n + '.txt?v=355').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => { const i = t.indexOf('\n'), H = JSON.parse(t.slice(0, i)), b = bytes(t.slice(i + 1)), [x, y, z] = H.n, D = new Float32Array(x * y * z); let k = 0;
     for (let q = 0; q < b.length; q++) { const v = (b[q] & 63) / 8 - 6; if (b[q] & 64) { const e = k + b[++q]; while (k < e) D[k++] = v; } else D[k++] = v; } // in cells of about 3 cm, below 0 = inside
     if (H.s) loosen(meshes, H.s); const A = new M4().fromArray(H.a), B = new M4().fromArray(H.b); maps[n] = { n: H.n, D, A, B, r: H.r, y0: A.elements[13], y1: B.elements[13] }; }).catch(e => { console.warn('body ' + n, e); }));
   // cloth that Meshy tied to the arm by mistake (the Bepari's bag hung on his thumb) follows the body only. s: per mesh the numbers of its points, as steps and lengths

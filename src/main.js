@@ -16,31 +16,31 @@ const gltfLoader = () => { const L = new GLTFLoader().setMeshoptDecoder(MeshoptD
 function lessTex(root, sharp) { const done = new Set(); root.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) for (const k of ['map', 'normalMap', 'metalnessMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = m[k], im = t && t.image; if (!im || done.has(t.source)) continue; done.add(t.source);
   const cap = k === 'map' && (m.name === 'head' || sharp) ? 1024 : 512, w = im.width, h = im.height; if (!w || Math.max(w, h) <= cap) continue; const c = document.createElement('canvas'), s = cap / Math.max(w, h); c.width = Math.round(w * s); c.height = Math.round(h * s);
   const g = c.getContext('2d'); if (!g) continue; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; if (im.close) im.close(); } }); }
-import { makeDeerRig } from './deer.js?v=354';
-import { turnedClips, turnedArms, upright } from './share.js?v=354';
-import { createClear } from './clear.js?v=354';
-import { makeForest } from './forest.js?v=354';
+import { makeDeerRig } from './deer.js?v=355';
+import { turnedClips, turnedArms, upright } from './share.js?v=355';
+import { createClear } from './clear.js?v=355';
+import { makeForest } from './forest.js?v=355';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { tally } from './tally.js?v=354';
-import { count } from './count.js?v=354'; // who plays, for how long
-import { goldOwned, goldWanted, setGold } from './goldboat.js?v=354';
-import { S30_CLEAR } from './salt30.js?v=354';
-import { G26_CLEAR } from './gazi26.js?v=354';
-import { R24_CLEAR } from './raft24.js?v=354';
-import { B21_CLEAR } from './bhangon21.js?v=354';
-import { stampKali, kaliK, kaliOn } from './kalidaha.js?v=354';
-import { J_CLEAR } from './temple29.js?v=354';
-import { K18_CLEAR } from './kana18.js?v=354';
-import { P11_CLEAR } from './pugs11.js?v=354'; // the lane through the trees where Mission 11's tiger walks
-import { K23_CLEAR } from './dukhe23.js?v=354';
-import { H28_CLEAR } from './harmad28.js?v=354';
-import { fireBare } from './bon22.js?v=354';
-import { burnLook } from './blaze22.js?v=354';
-import { K27_CLEAR } from './ekattor27.js?v=354';
-import { N17_CLEAR } from './nishi17.js?v=354';
-import { TUNE, createBoat, stepBoat, speed as boatSpeed, helm } from './physics.js?v=354';
-import { createTouch, touchText, RING } from './touch.js?v=354';
-import { createPrompt } from './prompt.js?v=354';
+import { tally } from './tally.js?v=355';
+import { count } from './count.js?v=355'; // who plays, for how long
+import { goldOwned, goldWanted, setGold } from './goldboat.js?v=355';
+import { S30_CLEAR } from './salt30.js?v=355';
+import { G26_CLEAR } from './gazi26.js?v=355';
+import { R24_CLEAR } from './raft24.js?v=355';
+import { B21_CLEAR } from './bhangon21.js?v=355';
+import { stampKali, kaliK, kaliOn } from './kalidaha.js?v=355';
+import { J_CLEAR } from './temple29.js?v=355';
+import { K18_CLEAR } from './kana18.js?v=355';
+import { P11_CLEAR } from './pugs11.js?v=355'; // the lane through the trees where Mission 11's tiger walks
+import { K23_CLEAR } from './dukhe23.js?v=355';
+import { H28_CLEAR } from './harmad28.js?v=355';
+import { fireBare } from './bon22.js?v=355';
+import { burnLook } from './blaze22.js?v=355';
+import { K27_CLEAR } from './ekattor27.js?v=355';
+import { N17_CLEAR } from './nishi17.js?v=355';
+import { TUNE, createBoat, stepBoat, speed as boatSpeed, helm } from './physics.js?v=355';
+import { createTouch, touchText, RING } from './touch.js?v=355';
+import { createPrompt } from './prompt.js?v=355';
 /* phones and tablets: coarse pointer, or ?touch in the address; a touch on a hybrid laptop switches it on later (touchOn) */
 let TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /[?&]touch\b/.test(location.search), touchUI = null;
 const tt = s => TOUCH ? touchText(s) : s;
@@ -50,39 +50,39 @@ const NEWF = !/[?&]forest=0/.test(location.search), GARJ = []; // Dec 23: the ne
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // Dec 23 (Shawon: "On my iPad mini I couldnt play the game at all"): an iPad or iPhone closes a page that takes too much memory and opens it again, without a word to the page.
 // guard.js notices that (the last visit ended without a goodbye) and the game then opens in a lighter form: SAFE.
-import { createGuard } from './guard.js?v=354'; import { NAMES as GFXN, NOTES as GFXT, pickTable, makeLooks, LOOK_U, LOOK_HEAD, LOOK_BODY, hdrGrade } from './looks.js?v=354';
+import { createGuard } from './guard.js?v=355'; import { NAMES as GFXN, NOTES as GFXT, pickTable, makeLooks, LOOK_U, LOOK_HEAD, LOOK_BODY, hdrGrade } from './looks.js?v=355';
 const GUARD = createGuard(TOUCH), SAFE = GUARD.safe, TABLET = TOUCH && Math.min(screen.width, screen.height) >= 700;
 import { createStroke, stepStroke } from './stroke.js';
-import { loadMap } from './worldmap.js?v=354'; import { makeSea, seaShader } from './sea.js?v=354'; import { makeRain, rainWater } from './rain.js?v=354'; import { makeFishLeap } from './fishleap.js?v=354'; import { makeWaterFx } from './waterfx.js?v=354'; import { touchWater, makeTouchWater } from './touchwater.js?v=354'; import { makeFireflies, flyH, flyS } from './fireflies.js?v=354';
+import { loadMap } from './worldmap.js?v=355'; import { makeSea, seaShader } from './sea.js?v=355'; import { makeRain, rainWater } from './rain.js?v=355'; import { makeFishLeap } from './fishleap.js?v=355'; import { makeWaterFx } from './waterfx.js?v=355'; import { touchWater, makeTouchWater } from './touchwater.js?v=355'; import { makeFireflies, flyH, flyS } from './fireflies.js?v=355';
 const MAP = await loadMap('map/'); stampKali(MAP);
 window.majhiMapHalf = MAP.half;
-import { createWake } from './wake.js?v=354'; import { wakeWater, makeWakeField } from './wakefield.js?v=354';
-import { createHud } from './hud.js?v=354';
-import { buildNouka, dressNouka } from './nouka.js?v=354';
-import { mergeStatic } from './merge.js?v=354';
-import { createScore } from './score.js?v=354';
-import { R16_CLEAR } from './race16.js?v=354';
-import { createMission } from './mission.js?v=354';
-import { createBirds } from './birds.js?v=354';
-import { makeMeadows, makeUnder } from './meadow.js?v=354';
-import { makeHurricane } from './lantern.js?v=354';
-import { createPlaytest } from './playtest.js?v=354';
-import { makeFloats } from './flora.js?v=354';
-import { makeHifi, loadHifiModels } from './hifi.js?v=354';
-import { makeBank, bedByte } from './bank.js?v=354'; import { makeLogs } from './logs.js?v=354'; import { makeBankPlants } from './bankplants.js?v=354'; import { makeFresh } from './fresh.js?v=354';
-import { makeEngine } from './engine.js?v=354';
-import { lateTime, dayTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=354'; // the late afternoon look
-import { oilUniforms, oilWater, oilGround } from './oil.js?v=354';
-import { createShushuk } from './shushuk.js?v=354';
-import { createPirateBoat } from './pirateboat.js?v=354';
+import { createWake } from './wake.js?v=355'; import { wakeWater, makeWakeField } from './wakefield.js?v=355';
+import { createHud } from './hud.js?v=355';
+import { buildNouka, dressNouka } from './nouka.js?v=355';
+import { mergeStatic } from './merge.js?v=355';
+import { createScore } from './score.js?v=355';
+import { R16_CLEAR } from './race16.js?v=355';
+import { createMission } from './mission.js?v=355';
+import { createBirds } from './birds.js?v=355';
+import { makeMeadows, makeUnder } from './meadow.js?v=355';
+import { makeHurricane } from './lantern.js?v=355';
+import { createPlaytest } from './playtest.js?v=355';
+import { makeFloats } from './flora.js?v=355';
+import { makeHifi, loadHifiModels } from './hifi.js?v=355';
+import { makeBank, bedByte } from './bank.js?v=355'; import { makeLogs } from './logs.js?v=355'; import { makeBankPlants } from './bankplants.js?v=355'; import { makeFresh } from './fresh.js?v=355';
+import { makeEngine } from './engine.js?v=355';
+import { lateTime, dayTime, goldenFog, goldenSky, goldenWater, goldenGrade, goldenSet } from './golden.js?v=355'; // the late afternoon look
+import { oilUniforms, oilWater, oilGround } from './oil.js?v=355';
+import { createShushuk } from './shushuk.js?v=355';
+import { createPirateBoat } from './pirateboat.js?v=355';
 goldenFog(THREE);
 // Mission 22 burns part of the forest: the shared fog then also blackens and lights what the fire has reached. Every mission starts on a fresh page, so no other one pays for it
 const FIRE22 = (() => { try { const m = JSON.parse(sessionStorage.getItem('majhi-mission') || 'null'); return !!(m && m.stage === 'quest' && m.q && m.q.id === 'fire'); } catch (e) { return false; } })(); if (FIRE22) burnLook(THREE);
-import { makeJetty } from './jetty.js?v=354';
-import { makeStars, starSky, starWater } from './stars18.js?v=354';
-import { makeBigMap } from './bigmap.js?v=354';
-import { makeHold, held } from './hush.js?v=354';
-import { createFaces } from './faces.js?v=354'; // lips, eyelids and brows of everybody who comes near
+import { makeJetty } from './jetty.js?v=355';
+import { makeStars, starSky, starWater } from './stars18.js?v=355';
+import { makeBigMap } from './bigmap.js?v=355';
+import { makeHold, held } from './hush.js?v=355';
+import { createFaces } from './faces.js?v=355'; // lips, eyelids and brows of everybody who comes near
 {
 const TIMES = {
   fog:{top:'#b8c2c6',hor:'#e4e3da',sun:[0.45,0.2,-0.87],sunC:'#e8dccb',sunI:0.9,hemiS:'#dadedd',hemiG:'#6a6458',hemiI:1.25,fog:'#d8dad4',fn:3,ff:120,mist:0.45,rays:0,flies:0,exp:0.82,chop:0.15,mirror:0.92,rain:0},
@@ -926,7 +926,7 @@ south(true); if (underS.length) scene.add(...makeUnder(THREE, { pts: underS, rng
 if (HI && TIE) { const T = (arr, r) => arr.map(p => ({ x: p.x, z: p.z, r })); const hf = makeHifi(THREE, { groundY, bankD, canvasTex, centre: TIE, radius: 130, uTime: U.time, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2]),
     trunkPts: [...T(keora, 3.2), ...T(sundari, 2.4), ...T(garjan, 3.4), ...T(saps, 0.9), ...T(shrubs, 2.2), ...T(snags, 1.6)] }); scene.add(...hf); window._hifi = hf;
   const tx = -TIE.nz, tz = TIE.nx, F = FOOT0 || { x: TIE.x + TIE.nx * 20, z: TIE.z + TIE.nz * 20 }, hero = [[-27, 4], [-17, 6.5], [-8.5, 4.5], [9.5, 5], [18, 7], [28, 4.5], [-12, 15], [12, 17], [-20, 26], [21, 28]].map(([k, d]) => [TIE.x + TIE.nx * d + tx * k, TIE.z + TIE.nz * d + tz * k]).concat([[F.x + tx * 8, F.z + tz * 8], [F.x - tx * 9, F.z - tz * 9], [F.x + TIE.nx * 10 + tx * 4, F.z + TIE.nz * 10 + tz * 4], [F.x + TIE.nx * 13 - tx * 7, F.z + TIE.nz * 13 - tz * 7]]).filter(p => bankD(p[0], p[1]) > 1.2);
-  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=354' }); }
+  loadHifiModels(THREE, GLTFLoader, { hero, scene, groundY, bankD, centre: TIE, clear: (x, z) => CLEAR.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] * 0.8), v: '?v=355' }); }
 const MEAD = makeMeadows(THREE, { meadows: MEADOWS, meadowK, groundY, rng }); scene.add(chunkify(MEAD.grass), MEAD.herd); window.makeChital = MEAD.makeDeer; // Bonbibi's deer uses the same chital
 // shader warm-up (Dec 21): a mesh compiles its shaders the first frame it is drawn, which froze the game for a moment (the storm's lightning tiger, the scanned lantern up close).
 // warmAll draws everything once with culling off; warmObj draws a fresh model just behind the camera for a few frames, so its first real appearance costs nothing
@@ -1106,7 +1106,7 @@ const boat = new THREE.Group();
   // person at about 3,000 triangles (gltfpack -si 0.1), without pictures or clips: its geometry is put on the full model's own mesh and skeleton beyond ~35 m (castCull).
   const LOD_N = new Set(['sonamia', 'badal', 'batik', 'bawali', 'bepari', 'boatman', 'behula', 'bonbibi', 'bride', 'captive1', 'captive2', 'chairman', 'crab', 'crew1', 'crew2', 'crew3', 'dancer', 'doctor', 'elder', 'farmer', 'fishseller', 'fruitman', 'gbeard', 'gbrown', 'ggrey', 'gjeans', 'gshawl', 'gvest', 'guard', 'jamal', 'kashem', 'kid', 'mom', 'monir', 'mukti1', 'nana', 'nani', 'pak1', 'pak2', 'pcrew', 'razakar', ...FREE30, 'sardar', 'sareew', 'villager', 'wood1', 'wood2']), castLod = window._castLod = new Map();
   const LIGHT = !/[?&]light=0/.test(location.search); // far-away people use lighter models (Shawon, Dec 23: "Good to go"); ?light=0 shows the full ones everywhere
-  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=354').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const b = bytesOf(t); gltfLoader().parse(b.buffer, '', ok, bad); }))
+  const castLodLoad = (n, G) => { if (!LIGHT || !LOD_N.has(n)) return; fetch('cast/lod/' + n + '.txt?v=355').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const b = bytesOf(t); gltfLoader().parse(b.buffer, '', ok, bad); }))
     .then(L => { const F = [], Lm = []; G.scene.traverse(o => { if (o.isSkinnedMesh) F.push(o); }); L.scene.traverse(o => { if (o.isSkinnedMesh) Lm.push(o); });
       F.forEach((f, k) => { const l = Lm.find(x => x.material.name === f.material.name) || Lm[k]; if (!l) return; const g = l.geometry, si = g.attributes.skinIndex, map = l.skeleton.bones.map(b => f.skeleton.bones.findIndex(x => x.name === b.name)); if (map.some(i => i < 0)) return;
         const arr = new (window._gpu ? Uint32Array : Uint16Array)(si.count * 4); for (let i = 0; i < arr.length; i++) arr[i] = map[si.array[i]]; g.setAttribute('skinIndex', new THREE.BufferAttribute(arr, 4)); alike(g); g.boundingSphere = f.geometry.boundingSphere; g.boundingBox = f.geometry.boundingBox; castLod.set(f.geometry, g); }); }).catch(e => console.warn('cast lod ' + n, e)); };
@@ -1117,7 +1117,7 @@ const boat = new THREE.Group();
   const castTex = async g => { const T = new Set(); g.scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap']) if (m[k] && m[k].isTexture && m[k].image) T.add(m[k]); });
     for (const t of T) { try { renderer.initTexture(t); } catch (e) {} await castFrame(); } return g; };
   window._step = { tex: g => covered() ? g : castTex(g), rest: () => covered() ? null : castFrame() }; // pirateboat.js: its pictures one at a time, its parts one a picture
-  const castGet = n => castGet1(n).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => castGet1(n))), /* a second try */ castGet1 = n => fetch('cast/' + n + '.txt?v=354').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const b = bytesOf(t); gltfLoader().parse(b.buffer, '', ok, bad); })).then(g => TOUCH ? castTex(g) : g); window.castBad = {};
+  const castGet = n => castGet1(n).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => castGet1(n))), /* a second try */ castGet1 = n => fetch('cast/' + n + '.txt?v=355').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise((ok, bad) => { const b = bytesOf(t); gltfLoader().parse(b.buffer, '', ok, bad); })).then(g => TOUCH ? castTex(g) : g); window.castBad = {};
   // WebGPU widens a model's bone numbers when it first sends them, and a light body comes with packed places: the same person then counted as three kinds of thing, each with a shader of its own to be made during play. Now all are alike from the start (Dec 31)
   const alike = g => { if (!window._gpu) return; const A = g.attributes, S = A.skinIndex, P = A.position; if (S && !(S.array instanceof Uint32Array && !S.isInterleavedBufferAttribute)) { const a = new Uint32Array(S.count * 4); for (let i = 0; i < S.count; i++) { a[i * 4] = S.getX(i); a[i * 4 + 1] = S.getY(i); a[i * 4 + 2] = S.getZ(i); a[i * 4 + 3] = S.getW(i); } g.setAttribute('skinIndex', new THREE.BufferAttribute(a, 4)); }
     if (P && (P.isInterleavedBufferAttribute || !(P.array instanceof Float32Array))) { const a = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { a[i * 3] = P.getX(i); a[i * 3 + 1] = P.getY(i); a[i * 3 + 2] = P.getZ(i); } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); } };
@@ -1567,7 +1567,7 @@ const UI = {
   who: () => { const e = document.querySelector('#sub .who'); return e ? e.textContent : ''; },
   subtitle(bn, en, who) { const el = document.getElementById('sub'); if (!bn) { el.classList.remove('on'); return; } el.querySelector('.who').textContent = who || ''; el.querySelector('.bn').textContent = bn; el.querySelector('.en').textContent = en || ''; el.classList.add('on'); },
   objective(title, detail, pots) { const el = document.getElementById('obj'); if (!title) { el.hidden = true; return; } el.hidden = false; const put = (q, v) => { const n = el.querySelector(q); if (n.textContent !== v) n.textContent = v; }; put('b', tt(title)); put('span', tt(detail || '')); const pe = el.querySelector('.pots'), key = pots == null ? '' : String(pots); if (pe.dataset.k !== key) { pe.dataset.k = key; pe.innerHTML = pots == null ? '' : potIcons(pots, 6); } },
-  result(r) { if (r.pay > 0) WALLET.t = WALLET.t + r.pay; try { const qid = r.quest ? r.quest.id : 'honey', ok = r.quest ? !r.quest.failed : !(r.robbed || r.pots === 0); count.end(qid, ok); if (ok) { const D = new Set(JSON.parse(localStorage.getItem('majhi-done') || '[]')); if (!localStorage.getItem('majhi-lit')) localStorage.setItem('majhi-lit', JSON.stringify([...D])); D.add(qid); localStorage.setItem('majhi-done', JSON.stringify([...D])); } else tally.add('fails'); } catch (e) {} { const cur = r.quest ? Math.max(0, MISSIONS.indexOf(r.quest.id)) : 0, nb = document.getElementById('nextM'), nk = (r.quest && r.quest.failed) ? Math.max(0, cur) : (cur + 1) % MISSIONS.length; nb.dataset.k = nk; nb.querySelector('span').textContent = (r.quest && r.quest.failed) || (!r.quest && (r.robbed || r.pots === 0)) ? 'Try again' : 'Next mission'; if (nb.querySelector('span').textContent === 'Next mission' && allDone() && !doneSet().has('party')) { nb.dataset.k = 'party'; nb.querySelector('span').textContent = 'Go to Modhu Bazar'; } } const el = document.getElementById('result'); el.hidden = false; el.classList.toggle('robbed', !!r.robbed); { const po = el.querySelector('.potrow'); po.innerHTML = potIcons(r.pots, r.total); po.setAttribute('aria-label', r.pots + ' of ' + r.total + ' pots whole'); } setTimeout(() => document.getElementById('nextM').focus(), 400); el.classList.toggle('quest', !!r.quest); { const pe = el.querySelector('.pay'); let shown = 0; pe.style.minWidth = ''; pe.textContent = '৳ ' + r.pay.toLocaleString('en-IN'); pe.style.minWidth = getComputedStyle(pe).width; /* the counting never moves the time beside it */ pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; if (r.pay > 0) setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; const Qr = r.quest; const failed = Qr ? Qr.failed : r.robbed || r.pots === 0; el.querySelector('.kick').innerHTML = '<i></i>' + (Qr ? Qr.kick : 'মিশন ১ · মধুর চালান') + '<i></i>'; el.classList.toggle('robbed', failed); el.querySelector('h2').textContent = failed ? 'Mission failed' : 'Mission passed'; el.querySelector('.what').textContent = !failed ? '' : Qr ? Qr.what : r.robbed ? 'The pirates took the honey' : 'Every pot cracked on the way'; el.querySelector('.note').textContent = Qr ? tt(Qr.note) : r.robbed ? 'Monir Joldossu took every pot. Next time put the lantern out, start the engine and run.' : r.pots === r.total ? '' : 'Keep to the middle of the river, away from the banks.'; },
+  result(r) { if (r.pay > 0) WALLET.t = WALLET.t + r.pay; try { const qid = r.quest ? r.quest.id : 'honey', ok = r.quest ? !r.quest.failed : !(r.robbed || r.pots === 0); count.end(qid, ok); if (ok) { const D = new Set(JSON.parse(localStorage.getItem('majhi-done') || '[]')); if (!localStorage.getItem('majhi-lit')) localStorage.setItem('majhi-lit', JSON.stringify([...D])); D.add(qid); localStorage.setItem('majhi-done', JSON.stringify([...D])); } else tally.add('fails'); } catch (e) {} { const cur = r.quest ? Math.max(0, MISSIONS.indexOf(r.quest.id)) : 0, nb = document.getElementById('nextM'), nk = (r.quest && r.quest.failed) ? Math.max(0, cur) : (cur + 1) % MISSIONS.length; nb.dataset.k = nk; nb.querySelector('span').textContent = (r.quest && r.quest.failed) || (!r.quest && (r.robbed || r.pots === 0)) ? 'Try again' : 'Next mission'; if (nb.querySelector('span').textContent === 'Next mission' && allDone() && !doneSet().has('party')) { nb.dataset.k = 'party'; nb.querySelector('span').textContent = 'Go to Modhu Bazar'; } const rp = document.getElementById('replayM'); rp.dataset.k = r.quest ? r.quest.id : 'honey'; rp.hidden = nb.querySelector('span').textContent === 'Try again'; /* Jan 2: Replay, on a mission that was passed */ } const el = document.getElementById('result'); el.hidden = false; el.classList.toggle('robbed', !!r.robbed); { const po = el.querySelector('.potrow'); po.innerHTML = potIcons(r.pots, r.total); po.setAttribute('aria-label', r.pots + ' of ' + r.total + ' pots whole'); } setTimeout(() => document.getElementById('nextM').focus(), 400); el.classList.toggle('quest', !!r.quest); { const pe = el.querySelector('.pay'); let shown = 0; pe.style.minWidth = ''; pe.textContent = '৳ ' + r.pay.toLocaleString('en-IN'); pe.style.minWidth = getComputedStyle(pe).width; /* the counting never moves the time beside it */ pe.textContent = '৳ 0'; const step = Math.max(50, Math.round(r.pay / 24)); const tick = () => { shown = Math.min(r.pay, shown + step); pe.textContent = '৳ ' + shown.toLocaleString('en-IN'); Sound.coin(shown % 400 === 0 ? 1.4 : 0.8); if (shown < r.pay) setTimeout(tick, 70); }; if (r.pay > 0) setTimeout(tick, 900); } el.querySelector('.time').textContent = Math.floor(r.time / 60) + ' min ' + Math.round(r.time % 60) + ' s'; const Qr = r.quest; const failed = Qr ? Qr.failed : r.robbed || r.pots === 0; el.querySelector('.kick').innerHTML = '<i></i>' + (Qr ? Qr.kick : 'মিশন ১ · মধুর চালান') + '<i></i>'; el.classList.toggle('robbed', failed); el.querySelector('h2').textContent = failed ? 'Mission failed' : 'Mission passed'; el.querySelector('.what').textContent = !failed ? '' : Qr ? Qr.what : r.robbed ? 'The pirates took the honey' : 'Every pot cracked on the way'; el.querySelector('.note').textContent = Qr ? tt(Qr.note) : r.robbed ? 'Monir Joldossu took every pot. Next time put the lantern out, start the engine and run.' : r.pots === r.total ? '' : 'Keep to the middle of the river, away from the banks.'; },
   cine(on) { document.body.classList.toggle('cine', !!on); },
   wait(on) { document.body.classList.toggle('wait', !!on); document.getElementById('wait').hidden = on !== 2; }, // 1: the dark is coming, so the goal and the bars go; 2: something still has to load, so the small title writes itself there (no text: Shawon, Dec 31)
   black(k) { const el = document.getElementById('blk'); if (el) { el.style.opacity = Math.max(0, Math.min(1, k)); el.style.display = k > 0.002 ? '' : 'none'; } }, // a see-through full-screen layer still costs time, so it is taken away
@@ -1627,7 +1627,8 @@ function misPath(cur) { const box = document.querySelector('#menu .ms'), W = box
   B.forEach((b, i) => { const L = i % 2 === 0, x = W / 2 + (L ? 1 : -1) * sway, y = 38 + ih / 2 + i * step, tw = Math.min(W / 2 - sway - iw - r - 26, 250), gap = r + 10, w = iw + 10 + tw; P.push([x, y]); b.classList.toggle('r', L); b.classList.toggle('next', !cur && i === next && !b.classList.contains('done'));
     b.style.cssText = `width:${w + gap}px;height:${ih * 0.8}px;top:${y - ih * 0.4}px;left:${L ? x - gap - w : x}px`; const g = b.querySelector('img'), t = b.querySelector('.x'), n = b.querySelector('b');
     g.style.cssText = `width:${iw}px;top:${-ih * 0.1}px;` + (L ? `right:${gap}px` : `left:${gap}px`); t.style.cssText = `width:${tw}px;` + (L ? `right:${gap + iw + 10}px` : `left:${gap + iw + 10}px`); n.style.left = (L ? w + gap : 0) + 'px'; n.style.top = '50%'; b.classList.toggle('lit', lit(i));
-    let st = b.querySelector('.st'); if (lit(i) && !st) { st = document.createElement('span'); st.className = 'st'; st.innerHTML = '<span>Done</span>'; b.append(st); } if (st) { st.hidden = !lit(i); st.style.cssText = `top:${ih * (iw < 110 ? 0.68 : 0.6)}px;${L ? 'right' : 'left'}:${gap + iw / 2}px;font-size:${Math.max(12, iw * 0.107)}px`; } });
+    let st = b.querySelector('.st'); if (lit(i) && !st) { st = document.createElement('span'); st.className = 'st'; st.innerHTML = '<span>Done</span>'; b.append(st); } if (st) { st.hidden = !lit(i); st.style.cssText = `top:${ih * (iw < 110 ? 0.68 : 0.6)}px;${L ? 'right' : 'left'}:${gap + iw / 2}px;font-size:${Math.max(12, iw * 0.107)}px`; }
+    let rp = b.querySelector('.rp'); if (lit(i) && !rp) { rp = document.createElement('span'); rp.className = 'rp'; rp.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 6.4A7 7 0 1 1 3 10.6M3.6 2.2 4 6.9 8.7 6.4"/></svg>Replay'; b.querySelector('.tm').after(rp); } if (rp) rp.hidden = !lit(i); }); // the whole stop is the button; this is what says so (Shawon, Jan 2: "There should be a replay button to the missions")
   const half = (p, q) => { const m = (q[1] - p[1]) / 2, x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2; return `M${p[0]} ${p[1]}C${p[0]} ${p[1] + m / 2} ${(p[0] + x) / 2} ${y - m / 4} ${x} ${y}`; }, br = (ok, c, o) => { const d = P.map((p, i) => ok(i) ? (i ? half(p, P[i - 1]) : '') + (i < P.length - 1 ? half(p, P[i + 1]) : '') : '').join(''), w = small ? 8 : 11; return `<g fill="none" stroke="${c}" stroke-linecap="round" opacity="${o}"><path d="${d}" stroke-width="${w}"/><path d="${d}" stroke-width="2" transform="translate(3 ${w * 0.7})" opacity=".7"/><path d="${d}" stroke-width="1.6" transform="translate(-4 ${-w * 0.7})" opacity=".6"/></g>`; };
   const node = (b, i) => { const [x, y] = P[i], k = b.classList, hot = i === now, dn = lit(i), tr = k.contains('tried'), R = hot ? r + 5 : r; return (hot ? `<circle cx="${x}" cy="${y}" r="${R + 9}" fill="#ffb45a" opacity=".28"/>` : '') + `<circle cx="${x}" cy="${y}" r="${R}" fill="${hot ? '#e2643a' : dn ? '#6fbf78' : tr ? '#6b5140' : '#26312f'}" stroke="#f3ece0" stroke-width="2.5" stroke-opacity="${hot || dn || tr ? 1 : 0.5}" ${tr && !hot ? 'stroke-dasharray="7 5"' : ''}/>` + (dn ? `<path d="M${x - R * 0.48} ${y + R * 0.02}L${x - R * 0.1} ${y + R * 0.42}L${x + R * 0.52} ${y - R * 0.42}" fill="none" stroke="#10210f" stroke-width="${R * 0.27}" stroke-linecap="round" stroke-linejoin="round"/>` : ''); };
   let v = box.querySelector(':scope>svg'); if (!v) { v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('aria-hidden', 'true'); box.prepend(v); } v.setAttribute('width', W); v.setAttribute('height', H);
@@ -1640,11 +1641,11 @@ addEventListener('resize', () => { if (paused) menuMarks(); });
 // after all 30 a 31st stop appears on the path, with no word about what waits there; it is not counted as a mission (party31.js)
 const allDone = () => { const D = doneSet(); return MISSIONS.every(m => D.has(m)); };
 function partyStop() { const box = document.querySelector('#menu .ms'), has = box.querySelector('[data-q="party"]'), on = allDone() || doneSet().has('party'); if (has) { if (!on) has.remove(); else has.querySelector('.t').textContent = doneSet().has('party') ? 'মাঝি নাম্বার ওয়ান' : 'মধু বাজারের ডাক'; return; } if (!on) return;
-  const b = document.createElement('button'); b.dataset.q = 'party'; b.innerHTML = '<img src="tex/mis/31.webp?v=354" alt="" width="480" height="300" decoding="async"><b>★</b><span class="x"><span class="t" lang="bn"></span><span class="d">Word came from Modhu Bazar. They want you there. Nobody says why.</span><i class="tm">Afternoon</i><i class="ok" aria-label="done">✓</i></span>'; b.addEventListener('click', () => { setPaused(false); startQuest('party'); }); box.append(b); partyStop(); }
+  const b = document.createElement('button'); b.dataset.q = 'party'; b.innerHTML = '<img src="tex/mis/31.webp?v=355" alt="" width="480" height="300" decoding="async"><b>★</b><span class="x"><span class="t" lang="bn"></span><span class="d">Word came from Modhu Bazar. They want you there. Nobody says why.</span><i class="tm">Afternoon</i><i class="ok" aria-label="done">✓</i></span>'; b.addEventListener('click', () => { setPaused(false); startQuest('party', true); }); box.append(b); partyStop(); }
 function goldRow() { let r = document.getElementById('goldR'); const on = goldOwned(); if (!r && on) { const p = document.getElementById('gfx').closest('.vr'); r = document.createElement('div'); r.id = 'goldR'; r.className = 'vr gq'; r.innerHTML = '<span class="vl">Boat</span><div class="gr" role="group" aria-label="Your boat"><button data-b="1">Golden, with goat</button><button data-b="0">Plain</button></div><span class="cn">For free rowing. Missions always use the plain boat.</span>'; { const c = document.createElement('style'); c.textContent = '#goldR[hidden]{display:none}#goldR .gr{display:flex;flex-wrap:wrap;gap:0 10px;margin-left:-9px}#goldR button{min-height:44px;padding:0 9px;font:700 21px/1 var(--hud-f);letter-spacing:.03em;opacity:.6;filter:url(#chalk)}#goldR button.sel{opacity:1;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;text-decoration-color:var(--amber)}#goldR button:hover{opacity:1;color:var(--amber)}'; document.head.append(c); } p.after(r); r.addEventListener('click', e => { const b = e.target.dataset && e.target.dataset.b; if (b) { setGold(b === '1'); goldRow(); } }); } if (!r) return; r.hidden = !on; r.querySelectorAll('[data-b]').forEach(b => { const s = (b.dataset.b === '1') === goldWanted(); b.classList.toggle('sel', s); b.setAttribute('aria-pressed', s); }); }
 const menuMarks = () => { partyStop(); goldRow(); const D = doneSet(), cur = mission && mission.quest ? mission.quest : (mission && mission.stage && mission.stage !== 'done' && mission.stage !== 'explore' ? 'honey' : null); let n = 0;
   document.querySelectorAll('#menu .ms [data-q]').forEach(b => { const d = D.has(b.dataset.q); if (d && b.dataset.q !== 'party') n++; b.classList.toggle('done', d); b.classList.toggle('cur', b.dataset.q === cur); b.classList.toggle('tried', !d && b.dataset.q !== cur && triedSet().has(b.dataset.q)); });
-  misPath(cur);
+  misPath(cur); askExit.marks();
   const el = document.getElementById('mDone'); if (el) el.textContent = n + ' of ' + MISSIONS.length + ' done'; };
 function setPaused(on) { if (on && (posterMode || document.body.classList.contains('cine'))) return; paused = on; mapHeld = false; menu.hidden = !on; document.body.classList.toggle('paused', on); holdSound('menu', on); if (on) { freeKeys(); menuLabels(); menuMarks(); document.getElementById('mResume').focus({ focusVisible: false }); } }
 document.getElementById('mResume').addEventListener('click', () => setPaused(false));
@@ -1653,17 +1654,19 @@ document.getElementById('mResume').addEventListener('click', () => setPaused(fal
   const b = document.getElementById('mBtn');
   b.addEventListener('touchend', e => { e.preventDefault(); const t = e.changedTouches[0], r = b.getBoundingClientRect(), m = 30; if (t.clientX > r.left - m && t.clientX < r.right + m && t.clientY > r.top - m && t.clientY < r.bottom + m) setPaused(true); }, { passive: false });
   b.addEventListener('click', () => setPaused(true)); b.addEventListener('contextmenu', e => e.preventDefault()); }
-// Exit: back to the title screen. It always asks first, on a board over the menu (Shawon, Dec 30). Stay, Esc or a press outside the board go back to the menu.
+// Start over (only inside a mission) and Exit: back to the title screen. They always ask first, on a board over the menu (Shawon, Dec 30). Stay, Esc or a press outside the board go back to the menu.
 const askExit = (() => { const $ = i => document.getElementById(i), box = $('mAsk'), card = document.querySelector('#menu .card');
-  const show = on => { if (box.hidden === !on) return; box.hidden = !on; card.inert = on; if (on) $('mStay').focus({ focusVisible: false }); else if (paused) $('mExit').focus({ focusVisible: false }); };
-  $('mExit').addEventListener('click', () => { const on = !!mission && ['pickup', 'carry', 'arrive', 'quest'].includes(mission.stage), t = on && document.querySelector('#menu .ms .cur .t'), p = $('mAskD');
+  const show = on => { if (box.hidden === !on) return; box.hidden = !on; card.inert = on; if (on) $('mStay').focus({ focusVisible: false }); else if (paused) $(from).focus({ focusVisible: false }); };
+  const inMis = () => !!mission && ['pickup', 'carry', 'arrive', 'quest'].includes(mission.stage), title = () => document.querySelector('#menu .ms .cur .t'); let over = false, from = 'mExit';
+  $('mOver').addEventListener('click', () => { const t = title(), p = $('mAskD'); if (!inMis() || !t) return; over = true; from = 'mOver'; $('mLeave').textContent = 'Start over'; $('mAskT').textContent = 'Start over?'; p.textContent = ''; const b = document.createElement('b'); b.lang = 'bn'; b.textContent = t.textContent; p.append(b, ' will start again from the beginning.'); show(true); });
+  $('mExit').addEventListener('click', () => { const on = inMis(), t = on && title(), p = $('mAskD'); over = false; from = 'mExit'; $('mLeave').textContent = 'Exit';
     $('mAskT').textContent = on ? 'Exit this mission?' : 'Exit to the title screen?'; p.textContent = '';
     if (t) { const b = document.createElement('b'); b.lang = 'bn'; b.textContent = t.textContent; p.append(b, ' will start again from the beginning next time.'); } else p.textContent = on ? 'It will start again from the beginning next time.' : 'Your finished missions stay done.';
     show(true); });
   $('mStay').addEventListener('click', () => show(false)); box.addEventListener('click', e => { if (e.target === box) show(false); });
   box.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); $(document.activeElement === $('mStay') ? 'mLeave' : 'mStay').focus(); } });
-  $('mLeave').addEventListener('click', () => leaveFor(() => { count.exit(); sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }));
-  return { get open() { return !box.hidden; }, close: () => show(false) }; })();
+  $('mLeave').addEventListener('click', () => { if (over) { const id = mission.quest || 'honey'; show(false); setPaused(false); startQuest(id, true); return; } leaveFor(() => { count.exit(); sessionStorage.removeItem('majhi-mission'); sessionStorage.removeItem('majhi-tile'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }); });
+  return { get open() { return !box.hidden; }, close: () => show(false), marks: () => { $('mOver').hidden = !(inMis() && title()); } }; })();
 document.getElementById('mMap') && document.getElementById('mMap').addEventListener('click', () => { if (!window._mapToggle || window._mapWide()) return; menu.hidden = true; document.body.classList.remove('paused'); mapHeld = true; window._mapToggle(); }); // the map opened from here keeps the game paused; closing it comes back to the menu
 document.getElementById('mSnd').addEventListener('click', () => { document.getElementById('snd').click(); menuLabels(); });
 document.getElementById('mMus').addEventListener('click', () => { document.getElementById('mus').click(); menuLabels(); });
@@ -1706,13 +1709,15 @@ const MISSIONS = ['honey', 'wood', 'guard', 'block', 'lost', 'shrine', 'feast', 
 // otherwise its next save wrote the old mission over the new one (Dec 23: Mission 1's goal and call in a daytime place). Then the picture goes dark, and only then the page reloads.
 function leaveFor(write) { if (leaving) return; leaving = true; if (mission) mission.leave(); try { write(); } catch (e) {}
   const f = document.getElementById('fade'); f.style.transition = 'opacity .25s'; f.hidden = false; requestAnimationFrame(() => { f.style.opacity = 1; }); setTimeout(() => location.reload(), 300); }
-function startQuest(id) { if (!mission || leaving) return; const j = id === 'honey' ? null : mission.questJump(id); if (id !== 'honey' && !j) return;
+// fresh (Replay, Start over): from the very beginning, also when a safe place of an earlier try is still remembered; only "Try again" goes back to that place
+function startQuest(id, fresh) { if (!mission || leaving) return; const j = id === 'honey' ? null : mission.questJump(id, fresh); if (id !== 'honey' && !j) return;
   try { localStorage.setItem('majhi-tried', JSON.stringify([...triedSet().add(id)])); } catch (e) {}
   count.exit(); leaveFor(() => { sessionStorage.removeItem('majhi-mission'); if (!j) { sessionStorage.removeItem('majhi-tile'); sessionStorage.setItem('majhi-autoplay', '1'); return; }
     sessionStorage.setItem('majhi-began', id); sessionStorage.setItem('majhi-mission', JSON.stringify(j.state)); sessionStorage.setItem('majhi-tile', JSON.stringify({ ox: 0, oz: 0, x: j.mx - OX, z: j.mz - OZ, psi: j.psi, vx: 0, vz: 0, t: 0, snd: !!(Sound.ctx && Sound.on), auto: false, time: j.time }));
     localStorage.setItem('majhi-v2', JSON.stringify({ ...state, time: j.time })); }); } // the new time of day is only written down here: the old place must not jump from night to noon before it goes
 window.majhiQuest = startQuest;
-document.querySelectorAll('#menu [data-q]').forEach(b => b.addEventListener('click', () => { setPaused(false); startQuest(b.dataset.q); }));
+document.querySelectorAll('#menu [data-q]').forEach(b => b.addEventListener('click', () => { setPaused(false); startQuest(b.dataset.q, b.matches('.done,.cur')); }));
+document.getElementById('replayM').addEventListener('click', e => startQuest(e.currentTarget.dataset.k, true));
 document.getElementById('nextM').addEventListener('click', () => { const k = document.getElementById('nextM').dataset.k || 0; startQuest(k === 'party' ? k : MISSIONS[+k]); });
 const WAVE_T = 2.6; window.majhiWave = () => { const ud = boat.userData; if (!ud.rig || ud.waveT > 0) return; ud.waveT = WAVE_T; };
 window.majhiDebug = { B, OX, OZ, bankD, MAP, mission, chunks, boat, renderer, scene, birdSys, TIE, FOOT0, groundY, fineH, camera, sun, hemi }; if (TILE) { B.vx = TILE.vx || 0; B.vz = TILE.vz || 0; }
