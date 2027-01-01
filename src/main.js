@@ -1464,6 +1464,7 @@ addEventListener('keydown', e => { if (posterMode && (e.key === 'x' || e.key ===
 let exploreMode = false;
 document.getElementById('go').addEventListener('click', () => { try { Sound.start(); } catch (e) {} if (TOUCH) goFull(); if (Sound.music) { Sound.music.explore(exploreMode); Sound.music.scene('calm'); } Sound.ui && Sound.ui('go'); posterMode = false; if (TW8) TW8.stop(); document.body.classList.remove('poster'); if (mission) { exploreMode ? (mission.explore(), count.explore()) : (mission.start(), count.start('honey')); } startOnFoot(); const i = document.getElementById('intro'); i.style.opacity = 0; i.style.pointerEvents = 'none'; setTimeout(() => i.remove(), 1700); setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 9000); });
 
+const eyeP0 = new THREE.Vector3(), eyeD0 = new THREE.Vector3();
 let wiped = false; // a new size empties the river's mirror and the shadows. Both are redrawn only every second picture, so the whole river went dark for one picture each time the game changed its own sharpness (Jan 1): the next picture draws them anew
 function resize() { wiped = true;
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; // the canvas's real size: on iPhone innerWidth/innerHeight and 100vw/100vh disagree, which stretched the picture
@@ -2198,7 +2199,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   camera.getWorldDirection(fwdV); const facing = Math.max(0, fwdV.dot(sunDir));
   const onScreen = 1 - Math.min(1, Math.max(0, Math.max(Math.abs(tmp.x), Math.abs(tmp.y)) - 1) * 1.5);
   rays.uniforms.strength.value = TIMES[state.time].rays * Math.pow(facing, 2) * (tmp.z < 1 ? onScreen : 0) * (document.body.classList.contains('cine') ? (window._faceClose ? 0.14 : 0.4) : 1); bloomPass.strength = (QUAL.hdr ? 0.62 : 0.5) * (window._faceClose && rainNight < 0.5 && document.body.classList.contains('cine') ? 1 - 0.6 * facing : 1); /* the glow of the sun and its path on the water lay over his whole face */ // softer in close-ups: a face against the sun must not wash out. Softer still while someone speaks: the elder in Mission 5 stood in a white haze at 0.4 (Jan 1)
-  pfm('occlusion'); shF = (shF + 1) & 1023; renderer.shadowMap.needsUpdate = wiped || (shF & (TOUCH && sharp < 1 ? 3 : 1)) === 0 || (!!QUAL.ao && sharp === 1); // the shadows are redrawn every second frame; every frame on Ultra
+  pfm('occlusion'); shF = (shF + 1) & 1023; const cutTo = eyeP0.distanceToSquared(camera.position) > 1 || eyeD0.dot(fwdV) < 0.97; eyeP0.copy(camera.position); eyeD0.copy(fwdV); renderer.shadowMap.needsUpdate = wiped || cutTo /* a cut to another view: its trees have no shadow yet, and the first picture was pale (Jan 1) */ || (shF & (TOUCH && sharp < 1 ? 3 : 1)) === 0 || (!!QUAL.ao && sharp === 1); // the shadows are redrawn every second frame; every frame on Ultra
   grade.uniforms.time.value = t;
   RAIN.update(Math.min(0.1, Math.max(0, t - rainT)), camera, scenePass.ms.height, { k: rainK, share: [1, 0.8, 0.6, 0.4][qLev], sky: { hor: skyU.hor.value, top: skyU.top.value }, night: rainNight, lamp: boat.userData.lamp, boat, bolt: boltK, gale: window._gale, tide, sea: SEA.on && window._sea ? window._sea.want : 0 }); rainT = t;
   warmPre(); drawWorld(dt); pfm('render'); warmPost(); PT && PT.afterDraw(); pfm('after');
