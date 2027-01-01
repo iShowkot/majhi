@@ -1010,8 +1010,8 @@ const boat = new THREE.Group();
   { const EG = makeEngine(THREE), eg = EG.g; boat.userData.engWheel = EG.wheel; // engine.js
     // Dec 20 (Shawon): a little light on the engine so you can see it is running: an amber pilot bulb and a warm glow on the hull
     const bulbM = new THREE.MeshBasicMaterial({ color: '#ffb347', toneMapped: false }); const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), bulbM); bulb.position.set(0.14, 0.2, -0.12); eg.add(bulb); bulb.visible = false; bulb.userData.warm = true;
-    const eL = new THREE.PointLight('#ffa040', 0, 3.2, 2); eL.position.set(0.1, 0.35, -0.1); eg.add(eL);
-    eg.position.set(-0.4, NK.sheerAt(0.8) + 0.02, 0.8 * NK.L); eg.traverse(o => { if (o.isMesh) o.castShadow = true; }); NK.boat.add(eg); boat.userData.eng = eg; boat.userData.engBulb = bulb; boat.userData.engLight = eL; }
+    const eL = new THREE.PointLight('#ffa040', 0, 3.2, 2); eL.name = 'engLight'; eL.position.set(0.1, 0.35, -0.1); 
+    eg.position.set(-0.4, NK.sheerAt(0.8) + 0.02, 0.8 * NK.L); eg.traverse(o => { if (o.isMesh) o.castShadow = true; }); NK.boat.add(eg, eL); eL.position.add(eg.position); /* beside the engine, not in it: the old tales (Missions 23, 27, 28) hide the engine, and a light that is hidden makes every shader of the map anew (Jan 1) */ boat.userData.eng = eg; boat.userData.engBulb = bulb; boat.userData.engLight = eL; }
   (window._merged || (window._merged = [])).push(mergeStatic(THREE, mergeGeometries, NK.boat, { skip: [NK.haal, NK.lantern, boat.userData.eng] })); // merge.js
   const m = new THREE.Group(); m.position.set(0, -0.28, 2.55);
   const lungi = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.27, 0.75, 10), lam({color:'#2b6a8a'})); lungi.position.y = 0.38;
