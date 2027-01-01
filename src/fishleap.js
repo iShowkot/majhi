@@ -2,51 +2,14 @@
 // takes the place of the hand-made fish. It comes up from under the surface, flies the way a thrown thing flies, beats its tail, rolls so that its silver side catches the light, and goes
 // in nose first or falls flat on its side. The water answers: a torn crown stands up where it breaks the surface, drops fly and run off its tail, foam stays behind, and the rings go
 // through the river's own surface (wakefield.js), so the sky and the lamps bend in them.
-//   drops, crown   one draw each, flown by the graphics chip; the processor writes a drop once, when it is born. Same code in both engines
-// makeFishLeap(...) -> { ready, leap(x, z, heading, o), update(dt, tide, camera, height, lamp), drops, crown }
-import { hilsaGeometry } from './hilsa.js?v=354';
+// makeFishLeap(...) -> { ready, leap(x, z, heading, o), update(dt, tide) }
+import { hilsaGeometry } from './hilsa.js?v=355';
 const G = 9.8, ST = 20, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sm = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 // two kinds: the hilsa, deep and silver, and the parshe (a mullet), slimmer and greener, the one that leaps most in these rivers
 const KINDS = [{ w: 1, h: 1, col: [1.12, 1.12, 1.1] }, { w: 1.05, h: 0.74, col: [0.98, 1.02, 0.84] }];
 
-export function makeFishLeap({ THREE, scene, noMark, light, few, load, ring, foam, sound }) {
-  const N = few ? 200 : 420, C = 8, U = { time: { value: 0 }, waterY: { value: 0 }, px: { value: 0.001 }, hemiS: light.hemiS, sunC: light.sunC, lampP: { value: new THREE.Vector3(0, -99, 0) }, lampC: { value: new THREE.Vector3() } };
-  const LIT = `uniform vec3 hemiS,sunC,lampP,lampC;vec3 lit(vec3 p){vec3 l=lampP-p;float d2=dot(l,l);return hemiS*.62+sunC*.3+lampC*(1./(1.+d2*.45))*smoothstep(120.,40.,d2);}`;
-  const put = (g, n, k, count) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(count * k), k); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
-  const mesh = (g, vertexShader, fragmentShader, order) => { const m = new THREE.Mesh(g, noMark(new THREE.ShaderMaterial({ uniforms: U, vertexShader, fragmentShader, transparent: true, depthWrite: false, side: THREE.DoubleSide }))); m.frustumCulled = false; m.renderOrder = order; m.visible = false; m.userData.noGround = true; m.userData.warm = true; scene.add(m); return m; };
-
-  // ---------- drops: each hangs together as a bead when slow and is drawn out along its way when fast ----------
-  const dg = new THREE.InstancedBufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); dg.setIndex([0, 1, 2, 0, 2, 3]);
-  const dP = put(dg, 'dP', 4, N), dV = put(dg, 'dV', 4, N); dg.instanceCount = N; for (let i = 0; i < N; i++) dP.array[i * 4 + 3] = -99; // place, birth; speed, radius
-  const drops = mesh(dg, `attribute vec4 dP,dV;uniform float time,waterY,px;varying vec2 vQ;varying vec4 vC;varying float vL;${LIT}
-    void main(){float t=time-dP.w,dg=.55;vec3 V=vec3(dV.x,dV.y-${G}*t,dV.z),p=dP.xyz+vec3(dV.xyz)*t-vec3(0.,${(G / 2).toFixed(2)}*t*t,0.);p.xz-=dV.xz*t*t*.22;
-      vec3 e=p-cameraPosition;float d=length(e),sp=length(V);vec3 v=e/d,ax=V/max(sp,.01);ax-=v*dot(ax,v);float al=length(ax);ax=al>.05?ax/al:normalize(vec3(v.z,0.,-v.x));vec3 sd=normalize(cross(ax,v));
-      float r=dV.w*(1.-.25*min(t,1.)),W=max(r,px*d*.7),L=W+sp*al*.0085;vec3 q=p+sd*position.x*W+ax*position.y*L;
-      float a=t<0.||t>1.6||p.y<waterY-.01?0.:min(1.,r*r/(W*W)*1.7)*(1.-smoothstep(.9,1.6,t));
-      vC=vec4(lit(p),a);vQ=position.xy;vL=1.-W/L;gl_Position=a<.01?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(q,1.);}`,
-  `varying vec2 vQ;varying vec4 vC;varying float vL;void main(){float r=dot(vQ,vQ);if(r>1.)discard;float s=sqrt(1.-r),e=1.-s; /* clear water: dim in the middle, light gathered along its edge, one spark */
-      float g=smoothstep(.5,.0,length(vQ-vec2(-.3,.34)));vec3 c=vC.rgb*(.42+.75*e*e+1.15*g*(1.-.5*vL));gl_FragColor=vec4(c,vC.a*clamp(.4+.45*e+g*.6,0.,1.)*smoothstep(1.,.8,r));}`, 4);
-  let dh = 0; const drop = (x, y, z, vx, vy, vz, r, late = 0) => { const o = dh * 4; dP.array.set([x, y, z, U.time.value + late], o); dV.array.set([vx, vy, vz, r], o); dh = (dh + 1) % N; dP.needsUpdate = dV.needsUpdate = true; wet = 2; };
-
-  // ---------- the crown: a thin sheet of water thrown up in a circle, its lip torn into fingers, full of holes before it falls back ----------
-  const cg = new THREE.InstancedBufferGeometry(), RA = few ? 30 : 44, RH = 6; { const P = [], I = []; for (let j = 0; j <= RH; j++) for (let i = 0; i <= RA; i++) P.push(i / RA, j / RH, 0); for (let j = 0; j < RH; j++) for (let i = 0; i < RA; i++) { const o = j * (RA + 1) + i; I.push(o, o + 1, o + RA + 1, o + 1, o + RA + 2, o + RA + 1); } cg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); cg.setIndex(I); }
-  const cA = put(cg, 'cA', 4, C), cB = put(cg, 'cB', 4, C); cg.instanceCount = C; for (let i = 0; i < C; i++) cA.array[i * 4 + 2] = -99; // x, z, birth, radius; lean x, lean z, height, seed
-  const NOISE = `float hh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}float nn(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.x,w),b=mod(i.x+1.,w);return mix(mix(hh(vec2(a,i.y)),hh(vec2(b,i.y)),f.x),mix(hh(vec2(a,i.y+1.)),hh(vec2(b,i.y+1.)),f.x),f.y);}`;
-  const crown = mesh(cg, `attribute vec4 cA,cB;uniform float time,waterY;varying vec4 vS;varying vec4 vC;${LIT}${NOISE}
-    void main(){float life=.3+.42*sqrt(cB.z),a=(time-cA.z)/life,ang=position.x*6.28319,h=position.y,f=nn(vec2(position.x*17.,cB.w),17.),f2=nn(vec2(position.x*37.,cB.w+7.),37.);f=f*f*(3.-2.*f);
-      float up=a<.36?sin(a/.36*1.5708):1.-pow((a-.36)/.64,1.7),R=cA.w*(.3+.95*sqrt(max(a,0.)));float H=cB.z*max(up,0.)*(.5+.42*f+.22*f2);
-      vec2 dir=vec2(cos(ang),sin(ang));float lean=dot(dir,cB.xy);H*=1.+.45*lean;float rr=R*(1.+h*h*(.34+.5*a)+.1*(f2-.5)*h);
-      vec3 p=vec3(cA.x+dir.x*rr+cB.x*h*H*.6,waterY-.015+h*H,cA.y+dir.y*rr+cB.y*h*H*.6);vec3 n=normalize(vec3(dir.x,-.45,dir.y)),v=normalize(p-cameraPosition);
-      vS=vec4(position.x,h,a,cB.w);vC=vec4(lit(p),1.-abs(dot(n,v)));gl_Position=a<0.||a>1.?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  `varying vec4 vS;varying vec4 vC;${NOISE}void main(){float h=vS.y,a=vS.z;float n=nn(vec2(vS.x*37.,h*3.5-a*2.2+vS.w),37.)*.55+nn(vec2(vS.x*97.,h*9.-a*4.+vS.w),97.)*.45;
-      float th=.24+.6*a*(.45+h*.75),hole=smoothstep(th,th+.09,n),lip=smoothstep(.62,1.,h)*(1.-a*.6),al=hole*(.1+.5*vC.w*vC.w+.38*lip+.2*n*n)*(1.-smoothstep(.7,1.,a))*(1.-smoothstep(.93,1.,h)*.6);
-      float edge=1.-smoothstep(th+.09,th+.2,n);gl_FragColor=vec4(vC.rgb*(.38+.5*n+.4*lip+.35*edge),clamp(al,0.,.9));}`, 3);
-  let ch = 0; const splash = (x, z, r, h, lx = 0, lz = 0) => { const o = ch * 4; cA.array.set([x, z, U.time.value, r], o); cB.array.set([lx, lz, h, Math.random() * 40], o); ch = (ch + 1) % C; cA.needsUpdate = cB.needsUpdate = true; wet = 2; };
-  let wet = 0, y0 = 0; // seconds until the last drop is down
-
-  // water thrown up at (x, z): k how hard, (dx, dz) the way the fish goes, out: how much of it goes sideways
-  function throwUp(x, z, k, dx, dz, along, n, out) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, big = Math.random() < 0.16, r = 0.05 + 0.1 * k, s = rnd(0.25, 1) * out * k; drop(x + Math.cos(a) * r, y0, z + Math.sin(a) * r, Math.cos(a) * s + dx * along * rnd(0.2, 1), rnd(0.7, 2.5) * Math.sqrt(k) * (big ? 0.7 : 1), Math.sin(a) * s + dz * along * rnd(0.2, 1), big ? rnd(0.008, 0.014) : rnd(0.0025, 0.007), Math.random() * 0.05); } }
-  const patch = (x, z, k, n) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = Math.random() * 0.22 * k; foam(x + Math.cos(a) * r, y0 + 0.02, z + Math.sin(a) * r, Math.cos(a) * 0.25, 0, Math.sin(a) * 0.25, rnd(1.0, 1.9), rnd(0.045, 0.085) * (0.6 + 0.4 * k), 0); } };
+export function makeFishLeap({ THREE, scene, few, load, fx, sound }) {
+  const { drop, splash, throwUp, patch, ring } = fx; let y0 = 0; // the water itself: waterfx.js, the same for everything that comes out of the river
 
   // ---------- the fish ----------
   const pool = [], late = []; let base = null, t0 = 0;
@@ -85,12 +48,8 @@ export function makeFishLeap({ THREE, scene, noMark, light, few, load, ring, foa
     if (D.in && D.end > 0 && (D.end -= dt) <= 0) { const n = few ? 5 : 11; for (let i = 0; i < n; i++) drop(D.ix + rnd(-0.02, 0.02), y0, D.iz + rnd(-0.02, 0.02), rnd(-0.16, 0.16), (1.1 + 1.5 * i / n) * Math.sqrt(D.k), rnd(-0.16, 0.16), rnd(0.004, 0.011)); ring(D.ix, D.iz, Math.min(1.2, 0.6 * D.k), 0.08); }
     if (t > T + 0.7) { D.on = false; f.visible = false; } }
 
-  const F = { drops, crown, mats: null, pool, get ready() { return !!base; }, leap,
-    update(dt, tide, camera, height, lamp) {
-      for (let i = late.length - 1; i >= 0; i--) if ((late[i].t -= dt) <= 0) { const L = late.splice(i, 1)[0]; leap(L.x, L.z, L.a, L.o); }
-      y0 = tide; let any = false; for (const D of pool) if (D.on) { fly(D, dt, tide); any = true; }
-      if (any || wet > 0) { wet -= dt; U.time.value += dt; U.waterY.value = tide; U.px.value = 2 * Math.tan(camera.fov * Math.PI / 360) / camera.zoom / Math.max(200, height);
-        if (lamp) { U.lampP.value.setFromMatrixPosition(lamp.matrixWorld); const li = lamp.visible ? Math.min(9, lamp.intensity) * 0.3 : 0; U.lampC.value.set(lamp.color.r * li, lamp.color.g * li, lamp.color.b * li); } }
-      drops.visible = crown.visible = wet > 0; } };
+  const F = { mats: null, pool, get ready() { return !!base; }, leap,
+    update(dt, tide) { for (let i = late.length - 1; i >= 0; i--) if ((late[i].t -= dt) <= 0) { const L = late.splice(i, 1)[0]; leap(L.x, L.z, L.a, L.o); }
+      y0 = tide; for (const D of pool) if (D.on) fly(D, dt, tide); } };
   return F;
 }

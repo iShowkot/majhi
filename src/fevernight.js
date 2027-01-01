@@ -1,7 +1,7 @@
 // Dec 23 (Shawon): the crossing in Mission 12 is a rough journey. The storm shoves the boat, spins it or holds it back, lightning drops trees
 // across the way so he has to steer round them, crocodiles come for the boat, and what people say changes all the way.
 // quests.js calls step() on every frame of the crossing. What has already happened is kept in q (saved), so a map reload goes on from there.
-import { logGeo } from './logs.js?v=354';
+import { logGeo } from './logs.js?v=355';
 
 export const FEVER_SAY = {
   // gusts: said just before the wind hits, and true about where it comes from
@@ -61,9 +61,7 @@ const CROC_T = 6.5, SLAPS = 3; // seconds beside the boat before it strikes; str
 export function makeFeverNight({ THREE, scene, glowTex, SAY, sayNow, vdur, ui, sfx, bankD, OX, OZ, gY, routeStep, save, keep }) {
   const V3 = THREE.Vector3, rnd = (a, b) => a + Math.random() * (b - a);
   let croc = null, tree = null, sayT = 0, queue = [], gust = null, warn = null, gale = [0, 0], knock = 0, last = null;
-  const rings = [], ringG = new THREE.RingGeometry(0.93, 1, 36).rotateX(-Math.PI / 2);
-  const ring = (x, z, y) => { let r = rings.find(r => r.t >= 1.4); if (!r) { if (rings.length > 23) return; r = { m: new THREE.Mesh(ringG, new THREE.MeshBasicMaterial({ color: '#dfe6ea', transparent: true, depthWrite: false })) }; scene.add(r.m); rings.push(r); } r.t = 0; r.m.visible = true; r.m.position.set(x, y + 0.04, z); };
-  const ringStep = dt => { for (const r of rings) { if (r.t >= 1.4) continue; r.t += dt; r.m.visible = r.t < 1.4; r.m.scale.setScalar(0.2 + r.t * 1.9); r.m.material.opacity = 0.34 * Math.max(0, 1 - r.t / 1.4); } };
+  const ring = (x, z) => window._water && window._water.ring(x, z, 0.7, 0.4), hit = (x, z, k, o) => window._water && window._water.hit(x, z, k, o); // waterfx.js
   const say = (k, d = 3) => { sayNow(SAY[k], d); sayT = Math.max(d, vdur(SAY[k][3]) + 0.4); };
   // the next line of a pool: every line once before any is heard again
   const pick = (q, name) => { const P = POOL[name], U = q.said || (q.said = {}), used = U[name] || []; let left = P.filter(k => !used.includes(k)); if (!left.length) { left = P.filter(k => k !== used[used.length - 1]); U[name] = []; } const k = name === 'croc' || name === 'hit' || used.length < 1 ? left[0] : left[Math.floor(Math.random() * left.length)]; (U[name] = U[name] || []).push(k); return k; };
@@ -80,22 +78,23 @@ export function makeFeverNight({ THREE, scene, glowTex, SAY, sayNow, vdur, ui, s
       R.g.traverse(o => { if (o.isMesh && o.material.emissive) { o.material.emissive.set('#2a3123'); o.material.emissiveIntensity = 1; } });
       for (const sx of [-0.075, 0.075]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 6), em); e.position.set(sx, 0.19, -1.54); R.g.add(e); if (glowTex) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffc04a', blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.8 })); sp.scale.setScalar(0.55); sp.position.copy(e.position); R.g.add(sp); } }
       R.g.traverse(o => o.userData.noGround = true); scene.add(R.g); }
-    Object.assign(croc, { mode: 'eyes', t: 0, at: 0, dep: 0, slaps: 0, bub: 0 }); croc.g.visible = true; croc.g.rotation.order = 'YXZ'; croc.g.rotation.set(0, Math.atan2(-(B.x - x), -(B.z - z)), 0); croc.g.position.set(x, tide + 0.08, z); croc.g.scale.setScalar(1.15);
-    tell(q, 'croc', 3.2); sfx.hiss && sfx.hiss(0.9); ring(x, z, tide); return true; }
+    Object.assign(croc, { mode: 'eyes', t: 0, at: 0, dep: 0, slaps: 0, bub: 0 }); croc.g.visible = true; croc.g.rotation.order = 'YXZ'; croc.g.rotation.set(0, Math.atan2(-(B.x - x), -(B.z - z)), 0); croc.g.position.set(x, tide - 0.82, z); croc.g.scale.setScalar(1.15);
+    tell(q, 'croc', 3.2); sfx.hiss && sfx.hiss(0.9); ring(x, z); return true; }
   function crocStep(dt, q, B, spd, tide, t) { const c = croc, g = c.g, p = g.position, dx = B.x - p.x, dz = B.z - p.z, dd = Math.hypot(dx, dz) || 1; c.t += dt; c.at += dt;
     const m = c.mode; c.R.pose(c.at, m === 'under' ? 0.32 : m === 'beside' ? 0.42 : m === 'gone' ? 0.35 : 0.08, m === 'under' ? 8 : m === 'beside' ? 9 : m === 'gone' ? 7 : 1.4, m === 'beside' ? 0.25 + 0.4 * Math.max(0, Math.sin(t * 3.4 + 0.5)) : 0);
-    if (m === 'eyes') { p.y = tide + 0.08 + Math.sin(t * 1.3) * 0.02; if (dd < 22 || c.t > 5) { c.mode = 'under'; c.t = 0; g.rotation.x = g.rotation.z = 0; sfx.plop && sfx.plop(0.9); ring(p.x, p.z, tide); } }
+    if (m === 'eyes') { p.y = tide + 0.08 + Math.sin(t * 1.3) * 0.02 - 0.9 * Math.pow(1 - Math.min(1, c.t / 1.1), 2); if (dd < 22 || c.t > 5) { c.mode = 'under'; c.t = 0; g.rotation.x = g.rotation.z = 0; sfx.plop && sfx.plop(0.9); ring(p.x, p.z); } }
     else if (m === 'under') { c.dep = Math.min(0.75, c.dep + dt * 0.7); p.y = tide - 0.12 - c.dep; const sp = Math.min(6.4, Math.max(3.8, spd + 1.6)); p.x += dx / dd * sp * dt; p.z += dz / dd * sp * dt; g.rotation.y = Math.atan2(-dx, -dz); // the engine can outrun it
-      if ((c.bub -= dt) < 0) { c.bub = 0.28; ring(p.x + rnd(-0.3, 0.3), p.z + rnd(-0.3, 0.3), tide); if (Math.random() < 0.4) sfx.plop && sfx.plop(Math.max(0.1, 0.7 - dd / 40)); }
+      if ((c.bub -= dt) < 0) { c.bub = 0.28; if (Math.random() < 0.4) sfx.plop && sfx.plop(Math.max(0.1, 0.7 - dd / 40)); }
       if (dd < 3) { c.mode = 'beside'; c.t = 0; c.slaps = 0; c.side = (dx * Math.cos(B.psi) - dz * Math.sin(B.psi)) > 0 ? -1 : 1; sfx.bump && sfx.bump(1.1); sfx.splash && sfx.splash(1.1); sfx.bellow && sfx.bellow(0.8); B.r += 0.12 * c.side; B.vx *= 0.6; B.vz *= 0.6; B.roll += 0.1 * c.side; tell(q, 'hit', 2.6); }
       else if (c.t > 16 || dd > 60) { c.mode = 'gone'; c.t = 0; } }
     else if (m === 'beside') { const rx = Math.cos(B.psi), rz = -Math.sin(B.psi), fx = -Math.sin(B.psi), fz = -Math.cos(B.psi), k = Math.min(1, dt * 5), snap = Math.max(0, Math.sin(t * 3.4)), off = 3.5 - snap * 0.75, tx = B.x + rx * off * c.side + fx * 0.5, tz = B.z + rz * off * c.side + fz * 0.5; // it comes at the gunwale head first, jaws out of the water
       p.x += (tx - p.x) * k; p.z += (tz - p.z) * k; p.y += (tide + 0.3 + snap * 0.22 - p.y) * k; g.rotation.set(0.2 + snap * 0.2, B.psi + 1.25 * c.side + Math.sin(t * 5) * 0.1, Math.sin(t * 7) * 0.1);
-      const drag = Math.max(0, 1 - dt * 0.9); B.vx *= drag; B.vz *= drag; B.r += Math.sin(t * 3.1) * 0.5 * dt; B.roll += Math.sin(t * 6) * 0.12 * dt; if ((c.bub -= dt) < 0) { c.bub = 0.7; ring(p.x + rnd(-1, 1), p.z + rnd(-1, 1), tide); }
+      const drag = Math.max(0, 1 - dt * 0.9); B.vx *= drag; B.vz *= drag; B.r += Math.sin(t * 3.1) * 0.5 * dt; B.roll += Math.sin(t * 6) * 0.12 * dt;
       window._watch = { label: 'Strike the water!', p: c.slaps / SLAPS, txt: c.slaps + '/' + SLAPS, hi: true };
-      if (c.slaps >= SLAPS) { c.mode = 'gone'; c.t = 0; sfx.splash && sfx.splash(1.3); for (let i = 0; i < 4; i++) ring(p.x + rnd(-1, 1), p.z + rnd(-1, 1), tide); tell(q, 'gone', 2.8); }
-      else if (c.t > CROC_T) { c.mode = 'gone'; c.t = 0; sfx.splash && sfx.splash(1.5); sfx.bump && sfx.bump(1.4); ui.flash && ui.flash(); B.vx -= rx * c.side * 2.6; B.vz -= rz * c.side * 2.6; B.r += 0.3 * c.side; B.roll -= 0.16 * c.side; q.fv = Math.min(0.97, q.fv + 0.09); queue.length = 0; say('nch', 3); } }
-    else if (m === 'gone') { p.y -= dt * 0.8; p.x -= dx / dd * 2 * dt; p.z -= dz / dd * 2 * dt; if (c.t > 2.6) { c.mode = ''; g.visible = false; } } }
+      if (c.slaps >= SLAPS) { c.mode = 'gone'; c.t = 0; sfx.splash && sfx.splash(1.3); hit(p.x, p.z, 1.5, { r: 0.3 }); tell(q, 'gone', 2.8); }
+      else if (c.t > CROC_T) { c.mode = 'gone'; c.t = 0; sfx.splash && sfx.splash(1.5); hit(p.x, p.z, 1.9, { r: 0.3 }); sfx.bump && sfx.bump(1.4); ui.flash && ui.flash(); B.vx -= rx * c.side * 2.6; B.vz -= rz * c.side * 2.6; B.r += 0.3 * c.side; B.roll -= 0.16 * c.side; q.fv = Math.min(0.97, q.fv + 0.09); queue.length = 0; say('nch', 3); } }
+    else if (m === 'gone') { p.y -= dt * 0.8; p.x -= dx / dd * 2 * dt; p.z -= dz / dd * 2 * dt; if (c.t > 2.6) { c.mode = ''; g.visible = false; } }
+    if (window._water) window._water.croc(c, g, dt, m === 'beside' ? 0.8 : 0); }
 
   // ---------- the tree: lightning strikes the bank ahead, it comes down across the near side of the river and he goes round its crown ----------
   function crownGeo(geo) { const P = [], I = [], N = []; let s = 5; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, L = geo.userData.L;
@@ -115,7 +114,7 @@ export function makeFeverNight({ THREE, scene, glowTex, SAY, sayNow, vdur, ui, s
   function treeStart(q, B) { const s = treeSpot(B); if (!s) return false; q.tr = s; treePut(q); tree.fall = 0; tree.said = 0; tree.t = 0; ui.bolt && ui.bolt(); sfx.thunder && sfx.thunder(1.7); save(); return true; }
   function treeStep(dt, q, B, tide) { if (!q.tr) { if (tree && tree.on) treeHide(); return; } if (!tree || tree.on !== q.tr) { treePut(q); tree.fall = 1; tree.said = 1; }
     const T = tree; T.t = (T.t ?? 99) + dt; if (T.fall < 1) { const was = T.fall; T.fall = Math.min(1, T.fall + dt * (0.12 + T.fall * 1.1)); if (T.fall > 0.12 && !T.said) { T.said = 1; queue.length = 0; say(q.tr[5] < 0 ? 'ntr' : 'ntl', 3.6); sfx.creak && sfx.creak(1.4); }
-      if (was < 1 && T.fall >= 1) { sfx.splash && sfx.splash(1.6); sfx.bump && sfx.bump(1.2); for (let i = 0; i < 9; i++) ring(T.x + T.dx * T.len * (0.3 + i * 0.08), T.z + T.dz * T.len * (0.3 + i * 0.08), tide); } }
+      if (was < 1 && T.fall >= 1) { sfx.splash && sfx.splash(1.6); sfx.bump && sfx.bump(1.2); for (let i = 0; i < 6; i++) hit(T.x + T.dx * T.len * (0.3 + i * 0.13), T.z + T.dz * T.len * (0.3 + i * 0.13), 1.5 + i * 0.15, { r: 0.3, dx: (i % 2 ? 1 : -1) * -T.dz * 1.4, dz: (i % 2 ? 1 : -1) * T.dx * 1.4, ring: i % 2 === 0 }); } }
     const lie = Math.atan2(tide - 0.1 - T.y0, T.len), an = Math.PI * 0.47 * (1 - T.fall) + lie * T.fall; T.g.position.set(T.x, T.y0, T.z); T.g.quaternion.setFromUnitVectors(T.X, T.d.set(T.dx * Math.cos(an), Math.sin(an), T.dz * Math.cos(an)));
     if (T.fall < 0.9) return;
     // it is solid: the hull is pushed off the trunk and off the crown, never through it
@@ -136,7 +135,7 @@ export function makeFeverNight({ THREE, scene, glowTex, SAY, sayNow, vdur, ui, s
       if (warn && q.gu <= 0) { const T = warn.kind === 'head' ? 4.2 : 3; gust = { ...warn, t: T, T, psi: B.psi }; warn = null; q.gu = rnd(26, 42); ui.bolt && ui.bolt(); sfx.thunder && sfx.thunder(1.4); q.fv += 0.03; if (!dark) { res.setLamp(true); q.lm = 3.4; } save(); } } }
 
   function step(dt, { q, B, spd, env, res, left, dark }) { last = q; if (!q.ev) q.ev = plan(); if (!tree) treeMesh(); const p = 1 - left / q.d0, tide = env.tide; if (sayT > 0) sayT -= dt;
-    ringStep(dt); treeStep(dt, q, B, tide); const crocOn = !!(croc && croc.mode);
+    treeStep(dt, q, B, tide); const crocOn = !!(croc && croc.mode);
     if (crocOn) crocStep(dt, q, B, spd, tide, env.t); // may end it: the tests below still use this frame's crocOn
     let nearTree = false; if (q.tr) { const F = q.trL ?? (q.trL = left - 66); nearTree = left > F - 14; if (!nearTree && !q.trP) { q.trP = 1; queue.length = 0; say('ntg', 2.8); } if (left < F - 120) { q.tr = null; q.trL = undefined; q.trP = 0; save(); } }
     // the next thing on the plan, when nothing else is going on
@@ -147,6 +146,6 @@ export function makeFeverNight({ THREE, scene, glowTex, SAY, sayNow, vdur, ui, s
     const ask = croc && croc.mode === 'beside' ? null : gust && gust.kind === 'spin' ? (gust.s > 0 ? 'windA' : 'windD') : gust && gust.kind === 'head' ? 'windW' : nearTree && tree && tree.t > 1 && tree.t < 9 && !q.trP ? (q.tr[5] < 0 ? 'treeD' : 'treeA') : null; // the big instruction (prompt.js)
     return { ask, croc: !!(croc && croc.mode === 'beside'), tree: nearTree && tree && tree.fall >= 1 && !q.trP ? (q.tr[5] < 0 ? 'right' : 'left') : null, head: !!(gust && gust.kind === 'head'), danger: crocOn }; }
   // called on every frame the crossing is not running
-  function idle() { if (!last) return; last = null; if (croc && croc.mode) { croc.mode = ''; croc.g.visible = false; } if (tree && tree.on) treeHide(); gust = warn = null; sayT = 0; queue = []; window._gale = null; for (const r of rings) { r.t = 9; r.m.visible = false; } }
-  return { step, idle, tell: (q, n, d) => tell(q, n, d), line: (k, d) => { queue.length = 0; say(k, d); }, stroke() { if (croc && croc.mode === 'beside') { croc.slaps++; sfx.splash && sfx.splash(0.9); ring(croc.g.position.x, croc.g.position.z, croc.g.position.y); } }, get talking() { return sayT > 0; }, get dbg() { return { croc, tree, gust, warn, queue }; } };
+  function idle() { if (!last) return; last = null; if (croc && croc.mode) { croc.mode = ''; croc.g.visible = false; } if (tree && tree.on) treeHide(); gust = warn = null; sayT = 0; queue = []; window._gale = null; }
+  return { step, idle, tell: (q, n, d) => tell(q, n, d), line: (k, d) => { queue.length = 0; say(k, d); }, stroke() { if (croc && croc.mode === 'beside') { croc.slaps++; sfx.splash && sfx.splash(0.9); hit(croc.g.position.x, croc.g.position.z, 0.8); } }, get talking() { return sayT > 0; }, get dbg() { return { croc, tree, gust, warn, queue }; } };
 }

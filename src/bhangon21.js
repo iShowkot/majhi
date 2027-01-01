@@ -2,8 +2,8 @@
 // The rule is taught once and never lies: a crack creeps down the raw bank, and when it touches the water that piece falls. All cracks creep at the same speed, so the lowest crack is the
 // family that has the least time. The boat has two places: a family is one, their things are one. Whoever you reach too late falls into the river and has to be pulled out.
 // Last, on foot: the old bell ringer will not leave his school. The bank itself is bank21.js.
-import { makeBank21, COLS, U0, CW, TOP, row } from './bank21.js?v=354';
-import { makeVillage } from './village.js?v=354';
+import { makeBank21, COLS, U0, CW, TOP, row } from './bank21.js?v=355';
+import { makeVillage } from './village.js?v=355';
 export const B21_LN = {
   b1: ['q_bv1', 'Schoolmaster', 'মাঝি! রাইতে গাঙ তিন ঘর খাইছে। ওই পাড়ে অহনও তিন ঘর মানুষ!', 'Majhi! The river ate three houses in the night. There are still three families over there!'],
   b2: ['q_bv2', 'Schoolmaster', 'পিছনে খাল, সাঁকোও ভাইসা গেছে। নাও ছাড়া পথ নাই।', 'There’s a khal behind them, and the bamboo bridge is gone. Only a boat can reach them.'],
@@ -118,7 +118,7 @@ export function makeBhangon21(C) {
       if (o.st === 'home') { const [x, z] = K.W(o.u0, o.d0), near = Math.hypot(B.x - x, B.z - z) < 14; o.f.position.y = stand(x, z); clipOf(o, 'idle'); face(o, B.x, B.z, Math.min(1, dt * 2)); arms(o, !near && o.n === 0 ? (p.c > 0.7 ? BOTH(t, o.g) : ARMUP(t, o.g)) : null); }
       else if (o.st === 'go') { arms(o, null); o.wt += dt; const F = FAM[o.g], [u] = K.loc(B.x, B.z), tu = fu(o.g), td = K.edge(tu) + 0.55 + o.n * 0.8; if (o.wt > o.n * 0.45) { const L = step(o, tu, td, o.cast === 'nani' ? 1.7 : 2.3, dt); clipOf(o, 'walking'); if (L < 0.3 || o.wt > 6) { o.st = 'edge'; clipOf(o, 'idle'); } } }
       else if (o.st === 'edge') { clipOf(o, 'idle'); face(o, B.x, B.z, Math.min(1, dt * 5)); }
-      else if (o.st === 'water') { const [x, z] = K.W(fu(o.g) + (o.n ? 1.3 : -0.9), row(0, fu(o.g)) - 0.5 + o.n * 0.7); o.x += (x - o.x) * Math.min(1, dt * 0.8); o.z += (z - o.z) * Math.min(1, dt * 0.8); o.f.position.set(o.x, env.tide - (o.cast === 'kid' ? 0.5 : 0.95) + Math.sin(t * 2.3 + o.n * 2) * 0.09, o.z); face(o, B.x, B.z, Math.min(1, dt * 3)); clipOf(o, 'idle'); arms(o, BOTH(t * 1.5, o.n * 2)); if (Math.random() < dt * 5 && window._wakeEmit) window._wakeEmit(o.x + (Math.random() - 0.5) * 0.9, env.tide + 0.08, o.z + (Math.random() - 0.5) * 0.9, 0, 0.8 + Math.random(), 0, 0.8, 0.12, 1); }
+      else if (o.st === 'water') { const [x, z] = K.W(fu(o.g) + (o.n ? 1.3 : -0.9), row(0, fu(o.g)) - 0.5 + o.n * 0.7); o.x += (x - o.x) * Math.min(1, dt * 0.8); o.z += (z - o.z) * Math.min(1, dt * 0.8); o.f.position.set(o.x, env.tide - (o.cast === 'kid' ? 0.5 : 0.95) + Math.sin(t * 2.3 + o.n * 2) * 0.09, o.z); face(o, B.x, B.z, Math.min(1, dt * 3)); clipOf(o, 'idle'); arms(o, BOTH(t * 1.5, o.n * 2)); if (window._water) window._water.body(o, o.x, o.z, o.f.rotation.y + Math.PI, 0.3, dt, { len: 1, wide: 0.24, k: 0.35, sz: 0.42, rage: 0.5 }); }
       else if (o.st === 'land') { clipOf(o, 'idle'); arms(o, null); o.f.position.y = stand(o.x, o.z); } }
     const O = Z.old; O.f.visible = O.st !== 'in'; O.s.visible = O.st === 'in'; if (O.st === 'in') { O.s.position.set(0, -0.42, 0.75); O.s.rotation.y = 0; }
     if (O.st === 'home') { const [x, z] = K.W(Z.bellAt[0] - 1.3, Z.bellAt[1] + 0.35); O.x = x; O.z = z; O.f.position.set(x, stand(x, z), z); const fp = onFoot(); if (fp && Math.hypot(fp.x - x, fp.z - z) < 9) face(O, fp.x, fp.z, Math.min(1, dt * 3)); else O.f.rotation.y = B21_AT.ry - Math.PI / 2; clipOf(O, 'idle'); }
