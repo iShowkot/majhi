@@ -1,7 +1,7 @@
 // Mission 22 "বনে আগুন" (Dec 24). Shawon: "fire spreads with the wind in the dry season. You carry water and people, cut a gap to stop it, and leave a way out for the deer."
 // The fire is real enough to lose to (blaze22.js): it comes north on the south wind towards Gangpar village. The men cut a bare line from the river to the khal,
 // but one place on it is the deer's own path, and that is closed last. Then the sparks that fly over the line, the two honey collectors behind the fire, and whose torch it was.
-import { makeBlaze } from './blaze22.js?v=350';
+import { makeBlaze } from './blaze22.js?v=351';
 export const B22_LN = {
   f1: ['q_ag1', 'Chairman', 'মাঝি! বনে আগুন লাগছে! দখিনা বাতাসে আগুন গ্রামের দিকে আইতেছে!', 'Majhi! The forest is on fire! The south wind is bringing it to the village!'],
   f2: ['q_ag2', 'Majhi', 'তিন মাস বৃষ্টি নাই, চাচা। পাতা সব শুকাইয়া খড় হইয়া আছে।', 'No rain for three months, chacha. Every leaf is dry as straw.'],
@@ -91,7 +91,7 @@ export function makeBon22(C) {
   const solid = (x, z, r) => { const p = T13.solid && T13.solid(x, z, r); if (p) return p; if (!live || !BZ) return null; const h = BZ.heat(x, z, 3.1); if (!h) return null; const m = h.r ? 1.5 : 3.1; if (h.d >= m) return null; const dx = x - h.x, dz = z - h.z, l = Math.hypot(dx, dz) || 1; if (r > 0.29) hot = 1.2; return [h.x + dx / l * m, h.z + dz / l * m]; }; let hot = 0;
 
   function show(v) { if (!G) return; G.visible = v; if (!v) { trap.forEach(o => { o.s.visible = false; }); kol.visible = da.visible = false; } }
-  function hide() { if (live) { show(false); BZ.hide(); window._skyMix = null; window._footHold = false; men.concat(men.chair, trap).forEach(o => o && arms(o.f, null)); sVil.fs[0].visible = true; if (window._solids === solid) window._solids = T13.solid; if (window._foot && window._foot.g.userData.real) window._foot.g.userData.real.arms = null; } live = false; }
+  function hide() { if (live) { show(false); BZ.hide(); window._skyMix = null; window._footHold = false; men.concat(men.chair, trap).forEach(o => o && arms(o.f, null)); sVil.fs[0].visible = true; if (window._solids === solid) window._solids = T13.solid; if (window._foot) window._foot.g.userData.arms = null; } live = false; }
   const mark = (q, B, x = {}) => { q.ck = { step: q.step, cut: q.cut.map(v => v >= 1 ? 1 : 0), deer: q.deer === 3 ? 3 : q.deer === -1 ? -1 : 0, ft: q.ft, far: q.far, x: B.x + OX, z: B.z + OZ, psi: B.psi, ...x }; };
   function lose(q, res, t, s) { saved = q.ck || null; hide(); go(9); res.fail(t, s); }
   const LB = () => { const [x, z] = L(P.b22line); return [x, z]; };
@@ -118,7 +118,8 @@ export function makeBon22(C) {
   const TT = () => TT.v || (TT.v = BZ.reach(...L(TRAP), 3)), near = q => { let m = 1e9; STN.forEach((s, k) => { if (q.cut[k] < 1) m = Math.min(m, Tst[k]); }); return m > 1e8 ? 1 : Math.max(0, Math.min(1, 1 - (m - q.ft) / (T0 - F0))); };
   function ashore(q, dt, txt, touch) { const fp = onFoot(); if (fp) { if (q.ash) { q.ash = 0; const [x, z] = L(on(4, -3.4)); fp.x = x; fp.z = z; fp.y = floorY(x, z); fp.yaw = -Math.PI / 2 - 0.35; fp.spd = 0; } return true; } if (q.ash) { q.at = (q.at || 0) + dt; if (q.at > 0.5 && window._ashore) { q.at = 0; window._ashore(); } } window._ask = 'ashore'; ui.objective(txt, touch ? 'tap Ashore' : 'press F at the bank', null); return false; }
   // what he holds: the blade while he cuts, the kolshi once he has it
-  function hands(q, fp, env) { const w = q.step === 2 && !!fp && q.kol > 0 && !q.end; kol.visible = w; if (w) { const s = Math.sin(fp.yaw), c = Math.cos(fp.yaw), p = q.pr > 0.02 && q.pr < 1 ? Math.min(1, q.pr * 3) : 0; kol.position.set(fp.x + c * 0.2 - s * 0.1 * (1 + p * 3), fp.g.position.y + 1.42 - p * 0.42, fp.z - s * 0.2 - c * 0.1 * (1 + p * 3)); kol.rotation.set(-p * 1.5, fp.yaw, 0, 'YXZ'); water.visible = q.kol === 2; }
+  const CARRY = [['RightArm', 'RightForeArm', [-0.7, 0.15, 0.8]], ['RightForeArm', 'RightHand', [0.1, 0.96, 0.12]]];
+  function hands(q, fp, env) { const w = q.step === 2 && !!fp && q.kol > 0 && !q.end; kol.visible = w && !window._qdbg.scn; /* not beside his face while he speaks (Jan 1) */ if (fp) fp.g.userData.arms = kol.visible && !(q.pr > 0.02 && q.pr < 1) ? CARRY : null; if (w) { const s = Math.sin(fp.yaw), c = Math.cos(fp.yaw), p = q.pr > 0.02 && q.pr < 1 ? Math.min(1, q.pr * 3) : 0; kol.position.set(fp.x + c * 0.2 - s * 0.1 * (1 + p * 3), fp.g.position.y + 1.42 - p * 0.42, fp.z - s * 0.2 - c * 0.1 * (1 + p * 3)); kol.rotation.set(-p * 1.5, fp.yaw, 0, 'YXZ'); water.visible = q.kol === 2; }
     const ct = q.step === 1 && !!fp && !!q.ch; da.visible = ct; if (ct) { const u = frac(q.ch), up = u < 0.55 ? u / 0.55 : u < 0.73 ? 1 - (u - 0.55) / 0.18 : 0, s = Math.sin(fp.yaw), c = Math.cos(fp.yaw); da.position.set(fp.x + c * 0.26 - s * (0.5 - up * 0.3), fp.g.position.y + 0.72 + up * 0.95, fp.z - s * 0.26 - c * (0.5 - up * 0.3)); da.rotation.set(-1.75 + up * 1.9, fp.yaw, 0, 'YXZ'); } }
   // his own face while he stands on land
   const majhiFoot = (line, dur) => { const f = onFoot(); if (!f) return majhiShot(line, dur, headOf(men.chair.f)); const H = () => { let b = null; f.g.traverse(o => { if (o.isBone && /Head$/.test(o.name)) b = b || o; }); return b ? b.getWorldPosition(new V3()).add(new V3(0, 0.05, 0)) : new V3(f.x, f.g.position.y + 1.6, f.z); }, cam = (r, s) => () => { const h = H(); return new V3(h.x - Math.sin(f.yaw + s) * r, h.y + 0.03, h.z - Math.cos(f.yaw + s) * r); }; return { dur: Math.max(dur, C.vdur ? (C.vdur(line[0]) || 0) + 0.7 : 0), line, cam: [cam(1.25, 0.35), cam(1.0, 0.3)], at: [H] }; };
