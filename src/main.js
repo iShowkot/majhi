@@ -1753,8 +1753,8 @@ function smokePuff(t) { const e = boat.userData.eng; if (!e) return; let p = puf
 function stepPuffs(dt) { for (const p of puffs) { if (p.life <= 0) { p.sp.visible = false; continue; } p.life -= dt / 1.8; p.sp.visible = true; p.sp.position.addScaledVector(p.v, dt); const u = 1 - p.life; p.sp.scale.setScalar(0.25 + u * 1.1); p.sp.material.opacity = 0.35 * p.life; } }
 // emergency engine: a small shallow-engine on the stern. It runs ONLY while Shift (or the Engine button) is held and stops at once on release (Shawon, Jan 1); what is left in the can stays there. A can lasts ENG_T seconds.
 // Shawon (Dec 20): at least 3x rowing speed, ~12 m/s, and it must FEEL fast
-const ENG_T = 12, ENG_F = 4400, eng = { fuel: 2 * ENG_T, run: false, on: 0, off: 9, way: 0, due: 0 }, FILL_M = 2000, FILL_T = 45, FILL_TO = 2 * ENG_T, ENG_MIN = 1;
-// Shawon (Jan 1): besides the oil shops, the oil comes back by itself "at regular intervals such as every 2km and slowly fillup": each FILL_M metres on the river, counted while less than two cans are left (way),
+const ENG_T = 12, ENG_F = 4400, eng = { fuel: 2 * ENG_T, run: false, on: 0, off: 9, way: 0, due: 0 }, FILL_M = 1000, FILL_T = 45, FILL_TO = 2 * ENG_T, ENG_MIN = 1;
+// Shawon (Jan 1): besides the oil shops, the oil comes back by itself "at regular intervals such as every 2km and slowly fillup", then chose every 1 km: each FILL_M metres on the river, counted while less than two cans are left (way),
 // bring one can (due), which runs in over FILL_T seconds while the engine rests. The third can is bought. ENG_MIN: seconds of oil the engine needs to start.
 // fuel: seconds left in all the cans; on / off: seconds since it was started / let go
 const cansLeft = () => Math.ceil(eng.fuel / ENG_T - 1e-6), openCan = () => eng.fuel / ENG_T - cansLeft() + 1, fuelFull = () => eng.fuel > (CAN_MAX - 0.5) * ENG_T, addCans = n => { eng.fuel = Math.min(CAN_MAX * ENG_T, eng.fuel + n * ENG_T); engBtn(); };
@@ -2046,7 +2046,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   const strokeF = strokeS.phase !== 'idle' ? (0.15 * so.shape + 0.85 * 0.332 * strokeS.dir * strokeS.q) : 0;
   if (eng.run && (!(keys.shift || keys.eng) || held || foot || window._engCut)) stopEngine();
   if (eng.run) { eng.on += dt; eng.fuel = Math.max(0, eng.fuel - dt); if (eng.fuel <= 0) stopEngine(); } else { eng.off += dt; if (eng.due > 0 && eng.off > 1.5) { const a = Math.min(eng.due, dt * ENG_T / FILL_T); eng.due -= a; eng.fuel += a; if (eng.fuel >= FILL_TO) { eng.fuel = Math.min(eng.fuel, Math.max(FILL_TO, eng.fuel - a)); eng.due = 0; } } }
-  if (eng.fuel + eng.due >= FILL_TO) eng.way = 0; else if (!foot && !held) { eng.way += Math.min(16, boatSpeed(B)) * dt; if (eng.way >= FILL_M) { eng.way = 0; eng.due += ENG_T; footMsg('2 km on the river · a can of oil is filling up', 4); } }
+  if (eng.fuel + eng.due >= FILL_TO) eng.way = 0; else if (!foot && !held) { eng.way += Math.min(16, boatSpeed(B)) * dt; if (eng.way >= FILL_M) { eng.way = 0; eng.due += ENG_T; footMsg('1 km on the river · a can of oil is filling up', 4); } }
   const engK = eng.run ? Math.min(1, eng.on / 1.2, eng.fuel / 0.8) : 0;
   if (!eng.run && eng.off < 1.5) { const v = boatSpeed(B), top = 5.5; if (v > top) { const k = (top + (v - top) * Math.exp(-dt * 3)) / v; B.vx *= k; B.vz *= k; } } // let go: back to rowing speed in about a second, not a long glide
   { const ud = boat.userData; if (ud.engWheel && engK > 0) ud.engWheel.rotation.x += dt * 26 * engK; if (ud.engBulb) { ud.engBulb.visible = engK > 0; ud.engLight.intensity = engK > 0 ? 1.4 * (0.85 + 0.15 * Math.sin(t * 31)) : 0; } }
