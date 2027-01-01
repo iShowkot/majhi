@@ -2,9 +2,9 @@
 // Inspired by the spill on the Shela river of 9 December 2014 (the ship, the people and the shushuk here are invented). True of that week: fog, about five in the morning,
 // some 350,000 litres, crew who swam for their lives, fine nets drawn across the mouths of the khals before the tide could carry the oil in, and villagers who took it off the water by hand.
 // Three parts: the crew (call in the fog, row to the voices), the nets (three khals, a race with the oil itself, oil.js), the shushuk (nobody can lead her; she only swims away from the boat).
-import { makeOil } from './oil.js?v=343';
-import { makeTanker } from './tanker.js?v=343';
-import { seaBoat } from './dublar.js?v=343';
+import { makeOil } from './oil.js?v=344';
+import { makeTanker } from './tanker.js?v=344';
+import { seaBoat } from './dublar.js?v=344';
 export const O20_LN = {
   o1: ['q_oil1', 'Majhi', 'ইয়া আল্লাহ! কিয়ের শব্দ?', 'God help us! What was that?'],
   o2: ['q_oil2', 'Crewman', 'বাঁচাও! জাহাজ ডুবতেছে! বাঁচাও!', 'Help! The ship is going down! Help!'],
@@ -188,7 +188,7 @@ export function makeOil20(C) {
   function netting(q, B, spd, U, res, busy, dt) { if (busy) return; const { hold, press } = U, mx = mxOf(B), mz = mzOf(B), safe = q.n.filter(v => v === 2).length; if (!q.sd && q.t > 3) { q.sd = 1; sayNow(SAY.otide, 3); }
     // the oil may be faster
     for (let k = 0; k < 3; k++) if (q.n[k] < 2 && (O.S.kin[k] || 0) > LOST) { q.n[k] = 3; if (q.nk === k) q.nk = -1; sayNow(SAY.olost, 3.4); ui.flash && ui.flash(); }
-    const lost = q.n.filter(v => v === 3).length; if (lost >= 2) return lose(q, res, 'The oil got into the khals', 'Two of the three khals turned black before the nets were up. Use the engine (Shift) while the water ahead of you is still clean, and tie the nearer end first.');
+    const lost = q.n.filter(v => v === 3).length; if (lost >= 2) return lose(q, res, 'The oil got into the khals', 'Two of the three khals turned black before the nets were up. Use the engine (hold Shift) while the water ahead of you is still clean, and tie the nearer end first.');
     if (safe + lost === 3) { q.brk = q.n[0] === 2 ? 1 : 0; q.t3 = 0; go(3); if (q.brk) { sayNow(SAY.obreak, 4); groan(0.08); } mark(q, B); return; }
     U.watch('Khals closed', safe / 3, safe + '/3'); if (q.n[q.nk] === 1) { const K = NET[q.nk], far = q.ne ? K.a : K.b, e = q.ne ? K.b : K.a, d = hyp(far[0] - mx, far[1] - mz), out = hyp(e[0] - mx, e[1] - mz); // paying out: the net is only so long
       if (out > 25) { const p = Math.min(3, out - 25); B.vx += (e[0] - mx) / out * p * dt * 2.2; B.vz += (e[1] - mz) / out * p * dt * 2.2; }

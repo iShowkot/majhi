@@ -26,8 +26,8 @@ export function touchText(s) {
     .replace(/^<kbd>W<\/kbd> row.*$/, 'Push the stick where you want to go').replace(/^<kbd>W<\/kbd> walk.*$/, 'Push the stick to walk · further to run')
     .split(' · ').filter(p => !/<kbd>/.test(p)).join(' · ')
     
-    .replace('Strike the water · W', 'Strike the water · push the stick').replace(/press H to shout!/, 'tap Shout!').replace(/Lantern · L\s+Engine · Shift/, 'Lantern out · Engine').replace(/Engine · Shift/, 'Engine')
-    .replace(/ ?\((L|H|B|F|Shift)\)/g, '');
+    .replace('Strike the water · W', 'Strike the water · push the stick').replace(/press H to shout!/, 'tap Shout!').replace(/Lantern · L\s+Engine · (hold )?Shift/, 'Lantern out · Engine').replace(/Engine · (hold )?Shift/, 'Engine')
+    .replace(/ ?\((L|H|B|F|(hold )?Shift)\)/g, '');
 }
 
 export function createTouch({ keys, actions }) {
@@ -79,7 +79,7 @@ export function createTouch({ keys, actions }) {
   const B = {}; root.querySelectorAll('#tBtns button').forEach(b => { B[b.dataset.a] = b;
     if (b.dataset.a === 'bail') { const up = () => { keys.bail = false; b.classList.remove('down'); b.parentNode.classList.remove('holding'); }; holds.push(up); b.addEventListener('pointerdown', e => { e.preventDefault(); keys.bail = true; b.classList.add('down'); b.parentNode.classList.add('holding'); }); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); return; }
     b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('down'); const f = actions[b.dataset.a]; f && f(); });
-    const up = () => b.classList.remove('down'); holds.push(up); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); });
+    const up = () => { b.classList.remove('down'); const g = actions[b.dataset.a + 'Up']; g && g(); }; holds.push(up); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); });
   root.addEventListener('contextmenu', e => e.preventDefault());
 
   let last = '', lastH = '';

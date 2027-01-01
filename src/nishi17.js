@@ -3,11 +3,11 @@
 // Dec 24 (Shawon: "this mission can be more fearsome so that it can create more fear for the players"): the Nishi is seen now, though never for long and never clearly while it matters.
 // She stands on the bank, walks inside the ghost light, takes hold of the boat, passes in front of him in the dark, and at the end she runs after the two men. The scares are in haunt17.js, her body in nishiform.js, her sounds in dread.js.
 // Dec 24, later (Shawon): a woman, as people tell it, and a story that holds together: she called Sona Mia out in his sleeping wife's voice; he answered at the first call; she borrows faces, and nobody who saw her own came back.
-import { Voice } from './voice.js?v=343';
-import { makeCalls } from './calls17.js?v=343';
-import { makeHaunt, handShape } from './haunt17.js?v=343';
-import { createActing, HANDS } from './acting.js?v=343';
-import { SIGNS, SEEN, COPIES, makeStrip, mark17 } from './signs17.js?v=343';
+import { Voice } from './voice.js?v=344';
+import { makeCalls } from './calls17.js?v=344';
+import { makeHaunt, handShape } from './haunt17.js?v=344';
+import { createActing, HANDS } from './acting.js?v=344';
+import { SIGNS, SEEN, COPIES, makeStrip, mark17 } from './signs17.js?v=344';
 export const N17_LN = {
   z1: ['q_z13', 'Sona Mia’s wife', 'মাঝি, তিন রাইত আগে কে জানি সোনা মিয়ারে ডাইকা নিলো। আমার গলায়! আমি তো তহন ঘুমে।', 'Majhi, three nights ago something called Sona Mia away. In my voice! And I was asleep.'],
   z2: ['q_z2', 'Sona Mia’s wife', 'এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান।', 'This gamcha is his. And remember this song, it’s his own.'],
@@ -123,7 +123,7 @@ export function makeNishi17(C) {
   // ---------- the calls of the mission. o: { who, n, x, z (where from, in the world), voice: 's' Sona Mia | 'w' his wife | 'o' the old man, near, patient, heard(), quiet(), faint() }
   function callSet(o) { Z.on = o; Z.src = { x: o.x, z: o.z }; calls.start(o); }
   function oneCall() { const o = Z.on, c = calls.cur, id = 'zc' + (o.voice || 's') + (c.i % 2 ? 1 : 2), vol = (o.vol || 0.75) * (1 - 0.28 * Math.min(2, c.weak)); Z.src = { x: o.x, z: o.z }; Z.mark = 2.6; play('s_' + id, { vol, x: o.x, z: o.z, far: o.near ? 0.12 : 0.6 + 0.2 * c.weak }); const L = SAY[id]; sayNow([L[0], L[1], 'A voice, ' + side(bearingOf(o.x, o.z))], 2.2); if (c.i === 2 && !S.q.wt) { S.q.wt = 1; Z.line = { t: 2.4, l: SAY.zwait, d: 3 }; } }
-  function runCalls(dt, res, q) { const o = Z.on; if (!o || !calls.cur) return; if (o.follow) { const p = o.follow(); o.x = p[0]; o.z = p[1]; } if (res.engine()) { ui.objective('The engine drowns every other sound', 'wait until it stops, then listen', null); return; }
+  function runCalls(dt, res, q) { const o = Z.on; if (!o || !calls.cur) return; if (o.follow) { const p = o.follow(); o.x = p[0]; o.z = p[1]; } if (res.engine()) { ui.objective('The engine drowns every other sound', 'let go of it, then listen', null); return; }
     const e = calls.step(dt); if (e === 'call') oneCall(); else if (e === 'quiet') { Z.on = null; q.calm = 6; if (!q.nk) { q.nk = 1; sayNow(SAY.zno, 3.4); } o.quiet && o.quiet(); } else if (e === 'faint' && !calls.cur) { Z.on = null; o.faint && o.faint(); } }
   // Dec 25 (Shawon: "always the response option will be available. So that player can do wrong any time"): Answer stays on the screen all through the night, and nothing says when it is right
   // Dec 31 (Shawon: "To response Press H, the instructions should come middle bottom of the screen so that it doesn't go unnoticed"): it used to sit in the left corner.
