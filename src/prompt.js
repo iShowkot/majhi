@@ -5,7 +5,7 @@
 //   window._shoutP / _watch    a shout, or a ring by the map with a label   -> ASK, by that label
 //   window._ask = id           anything else: 'ashore', 'lampon', 'slow'... -> ASK
 // A new action only needs a line here.
-import { RING } from './touch.js?v=343';
+import { RING } from './touch.js?v=344';
 
 // label: [why, always?]  always = the mission cannot go on without it, so the instruction stays until it is done
 const HOLD = {
@@ -94,7 +94,7 @@ const ASK = {
   letgo11: { k: 'E', how: 'Let go of E', t: 'Let go', why: 'until its head is down again', hi: 1 },
   'Face it!': { k: 'A D', how: 'Turn to it with A or D', t: 'Turn to face it', why: 'never show a tiger your back', hi: 1 },
   warn11: { k: 'H', how: 'Press H', t: 'Tap Shout', why: 'and the guard orders them to stop. It slows them for a while', hi: 1 },
-  poach11: { k: 'Shift', how: 'Press Shift', t: 'Tap Engine', why: 'to get away from the poachers', hi: 1 },
+  poach11: { k: 'Shift', how: 'Hold Shift', t: 'Hold Engine', why: 'to get away from the poachers', hi: 1 },
   brand23: { k: 'E', how: 'Hold E', t: 'Hold Brand', why: 'to wave the fire at him before he jumps', hi: 1 },
   left23: { k: 'A', how: 'Turn left: hold A', t: 'Push the stick left', why: 'to face the tiger', hi: 1 },
   right23: { k: 'D', how: 'Turn right: hold D', t: 'Push the stick right', why: 'to face the tiger', hi: 1 },
@@ -127,7 +127,7 @@ const ASK = {
   'Lantern out!': { k: 'L', how: 'Press L', t: 'Tap Lantern', why: 'to put the lantern out before they see you', hi: 1 },
   'Too close': { k: 'S', how: 'Hold S', t: 'Pull the stick back', why: 'to drop back, or the boat will see you', hi: 1 },
   'Falling behind': { k: 'W', how: 'Hold W', t: 'Push the stick', why: 'to row closer before you lose the boat', hi: 1 },
-  'Get closer': { k: 'Shift', how: 'Press Shift', t: 'Tap Engine', why: 'to catch up with their boat on the engine', hi: 1 },
+  'Get closer': { k: 'Shift', how: 'Hold Shift', t: 'Hold Engine', why: 'to catch up with their boat on the engine', hi: 1 },
   'Don’t run!': { k: 'W', how: 'Let go of Shift, hold only W', t: 'Push the stick only halfway', why: 'to walk: running makes the tiger charge', hi: 1 },
   'Keep walking!': { k: 'W', how: 'Hold W', t: 'Push the stick halfway', why: 'to keep walking to the boat', hi: 1 },
   'Tiger behind you': { k: 'W', how: 'Hold W, without Shift', t: 'Push the stick halfway', why: 'to walk calmly to the boat' },
@@ -159,7 +159,7 @@ const ASK = {
   beat: { k: 'Space', how: 'Press Space on the drum beat', t: 'Tap Row! on the drum beat', why: 'when a red mark reaches the circle', on: 1 },
   // Mission 26: Gazi's tigers
   'Let them cross': { k: 'S', how: 'Hold S and wait', t: 'Pull the stick back and wait', why: 'to let the tigers swim past. Don’t touch them' },
-  'Engine off!': { k: 'Shift', how: 'Press Shift', t: 'Tap Engine', why: 'to stop the engine. The noise frightens the tigers', hi: 1 },
+  'Engine off!': { k: 'Shift', how: 'Let go of Shift', t: 'Let go of Engine', why: 'to stop the engine. The noise frightens the tigers', hi: 1 },
   'It comes from behind': { k: 'A D', how: 'Turn round with A or D', t: 'Push the stick left or right', why: 'to look the tiger in the eyes. Then it stops', hi: 1 },
   'Eye to eye': { k: '✋', how: 'Keep looking at it', t: 'Hands off the stick', why: 'until it gives ground. Then walk on' },
   'Let go!': { k: 'E', how: 'Let go of E', t: 'Take your finger off', why: 'until the tiger lies still again', hi: 1 },

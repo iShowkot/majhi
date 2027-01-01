@@ -2,8 +2,8 @@
 // The rule is taught once and never lies: a crack creeps down the raw bank, and when it touches the water that piece falls. All cracks creep at the same speed, so the lowest crack is the
 // family that has the least time. The boat has two places: a family is one, their things are one. Whoever you reach too late falls into the river and has to be pulled out.
 // Last, on foot: the old bell ringer will not leave his school. The bank itself is bank21.js.
-import { makeBank21, COLS, U0, CW, TOP, row } from './bank21.js?v=343';
-import { makeVillage } from './village.js?v=343';
+import { makeBank21, COLS, U0, CW, TOP, row } from './bank21.js?v=344';
+import { makeVillage } from './village.js?v=344';
 export const B21_LN = {
   b1: ['q_bv1', 'Schoolmaster', 'মাঝি! রাইতে গাঙ তিন ঘর খাইছে। ওই পাড়ে অহনও তিন ঘর মানুষ!', 'Majhi! The river ate three houses in the night. There are still three families over there!'],
   b2: ['q_bv2', 'Schoolmaster', 'পিছনে খাল, সাঁকোও ভাইসা গেছে। নাও ছাড়া পথ নাই।', 'There’s a khal behind them, and the bamboo bridge is gone. Only a boat can reach them.'],
@@ -135,7 +135,7 @@ export function makeBhangon21(C) {
     q.hurt++; lastB.vx += (ax - bx) * 4.6; lastB.vz += (az - bz) * 4.6; lastB.r += (Math.random() < 0.5 ? -1 : 1) * 0.7; dipT = 1; flashT = 3; ui.flash && ui.flash(); sfx.bump && sfx.bump(1.5); const k = q.th.indexOf(1); if (k >= 0) q.th[k] = 3; q.msg = [k >= 0 ? 'The wave took ' + FAM[k].tn : 'The bank struck the boat', q.hurt]; q.mt = 4; }
   // ---- flow
   const mark = (q, B) => { q.ck = { step: Math.min(q.step, 2), g: q.g.map(v => v === 2 ? 2 : 0), th: q.th.map(v => v === 1 ? 0 : v), rem: q.rem.slice(), hurt: q.hurt, late: q.late || 0, x: B.x + OX, z: B.z + OZ, psi: B.psi }; };
-  function lose(q, res, why) { saved = q.ck || null; hide(); go(9); res.fail(why || 'The river won this time', 'Go first to the family whose crack is lowest. When clods start to drop from the bank, row out into the river (Shift for the engine) and come back after it has fallen.'); }
+  function lose(q, res, why) { saved = q.ck || null; hide(); go(9); res.fail(why || 'The river won this time', 'Go first to the family whose crack is lowest. When clods start to drop from the bank, row out into the river (hold Shift for the engine) and come back after it has fallen.'); }
   function setUp(q) { K.reset(); q.quiet = 1; hang(q.step >= 4 ? 'old' : 'school'); FAM.forEach((F, g) => { const c = crackOf(q, g); if (c >= 0.34) K.gone(K.at(F.col - 1, 0)); if (c >= LIP) K.gone(K.at(F.col, 0)); if (c >= 0.86) K.gone(K.at(F.col - 1, 1)); if (c >= 1) K.gone(K.at(F.col, 1)); }); folk.forEach(o => put(o, q.g[o.g] === 2 ? 'land' : 'home')); Z.old.st = 'home'; if (q.step >= 3) q.step = 2; q.quiet = 0; }
   function hide() { pk = 0; pkOk = false; if (plank) plank.visible = false; if (live) { K.show(false); folk.forEach(o => { o.f.visible = o.s.visible = false; arms(o, null); }); Z.old.f.visible = Z.old.s.visible = false; arms(Z.old, null); Z.bell.visible = false; FAM.forEach(F => { F.t.visible = false; }); Z.post.visible = false; J.visible = false; Z.master.visible = false; window._land = null; window._yards = (window._yards || []).filter(y => y !== YARD); window._dip = null; window._skyMix = null; if (window._solids === solid) window._solids = null; } live = false; }
   const cw = c => c < 0.28 ? 'has just begun' : c < 0.62 ? 'is halfway down' : c < 0.86 ? 'is close to the water' : 'is touching the water';

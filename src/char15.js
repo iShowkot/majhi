@@ -1,8 +1,8 @@
 // Mission 15 "ডুবন্ত চর" (Dec 23). A family landed on a sandbank at dawn, their boat drifted off, and now the tide is coming over the sand.
 // Nothing is faked: main.js lets the real tide rise (ebb), so the bank shrinks from all sides while the majhi ferries seven people, three at a time.
 // Whoever notices their empty boat drifting south can tow it back, and then everyone leaves at once. The goat will not wade: somebody has to fetch it.
-import { makeTow } from './tow.js?v=343';
-import { seaBoat } from './dublar.js?v=343';
+import { makeTow } from './tow.js?v=344';
+import { seaBoat } from './dublar.js?v=344';
 export const C15_LN = {
   b1: ['q_b1', 'Grandmother', 'মাঝি! আমার পোলা আর নাতিরা ভোরে ওই চরে নামছে। জোয়ার আইতেছে, অহনও ফিরে নাই!', 'Majhi! My son and the little ones landed on that sandbank at dawn. The tide’s coming in, and they’re not back!'],
   b2: ['q_b2', 'Grandmother', 'ওই দেখো, কাপড় নাড়তেছে!', 'Look, there! They’re waving a cloth!'],
@@ -79,7 +79,7 @@ export function makeChar15(C) {
   function hide() { TOW.hide(); if (live) { window._footHold = window._wadeOut = false; window._skyMix = null; show(false); if (folk[6] && folk[6].f.userData.real) folk[6].f.userData.real.arms = null; } live = false; }
   const wave = '<path d="M1 6 Q4 2 7 6 T13 6 T19 6 M1 11 Q4 7 7 11 T13 11 T19 11"/>';
   const mark = (q, B) => { q.ck = { g: q.g.map(v => v === 1 ? 0 : v), st: Math.min(q.st, 0.72), met: q.met, x: B.x + OX, z: B.z + OZ, psi: B.psi }; };
-  function lose(q, res) { saved = q.ck || null; hide(); go(9); res.fail('The char went under', 'The coast guard picked up those who were left, wet and frightened. Go straight there and back, use the engine (Shift), and look south: their own boat is still afloat.'); }
+  function lose(q, res) { saved = q.ck || null; hide(); go(9); res.fail('The char went under', 'The coast guard picked up those who were left, wet and frightened. Go straight there and back, use the engine (hold Shift), and look south: their own boat is still afloat.'); }
 
   function update(dt, B, spd, env, res, U) { const q = S.q, { press, moorAt, busy } = U, hold = (k, l, s) => { window._footHold = !!onFoot(); return U.hold(k, l, s); }, touch = document.body.classList.contains('touch'), fp = onFoot(); window._footHold = false; build(); q.g = q.g || [0, 0, 0]; q.st = q.st ?? 0; window._wadeOut = q.step === 2; q.tb = q.tb || 0;
     if (!live) { live = true; show(true); setUp(q); if (q.goat === 1) q.goat = 0; window._tideSnap = true; window._skyMix = { a: 'noon', b: 'clear', k: 1 }; if (window._sea) window._sea.want = 0.17; }

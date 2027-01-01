@@ -1,7 +1,7 @@
-import { makeHurricane } from './lantern.js?v=343';
-import { makeFire } from './fire.js?v=343';
-import { flyH, flyS, flyBlend, FLY_SIZE, FLY_LOOK } from './fireflies.js?v=343';
-import { makeLeap, SIZE as TIGER } from './leap1.js?v=343';
+import { makeHurricane } from './lantern.js?v=344';
+import { makeFire } from './fire.js?v=344';
+import { flyH, flyS, flyBlend, FLY_SIZE, FLY_LOOK } from './fireflies.js?v=344';
+import { makeLeap, SIZE as TIGER } from './leap1.js?v=344';
 // Mission 1 journey beats between the moual jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -426,7 +426,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
         else if (p.d > d + 25) { p.mode = 'leave'; sayV(SAY.passed, 4); reliefT = 10; } }
       else if (p.mode === 'chase') { // Shawon (Dec 20): once seen, the pirates follow. Only the engine WITH the lantern out shakes them off; otherwise they close in and catch him.
         const eng = window.majhiEngineOn && window.majhiEngineOn(), flee = eng && lampOff, sp = flee ? 3.0 : Math.max(3.8, spd + 1.0);
-        window._watch = { label: 'Lose them', p: dd / 55, txt: Math.round(dd) + ' m', hi: !flee || dd < 15 }; hint = flee ? null : !lampOff ? 'Lantern · L   Engine · Shift' : 'Engine · Shift'; alarm = flee ? null : { lamp: !lampOff, eng: !eng };
+        window._watch = { label: 'Lose them', p: dd / 55, txt: Math.round(dd) + ' m', hi: !flee || dd < 15 }; hint = flee ? null : !lampOff ? 'Lantern · L   Engine · hold Shift' : 'Engine · hold Shift'; alarm = flee ? null : { lamp: !lampOff, eng: !eng };
         p.g.position.x += dx / dd * sp * dt; p.g.position.z += dz / dd * sp * dt; p.g.rotation.y = Math.atan2(-dx, -dz);
         if (dd < 4.5) { p.mode = 'caught'; p.robbed = true; p.t = 0; p.d = d + 10; hint = null; if (caught) caught(p); else { p.mode = 'leave'; p.d = d + 10; sfx.bump && sfx.bump(0.8); ui.flash(); loseHoney(3, SAY.robbed); reliefT = 6; } }
         else if ((flee && dd > 55) || d < 110) { p.mode = 'leave'; p.d = d + 30; sayV(SAY.lost, 3); reliefT = 8; } }
