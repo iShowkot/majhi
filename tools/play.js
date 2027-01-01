@@ -9,7 +9,7 @@ window.__play = async (sha, ids, { page = 'gpu.html', level = 'hd', w = 1536, h 
       const j = __jump(id); if (seat) Object.assign(JSON.parse(j.session['majhi-mission'] || '{}'), seat); const had = window.__patch;
       window.__patch = (f, s) => { if (had) s = had(f, s); return f === 'src/quests.js' ? s.replace('function field(t) {', 'window._flood = t => MAP.flood(t); function field(t) {') : s; };
       try { await __open('a', sha, { page, time: j.time, session: j.session, level, w, h, warm: 0 }); } finally { window.__patch = had; }
-      const W = __F.a.contentWindow, T = W._t, doc = W.document, el = i => doc.getElementById(i), txt = i => { const e = el(i); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }; doc.hasFocus = () => true;
+      const W = __F.a.contentWindow, T = W._t, doc = W.document, el = i => doc.getElementById(i), txt = i => { const e = el(i); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }; doc.hasFocus = () => true; el('load') && el('load').remove();
       for (let i = 0; i < 25; i++) { __one(W, 33); await __rest(40); }
       for (let t = performance.now(); W._castBusy > 0 && performance.now() - t < 25000;) { __one(W, 33); await __rest(60); }
       const run0 = T.run, now = performance.now.bind(performance); let n = 0, key = '', kt = 0, kn = 0, lastPic = -1e9, still = 0, sayT = 0;
