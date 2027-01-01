@@ -358,7 +358,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     return best == null ? B.psi : Math.atan2(Math.sin(best), Math.cos(best)) + Math.PI; }
   function stepMoor(dt, B) { const M = moor; M.t += dt; M.phase = M.phase || 'approach';
     if (M.fi != null && M.fi < 1 && !(scn && (scn.hold || scn.open < 1))) { M.fi += dt / 0.9; ui.black && ui.black(1 - M.fi); }
-    if (M.release) { M.rt += dt;
+    if (M.release) { if (M.rt >= 9 && M.rpsi == null) { B.vx = B.vz = B.r = 0; moor = null; return; } /* Jan 1: the mission wants the boat to stay here: no push, or it drifts to the other bank before he can step ashore (Mission 13) */ M.rt += dt;
       if (M.rpsi == null) M.rpsi = M.fromPickup ? routeHeading(B) : B.psi; // Dec 20: push off, then swing the bow round to face down the mission route
       const k = Math.min(1, M.rt / 4.5), kk = k * k * (3 - 2 * k); if (M.psiR == null) M.psiR = B.psi; let da = M.rpsi - M.psiR; da = Math.atan2(Math.sin(da), Math.cos(da)); B.psi = M.psiR + da * kk; B.r = 0;
       const fx = -Math.sin(B.psi), fz = -Math.cos(B.psi), sp = Math.min(1.7, M.rt * 0.7), w = Math.min(1, M.rt / 3), vx = (M.fx * (1 - w) + fx * w) * sp, vz = (M.fz * (1 - w) + fz * w) * sp;
