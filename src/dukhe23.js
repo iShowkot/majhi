@@ -3,8 +3,8 @@
 // You row the last of the seven. You cut the rope, go back alone against the tide, and find Dukhe before the tiger does.
 // What is from the old story: Dhona's seven boats, the bargain in a dream, the boy sent for firewood, the mother's advice to call Bonbibi, Rai's promise,
 // Seko the crocodile who carries Dukhe home, the mother who has gone blind with weeping. What is ours: the majhi who goes back.
-import { makeFire } from './fire.js?v=339';
-import { flyCloud } from './fireflies.js?v=339';
+import { makeFire } from './fire.js?v=343';
+import { flyCloud } from './fireflies.js?v=343';
 
 const D = 'Dhona', K = 'Dukhe', M = 'Majhi', R_ = 'Dakshin Rai', BB = 'Bonbibi', N = 'Old boatman', MA = 'Mother';
 export const K23_LN = {
@@ -216,7 +216,7 @@ export function makeDukhe23(C) {
 
   // ---- step 4: he is there, and so is the other one
   const boyAt = () => [F0[0] - 0.6, F0[1] + 1.1], ringR = 7.2;
-  function meet(q, B) { go(4); const t = tiger(), f = bring(B, F0[0] - 1.5, F0[1] - 0.3, 0), [bx, bz] = boyAt(), a0 = Math.atan2(WAY[5][0] - FIRE[0], WAY[5][1] - FIRE[1]), tx = F0[0] + Math.sin(a0 + 2.6) * 8.5, tz = F0[1] + Math.cos(a0 + 2.6) * 8.5; if (f) f.yaw = Math.atan2(-(bx - f.x), -(bz - f.z)); T.sit.visible = false; stand(T.boy.f, bx, bz, F0[0] - 1.5, F0[1] - 0.3); T.boy.x = bx; T.boy.z = bz; clipOf(T.boy, 'idle'); fireLight.position.set(F0[0], floorY(...F0) + 1.1, F0[1]); fireLight.intensity = 11;
+  function meet(q, B) { go(4); const t = tiger(), f = bring(B, F0[0] - 1.5, F0[1] - 0.3, 0), [bx, bz] = boyAt(), a0 = Math.atan2(WAY[5][0] - FIRE[0], WAY[5][1] - FIRE[1]), tx = F0[0] + Math.sin(a0 + 2.6) * 8.5, tz = F0[1] + Math.cos(a0 + 2.6) * 8.5; if (f) f.yaw = Math.atan2(-(bx - f.x), -(bz - f.z)); T.sit.visible = false; stand(T.boy.f, bx, bz, F0[0] - 1.5, F0[1] - 0.3); T.boy.x = bx; T.boy.z = bz; clipOf(T.boy, 'idle'); fireLight.position.set(F0[0], floorY(...F0) + 1.1, F0[1]); fireLight.intensity = 7;
     const dx = F0[0] - tx, dz = F0[1] - tz, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, face = psiOf(ux, uz), tq = k => [tx + ux * k, tz + uz * k], tc = (a, s, h) => () => { const p = t ? t.g.position : new V3(tx, 0, tz); return new V3(p.x + ux * a - uz * s, floorY(p.x + ux * a - uz * s, p.z + uz * a + ux * s) + h, p.z + uz * a + ux * s); }, th = h => () => t ? t.g.position.clone().add(new V3(ux * 0.7, h, uz * 0.7)) : new V3(tx, 1, tz);
     runScene([{ dur: 2.8, cam: [gp(F0[0] - 5.4, F0[1] - 2.4, 2.3), gp(F0[0] - 4.2, F0[1] - 1.6, 2.0)], at: [gp(...F0, 0.9)], start: () => sfx.scene && sfx.scene('relief') }, faceShot(T.boy.f, LN.b1, 4), { dur: 4.2, cam: [tc(5.6, 1.5, 0.8), tc(4.6, 1.2, 0.8)], at: [th(0.85)], start: () => { sfx.hush && sfx.hush(true); sfx.scene && sfx.scene('danger'); }, act: (u, dt, tt) => { if (!t) return; const k = Math.min(1, tt / 3.4); tPose(k < 1 ? 'cat_walk' : 'cat_idle', dt, 0.8); tPut(...tq(k * 2.2), face); } },
       { dur: 4.4, line: LN.b2, cam: [tc(3.1, 0.9, 1.0), tc(2.5, 0.7, 1.0)], at: [th(1.0)], start: () => sfx.growl && sfx.growl(), act: (u, dt) => { if (!t) return; tPose('cat_idle', dt, 0.8); tPut(...tq(2.2), face); } }, { ...footShot(LN.b3, 4.2), start: () => { sfx.hush && sfx.hush(false); const g = window._foot; if (g) g.yaw = psiOf(tx - g.x, tz - g.z); } }], scene, () => { q.met = 1; mark(q, B, 5); startFight(q); go(5); }); }

@@ -4,7 +4,7 @@
 // Ours: the people, and the daroga who tastes the water in the boat.
 // Salt melts and salt is heavy; everything follows from that. Fan the fire but hide its glow, keep the boat dry, get past the guard boats
 // (dark and unseen, or with the lantern lit and a good answer), wash the salt taste out before the chauki, and throw baskets away if you must run.
-import { makeVillage } from './village.js?v=339';
+import { makeVillage } from './village.js?v=343';
 
 export const S30_LN = {
   o1: ['q_nun1', 'Old boatman', 'মাঝি, একটু বইসা যাও। পান্তা খাইবা?', 'Sit with me a while, majhi. Will you eat some panta rice?'],
@@ -84,9 +84,9 @@ export function makeSalt30(C) {
   const hats = []; function dress(f, col = '#8e1f1a') { hats.push({ f, col }); return f; }
   function hatTick() { for (let i = hats.length - 1; i >= 0; i--) { const { f, col } = hats[i], R = f.userData.real; if (!R) continue; hats.splice(i, 1); const g = R.g; g.updateMatrixWorld(true); const hp = g.worldToLocal(R.head.getWorldPosition(new V3())), G = new THREE.Group(), m = std({ color: col, roughness: 0.9 }), k = 1 / g.scale.x;
       for (let j = 0; j < 5; j++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.098 - j * 0.004, 0.03 - j * 0.0015, 8, 22).rotateX(Math.PI / 2), m); t.position.y = 0.012 + j * 0.024; t.rotation.set((j % 2 ? 1 : -1) * 0.2, j, (j % 2 ? -1 : 1) * 0.16); G.add(t); } const cap = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 8, 0, 6.283, 0, 1.6), m); cap.position.y = 0.06; G.add(cap); const tail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 0.016), m); tail.position.set(0.02, -0.08, -0.115); tail.rotation.x = 0.1; G.add(tail);
-      G.scale.setScalar(k); G.position.set(hp.x, hp.y + 0.125 * k, hp.z + 0.012 * k); g.add(G); g.updateMatrixWorld(true); R.head.attach(G); G.traverse(o => { if (o.isMesh) o.castShadow = true; });
-      const ch = R.bn.Spine2 || R.bn.Spine1 || R.bn.Spine; if (ch) { const cp = g.worldToLocal(ch.getWorldPosition(new V3())), B = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.012, 18).rotateX(Math.PI / 2), std({ color: '#d8a93e', roughness: 0.3, metalness: 0.8, emissive: '#5a3d08', emissiveIntensity: 0.5 })); B.scale.setScalar(k); B.position.set(cp.x - 0.06 * k, cp.y + 0.05 * k, cp.z + 0.165 * k); g.add(B); g.updateMatrixWorld(true); ch.attach(B); } } }
-  const guard = (cast, turn = 0) => { const f = dress(figure('#d8d0bc', '#e6dfcd', null, 1)); castWant.push([f, cast, 0, turn]); f.userData.life = { role: 'guard' }; return f; };
+      const big = f.userData.quiff ? 1 : 0; G.scale.set(k * (1 + 0.1 * big), k, k * (1 + 0.2 * big)); G.position.set(hp.x, hp.y + 0.125 * k, hp.z + (0.012 + 0.018 * big) * k); /* the daroga's quiff stood out through the cloth */ g.add(G); g.updateMatrixWorld(true); R.head.attach(G); G.traverse(o => { if (o.isMesh) o.castShadow = true; });
+      const ch = R.bn.Spine2 || R.bn.Spine1 || R.bn.Spine; if (ch) { const cp = g.worldToLocal(ch.getWorldPosition(new V3())), bm = std({ color: '#c99a3c', roughness: 0.38, metalness: 0.35 }), B = new THREE.Mesh(new THREE.SphereGeometry(0.03, 20, 8, 0, 6.284, 0, 1.571).rotateX(Math.PI / 2).scale(1, 1.25, 0.34), bm); /* a small domed oval of brass with a rim: it was a flat disc of 9 cm that caught no light (Jan 1) */ for (const [r, w] of [[0.031, 0.0035], [0.017, 0.0018]]) B.add(new THREE.Mesh(new THREE.TorusGeometry(r, w, 6, 24).scale(1, 1.25, 1).translate(0, 0, r < 0.02 ? 0.008 : 0.001), bm)); B.scale.setScalar(k); B.position.set(cp.x - 0.06 * k, cp.y + 0.05 * k, cp.z + 0.165 * k); g.add(B); g.updateMatrixWorld(true); ch.attach(B); } } }
+  const guard = (cast, turn = 0) => { const f = dress(figure('#d8d0bc', '#e6dfcd', null, 1)); f.userData.quiff = cast === 'gbeard'; castWant.push([f, cast, 0, turn]); f.userData.life = { role: 'guard' }; return f; };
   const deck = (st, only) => { const v = new V3(), D = window.majhiDebug, y0 = st.j.g.position.y, H = makeVillage(THREE, { gAt: (x, z) => { v.set(x, 0, z); st.j.g.localToWorld(v); return Math.max(D.groundY(v.x, v.z), D.fineH(v.x, v.z)) - y0; }, only }).g; st.j.g.add(H); return H; };
 
   // the boiling place: a long low thatch, and under it a clay mound set with many small pots of brine

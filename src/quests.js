@@ -1,37 +1,37 @@
-import { makeWounded } from './wounded.js?v=339';
-import { hangMan } from './hang.js?v=339';
-import { makeThaan } from './shrine.js?v=339';
-import { mergeStatic } from './merge.js?v=339';
+import { makeWounded } from './wounded.js?v=343';
+import { hangMan } from './hang.js?v=343';
+import { makeThaan } from './shrine.js?v=343';
+import { mergeStatic } from './merge.js?v=343';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeKantha } from './share.js?v=339';
-import { makeFire } from './fire.js?v=339';
-import { flyCloud } from './fireflies.js?v=339';
-import { makeWoodWork } from './wood.js?v=339';
-import { makePatrol } from './patrol.js?v=339';
-import { makeBundle } from './jetty.js?v=339';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=339';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=339';
-import { makePugs11 } from './pugs11.js?v=339';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=339';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=339';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=339';
-import { makeOil20, O20_AT } from './oil20.js?v=339';
-import { makeParty31 } from './party31.js?v=339';
-import { makeGolden } from './goldboat.js?v=339';
-import { makeSalt30 } from './salt30.js?v=339';
-import { makeGazi26, G26_AT } from './gazi26.js?v=339';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=339';
-import { makeDinga25, D25_AT } from './dinga25.js?v=339';
-import { makeTemple29 } from './temple29.js?v=339';
-import { makeKana18, K18_AT } from './kana18.js?v=339';
-import { makeDukhe23 } from './dukhe23.js?v=339';
-import { makeRaft24 } from './raft24.js?v=339';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=339';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=339';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=339';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=339';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=339';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=339';
+import { makeKantha } from './share.js?v=343';
+import { makeFire } from './fire.js?v=343';
+import { flyCloud } from './fireflies.js?v=343';
+import { makeWoodWork } from './wood.js?v=343';
+import { makePatrol } from './patrol.js?v=343';
+import { makeBundle } from './jetty.js?v=343';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=343';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=343';
+import { makePugs11 } from './pugs11.js?v=343';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=343';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=343';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=343';
+import { makeOil20, O20_AT } from './oil20.js?v=343';
+import { makeParty31 } from './party31.js?v=343';
+import { makeGolden } from './goldboat.js?v=343';
+import { makeSalt30 } from './salt30.js?v=343';
+import { makeGazi26, G26_AT } from './gazi26.js?v=343';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=343';
+import { makeDinga25, D25_AT } from './dinga25.js?v=343';
+import { makeTemple29 } from './temple29.js?v=343';
+import { makeKana18, K18_AT } from './kana18.js?v=343';
+import { makeDukhe23 } from './dukhe23.js?v=343';
+import { makeRaft24 } from './raft24.js?v=343';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=343';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=343';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=343';
+import { makeEkattor27, K27_AT } from './ekattor27.js?v=343';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=343';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=343';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -591,7 +591,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), watch = (label, p, txt, hi) => { window._watch = { label, p, txt, hi: !!hi }; }, chase = near => { if (!busy) watch('Lose them', near / 170, Math.round(near) + ' m', near < 40); };
     const ask = id => { window._ask = id; }; // the big instruction on the screen (prompt.js)
     const press = (label, verb) => (document.body.classList.contains('touch') ? 'hold ' + label : 'hold E to ' + verb);
-    const moorAt = (st, txt, pt, then) => { obj(txt, pt); if (!busy && nearMoor(st, mx, mz, B)) startMoor({ j: st.j, len: st.len, w: st.w }, then); };
+    const moorAt = (st, txt, pt, then) => { obj(txt, pt); if (!busy && !onFoot() && nearMoor(st, mx, mz, B)) startMoor({ j: st.j, len: st.len, w: st.w }, then); };
     if (q.id === 'temple') { j29().update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, ask, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
     if (q.id === 'pugs') { p11().update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, ask, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
     if (q.id === 'tigervil') { T13.update(dt, B, spd, env, res, { obj, hold, press, moorAt, busy, watch, ask, tgt: p => { tgt = p; }, dist: p => distTxt(field(p), mx, mz, p) }); return; }
@@ -662,8 +662,8 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       else if (q.step === 4) { if (PW) PW.step(dt, {}); if (!poach.g.visible) { place(poach, P.pstart[0], P.pstart[1], 0); poach.g.visible = true; q.follow = q.follow || 0; } const F = field(P.pend), nxt = stepOn(F, poach.x, poach.z, 8), d = Math.hypot(mx - poach.x, mz - poach.z);
         // hold E (touch: Torch): the guard shines his torch on their boat and reads the number much faster, but they see it and row for their lives
         const lit = d < 70 && !!window._hands; if (d < 70) window._handsWant = 'Torch'; torch(lit, poach.x, poach.z, B); if (d < 70) window._holdP = q.follow / 25; else if (!busy) watch('Get closer', q.follow / 25, Math.round(d) + ' m', true);
-        if (!q.away && (q.t > 25 || Math.cos(Math.atan2(-(poach.x - mx), -(poach.z - mz)) - B.psi) > 0.5)) q.away = 1; const want = q.away ? (d < 40 ? 5.4 : d > 110 ? 2.2 : 4.2) + (lit ? 1.1 : 0) : 1.2; /* Dec 31: they drift until the boat is turned towards them (it may lie by the bank facing the other way) */ poach.spd += (want - poach.spd) * Math.min(1, dt); if (nxt) moveTo(poach, nxt[0], nxt[1], poach.spd, dt); tgt = [poach.x, poach.z];
-        if (d < 70) q.follow += dt * (lit ? 2.2 : 0.7); else if (d > 90 && q.t - lastSay > 8) { lastSay = q.t; sayNow(SAY.close, 3); }
+        if (!q.away) { const w = d < 25 ? [poach.x, poach.z] : stepOn(field(P.pstart), mx, mz, 10); if (q.t > 45 || (w && Math.cos(Math.atan2(-(w[0] - mx), -(w[1] - mz)) - B.psi) > 0.5)) q.away = 1; } const want = q.away ? (d < 40 ? 5.4 : d > 110 ? 2.2 : 4.2) + (lit ? 1.1 : 0) : 1.2; /* Dec 31: they drift until the boat is turned towards them (it may lie by the bank facing the other way). v339: towards them by water; a bend lies between, and the straight line made them flee at once */ poach.spd += (want - poach.spd) * Math.min(1, dt); if (nxt) moveTo(poach, nxt[0], nxt[1], poach.spd, dt); tgt = [poach.x, poach.z];
+        if (d < 70) q.follow = Math.max(q.follow, Math.min(q.away ? 99 : 8, q.follow + dt * (lit ? 2.2 : 0.7))); else if (d > 90 && q.t - lastSay > 8) { lastSay = q.t; sayNow(SAY.close, 3); }
         if (!busy) ui.objective('Follow the poachers\u2019 boat so the guard can read its number', Math.round(d) + ' m away · ' + Math.min(100, Math.round(q.follow / 25 * 100)) + '%' + (d < 70 ? (lit ? ' \u00b7 they have seen the light!' : document.body.classList.contains('touch') ? ' \u00b7 hold Torch to read faster' : ' \u00b7 hold E to shine the torch') : ''), null);
         if (q.follow >= 25) { sayNow(SAY.gotit, 4); torch(false); poach.g.visible = false; go(5); } else if (d > 220 || (!nxt && q.t > 5 && d > 60)) { torch(false); poach.g.visible = false; return res.fail('The poachers got away', 'Stay within 70 m of their boat. The engine (Shift) helps you catch up.'); } }
       else if (q.step === 5) moorAt(sCamp, 'Take the guards back to camp', P.camp, () => { sCamp.fs.forEach(f => f.visible = true); q.home = 1; scene2(sCamp, [[LN.g8, 0]], () => res.pass(q.pay, 'Patrol done, poachers reported', ''), null, { land: [[sCamp.fs[0], guardInBoat], [sCamp.fs[1], guard2InBoat]] }); });
@@ -739,7 +739,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
       if (q.step === 0) { bawShow(1); bride.visible = true; moorAt(sBaw, 'Go to the bawali ghat: the bride\u2019s family is waiting', P.bawali, () => scene2(stB, [[LN.d0, 1], [LN.d1, 0], [LN.d2], [LN.d3, 0]], () => { sBaw.fs[1].visible = false; bride.visible = false; go(1); }, null, { board: [[sBaw.fs[1], rafiqInBoat]] })); }
       else if (q.step === 1) { if (!FE.boats) { FE.boats = 1; feastBoats(); }
         const lampOn = !res.lampOff(); obj('Row to the pirates\u2019 landing deep in the north forest', P.dland, lampOn ? 'put the lantern out (L) before you get close' : 'lantern out · row quietly');
-        if (!busy && nearMoor(sDland, mx, mz, B)) startMoor({ j: sDland.j, len: sDland.len }, () => landScene());
+        if (!busy && !onFoot() && nearMoor(sDland, mx, mz, B)) startMoor({ j: sDland.j, len: sDland.len }, () => landScene());
         { const fp = onFoot(); if (fp && !busy && FE.built && !fp.intro && Math.hypot(fp.x - FE.cx, fp.z - FE.cz) < 130) { ashoreScene(fp); return; } } // Shawon Dec 22: he stepped ashore away from the landing and walked in: Rafiq never got out and nobody could catch him
         if (!busy && lampOn && dCamp < 240 && (q.lw = (q.lw || 0) - dt) <= 0) { q.lw = 7; sayNow(SAY.dlamp, 3.5); }
         if (!busy && lampOn && dCamp < 85) { watch('Lantern out!', (q.litT || 0) / 2.5, '', true); if ((q.litT = (q.litT || 0) + dt) > 2.5) { go(9); return feastCaught(res, 'light'); } } else q.litT = 0; // a moment's grace to put it out
