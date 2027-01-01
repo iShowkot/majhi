@@ -927,3 +927,5 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_sc108 | Gohor | মিলিটারি আইলেই ঠুস ঠুস ঠুস! |
 | q_sc109 | Officer | কিশতি রোকো! |
 | q_sc105 | Majhi | হ, চাচা। সূর্য উঠছে। |
+| q_sc110 | Old gentleman | মনে চাইতাছে ওই মাতাল ডারে ঠাস কইরা একটা চটকনা দিয়া দেই! |
+| q_sc112 | Old gentleman | এইটা একটা কথা! মুরগি, ছাগল, পাগল, পাখি নিয়া নৌকা ভরতি হইয়া যাইতাছে! |

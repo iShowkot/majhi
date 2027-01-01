@@ -109,4 +109,6 @@ export const SL = {
   108: ["q_sc108", "Gohor", "মিলিটারি আইলেই ঠুস ঠুস ঠুস!", "The moment the soldiers come: thush, thush, thush!"],
   109: ["q_sc109", "Officer", "কিশতি রোকো!", "Stop the boat!"],
   105: ["q_sc105", "Majhi", "হ, চাচা। সূর্য উঠছে।", "Yes, uncle. The sun is out."],
+  110: ["q_sc110", "Old gentleman", "মনে চাইতাছে ওই মাতাল ডারে ঠাস কইরা একটা চটকনা দিয়া দেই!", "I feel like giving that drunkard one good, loud slap!"],
+  112: ["q_sc112", "Old gentleman", "এইটা একটা কথা! মুরগি, ছাগল, পাগল, পাখি নিয়া নৌকা ভরতি হইয়া যাইতাছে!", "What is this now! A hen, a goat, a madman, a bird: the boat is filling up with them!"],
 };
