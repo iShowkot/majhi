@@ -642,7 +642,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     if (footHid) { footHid.visible = true; footHid = null; } if (scn) stepScene(dt);
     if (bazarProps && bazarProps.lifeStep) bazarProps.lifeStep(dt, env.t, env.tide);
     Q.world(B, env);
-    if (S.stage === 'quest') { Q.update(dt, B, spd, env, RES); rainK = S.q && S.q.id === 'block' ? 0.25 : S.q && (S.q.id === 'fever' || (S.q.id === 'raft' && S.q.step === 4)) ? 1 : Q.rain; dawn = 0; return; }
+    if (S.stage === 'quest') { Q.update(dt, B, spd, env, RES); Q.passage(dt, B, spd); rainK = S.q && S.q.id === 'block' ? 0.25 : S.q && (S.q.id === 'fever' || (S.q.id === 'raft' && S.q.step === 4)) ? 1 : Q.rain; dawn = 0; return; }
     if (S.stage === 'pickup') {
       const d = Math.hypot(mx - PICKUP[0], mz - PICKUP[1]);
       ui.objective(objective(), moor ? '' : Math.round(fieldAt(mx, mz) ?? d) + ' m by water', null);
