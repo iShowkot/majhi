@@ -1204,6 +1204,10 @@ const boat = new THREE.Group();
     const own = G.animations.find(a => /^idle/i.test(a.name)); // the majhi's own standing idle (the cast files carry no idle: without it he kept his seated pose)
     for (const c of (own ? [...(src.raw || src.animations).filter(a => !/^idle/i.test(a.name)), own] : src.raw || src.animations)) { const tr = []; for (const t of c.tracks) { const i = t.name.lastIndexOf('.'), node = t.name.slice(0, i).replace(/^mixamorig:?/, ''), prop = t.name.slice(i + 1); if (prop !== 'quaternion' || !bones[node]) continue; const t2 = t.clone(); t2.name = bones[node] + '.quaternion'; tr.push(t2); }
       const k = c.name.split('_')[0].toLowerCase(); A[k] = mix.clipAction(new THREE.AnimationClip(k, c.duration, tr)); A[k].play(); A[k].setEffectiveWeight(k === 'idle' ? 1 : 0); }
+    // g.userData.arms = [[bone, next bone, direction in his own space]]: an arm that holds something on the shoulder while he walks (Mission 22)
+    { const up = mix.update.bind(mix), B = {}, old = [], f = new THREE.Vector3(), d = new THREE.Vector3(), r = new THREE.Quaternion(), w = new THREE.Quaternion(), p = new THREE.Quaternion(), own = new THREE.Quaternion(); inner.traverse(o => { if (o.isBone) B[o.name.replace(/^mixamorig:?/, '')] = o; });
+      mix.update = dt => { for (const [b, q] of old) b.quaternion.copy(q); old.length = 0; up(dt); const L = g.userData.arms; if (!L) return mix; g.updateWorldMatrix(true, false); g.getWorldQuaternion(own);
+        for (const [a, b, dir] of L) { const A1 = B[a], B1 = B[b]; if (!A1 || !B1) continue; old.push([A1, A1.quaternion.clone()]); A1.updateWorldMatrix(true, true); f.setFromMatrixPosition(B1.matrixWorld).sub(d.setFromMatrixPosition(A1.matrixWorld)).normalize(); d.set(...dir).normalize().applyQuaternion(own); r.setFromUnitVectors(f, d); A1.getWorldQuaternion(w); A1.parent.getWorldQuaternion(p); A1.quaternion.copy(p.invert().multiply(r.multiply(w))); } return mix; }; }
     return { g, mix, A }; };
   boat.userData.oar = NK.haal;
   // the boat from Blender (nouka.js, dressNouka) replaces the hand-built one as soon as it is here; without it the old one stays
