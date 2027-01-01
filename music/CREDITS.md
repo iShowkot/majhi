@@ -10,7 +10,7 @@ All tracks are from Pixabay (https://pixabay.com/music/), under the Pixabay Cont
 | calm3.mp3 | Old Rural Nostalgia – Emotional Bangla Folk Score | DesiFreeMusic | 480095 | AI-assisted per Pixabay |
 | calm4.mp3 | Bansher Alo – Folk Nostalgia | DesiFreeMusic | 521275 | AI-assisted per Pixabay |
 | dotara.mp3 | Two strings Folk Dotara | Saseendran | 377559 | |
-| sohag-chand.mp3 | সোহাগ চাঁদ বদনী (folk song) | sung by Shawon | | not from Pixabay: Shawon's own recording over a karaoke track. The backing's maker and licence must be written here before it goes public |
+| sohag-chand.mp3 | সোহাগ চাঁদ বদনী (folk song) | sung by Shawon | | not from Pixabay: Shawon's own recording, sung at home with karaoke |
 | bansuri.mp3 | Bansuri Flute Melody | Saseendran | 377945 | |
 | night.mp3 | Sitar In The Moonlight | NourishedByMusic | 115602 | |
 | rain.mp3 | Raining Moods_India_Jungle | MarySunshineMusic | 521658 | |
