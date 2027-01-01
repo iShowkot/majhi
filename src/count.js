@@ -6,7 +6,7 @@ const ID = 'G-JS7TZGLFRC', KEY = 'majhi-count', Q = location.search, N = navigat
 const get = (s, k) => { try { return s.getItem(k); } catch (e) { return null; } }, put = (s, k, v) => { try { s.setItem(k, v); } catch (e) {} };
 if (/[?&]nocount\b/.test(Q)) put(localStorage, KEY, 'off');
 const TEST = /[?&]counttest\b/.test(Q); // a trial on a local copy: everything runs, tests catch what would be sent
-const PUBLIC = (location.hostname === 'ishowkot.github.io' && !N.webdriver && !/[?&](shot|cheats)\b/.test(Q)) || TEST;
+const PUBLIC = (location.hostname === 'ishowkot.github.io' && !N.webdriver && !/[?&]shot\b/.test(Q)) || TEST;
 const zone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
 const ASK = !zone || /^(Europe\/|Arctic\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe|Faeroe)|Asia\/(Nicosia|Famagusta)|Africa\/Ceuta)/.test(zone); // the clock tells the region; no address is looked up for it
 const BLOCK = N.globalPrivacyControl === true || N.doNotTrack === '1';

@@ -2,7 +2,7 @@
 // by a finger; every line had an element of its own and began by itself, so each was refused and nobody spoke. What the game's own sound engine plays from memory needs only one
 // touch for all. So a line is fetched, unpacked and played there. It answers to the same names as an <audio> element (play, pause, currentTime, ended...), so callers need not know.
 // While the engine stands still (the pause menu, the phone's screen off: hush.js) the line stands still with it, and so does currentTime.
-import { held } from './hush.js?v=341';
+import { held } from './hush.js?v=342';
 const KEEP = 14, bufs = new Map(); // unpacked lines kept, newest last: about 0.2 MB a second of speech
 const drop = () => { for (const k of bufs.keys()) { if (bufs.size <= KEEP) return; bufs.delete(k); } };
 function load(ctx, url) { if (!ctx) return Promise.reject(new Error('no sound')); let p = bufs.get(url); if (p) { bufs.delete(url); bufs.set(url, p); return p; }
