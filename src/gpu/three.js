@@ -90,6 +90,9 @@ const OFF = window._gpuOff ? new W.RenderTarget(4, 4, { depthBuffer: false }) : 
   const L = W.PhysicalLightingModel.prototype, own = L.indirectDiffuse; L.indirectRadiance = () => {};
   L.indirectDiffuse = function (b) { const c = b.context, { irradiance: i0, ambientOcclusion: a } = c, i = finish.bounce ? i0.add(finish.bounce()) : i0 /* light thrown up by the river (skywater.js), only with ?bounce=1 */; if (!a) { c.irradiance = i; try { own.call(this, b); } finally { c.irradiance = i0; } return; } c.irradiance = i.mul(a); c.ambientOcclusion = T.float(1); try { own.call(this, b); } finally { c.irradiance = i0; c.ambientOcclusion = a; } }; }
 
+// three.js 0.188 knows the lamps of a picture by their order in the scene. The boat's lamp goes from the boat to the world when the player steps ashore: the same lamps in another order, and everything that is lit,
+// the river too, was made anew and missing for moments (Jan 1). By number the order is always the same. ?lampsort=0 = as it was
+if (!/[?&]lampsort=0/.test(location.search)) { const L = W.LightsNode.prototype, own = L.setLights, by = (a, b) => a.id - b.id; L.setLights = function (l) { for (let i = 1; i < l.length; i++) if (l[i].id < l[i - 1].id) { l.sort(by); break; } return own.call(this, l); }; }
 // A lamp's light is exactly zero beyond its distance, and a face turned away from the sun gets none of it: there the sum, and the look into the shadow picture, are left out. The WebGL
 // game has had this since Dec 23 as an edit of three.js's GLSL (main.js, "lamp skip"), which does nothing here. Not one pixel changes. `?lamps=0` = every lamp for every pixel.
 if (!/[?&]lamps=0/.test(location.search)) { const L = W.LightsNode.prototype, own = L.setupDirectLight, begun = new WeakSet();
