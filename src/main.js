@@ -2156,7 +2156,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   { camera.getWorldDirection(_cdir); const head = (Math.atan2(_cdir.x, -_cdir.z) * 180 / Math.PI + 360) % 360; // compass strip: where the camera looks
     if ((cmpT -= dt) < 0) { cmpT = 0.3; cmpList = compassMarks(); } hud.compass(head, cmpList); }
   // hyacinth and leaves drift with the tide, so the current is visible
-  floatG.children.forEach(o => { if (!o.userData.fl) return; const w = flow(o.position.x, o.position.z, tidePh, t, TUNE.current); o.position.x += w.vx * dt; o.position.z += w.vz * dt; if (Math.hypot(o.position.x - B.x, o.position.z - B.z) > 130 || bankD(o.position.x, o.position.z) > -0.5) { const p = waterNear(B.x, B.z, 110); if (p) o.position.set(p[0], 0.02, p[1]); } }); rafts.ride();
+  floatG.children.forEach(o => { if (!o.userData.fl) return; const w = flow(o.position.x, o.position.z, tidePh, t, TUNE.current); o.position.x += w.vx * dt; o.position.z += w.vz * dt; if (Math.hypot(o.position.x - B.x, o.position.z - B.z) > 130 || bankD(o.position.x, o.position.z) > -0.5) { const p = waterNear(B.x, B.z, 110); if (p) o.position.set(p[0], 0.02, p[1]); } if (window._shove) window._shove(o.position); /* a great hull pushes them aside */ }); rafts.ride();
   if (TW8) TW8.step(dt); U.time.value = t; WU.time.value = t; WU.boat.value.copy(boat.position); WU.speed.value += (Math.min(1, spd / 3) - WU.speed.value) * dt * 2;
   flyH.value = scenePass.ms.height; FLIES.update(dt, t, camera);
   mists.forEach(m => { m.position.x += Math.sin(t * 0.05 + m.userData.p) * 0.01; if (m.visible) m.material.opacity = mistK * Math.min(1, Math.max(0.12, (m.position.distanceTo(camera.position) - 8) / 30)); }); // a bank of mist right at the lens would wash the picture out
