@@ -16,7 +16,7 @@ const DECK = 0.72, HOLD = -0.38, OFF = [0.25, 0, -1.58], LOOK = 'dusk';
 const P2 = Math.PI / 2, CREW = {
   'Old gentleman': ['elder', -0.78, 0.0, P2, -0.5, 2.5], 'Rabeya': ['rabeya', -0.78, -0.85, P2, -0.5, 1.7], 'Blind Jamir': ['farmer', -0.78, -1.7, P2, -0.5, 0.9], 'Master': ['doctor', 0.78, -0.1, -P2, 0.5, 2.5],
   'Mowlana': ['mowlana', 0.78, -0.95, -P2, 0.5, 1.7], 'Mowlana’s wife': ['burqa', 0.78, -1.75, -P2, 0.5, 0.9], 'Amena': ['mom', -0.78, -3.35, P2, -0.5, 0.0], 'Haripada': ['haripada', 0.78, -3.3, -P2, 0.5, 0.1],
-  'Malati': ['sareew', 0.78, -4.1, -P2, 0.5, -0.75], 'Montu': ['crew2', -0.35, 0.72, Math.PI, 0.5, 3.25], 'Gohor': ['gohor', 0.28, 1.35, Math.PI, -0.5, -0.9],
+  'Malati': ['sareew', 0.78, -4.1, -P2, 0.5, -0.75], 'Montu': ['crew2', -0.35, 0.72, Math.PI, 0.5, 3.25], 'Gohor': ['gohor', 0.28, 1.35, Math.PI, -0.5, 3.25],
   'Hena': ['hena', -0.8, -2.45, P2, -0.5, -1.65], 'Lamia': ['kid', -0.74, -2.92, P2 + 0.3, 0.5, -1.55],
   'Rizvi': ['rijvi', -0.72, -4.2, P2], 'Maeen': ['maeen', -0.62, -5.0, P2], 'Borshon': ['borshon', 0.66, -4.95, -P2], 'Sohel': ['sohel', 0, -5.6, 0] };
 const START = ['Old gentleman', 'Rabeya', 'Blind Jamir', 'Master', 'Mowlana', 'Mowlana’s wife', 'Hena', 'Lamia', 'Montu', 'Gohor'], FIGHT = ['Rizvi', 'Maeen', 'Borshon', 'Sohel'];
