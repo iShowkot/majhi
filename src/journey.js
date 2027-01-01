@@ -409,9 +409,9 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
           else if (c.t > 1.6) { c.mode = 'up'; c.t = 0; } }
         else if (c.mode === 'sink') { c.g.position.y -= dt * 0.8; if (c.g.position.y < env.tide - 1.8) { c.mode = 'done'; scene.remove(c.g); } } }
       if (!live || d < T_POOL[1] - 40) { pool.forEach(c => scene.remove(c.g)); pool = null; B_.pool = 2; save(); reliefT = 8; } }
-    // ---- pirates
-    if (!B_.pir && d < T_PIRATE) { pir = makePirates(); pir.d = Math.max(30, d - 75); B_.pir = 1; save(); sayV(SAY.pirates, 6); }
-    if (B_.pir === 1 && !pir) { pir = makePirates(); pir.d = Math.max(30, d - 75); }
+    // ---- pirates (Jan 1: they come from 112 m ahead, it was 75: from his warning to the shout there were only 3 seconds, too few to find L)
+    if (!B_.pir && d < T_PIRATE) { pir = makePirates(); pir.d = Math.max(30, d - 112); B_.pir = 1; save(); sayV(SAY.pirates, 6); }
+    if (B_.pir === 1 && !pir) { pir = makePirates(); pir.d = Math.max(30, d - 112); }
     if (pir) { const p = pir; p.t += dt;
       let px, pz;
       if (p.mode === 'search' || p.mode === 'leave') { p.d += (p.mode === 'leave' ? 3.2 : 2.8) * dt; const a = at(p.d), b = at(p.d + 6); [px, pz] = centre(...L(a[0], a[1]), 20); const [bx, bz] = centre(...L(b[0], b[1]), 20);
