@@ -73,7 +73,7 @@ export function makeFloats(pts, rng, opt = {}) {
     const nf = 1 + Math.floor(rng() * 3); for (let k = 0; k < nf; k++) { const a = rng() * 6.283, r = rng() * R * 0.7; flowers.push([x + Math.cos(a) * r, z + Math.sin(a) * r, 0.75 + rng() * 0.5, rng() < 0.35]); }
     if (rng() < 0.7) { const a = rng() * 6.283, r = rng() * R; buds.push([x + Math.cos(a) * r, z + Math.sin(a) * r]); } }
   const padI = new THREE.InstancedMesh(padGeo(), padM, pads.length);
-  pads.forEach(([x, z, s, a, y], i) => { d.position.set(x, 0.012 + y, z); d.rotation.set((rng() - 0.5) * 0.04, a, (rng() - 0.5) * 0.04); d.scale.set(s, 1, s); d.updateMatrix(); padI.setMatrixAt(i, d.matrix); col.setHSL(0.25 + (rng() - 0.5) * 0.05, 0.4 + rng() * 0.2, 0.5 + (rng() - 0.5) * 0.16); padI.setColorAt(i, col); });
+  pads.forEach(([x, z, s, a, y], i) => { d.position.set(x, 0.032 + y /* Jan 1: only 1 cm over the river the leaves beside the boat sank and came back from picture to picture, where a graphics chip is less exact */, z); d.rotation.set((rng() - 0.5) * 0.04, a, (rng() - 0.5) * 0.04); d.scale.set(s, 1, s); d.updateMatrix(); padI.setMatrixAt(i, d.matrix); col.setHSL(0.25 + (rng() - 0.5) * 0.05, 0.4 + rng() * 0.2, 0.5 + (rng() - 0.5) * 0.16); padI.setColorAt(i, col); });
   G.add(padI);
   // open flowers: an outer ring of 10 petals lying out flat-ish and an inner ring of 8 standing up, with a golden centre
   const PET = 18, petI = new THREE.InstancedMesh(petalGeo(), petM, flowers.length * PET), eyeI = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 5), eyeM, flowers.length);

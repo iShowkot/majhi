@@ -4,22 +4,22 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createPotBreak } from './potbreak.js?v=346';
-import { Voice } from './voice.js?v=346';
-import { makeKantha } from './share.js?v=346';
-import { makeBazar, STALLS } from './bazar.js?v=346';
-import { makeJetty } from './jetty.js?v=346';
-import { createJourney, makeFoe } from './journey.js?v=346';
-import { makeHurricane } from './lantern.js?v=346';
-import { mergeStatic } from './merge.js?v=346';
+import { createPotBreak } from './potbreak.js?v=347';
+import { Voice } from './voice.js?v=347';
+import { makeKantha } from './share.js?v=347';
+import { makeBazar, STALLS } from './bazar.js?v=347';
+import { makeJetty } from './jetty.js?v=347';
+import { createJourney, makeFoe } from './journey.js?v=347';
+import { makeHurricane } from './lantern.js?v=347';
+import { mergeStatic } from './merge.js?v=347';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=346';
-import { tieWrists } from './hang.js?v=346';
-import { createLife } from './life.js?v=346';
-import { createSteps } from './steps.js?v=346';
-import { createHari } from './hari.js?v=346';
-import { makeQuests, QUESTS } from './quests.js?v=346';
-import { createActing } from './acting.js?v=346';
+import { makeMashal, mashalsLit } from './fire.js?v=347';
+import { tieWrists } from './hang.js?v=347';
+import { createLife } from './life.js?v=347';
+import { createSteps } from './steps.js?v=347';
+import { createHari } from './hari.js?v=347';
+import { makeQuests, QUESTS } from './quests.js?v=347';
+import { createActing } from './acting.js?v=347';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -408,7 +408,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     // Dec 31 (Shawon's picture: a huge torn face beside Sona Mia): the majhi on foot stood where the camera of a close view stands, and it looked out through his own head. He is never in the close view of someone else
     if (sh.who && !(scn.over && scn.overI === scn.i) && window._foot && window._foot.g.visible) { footHid = window._foot.g; footHid.visible = false; }
     if (sh.line && sh.line[1] === 'Majhi') window._ownT = 3; /* main.js: on foot he keeps his face to the lens while he speaks */
-    sh.act && sh.act(u, dt, scn.t); if (scn && scn.t >= sh.dur) { nextShot(); if (scn && scn.shots[scn.i].now) stepScene(0); } } // now: this shot moves boats or people as it opens, so its own view is there in the same picture (they were seen for one frame through the last one)
+    sh.act && sh.act(u, dt, scn.t); if (scn && scn.t >= sh.dur) { nextShot(); if (scn && scn.shots[scn.i]?.now) stepScene(0); } } // now: this shot moves boats or people as it opens, so its own view is there in the same picture (they were seen for one frame through the last one)
   const headOf = f => () => f.userData.real ? f.userData.real.head.getWorldPosition(new V3()).add(_q.set(0, 0.06, 0)) : f.localToWorld(_q.set(0, 1.6, 0)).clone();
   // close-ups (Shawon, Dec 20: every face must be seen closely while they talk): camera in front of the speaker's face, a slow push in
   // a tree trunk between the camera and the face: turn the camera round the speaker (up to 70 degrees) to the first clear side, chosen once when the shot starts
@@ -705,5 +705,5 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const hx = toPickup ? PICKUP[0] - x : nx - x, hz = toPickup ? PICKUP[1] - z : nz - z;
     return { mx: x, mz: z, psi: Math.atan2(-hx, -hz), state: st };
   }
-  return { leave: () => { closed = true; }, start, explore, update, bump, reset, skip, lamp, testJump, bail, get bilge() { return S.stage === 'carry' ? S.bilge || 0 : S.stage === 'quest' && !scn && !moor ? Q.bilge : 0; }, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && ((q.id === 'wood' && q.step === 2) || Q.canShout)); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get ebb() { return steps.level(S.stage === 'quest' ? Q.ebb : 0); }, get side() { return S.stage === 'quest' ? Q.side : 0; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); else if (S.stage === 'quest') Q.stroke(); }, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get kin() { return !!moor || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' || (S.q && S.q.id === 'nishi') ? 0 : rainK; }, get mist() { return S.stage === 'quest' && S.q && S.q.id === 'ghost' ? 1 : Q.mist; } /* above 1: how many metres one can see (Mission 17) */, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
+  return { leave: () => { closed = true; }, start, explore, update, bump, reset, skip, lamp, testJump, bail, get bilge() { return S.stage === 'carry' ? S.bilge || 0 : S.stage === 'quest' && !scn && !moor ? Q.bilge : 0; }, routeHeading: B => S.stage === 'carry' ? routeHeading(B) : null, get stage() { return S.stage; }, get lampOff() { return S.stage === 'carry' ? !!(journey && journey.lampOff) : freeLamp; }, get alarm() { return S.stage === 'quest' ? (scn ? null : qAlarm) : S.stage === 'carry' && journey && !scn ? journey.alarm : null; }, questJump: id => Q.jumpFor(id), shout: () => Q.shout(), get canShout() { const q = S.q; return !!(S.stage === 'quest' && q && ((q.id === 'wood' && q.step === 2) || Q.canShout)); }, get quest() { return S.q ? S.q.id : null; }, get force() { return S.stage === 'carry' && journey ? journey.force : null; }, get dawn() { return dawn; }, get debug() { return (journey && journey.debug ? journey.debug() : 'stage ' + S.stage) + voiceDbg(); }, get ebb() { return steps.level(S.stage === 'quest' ? Q.ebb : 0); }, get side() { return S.stage === 'quest' ? Q.side : 0; }, get crane() { return S.stage === 'carry' && journey ? journey.crane : 0; }, get cine() { return null; }, stroke() { if (S.stage === 'carry' && journey && journey.stroke) journey.stroke(); else if (S.stage === 'quest') Q.stroke(); }, faceL, get cam() { return camOut; }, get hold() { return !!(moor && !moor.release) || !!scn; }, get kin() { return !!moor || !!scn; }, get pilot() { return moor && moor.phase === 'approach' ? moor.pilot || null : null; }, get rain() { return S.stage === 'done' || (S.q && S.q.id === 'nishi') ? 0 : rainK; }, get mist() { return S.stage === 'quest' && S.q && S.q.id === 'ghost' ? 1 : Q.mist; } /* above 1: how many metres one can see (Mission 17) */, get stage() { return S.stage; }, target, fieldAt, PICKUP, BAZAR };
 }
