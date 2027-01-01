@@ -5,8 +5,8 @@
 // The big boat (Blender, project files blender-1971-boats) stands over the majhi's own boat, whose parts are only not drawn; he sits on its roof with his hand on the long haal.
 // All places in it are metres in its own space: bow at -z, deck .72, hold floor -.38, the river's surface 0.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SL } from './lines27.js?v=350';
-import { Voice } from './voice.js?v=350';
+import { SL } from './lines27.js?v=352';
+import { Voice } from './voice.js?v=352';
 
 // places (map)
 export const K27_AT = { ghat: [585, 800], bush: [462, 826], hari: [385, 856], khal: [245, 748], mouth: [243, 792], sing: [118, 790], fight: [-40, 822] };
@@ -87,7 +87,7 @@ export function makeShyamol27(C) {
 
   // ---------- the gunboat's own things: light cone, pool of light, muzzle flash, fire
   const sea = new THREE.Group(); sea.userData.noGround = true; scene.add(sea); const sp = (c, s) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.scale.setScalar(s); m.frustumCulled = false; return m; };
-  const GUN = {}, load = n => fetch('g1971/' + n + '.txt?v=350').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => window.parseGlb(t)).then(g => { const m = g.scene, o = { m }; m.traverse(x => { if (x.name) o[x.name] = x; if (x.isMesh) { x.castShadow = x.receiveShadow = true; x.material.envMapIntensity = 0.5; } }); return o; });
+  const GUN = {}, load = n => fetch('g1971/' + n + '.txt?v=352').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => window.parseGlb(t)).then(g => { const m = g.scene, o = { m }; m.traverse(x => { if (x.name) o[x.name] = x; if (x.isMesh) { x.castShadow = x.receiveShadow = true; x.material.envMapIntensity = 0.5; } }); return o; });
 
   const inHull = (() => { const D = DECK - 0.38, c01 = v => clamp(v, 0, 1); return (s, zw) => { const z = zw - 0.38, t = Math.abs(s), w = s > 0 ? 1.6 * Math.pow(Math.max(1 - Math.pow(t, 2.7), 0), 0.72) : 1.6 * (1 - 0.78 * Math.pow(t, 2.5)), top = 0.8 + 0.95 * c01((s - 0.35) / 0.65) ** 2 + 1.05 * Math.pow(c01((-s - 0.42) / 0.58), 1.8), keel = -0.93 + 1.56 * c01((s - 0.36) / 0.64) ** 2 + 1.71 * Math.pow(c01((-s - 0.42) / 0.58), 1.8), a = (z - keel) / (top - keel); return a <= 0.01 ? 0 : Math.max(0, w * Math.pow(1 - Math.pow(1 - Math.min(a, 1), 2.4), 0.58) * (0.94 + 0.06 * a) - 0.04); }; })();
 
