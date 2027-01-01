@@ -15,7 +15,50 @@ const SAY = { // no narration: the majhi only mutters a word or two (an empty li
   pirates: ['জলদস্যু… বাতি নেভাও।', 'Pirates… douse the lantern.', 's_pirates'], seen: ['দেখে ফেলেছে! ইঞ্জিন চালাও!', 'They saw us! Start the engine!', 's_spotted'], robbed: ['সব নিয়ে গেল…', 'They took it…', 's_robbed'], passed: ['', ''], lost: ['', '']
 };
 
-export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice, preload, caught }) {
+// Shawon (Dec 20): the pirate boat must look frightening. A long tarred trawler-style hull with a high hooked bow, a torn black tarp,
+// red rags, a burning mashal, blades and guns along the gunwale, and a searchlight that sweeps the banks.
+// One for the whole page, kept under the river until they come (see buildPirates in createJourney). Its flame shines with the spare light of the camps and villages (quests.js), which Mission 1
+// never needs: one light more or less, also one that hides with its boat beyond the fog, and every shader of the map is made anew in one picture (Jan 1)
+export function makeFoe(THREE, scene, lamp) {
+  const lam = o => new THREE.MeshLambertMaterial(o), glowSprite = (size, k, color) => { const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'), r = q.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,246,232,.8)'); r.addColorStop(0.1, 'rgba(255,232,196,0.4)'); r.addColorStop(0.3, 'rgba(255,224,178,0.13)'); r.addColorStop(0.6, 'rgba(255,220,170,0.03)'); r.addColorStop(1, 'rgba(255,220,170,0)'); q.fillStyle = r; q.fillRect(0, 0, 128, 128);
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: k })); s.scale.setScalar(size); return s; };
+  const g = new THREE.Group(), tar = lam({ color: '#0d0b09' }), rib = lam({ color: '#2a1d14' }), rust = lam({ color: '#5a2c18' }), steel = lam({ color: '#6d6a66' }), rag = lam({ color: '#7a0f0b', side: THREE.DoubleSide }), tarp = lam({ color: '#15130f', side: THREE.DoubleSide }), cloth = lam({ color: '#2a201a' });
+    const old = new THREE.Group(); g.add(old); // Dec 24: this plain hull only stands in until the Blender boat (pirateboat.js) has loaded
+    const hg = new THREE.BoxGeometry(2.0, 0.9, 9.2, 4, 2, 24), P = hg.attributes.position;
+    for (let i = 0; i < P.count; i++) { const z = P.getZ(i), t = z / 4.6, w = Math.max(0.08, Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(t), 3.2)))), y = P.getY(i);
+      P.setX(i, P.getX(i) * w * (y > 0 ? 1 : 0.72)); const up = t < 0 ? Math.pow(Math.max(0, -t - 0.45), 2) * 3.6 : Math.pow(Math.max(0, t - 0.6), 2) * 1.6; P.setY(i, y + up); }
+    hg.computeVertexNormals(); const hull = new THREE.Mesh(hg, tar); hull.position.y = 0.12; old.add(hull);
+    for (let k = -3; k <= 3; k++) { const r = new THREE.Mesh(new THREE.BoxGeometry(2.02 * Math.sqrt(1 - Math.pow(Math.abs(k * 1.2 / 4.6), 3.2)), 0.05, 0.12), rib); r.position.set(0, 0.6, k * 1.2); old.add(r); } // gunwale ribs
+    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 6, 12, Math.PI * 1.1), tar); hook.position.set(0, 2.15, -4.75); hook.rotation.y = Math.PI / 2; old.add(hook); // curled stem post
+    const skull = new THREE.Group(); { const c = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), lam({ color: '#cfc6b0' })); c.scale.set(1, 0.85, 1.25); const h1 = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.42, 5), lam({ color: '#d8cfb8' })); h1.position.set(0.15, 0.12, 0); h1.rotation.z = -0.9; const h2 = h1.clone(); h2.position.x = -0.15; h2.rotation.z = 0.9; skull.add(c, h1, h2); }
+    skull.position.set(0, 1.92, -4.55); old.add(skull); // a buffalo skull lashed to the bow
+    const rags = []; for (const [x, y, z, l] of [[0, 2.55, -4.7, 1.1], [0.9, 1.25, -1.8, 0.7], [-0.9, 1.25, 1.5, 0.8], [0, 2.4, 3.6, 0.9]]) { const r = new THREE.Mesh(new THREE.PlaneGeometry(0.32, l, 1, 4), rag); r.geometry.translate(0, -l / 2, 0); r.position.set(x, y, z); old.add(r); rags.push(r);
+      if (y < 2) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.3, 5), rib); pl.position.set(x, y - 0.6, z); old.add(pl); } }
+    const tg = new THREE.CylinderGeometry(1.05, 1.05, 3.4, 12, 3, true, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2), TP = tg.attributes.position; // torn tarp over the middle
+    for (let i = 0; i < TP.count; i++) { if (TP.getY(i) < 0.15) TP.setY(i, TP.getY(i) - Math.random() * 0.35); TP.setX(i, TP.getX(i) + (Math.random() - 0.5) * 0.06); }
+    tg.computeVertexNormals(); const tp = new THREE.Mesh(tg, tarp); tp.position.set(0, 0.95, 0.9); tp.scale.y = 0.8; old.add(tp);
+    for (const [x, z, r] of [[0.85, -2.6, 0.5], [-0.85, -0.6, -0.4], [0.85, 2.0, 0.3]]) { const gun = new THREE.Group(), bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.1, 5), steel), st = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.35, 0.12), rib); bar.position.y = 0.55; st.position.y = -0.05; gun.add(bar, st); gun.position.set(x, 0.75, z); gun.rotation.set(0.25, 0, r); old.add(gun); } // rifles leaning on the gunwale
+    for (const [x, z] of [[-0.82, -2.2], [0.8, 0.4]]) { const dao = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.62, 0.1), steel); dao.position.set(x, 0.95, z); dao.rotation.z = x > 0 ? -0.4 : 0.4; old.add(dao); } // ramdao blades
+    const eng = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.6), rust); eng.position.set(0, 0.75, 4.0); const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.2, 5), rust); shaft.rotation.x = 1.15; shaft.position.set(0, 0.35, 4.9); old.add(eng, shaft); // smoky shallow engine
+    const men = []; g.userData.foe = true; // life.js: these men threaten, they do not greet
+    for (const [px, pz] of [[0, -2.4], [-0.36, 0.1], [0.2, 4.0]]) { const f = new THREE.Group(); f.position.set(px, 0.35, pz); f.rotation.y = Math.PI; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 1.1, 8), cloth); b.position.y = 0.55; const hd = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), cloth); hd.position.y = 1.2; f.add(b, hd); g.add(f); men.push(f); }
+    // Shawon's cast: Monir Joldossu at the bow, the young pirate at the stern (mission.js swaps the stand-ins when the models are parsed)
+    window.missionCast && (window.missionCast(men[0], 'monir'), window.missionCast(men[1], 'crew3'), window.missionCast(men[2], 'pcrew')); // Dec 23: no stand-in among them
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.7, 5), rib); pole.position.set(-0.55, 1.35, -3.3); pole.rotation.z = 0.12; old.add(pole); // burning mashal at the bow
+    const flame = new THREE.Group(); flame.position.set(-0.65, 2.42, -3.3); { const F = makeFire(THREE, 1.25); F.position.set(-0.65, 2.18, -3.3); g.add(F); const rag = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshStandardMaterial({ color: '#22170f', roughness: 1 })); rag.scale.y = 1.4; rag.position.set(-0.64, 2.2, -3.3); g.add(rag); } // a real burning rag head (fire.js); flame stays as a handle for anim()
+    const fglow = glowSprite(3.4, 0.95, '#ff6a2a'); fglow.position.copy(flame.position); g.add(fglow);
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.2, 8), new THREE.MeshBasicMaterial({ color: '#ff9a6a' })); glass.position.set(0.3, 1.4, 1.0); old.add(glass);
+    const light = { k: 0, get intensity() { return this.k; }, set intensity(v) { this.k = v; lamp.intensity = v; if (!v) return; lamp.color.set('#ff7a3a'); lamp.distance = 45; lamp.decay = 1.3; g.updateWorldMatrix(true, false); g.localToWorld(lamp.position.set(-0.7, 2.6, -4.3)); } };
+    const beamM = (window.softBeam || (m => m))(new THREE.MeshBasicMaterial({ color: '#fff0c8', transparent: true, opacity: 0.17, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    const beam = new THREE.Group(), cone = new THREE.Mesh(new THREE.ConeGeometry(3.2, 34, 40, 6, true).translate(0, -17, 0).rotateX(Math.PI / 2 + 0.06), beamM); beam.add(cone); beam.position.set(0.4, 1.9, -3.5); g.add(beam); // sweeping searchlight
+    const lampH = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.22, 10), steel); lampH.rotation.x = Math.PI / 2; beam.add(lampH);
+    let wave = null; window.pirateBoat && window.pirateBoat.dress(b => { beam.remove(lampH); beam.add(window.pirateBoat.lamp()); g.remove(old); g.add(b); wave = b.userData.wave; });
+    g.traverse(o => o.userData.noGround = true); g.position.y = -60; light.k = 0; scene.add(g);
+    const anim = (dt, t, mode) => { const fl = 0.8 + 0.2 * Math.sin(t * 23) * Math.sin(t * 7.3); flame.scale.set(fl, 0.8 + 0.4 * fl, fl); fglow.material.opacity = 0.7 + 0.25 * fl; if (light.intensity > 0) light.intensity = 6 + 2 * fl;
+      beam.rotation.y = mode === 'caught' ? 0.6 : Math.sin(t * 0.55) * 1.1; beamM.opacity = mode === 'caught' ? 0.05 : 0.17; if (wave) wave(t); else rags.forEach((r, k) => { r.rotation.y = Math.sin(t * 2.6 + k) * 0.5; r.rotation.x = 0.15 + Math.sin(t * 3.4 + k * 2) * 0.12; }); };
+    return { g, light, men, anim };
+}
+export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice, preload, caught, keep = {}, lamp }) {
   const sayV = ([bn, en, id], d) => say(bn, en, d, 'Majhi', id); // his own words, with their voice
   const L = (mx, mz) => [mx - OX, mz - OZ];
   const inTile = (x, z) => Math.abs(x) < (window.majhiMapHalf || 500) - 5 && Math.abs(z) < (window.majhiMapHalf || 500) - 5;
@@ -229,43 +272,9 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
   let pir = null, pirG = null;
   function makePirates() { if (pirG) { pirG.g.position.y = 0; pirG.light.intensity = 7; Object.assign(pirG, { s: 0, mode: 'search', t: 0, d: 0, sp: 0, robbed: false }); return pirG; } // built once (a new light would recompile every material)
     pirG = buildPirates(); return makePirates(); }
-  // Shawon (Dec 20): the pirate boat must look frightening. A long tarred trawler-style hull with a high hooked bow, a torn black tarp,
-  // red rags, a burning mashal, blades and guns along the gunwale, and a searchlight that sweeps the banks.
-  function buildPirates() { const g = new THREE.Group(), tar = lam({ color: '#0d0b09' }), rib = lam({ color: '#2a1d14' }), rust = lam({ color: '#5a2c18' }), steel = lam({ color: '#6d6a66' }), rag = lam({ color: '#7a0f0b', side: THREE.DoubleSide }), tarp = lam({ color: '#15130f', side: THREE.DoubleSide }), cloth = lam({ color: '#2a201a' });
-    const old = new THREE.Group(); g.add(old); // Dec 24: this plain hull only stands in until the Blender boat (pirateboat.js) has loaded
-    const hg = new THREE.BoxGeometry(2.0, 0.9, 9.2, 4, 2, 24), P = hg.attributes.position;
-    for (let i = 0; i < P.count; i++) { const z = P.getZ(i), t = z / 4.6, w = Math.max(0.08, Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(t), 3.2)))), y = P.getY(i);
-      P.setX(i, P.getX(i) * w * (y > 0 ? 1 : 0.72)); const up = t < 0 ? Math.pow(Math.max(0, -t - 0.45), 2) * 3.6 : Math.pow(Math.max(0, t - 0.6), 2) * 1.6; P.setY(i, y + up); }
-    hg.computeVertexNormals(); const hull = new THREE.Mesh(hg, tar); hull.position.y = 0.12; old.add(hull);
-    for (let k = -3; k <= 3; k++) { const r = new THREE.Mesh(new THREE.BoxGeometry(2.02 * Math.sqrt(1 - Math.pow(Math.abs(k * 1.2 / 4.6), 3.2)), 0.05, 0.12), rib); r.position.set(0, 0.6, k * 1.2); old.add(r); } // gunwale ribs
-    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 6, 12, Math.PI * 1.1), tar); hook.position.set(0, 2.15, -4.75); hook.rotation.y = Math.PI / 2; old.add(hook); // curled stem post
-    const skull = new THREE.Group(); { const c = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), lam({ color: '#cfc6b0' })); c.scale.set(1, 0.85, 1.25); const h1 = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.42, 5), lam({ color: '#d8cfb8' })); h1.position.set(0.15, 0.12, 0); h1.rotation.z = -0.9; const h2 = h1.clone(); h2.position.x = -0.15; h2.rotation.z = 0.9; skull.add(c, h1, h2); }
-    skull.position.set(0, 1.92, -4.55); old.add(skull); // a buffalo skull lashed to the bow
-    const rags = []; for (const [x, y, z, l] of [[0, 2.55, -4.7, 1.1], [0.9, 1.25, -1.8, 0.7], [-0.9, 1.25, 1.5, 0.8], [0, 2.4, 3.6, 0.9]]) { const r = new THREE.Mesh(new THREE.PlaneGeometry(0.32, l, 1, 4), rag); r.geometry.translate(0, -l / 2, 0); r.position.set(x, y, z); old.add(r); rags.push(r);
-      if (y < 2) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.3, 5), rib); pl.position.set(x, y - 0.6, z); old.add(pl); } }
-    const tg = new THREE.CylinderGeometry(1.05, 1.05, 3.4, 12, 3, true, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2), TP = tg.attributes.position; // torn tarp over the middle
-    for (let i = 0; i < TP.count; i++) { if (TP.getY(i) < 0.15) TP.setY(i, TP.getY(i) - Math.random() * 0.35); TP.setX(i, TP.getX(i) + (Math.random() - 0.5) * 0.06); }
-    tg.computeVertexNormals(); const tp = new THREE.Mesh(tg, tarp); tp.position.set(0, 0.95, 0.9); tp.scale.y = 0.8; old.add(tp);
-    for (const [x, z, r] of [[0.85, -2.6, 0.5], [-0.85, -0.6, -0.4], [0.85, 2.0, 0.3]]) { const gun = new THREE.Group(), bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.1, 5), steel), st = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.35, 0.12), rib); bar.position.y = 0.55; st.position.y = -0.05; gun.add(bar, st); gun.position.set(x, 0.75, z); gun.rotation.set(0.25, 0, r); old.add(gun); } // rifles leaning on the gunwale
-    for (const [x, z] of [[-0.82, -2.2], [0.8, 0.4]]) { const dao = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.62, 0.1), steel); dao.position.set(x, 0.95, z); dao.rotation.z = x > 0 ? -0.4 : 0.4; old.add(dao); } // ramdao blades
-    const eng = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.6), rust); eng.position.set(0, 0.75, 4.0); const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.2, 5), rust); shaft.rotation.x = 1.15; shaft.position.set(0, 0.35, 4.9); old.add(eng, shaft); // smoky shallow engine
-    const men = []; g.userData.foe = true; // life.js: these men threaten, they do not greet
-    for (const [px, pz] of [[0, -2.4], [-0.36, 0.1], [0.2, 4.0]]) { const f = new THREE.Group(); f.position.set(px, 0.35, pz); f.rotation.y = Math.PI; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 1.1, 8), cloth); b.position.y = 0.55; const hd = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), cloth); hd.position.y = 1.2; f.add(b, hd); g.add(f); men.push(f); }
-    // Shawon's cast: Monir Joldossu at the bow, the young pirate at the stern (mission.js swaps the stand-ins when the models are parsed)
-    window.missionCast && (window.missionCast(men[0], 'monir'), window.missionCast(men[1], 'crew3'), window.missionCast(men[2], 'pcrew')); // Dec 23: no stand-in among them
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.7, 5), rib); pole.position.set(-0.55, 1.35, -3.3); pole.rotation.z = 0.12; old.add(pole); // burning mashal at the bow
-    const flame = new THREE.Group(); flame.position.set(-0.65, 2.42, -3.3); { const F = makeFire(THREE, 1.25); F.position.set(-0.65, 2.18, -3.3); g.add(F); const rag = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshStandardMaterial({ color: '#22170f', roughness: 1 })); rag.scale.y = 1.4; rag.position.set(-0.64, 2.2, -3.3); g.add(rag); } // a real burning rag head (fire.js); flame stays as a handle for anim()
-    const fglow = glowSprite(3.4, 0.95, '#ff6a2a'); fglow.position.copy(flame.position); g.add(fglow);
-    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.2, 8), new THREE.MeshBasicMaterial({ color: '#ff9a6a' })); glass.position.set(0.3, 1.4, 1.0); old.add(glass);
-    const light = new THREE.PointLight('#ff7a3a', 7, 45, 1.3); light.position.set(-0.7, 2.6, -4.3); g.add(light);
-    const beamM = (window.softBeam || (m => m))(new THREE.MeshBasicMaterial({ color: '#fff0c8', transparent: true, opacity: 0.17, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
-    const beam = new THREE.Group(), cone = new THREE.Mesh(new THREE.ConeGeometry(3.2, 34, 40, 6, true).translate(0, -17, 0).rotateX(Math.PI / 2 + 0.06), beamM); beam.add(cone); beam.position.set(0.4, 1.9, -3.5); g.add(beam); // sweeping searchlight
-    const lampH = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.22, 10), steel); lampH.rotation.x = Math.PI / 2; beam.add(lampH);
-    let wave = null; window.pirateBoat && window.pirateBoat.dress(b => { beam.remove(lampH); beam.add(window.pirateBoat.lamp()); g.remove(old); g.add(b); wave = b.userData.wave; });
-    g.traverse(o => o.userData.noGround = true); g.position.y = -60; light.intensity = 0; scene.add(g);
-    const anim = (dt, t, mode) => { const fl = 0.8 + 0.2 * Math.sin(t * 23) * Math.sin(t * 7.3); flame.scale.set(fl, 0.8 + 0.4 * fl, fl); fglow.material.opacity = 0.7 + 0.25 * fl; if (light.intensity > 0) light.intensity = 6 + 2 * fl;
-      beam.rotation.y = mode === 'caught' ? 0.6 : Math.sin(t * 0.55) * 1.1; beamM.opacity = mode === 'caught' ? 0.05 : 0.17; if (wave) wave(t); else rags.forEach((r, k) => { r.rotation.y = Math.sin(t * 2.6 + k) * 0.5; r.rotation.x = 0.15 + Math.sin(t * 3.4 + k * 2) * 0.12; }); };
-    return { g, light, men, anim }; }
+  // Jan 1 (Shawon: 4 to 5 seconds of a stuck screen when the first talk ended): the boat was built at that moment, and its flame was one light more, so every shader of the map was made anew in one picture.
+  // Now there is one boat for the whole page (makeFoe below), and mission.js builds it behind the loading screen
+  const buildPirates = () => { const P = keep.foe || (keep.foe = makeFoe(THREE, scene, lamp)); P.g.position.y = -60; P.light.intensity = 0; return P; };
   if (!S.beats.pir || S.beats.pir === 1) pirG = buildPirates();
 
   // ---------- a fisherman's boat coming the other way: he lifts an arm and hails the majhi, the majhi answers ----------
