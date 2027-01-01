@@ -1,7 +1,7 @@
 // Mission 1's tiger (Dec 31): one size all through, paws on the ground as it is drawn, and a way in and out that can be followed by eye.
 // Before this it was smaller than a real tiger, squashed while it crouched, stood level on a sloping bank with up to a third of it in the mud,
 // dropped a metre in one frame when it landed, and faded away standing in the open.
-import { makeWounded } from './wounded.js?v=342';
+import { makeWounded } from './wounded.js?v=343';
 export const SIZE = 1.28; // the model is 2.2 m from nose to tail tip; a grown Bengal tiger is 2.7 to 3.1 m
 const HULL = [3.1, 0.95], DEEP = 0.8 * SIZE; // half the boat's length and width; how deep the paws hang when it swims, so that head and back stay out
 export function makeLeap({ THREE, bankD, bankN, ground, tAnim, opacity, ring, sideOf, sfx, onLand }) {

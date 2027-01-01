@@ -4,22 +4,22 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createPotBreak } from './potbreak.js?v=342';
-import { Voice } from './voice.js?v=342';
-import { makeKantha } from './share.js?v=342';
-import { makeBazar, STALLS } from './bazar.js?v=342';
-import { makeJetty } from './jetty.js?v=342';
-import { createJourney } from './journey.js?v=342';
-import { makeHurricane } from './lantern.js?v=342';
-import { mergeStatic } from './merge.js?v=342';
+import { createPotBreak } from './potbreak.js?v=343';
+import { Voice } from './voice.js?v=343';
+import { makeKantha } from './share.js?v=343';
+import { makeBazar, STALLS } from './bazar.js?v=343';
+import { makeJetty } from './jetty.js?v=343';
+import { createJourney, makeFoe } from './journey.js?v=343';
+import { makeHurricane } from './lantern.js?v=343';
+import { mergeStatic } from './merge.js?v=343';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=342';
-import { tieWrists } from './hang.js?v=342';
-import { createLife } from './life.js?v=342';
-import { createSteps } from './steps.js?v=342';
-import { createHari } from './hari.js?v=342';
-import { makeQuests, QUESTS } from './quests.js?v=342';
-import { createActing } from './acting.js?v=342';
+import { makeMashal, mashalsLit } from './fire.js?v=343';
+import { tieWrists } from './hang.js?v=343';
+import { createLife } from './life.js?v=343';
+import { createSteps } from './steps.js?v=343';
+import { createHari } from './hari.js?v=343';
+import { makeQuests, QUESTS } from './quests.js?v=343';
+import { createActing } from './acting.js?v=343';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -478,6 +478,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     ]; }
 
   function startJettyScene() { if (!pickupProps) { setStage('carry'); return; }
+    window.warmAll && window.warmAll(2); warmed = true; // the screen is black now: whatever the trip will show is drawn once here, and not at the end of the talk (Jan 1)
     setStage('cutscene'); lineQ = []; lineT = 0; preloadVoices(JETTY_LINES.map(l => l[0]));
     const P = pickupProps, s = moor ? moor.side : 1, len = P.len, sard = P.sardar;
     faceBoat([sard, P.crew1, P.crew2], P.g); steps.hold(true); // the water stands at a height from which one can hand something down
@@ -606,6 +607,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     bazarScene: (line, fin) => { const P = bazarProps; if (!P) return fin(); faceBoat([P.buyer], P.g); const s = moor ? moor.side : 1; runScene([{ dur: 4, cam: [[s * 12, 3.8, -P.len - 12], [s * 8, 2.8, -P.len - 8]], at: [[0, 2, 1]] }, faceShot(P.buyer, line, 4.4)], P.j.g, () => { if (moor && !moor.release) moor.release = true; fin(); }); } });
   if (S.stage !== 'idle') setStage(S.stage);
 
+  let warmed = false; const keep = { foe: S.stage === 'quest' || S.stage === 'done' ? null : makeFoe(THREE, scene, Q.fireLight) }; // the pirates' boat of Mission 1, behind the loading screen (journey.js)
   let journey = null, freeJ = null, freeLamp = !!S.lampOff, /* Dec 22: the lantern stays as you left it across a map reload */ dawn = S.stage === 'done' ? 1 : 0, rainK = 1;
   // after the opening video the boat has already left the jetty: put it ~70 m down the route, mid-channel, heading on
   function placeDownstream(B, metres) {
@@ -623,7 +625,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     if (S.stage === 'idle' || S.stage === 'done') { ui.subtitle(null); ui.objective(null);
       // free roaming / after the mission: the fireflies are still there along the route
       if (fieldFor !== BAZAR) buildField(BAZAR);
-      if (!freeJ && fieldFor === BAZAR) freeJ = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S: { beats: {} }, save: () => {}, say: () => {}, ui, sfx, loseHoney: () => {}, PICKUP, groundAt, voice: () => {}, caught: () => {} });
+      if (!freeJ && fieldFor === BAZAR) freeJ = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S: { beats: { pir: 2 } /* no pirate boat */ }, save: () => {}, say: () => {}, ui, sfx, loseHoney: () => {}, PICKUP, groundAt, voice: () => {}, caught: () => {} });
       if (freeJ) freeJ.free(dt, B, fieldAt(B.x + OX, B.z + OZ), env);
       if (bazarProps && bazarProps.lifeStep) bazarProps.lifeStep(dt, env.t, env.tide); // Dec 31: in free roaming the bazar stood without stalls and nobody walked
       Q.world(B, env); // the camps, the village and Dublar Char stand there for whoever is only looking round
@@ -649,7 +651,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     } else if (S.stage === 'carry') {
       const d = fieldAt(mx, mz), crow = Math.hypot(mx - BAZAR[0], mz - BAZAR[1]);
       if (S.jump && fieldFor === BAZAR) { S.jump = 0; save(); placeDownstream(B, 70); }
-      if (!journey && fieldFor === BAZAR) journey = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice: id => voice(id), preload: preloadVoices, caught: p => startDakaitScene(p, lastB) }), window.warmAll && window.warmAll(2); /* once: until Dec 24 this ran every frame and the whole map was drawn all through the trip */
+      if (!journey && fieldFor === BAZAR) journey = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice: id => voice(id), preload: preloadVoices, caught: p => startDakaitScene(p, lastB), keep, lamp: Q.fireLight }), !warmed && window.warmAll && window.warmAll(2); /* once: until Dec 24 this ran every frame and the whole map was drawn all through the trip */
       if (journey) journey.update(dt, B, spd, d, env);
       // Dec 22 (Shawon: missions should be more hands-on): the rain fills the boat; hold E (touch: Bail) to scoop it out. You can't row while you bail; a full boat is slow and floats a pot away.
       if (rainK > 0.15 && !moor && !scn) S.bilge = Math.min(1, (S.bilge || 0) + dt * rainK * 0.005);
