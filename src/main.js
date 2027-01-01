@@ -1427,14 +1427,14 @@ function blendTimes(a, b, k) { const day = dayOf(), A = day && a === 'noon' ? da
 let timeExp = 1, brightK = (() => { const v = +(localStorage.getItem('majhi-bright') || 100); return v >= 60 && v <= 180 ? v / 100 : 1; })();
 const farOf = t => Math.min(t.ff * (QUAL.far || 1), QUAL.view || 1e9); // how far one sees at this level
 window.majhiBright = v => { if (v !== undefined) { brightK = Math.max(60, Math.min(180, v)) / 100; try { localStorage.setItem('majhi-bright', String(Math.round(brightK * 100))); } catch (e) {} renderer.toneMappingExposure = timeExp * brightK; } return Math.round(brightK * 100); };
-let dawnK = 0, skyK = 0, skyAB = '';
+let dawnK = 0, skyK = 0, skyAB = '', nowT = null;
 // Dec 24 (Shawon: "Moon is not necessary every time everywhere"): the moon shines where the night is a feast or a tale (Missions 1, 7, 23, 24). The others are nights of rain, hiding or fear: only stars, a faint glow from the sky, and lamps. Rowing freely, it is there about every other visit
 const NO_MOON = /^(ransom|ghost|fever|nishi|kana|cyclone|ekattor|harmad|salt)$/, moonCoin = Math.random() < 0.5; let moonOff = false, moonWet = false;
 function questNow() { let id = null; try { id = mission && mission.quest; } catch (e) { /* the first look is set before the mission exists */ } if (!id) try { const m = JSON.parse(sessionStorage.getItem('majhi-mission') || 'null'); if (m && m.stage === 'quest' && m.q) id = m.q.id; } catch (e) {} return id; }
 const moonless = () => { let free = false; try { free = exploreMode || (mission && (mission.stage === 'explore' || mission.stage === 'done')); } catch (e) {} const id = questNow(); moonWet = id === 'fever' || id === 'cyclone'; return id ? NO_MOON.test(id) : free && moonCoin; };
 function starlight(t) { const k = t.moon || 0; return { ...t, sunI: t.sunI * (1 - 0.62 * k), hemiI: t.hemiI * (1 + 0.32 * k) }; } // no moonlight from one side; the whole sky gives a little more instead, so banks, boat and people can still be made out
 function applyTime(name, tObj) {
-  const t0 = tObj || (name === 'noon' && dayOf()) || TIMES[name], dark = moonOff = t0.moon > 0 && moonless(), t = dark ? starlight(t0) : t0; skyU.disk.value = dark ? 0 : 1; skyU.starK.value = dark && moonWet ? Math.max(0, 1 - (t.rain || 0)) : 1; /* no stars through the rain of Missions 12 and 19, only in the eye of the storm */
+  const t0 = tObj || (name === 'noon' && dayOf()) || TIMES[name], dark = moonOff = t0.moon > 0 && moonless(), t = nowT = dark ? starlight(t0) : t0; skyU.disk.value = dark ? 0 : 1; skyU.starK.value = dark && moonWet ? Math.max(0, 1 - (t.rain || 0)) : 1; /* no stars through the rain of Missions 12 and 19, only in the eye of the storm */
   skyU.fogK.value = 0; skyU.top.value.set(t.top); skyU.moon.value = t.moon ? 1 : 0; skyU.hor.value.set(t.hor); skyU.fogC.value.set(t.fog); U.sunC.value.set(t.sunC);
   sunDir.set(...t.sun).normalize();
   scene.fog.color.set(t.fog); scene.fog.near = t.fn; scene.fog.far = farOf(t); // lower quality levels see a little less far through the haze
@@ -1463,7 +1463,8 @@ addEventListener('keydown', e => { if (posterMode && (e.key === 'x' || e.key ===
 let exploreMode = false;
 document.getElementById('go').addEventListener('click', () => { try { Sound.start(); } catch (e) {} if (TOUCH) goFull(); if (Sound.music) { Sound.music.explore(exploreMode); Sound.music.scene('calm'); } Sound.ui && Sound.ui('go'); posterMode = false; if (TW8) TW8.stop(); document.body.classList.remove('poster'); if (mission) { exploreMode ? (mission.explore(), count.explore()) : (mission.start(), count.start('honey')); } startOnFoot(); const i = document.getElementById('intro'); i.style.opacity = 0; i.style.pointerEvents = 'none'; setTimeout(() => i.remove(), 1700); setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 9000); });
 
-function resize() {
+let wiped = false; // a new size empties the river's mirror and the shadows. Both are redrawn only every second picture, so the whole river went dark for one picture each time the game changed its own sharpness (Jan 1): the next picture draws them anew
+function resize() { wiped = true;
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; // the canvas's real size: on iPhone innerWidth/innerHeight and 100vw/100vh disagree, which stretched the picture
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   composer.setPixelRatio(dpr); composer.setSize(w, h);
@@ -1477,7 +1478,7 @@ function useLevel() {
   if (!HI && sun.shadow.mapSize.x !== QUAL.shadow) { sun.shadow.mapSize.set(QUAL.shadow, QUAL.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   { const c = sun.shadow.camera, s = QUAL.span || 55; if (c.right !== s) { c.left = c.bottom = -s; c.right = c.top = s; c.updateProjectionMatrix(); } }
   rays.enabled = QUAL.rays; bloomPass.enabled = QUAL.bloom; lookByQ(); nearByQ();
-  try { WU.fogF.value = scene.fog.far = farOf(TIMES[state.time]); } catch (e) {} }
+  try { if (!misted) WU.fogF.value = scene.fog.far = farOf(nowT || TIMES[state.time]); } catch (e) {} } // the haze of the light there is now, not of the plain hour (storm, dawn); a mission's mist finds its own way: it was blown off and crept back at each change of level (Jan 1)
 function setQuality(l) { qLev = autoLev = Math.max(0, Math.min(QLEV.length - 1, l)); QUAL = QLEV[qLev]; try { localStorage.setItem('majhi-q2', String(qLev)); } catch (e) {} useLevel(); }
 // Settings, Graphics: no argument tells the choice, a name makes it. The menu stands over a still picture, so that is drawn again at once
 window.majhiGfx = v => { if (v !== undefined && !SAFE && (v === 'auto' || GFX[v])) { gfx = v; sharp = 1; sharpLow = sharpFail = false; sharpFrom = 0; qAcc = qN = qGood = qBad = qProbe = 0; qDrop = null; qWait = 2; qHold = 0; try { localStorage.setItem('majhi-gfx', v); localStorage.removeItem('majhi-sharp'); } catch (e) {}
@@ -1736,7 +1737,7 @@ let frameNo = 0, frameCount = 0; { const P = THREE.Skeleton.prototype, up = P.up
 { const reflHide = [floatG, kneeM, nets, RAIN.drops, RAIN.hits, LEAP.drops, LEAP.crown, wake.points, ...mists, ...birds, ...rootMeshes, branchM].map(o => o && (o._ck || o)).filter(Boolean), ob = water.onBeforeRender.bind(water), nothing = () => {}, mP = new THREE.Vector3(1e9, 0, 0), mD = new THREE.Vector3(), mv = new THREE.Vector3(); let rf = 0;
   // Dec 23: it is drawn before the picture, not from inside it. three.js keeps a second set of lights for a drawing inside a drawing, and then every material was
   // set up anew twice a frame, hundreds of them: on the iMac about 10 ms of the processor's time.
-  water.onBeforeRender = nothing; drawMirror = (r, sc, cam) => { if (!water.visible) return; cam.updateMatrixWorld(); cam.getWorldDirection(mv); const jump = mP.distanceToSquared(cam.position) > 1 || mv.dot(mD) < 0.97; // a cut to another camera: the last picture in the mirror belongs to another place
+  water.onBeforeRender = nothing; drawMirror = (r, sc, cam) => { if (!water.visible) return; cam.updateMatrixWorld(); cam.getWorldDirection(mv); const jump = wiped || mP.distanceToSquared(cam.position) > 1 || mv.dot(mD) < 0.97; // a cut to another camera: the last picture in the mirror belongs to another place
     if (SEA.on) water.updateMatrixWorld(); if ((qLev >= 1 || sharp < 1) && (rf++ & 1) && !jump && !still) return; mP.copy(cam.position); mD.copy(mv); // below the top quality: refresh the mirror every second frame
     const ghosts = (window._noMirror || []).filter(o => o.visible); ghosts.forEach(o => o.visible = false); /* the boat without a reflection (Mission 17) */ const vis = reflHide.map(o => o.visible); reflHide.forEach(o => o.visible = false); const R2 = Math.pow(QUAL.mirror || (qLev >= 2 ? 110 : 170), 2), cx = cam.position.x, cz = cam.position.z, cv = [];
     for (const c of chunks) if (c.visible) { const dx = Math.max(0, Math.abs(c.userData.cx - cx) - CH / 2), dz = Math.max(0, Math.abs(c.userData.cz - cz) - CH / 2); if (dx * dx + dz * dz > (c.userData.range === 180 ? 900 : R2)) { c.visible = false; cv.push(c); } }
@@ -1891,7 +1892,7 @@ function poseMajhi(dt, t, oar) {
 }
 const FRESH = /[?&]fresh=0/.test(location.search) ? null : makeFresh(THREE, scene, { keep: [boat, sky, water, floatG, terrain, ...(FOREST ? [FOREST.group, LOGS.group] : []), ...(bankPatch ? [bankPatch.group] : []), ...(PLANTS ? [PLANTS.group] : [])], far: () => camera.far }); window._fresh = FRESH;
 let tallyT = 0, bumpAt = -9; // for the count of knocks: one long scrape is one knock
-function drawWorld(dt) { frameNo = ++frameCount; try { drawMirror(renderer, scene, camera); if (WAKEF) WAKEF.draw(renderer); composer.render(dt); if (qProbe) composer.render(0); if (window._afterDraw) { const f = window._afterDraw; window._afterDraw = null; f(renderer.domElement); } /* a picture for the certificate */ } finally { frameNo = 0; if (FRESH) FRESH.end(); } }
+function drawWorld(dt) { frameNo = ++frameCount; try { drawMirror(renderer, scene, camera); if (WAKEF) WAKEF.draw(renderer); composer.render(dt); if (qProbe) composer.render(0); if (window._afterDraw) { const f = window._afterDraw; window._afterDraw = null; f(renderer.domElement); } /* a picture for the certificate */ } finally { frameNo = 0; wiped = false; if (FRESH) FRESH.end(); } }
 // the picture behind the pause menu: a new size or a new level wipes it, and the loop rests. Draw it once more
 let still = false; function redraw() { if (!paused || posterMode || noDraw || (window._big && window._big.open)) return; if (FOREST) FOREST.tick(camera, scene.fog.far); renderer.shadowMap.needsUpdate = still = true; try { if (FRESH) FRESH.begin(camera); drawWorld(0); } finally { still = false; } }
 // ---------- pace (Dec 23, a player's MacBook ran hot) ----------
@@ -1905,7 +1906,7 @@ function pace(now) { // true: draw on this refresh of the screen
   if (TOUCH || document.hasFocus()) awayT = now; /* a phone shows one page at a time, and an iPhone does not always say that it has the focus: it was then held at 30 a second */ const idle = posterMode ? now - handsT > 20000 : now - awayT > 5000 && !document.body.classList.contains('cine'), want = idle ? 30 : 60;
   const was = paceN; paceN = PACE ? Math.max(1, Math.floor(paceHz / want + (want < 45 ? 0.5 : 0.3))) : 1; if (paceN !== was) { qAcc = qN = qGood = qBad = qProbe = 0; qDrop = null; qWait = Math.max(qWait, 1.5); } // a change of pace is no news about the machine: the count starts again
   qK = 60 * paceN / paceHz; if (qK > 0.9 && qK < 1.12) qK = 1;
-  if (++paceI < paceN && now - paceDrawn < 1000 / want - 3) return false; paceI = 0; paceDrawn = now; return true; } // a machine that draws slower than the pace anyway never skips
+  if (!wiped /* a new size leaves the page empty until the next picture */ && ++paceI < paceN && now - paceDrawn < 1000 / want - 3) return false; paceI = 0; paceDrawn = now; return true; } // a machine that draws slower than the pace anyway never skips
 window._pace = () => ({ hz: +paceHz.toFixed(1), every: paceN, gfx: window.majhiGfx(), probe: qProbe, gpu: QDEV.gpu, start: QDEV.start, battery: onBat, batOK });
 // Dec 31: one mistake in a mission's code must not stop the game for good (three's WebGL loop asks for its next picture only after this one ends well, so Mission 12 stood still for ever at the bazar).
 // The mistake is still reported to the console, each kind once.
@@ -2181,7 +2182,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   camera.getWorldDirection(fwdV); const facing = Math.max(0, fwdV.dot(sunDir));
   const onScreen = 1 - Math.min(1, Math.max(0, Math.max(Math.abs(tmp.x), Math.abs(tmp.y)) - 1) * 1.5);
   rays.uniforms.strength.value = TIMES[state.time].rays * Math.pow(facing, 2) * (tmp.z < 1 ? onScreen : 0) * (document.body.classList.contains('cine') ? (window._faceClose ? 0.14 : 0.4) : 1); bloomPass.strength = (QUAL.hdr ? 0.62 : 0.5) * (window._faceClose && rainNight < 0.5 && document.body.classList.contains('cine') ? 1 - 0.6 * facing : 1); /* the glow of the sun and its path on the water lay over his whole face */ // softer in close-ups: a face against the sun must not wash out. Softer still while someone speaks: the elder in Mission 5 stood in a white haze at 0.4 (Jan 1)
-  pfm('occlusion'); shF = (shF + 1) & 1023; renderer.shadowMap.needsUpdate = (shF & (TOUCH && sharp < 1 ? 3 : 1)) === 0 || (!!QUAL.ao && sharp === 1); // the shadows are redrawn every second frame; every frame on Ultra
+  pfm('occlusion'); shF = (shF + 1) & 1023; renderer.shadowMap.needsUpdate = wiped || (shF & (TOUCH && sharp < 1 ? 3 : 1)) === 0 || (!!QUAL.ao && sharp === 1); // the shadows are redrawn every second frame; every frame on Ultra
   grade.uniforms.time.value = t;
   RAIN.update(Math.min(0.1, Math.max(0, t - rainT)), camera, scenePass.ms.height, { k: rainK, share: [1, 0.8, 0.6, 0.4][qLev], sky: { hor: skyU.hor.value, top: skyU.top.value }, night: rainNight, lamp: boat.userData.lamp, boat, bolt: boltK, gale: window._gale, tide, sea: SEA.on && window._sea ? window._sea.want : 0 }); rainT = t;
   warmPre(); drawWorld(dt); pfm('render'); warmPost(); PT && PT.afterDraw(); pfm('after');
