@@ -4,22 +4,22 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createPotBreak } from './potbreak.js?v=345';
-import { Voice } from './voice.js?v=345';
-import { makeKantha } from './share.js?v=345';
-import { makeBazar, STALLS } from './bazar.js?v=345';
-import { makeJetty } from './jetty.js?v=345';
-import { createJourney, makeFoe } from './journey.js?v=345';
-import { makeHurricane } from './lantern.js?v=345';
-import { mergeStatic } from './merge.js?v=345';
+import { createPotBreak } from './potbreak.js?v=346';
+import { Voice } from './voice.js?v=346';
+import { makeKantha } from './share.js?v=346';
+import { makeBazar, STALLS } from './bazar.js?v=346';
+import { makeJetty } from './jetty.js?v=346';
+import { createJourney, makeFoe } from './journey.js?v=346';
+import { makeHurricane } from './lantern.js?v=346';
+import { mergeStatic } from './merge.js?v=346';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=345';
-import { tieWrists } from './hang.js?v=345';
-import { createLife } from './life.js?v=345';
-import { createSteps } from './steps.js?v=345';
-import { createHari } from './hari.js?v=345';
-import { makeQuests, QUESTS } from './quests.js?v=345';
-import { createActing } from './acting.js?v=345';
+import { makeMashal, mashalsLit } from './fire.js?v=346';
+import { tieWrists } from './hang.js?v=346';
+import { createLife } from './life.js?v=346';
+import { createSteps } from './steps.js?v=346';
+import { createHari } from './hari.js?v=346';
+import { makeQuests, QUESTS } from './quests.js?v=346';
+import { createActing } from './acting.js?v=346';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
