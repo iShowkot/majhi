@@ -338,7 +338,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     fireLight.position.set(cx, gY(cx, cz) + 1.8, cz); FE.fire = fire;
     // the dancers round the fire (Monir's men), each on its own Meshy dance, and a dhol player
     const clips = ['funnydancing_01', 'joyful_dance_with_hand_sway', 'funnydancing_02', 'funnydancing_03'];
-    FE.dancers = [0.9, 2.2, 4.0, 5.3].map((a, k) => { const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, cx + Math.cos(a) * ux * 4.2 + Math.sin(a) * px * 4.2, cz + Math.cos(a) * uz * 4.2 + Math.sin(a) * pz * 4.2); faceTo(f, cx, cz); f.rotation.y += (k % 2 ? 0.5 : -0.5); castWant.push([f, ['gshawl', 'gjeans', 'gbrown', 'farmer'][k], 0, k === 3 ? 2.6 : 0]); return { f, clip: clips[k], on: 0, home: [f.position.x, f.position.z], ry: f.rotation.y }; });
+    FE.dancers = [0.9, 2.2, 4.0, 5.3].map((a, k) => { const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, cx + Math.cos(a) * ux * 4.2 + Math.sin(a) * px * 4.2, cz + Math.cos(a) * uz * 4.2 + Math.sin(a) * pz * 4.2); faceTo(f, cx, cz); f.rotation.y += (k % 2 ? 0.5 : -0.5); castWant.push([f, ['gshawl', 'gjeans', 'gbrown', 'tank'][k], 0, k === 3 ? 2.6 : 0]); return { f, clip: clips[k], on: 0, home: [f.position.x, f.position.z], ry: f.rotation.y }; });
     { const [dx, dz] = at(1.5, 5.6); const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, dx, dz); faceTo(f, cx, cz); castWant.push([f, 'gbeard']);
       const dhol = mkDhol(1); dhol.rotation.z = Math.PI / 2; dhol.position.set(0, 0.95, 0.32); f.add(dhol); FE.drummer = { f, dhol }; }
     // Shawon Dec 22: "Need more people there": an outer ring of Monir's men dancing, two drinking by the mat, a second drummer (fewer on phones)

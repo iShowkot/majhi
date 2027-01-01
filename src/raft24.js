@@ -112,7 +112,7 @@ export function makeRaft24(C) {
     // Behula sits beside him in her wedding sari
     { const f = woman('#b0263a', '#e9c46a', true, 0.95); f.position.set(0.52, DECK + 0.05, -0.42); f.rotation.y = -Math.PI / 2 - 0.35; g.add(f); castWant.push([f, 'bride', 1]); f.userData.noStroll = true; f.userData.life = { still: true, alone: true, noStroll: true }; T.beh = f; }
     // the two of them at the end, standing. He is only there for that picture
-    T.pair = [woman('#b0263a', '#e9c46a', true, 0.95), figure('#e8dcc0', '#efe6d2', null, 1)]; T.pair.forEach((f, i) => { f.position.set(i ? 0.42 : -0.3, DECK + 0.05, i ? -0.25 : -0.3); f.rotation.y = Math.PI + (i ? 0.5 : -0.4); f.position.y = -30; g.add(f); castWant.push([f, i ? 'farmer' : 'bride']); f.userData.noStroll = true; f.userData.life = { still: true, alone: true, noStroll: true, mute: true }; });
+    T.pair = [woman('#b0263a', '#e9c46a', true, 0.95), figure('#e8dcc0', '#efe6d2', null, 1)]; T.pair.forEach((f, i) => { f.position.set(i ? 0.42 : -0.3, DECK + 0.05, i ? -0.25 : -0.3); f.rotation.y = Math.PI + (i ? 0.5 : -0.4); f.position.y = -30; g.add(f); castWant.push([f, i ? 'bepari' : 'bride']); f.userData.noStroll = true; f.userData.life = { still: true, alone: true, noStroll: true, mute: true }; });
     scene.add(g); T.g = g; T.M = M; T.new = Object.fromEntries(['trunk', 'leaf', 'cloth', 'flower'].map(k => [k, M[k].color.clone()]));
     // the ghats
     P.r24old = [at(S_OLD, 8).x + OX, at(S_OLD, 8).z + OZ]; P.r24goda = [at(S_GODA, 11).x + OX, at(S_GODA, 11).z + OZ]; P.r24neta = [at(S_NETA, 12).x + OX, at(S_NETA, 12).z + OZ];

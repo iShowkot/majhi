@@ -48,7 +48,6 @@ Downloaded from Meshy's free community library (CC0), then remeshed, rigged and 
 - Traditional Indian Saree Portrait (the sick girl), by te.s.s.arom.be.ta
 - Elder in White Kurta (the grandfather), by CleverModel_
 - Indian Fruit seller, by javed.sh1.1904
-- Dirty Indian Farmer T-Pose, by Gale Studio 27
 - Graceful Elder in Floral Sarong, by fahruwdynazahri
 - Village Chief (Batik Elder), by azuredev.id
 - The Harmad raiders (Mission 28): rugged portly pirate captain, by Yara Blythe; historical sailor in red shirt (skin recoloured), by Anya Frost; bearded man in green, by dap4perez; Dutch sailor, 16th century, by liberischa; conquistador guard in steel armor, by bravedrifter872

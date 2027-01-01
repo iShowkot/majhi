@@ -43,7 +43,7 @@ const VC = [-430, 1090], SH = [-340, 1040], YAW = 2.08, FL = 2.9, RAFT = [-452, 
 const ROOFS = [{ at: [-13, 5], yaw: 0.5, ridge: 1.0, o: { w: 4.8 }, who: 'the old couple' }, { at: [16, 23], yaw: -0.6, ridge: 1.36, o: { w: 5.2, dx: 0.7 }, who: 'the mother and her children' }, { at: [-34, 36], yaw: 1.2, ridge: 1.62, o: { w: 5, mat: true, tin: true }, who: 'the farmer and his sister' }, { at: [-24, -18], yaw: -0.3, ridge: 1.78, o: { w: 4.6, dx: -0.6 }, who: 'the old man' }, { at: [27, -12], yaw: 0.9, ridge: 1.95, o: { w: 5.2, dx: -0.8 }, who: 'the two men' }];
 const LOST = [[4, -34, 0.3, 0.62], [-4, 46, 1.0, 0.8], [-44, 8, -0.7, 0.45]]; // houses whose people got away in time
 // g: the group that will not be parted, h: its roof
-const FOLK = [['nana', 0, '#e9e4d6'], ['nani', 0, '#e9e4d6'], ['mom', 1, '#b8433a'], ['kid', 1, '#d9a22f'], ['kid', 1, '#3f7f8f'], ['farmer', 2, '#6a4a7a'], ['sareew', 2, '#4f7a4a'], ['elder', 3, '#d8cfbc'], ['wood1', 4, '#3f6b45'], ['villager', 5, '#7a5a3a']];
+const FOLK = [['nana', 0, '#e9e4d6'], ['nani', 0, '#e9e4d6'], ['mom', 1, '#b8433a'], ['kid', 1, '#d9a22f'], ['kid', 1, '#3f7f8f'], ['fruitman', 2, '#6a4a7a'], ['sareew', 2, '#4f7a4a'], ['elder', 3, '#d8cfbc'], ['wood1', 4, '#3f6b45'], ['villager', 5, '#7a5a3a']];
 const HOUSE = [0, 1, 2, 3, 4, 4], HOLD = [2.2, 2.2, 3.4, 1.6, 1.1, 1.1], SEATS = [0.75, -0.35, -1.25], LOW = 0.1, HIGH = 1.75, RISE = 360, EYE = 135;
 const levelAt = st => LOW + (HIGH - LOW) * Math.min(1.06, st / RISE), lostAt = h => (ROOFS[h].ridge - 0.1 - LOW) / (HIGH - LOW) * RISE;
 
