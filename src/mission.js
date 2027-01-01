@@ -408,7 +408,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     // Dec 31 (Shawon's picture: a huge torn face beside Sona Mia): the majhi on foot stood where the camera of a close view stands, and it looked out through his own head. He is never in the close view of someone else
     if (sh.who && !(scn.over && scn.overI === scn.i) && window._foot && window._foot.g.visible) { footHid = window._foot.g; footHid.visible = false; }
     if (sh.line && sh.line[1] === 'Majhi') window._ownT = 3; /* main.js: on foot he keeps his face to the lens while he speaks */
-    sh.act && sh.act(u, dt, scn.t); if (scn && scn.t >= sh.dur) { nextShot(); if (scn && scn.shots[scn.i].now) stepScene(0); } } // now: this shot moves boats or people as it opens, so its own view is there in the same picture (they were seen for one frame through the last one)
+    sh.act && sh.act(u, dt, scn.t); if (scn && scn.t >= sh.dur) { nextShot(); if (scn && scn.shots[scn.i]?.now) stepScene(0); } } // now: this shot moves boats or people as it opens, so its own view is there in the same picture (they were seen for one frame through the last one)
   const headOf = f => () => f.userData.real ? f.userData.real.head.getWorldPosition(new V3()).add(_q.set(0, 0.06, 0)) : f.localToWorld(_q.set(0, 1.6, 0)).clone();
   // close-ups (Shawon, Dec 20: every face must be seen closely while they talk): camera in front of the speaker's face, a slow push in
   // a tree trunk between the camera and the face: turn the camera round the speaker (up to 70 degrees) to the first clear side, chosen once when the shot starts
