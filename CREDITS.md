@@ -32,6 +32,9 @@ brand/title-painting.jpg was generated with Google Gemini for this project.
 
 ## Meshy community models (CC0)
 The sleeping baby of Mission একাত্তরের মাঝি: "Newborn Serenity" by inforyansmith (CC0), made lighter and recoloured.
+The hen on the roof in the same mission: "A female chicken with red feathers" by ron (Meshy community, CC0).
+Sounds of the same mission: the scream is by XfiXy8 (https://freesound.org/s/467283/, CC BY 4.0), cut shorter; the crying baby is "Crying newborn baby child 2" by the_yura (https://freesound.org/s/211528/, CC0); the radio dial is "Radio tuning-static-interference" by quantumriver (https://freesound.org/s/552160/, CC0).
+The leaves of its bush and branches (`g1971/leaves.webp`) are cut from "Shrub 04" by Poly Haven (https://polyhaven.com/a/shrub_04, CC0), colours changed. The dotara, harmonium, dhol and cymbals were made for this game with code.
 
 Downloaded from Meshy's free community library (CC0), then remeshed, rigged and animated with Meshy's free steps:
 - Clay pot with cloth cover (honey pot), by joespadaford

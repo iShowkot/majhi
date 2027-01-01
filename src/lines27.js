@@ -111,4 +111,6 @@ export const SL = {
   105: ["q_sc105", "Majhi", "হ, চাচা। সূর্য উঠছে।", "Yes, uncle. The sun is out."],
   110: ["q_sc110", "Old gentleman", "মনে চাইতাছে ওই মাতাল ডারে ঠাস কইরা একটা চটকনা দিয়া দেই!", "I feel like giving that drunkard one good, loud slap!"],
   112: ["q_sc112", "Old gentleman", "এইটা একটা কথা! মুরগি, ছাগল, পাগল, পাখি নিয়া নৌকা ভরতি হইয়া যাইতাছে!", "What is this now! A hen, a goat, a madman, a bird: the boat is filling up with them!"],
+  113: ["q_sc113", "Majhi", "রিজভী ভাই, রেডি হন!", "Brother Rizvi, get ready!"],
+  111: ["q_sc111", "Gohor", "ওই ময়না পাখি, চুপ! চুপ কইতাছি!", "You there, moyna, hush! Hush, I'm telling you!"],
 };
