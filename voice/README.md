@@ -825,7 +825,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_sc05 | Montu | দেখো অবস্থা! আমগো মাঝি আইজও মদ খাইয়া টাল। |
 | q_sc06 | Montu | মাঝি ভাই, নাওয়ে এতগুলা মানুষ। আমি একলা পারুম না। এই নাওটা তুমি বাও। |
 | q_sc07 | Majhi | এত বড় নাও আমি কোনোদিন বাই নাই। |
-| q_sc08 | Old gentleman | বাবা, পিছনের গেরামে আগুন দিছে। আইজ রাইতে এইখানে থাকলে কেউ বাঁচুম না। |
+| q_sc08 | Old gentleman | বাবা, পিছনের গেরামে আগুন দিছে। আইজ এইখানে থাকলে কেউ বাঁচুম না। |
 | q_sc09 | Rabeya | ভাই, আপনের দুইটা হাতই এখন আমগো ভরসা। |
 | q_sc10 | Blind Jamir | আমি চোখে দেখি না, মাঝি। তয় গুলির আওয়াজ কাছে আইতাছে, এইটা শুনি। |
 | q_sc11 | Majhi | শক্ত হইয়া বসেন সবাই। নাও ছাড়তাছি। |
@@ -860,8 +860,8 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_sc40 | Majhi | সবাই পাটাতনের তলে নামেন। কেউ একটা আওয়াজও কইরেন না। |
 | q_sc41 | Amena | কান্দিস না, বাজান। আইজ কান্দিস না। |
 | q_sc42 | Malati | আমার আঙুলটা ধরতে দেন। এই যে, চুপ হইয়া গেছে। |
-| q_sc43 | Haripada | চুপ, ময়না, চুপ। একটা রাইত চুপ থাক। |
-| q_sc44 | Officer | উস তরফ রোশনি ডালো! জলদি! |
+| q_sc43 | Haripada | চুপ, ময়না, চুপ। চুপ থাক। |
+| q_sc44 | Officer | উস তরফ! জলদি! |
 | q_sc45 | Mowlana | আল্লাহ, রক্ষা করো। সবাইরে রক্ষা করো। |
 | q_sc46 | Officer | কুছ নেহি হ্যায়। আগে চলো। |
 | q_sc47 | Old gentleman | গেছে। বাঁকের ওই পারে চইলা গেছে। |
@@ -869,7 +869,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_sc49 | Majhi | ডালপালা সরাও। আবার নাও ভাসাই। |
 | q_sc50 | Old gentleman | দেইখা ফেলছে, মাঝি! আমগো দেইখা ফেলছে! |
 | q_sc51 | Rizvi | ও মাঝি! নাও ভিড়াও! আমরা গানের দল! |
-| q_sc52 | Montu | ঢোল, হারমোনিয়াম, মন্দিরা। এই রাইতে কে গান শুনবো? |
+| q_sc52 | Montu | ঢোল, হারমোনিয়াম, মন্দিরা। কে গান শুনবো? |
 | q_sc53 | Master | না, না! গানের আওয়াজে গানবোট আইসা পড়বো। |
 | q_sc54 | Haripada | নাওয়ে আর তিল ধরার জায়গা নাই, ভাই। |
 | q_sc55 | Gohor | গানের দল! এরা তো আমার বোতলের চাইতেও বড় বিপদ! |
@@ -914,7 +914,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_sc94 | Maeen | জয় বাংলা! জয় বাংলা! |
 | q_sc95 | Borshon | জয় বাংলা! জয় বাংলা! |
 | q_sc96 | Sohel | জয় বাংলা! জয় বাংলা! |
-| q_sc97 | Old gentleman | উইঠা আসো সবাই। সকাল হইছে। |
+| q_sc97 | Old gentleman | উইঠা আসো সবাই। |
 | q_sc98 | Moyna | জয় বাংলা! জয় বাংলা! |
 | q_sc99 | Haripada | এই কথা তো আমি শিখাই নাই! |
 | q_sc100 | Gohor | আইজ এক ফোঁটাও খাই নাই, মন্টু। তবু নদীটা দুলতাছে। |
@@ -925,4 +925,5 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_sc106 | Gohor | মিলিটারি আইলেই ঠুস ঠুস ঠুস! |
 | q_sc107 | Gohor | মিলিটারি আইলেই ঠুস ঠুস ঠুস! |
 | q_sc108 | Gohor | মিলিটারি আইলেই ঠুস ঠুস ঠুস! |
+| q_sc109 | Officer | কিশতি রোকো! |
 | q_sc105 | Majhi | হ, চাচা। সূর্য উঠছে। |

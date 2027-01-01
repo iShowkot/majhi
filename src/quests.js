@@ -65,7 +65,7 @@ export const QUESTS = {
   bhangon: { n: 22, title: 'মিশন ২২ · ভাঙন', time: 'noon' },
   harmad: { n: 28, title: 'মিশন ২৮ · হার্মাদের হানা', time: 'late' },
   fire: { n: 23, title: 'মিশন ২৩ · বনে আগুন', time: 'late' },
-  ekattor: { n: 2, title: 'মিশন ২ · একাত্তরের মাঝি', time: 'dusk' },
+  ekattor: { n: 2, title: 'মিশন ২ · একাত্তরের মাঝি', time: 'noon' },
   oil: { n: 21, title: 'মিশন ২১ · কালো নদী', time: 'fog' },
   party: { n: 31, title: 'মধু বাজারের ডাক', time: 'monsoon' } // not a mission: the party after all 30 (party31.js)
 };
