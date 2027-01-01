@@ -5,6 +5,7 @@ Majhi is a free, non-commercial game.
 Made by Showkot Shawon. Built together with Claude, by Anthropic.
 
 ## Sound
+- Frightened people in Mission 2 (voice/s_fear1, 2): cut from "Crowd in panic" by IENBA (https://freesound.org/people/IENBA/sounds/491405/, CC0). A scream (s_fear3): cut from "Horrified Female Scream" by XfiXy8, recorded by Peter Brucker, performed by C. Travers (https://freesound.org/people/XfiXy8/sounds/467283/, CC BY 4.0), trimmed and made even in loudness.
 - Tiger roar and growl: cut and layered from "tiger roar" by videog (https://freesound.org/people/videog/sounds/149190/, CC BY 4.0) and "Tiger Roar" by lauramellis (https://freesound.org/people/lauramellis/sounds/263115/, CC0). Trimmed, pitched lower, echo added.
 - All other sound and music is generated in the game.
 

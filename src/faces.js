@@ -12,7 +12,7 @@ const N = SHAPES.length, S = Object.fromEntries(SHAPES.map((s, i) => [s, i])), M
 // what a mood does to the face at full strength
 const MOODS = { h: { smile: 0.6, browUp: 0.18 }, g: { smile: 0.28, browUp: 0.1, worry: 0.06 }, s: { sad: 0.55, worry: 0.6, blink: 0.14 }, w: { worry: 0.65, browUp: 0.2, sad: 0.12 }, f: { browUp: 0.8, worry: 0.5 }, a: { frown: 0.85, sad: 0.12 }, q: { browUp: 0.42, smile: 0.08 }, t: { frown: 0.25 } };
 // how somebody looks who has a part to play (userData.life.role, see life.js), while nobody speaks
-const ROLES = { sick: { worry: 0.5, sad: 0.35, blink: 0.42 }, mother: { worry: 0.55, sad: 0.15 }, mob: { frown: 0.8 }, help: { browUp: 0.6, worry: 0.6 }, bound: { worry: 0.6, sad: 0.2 }, tired: { sad: 0.25, blink: 0.25 }, guard: { frown: 0.15 }, sleep: { blink: 1 }, pray: { blink: 0.55 } };
+const ROLES = { sick: { worry: 0.5, sad: 0.35, blink: 0.42 }, mother: { worry: 0.55, sad: 0.15 }, mob: { frown: 0.8 }, help: { browUp: 0.6, worry: 0.6 }, bound: { worry: 0.6, sad: 0.2 }, tired: { sad: 0.25, blink: 0.25 }, guard: { frown: 0.15 }, sleep: { blink: 1 }, afraid: { worry: 0.85, browUp: 0.6, sad: 0.35 }, drunk: { blink: 0.34, smile: 0.16, sad: 0.12 }, pray: { blink: 0.55 } };
 const WOMEN = new Set(['nani', 'mom', 'batik', 'sareew', 'bride', 'behula', 'bonbibi', 'dancer', 'purple', 'rabeya', 'maroon', 'kurta', 'yellow', 'didima', 'shawlw', 'burqa', 'hena', 'scarf', 'spicew']), SHE = /mother|nani|grandmother|woman|wife|bride|ratna|bonbibi|behula|daughter|girl|sister|দিদি|মা$/i, KID = /child|boy|dukhe|^son$|badal/i, KIDS = new Set(['kid', 'dukhe', 'boyb', 'boyt']);
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t);
 
@@ -23,9 +23,9 @@ export function readTrack([mood, str]) { const T = [], K = [], V = [], A = []; l
   return { mood, T, K, V, A, end: t }; }
 
 export function createFaces({ THREE, camera, boat, touch, warm }) {
-  if (/[?&]faces=0/.test(location.search)) return { tick() {}, say() {}, speaker() {}, chat() {}, expect() {}, off: true };
+  if (/[?&]faces=0/.test(location.search)) return { tick() {}, say() {}, speaker() {}, chat() {}, sing() {}, expect() {}, off: true };
   const FULL = new Map(), people = new Map(), made = new Map(), warmed = new Set(), _v = new THREE.Vector3(), LEAD = 0.03;
-  let talk = null, worker, jobN = 0, busy = false, scanT = 0, now = 0, line = null, root = null, expected = [], expectT = 0;
+  let talk = null, worker, jobN = 0, busy = false, scanT = 0, now = 0, line = null, root = null, choir = null, expected = [], expectT = 0;
   fetch('voice/talk.json?v=352').then(r => r.json()).then(j => { talk = j; }).catch(e => console.warn('talk', e));
   const jobs = new Map();
 
@@ -60,12 +60,12 @@ export function createFaces({ THREE, camera, boat, touch, warm }) {
     for (const R of window._castAll || []) { if (people.has(R.g) || !DATA[R.n0]) continue; const m = R.meshes.filter(o => o.isSkinnedMesh)[DATA[R.n0].k || 0]; if (m) add(R.g, R.n0, m, R.geo0[R.meshes.indexOf(m)], R); } }
   const inScene = g => { let p = g; for (; p.parent; p = p.parent) if (!p.visible) return false; return p.isScene && p.visible; };
   const whole = P => { const g = P.mesh._fullG || P.mesh.geometry; return g === P.full || (P.c && g === P.c.without); }; // the Nishi and others wear a changed copy of the model: left alone
-  function scan() { find(); const T = touch(), max = T ? 2 : 4, near = T ? 5 : 9, C = [], sp = line && line.P;
+  function scan() { find(); const T = touch(), max = (T ? 2 : 4) + (choir ? 1 : 0), near = T ? 5 : 9, C = [], sp = line && line.P;
     for (const [g, P] of people) { if (P.R && !P.R.g.parent && !P.on) { if (!(window._castAll || []).includes(P.R)) people.delete(g); continue; }
       if (P.n === 'dukhe' && !P.full.userData.boy) continue; // his head is given a child's shape first (dukhe23.js)
       if (!inScene(P.g) || !whole(P) || (P.R && (P.R.far || P.R.loOn))) { P.d = 1e9; if (P.on) off(P); continue; }
       const hd = P.head || (P.head = P.mesh.skeleton.bones.find(b => /Head$/.test(b.name)) || P.g); _v.setFromMatrixPosition(hd.matrixWorld); const d = _v.distanceTo(camera.position) * camera.fov / 50; _v.project(camera); const out = _v.z > 1 || Math.abs(_v.x) > 1.25 || Math.abs(_v.y) > 1.4;
-      P.d = d; const talks = P === sp || P.g === root, ex = now < expectT && expected.includes(P.g), lim = talks || ex ? 28 : near * (P.on ? 1.2 : 1); if (d > lim) { if (P.on) off(P); continue; }
+      P.d = d; const talks = P === sp || P.g === root, ex = P.choir || now < expectT && expected.includes(P.g), lim = talks || ex ? 28 : near * (P.on ? 1.2 : 1); if (d > lim) { if (P.on) off(P); continue; }
       P.rank = (talks ? -100 : ex ? -50 : 0) + d + (out ? 12 : 0) - (P.on ? 1.5 : 0); C.push(P); }
     C.sort((a, b) => a.rank - b.rank); C.forEach((P, i) => { if (i >= max) { if (P.on) off(P); return; } const c = made.get(P.n); if (!c) { if (!busy) make(P); } else if (c.st === 'ready') put(P, c); }); tidy(); }
 
@@ -76,9 +76,13 @@ export function createFaces({ THREE, camera, boat, touch, warm }) {
   function say(id, audio, who) { find(); const e = talk && talk[id]; stop(); line = { id, audio, who, t: 0, tr: e ? readTrack(e) : null, i: 0, a: 0, P: null, wait: 0.12, ended: false }; line.len = line.tr ? line.tr.end + 0.3 : 4; }
   const stop = () => { if (line && line.P) { line.P.m = null; line.P.keep = now + 1.1; } line = null; };
   function speaker(g) { root = g || null; if (g && line && line.P && line.P.g !== g) { line.P.m = null; line.P = null; } if (g) { find(); if (line) line.wait = 0; scanT = 0; } }
-  function runLine(dt) { const L = line; if (!L) return; L.wait -= dt; if (!L.P && L.wait <= 0) { L.P = root ? people.get(root) || null : guess(L.who); if (root && L.P && L.who) known.set(L.who, L.P); if (L.P) { L.P.m = L; L.P.mood = L.tr ? L.tr.mood : 't'; L.P.keep = 1e9; scanT = 0; } }
+  function runLine(dt) { const L = line; if (!L) return; L.wait -= dt; if (!L.P && L.wait <= 0) { L.P = root ? people.get(root) || null : guess(L.who); if (root && L.P && L.who) known.set(L.who, L.P); if (L.P) { L.P.m = L;  L.P.mood = L.tr ? L.tr.mood : 't'; L.P.keep = 1e9; scanT = 0; } }
     const a = L.audio, live = a && !a.paused && a.currentTime > 0; L.t += dt; if (live) { const e = a.currentTime - L.t; if (Math.abs(e) > 0.12) L.t = a.currentTime; else L.t += e * Math.min(1, dt * 6); L.heard = true; } else if (a && L.heard && a.ended) L.t = Math.max(L.t, L.len); // the sound's own clock, which moves in steps, smoothed
     if (L.t > L.len) stop(); }
+
+  // a song: everyone in it has the same words on the lips, by the clock of the music (Shawon, Jan 2: "All the character should have proper lip sync"). Who is spoken to or speaks a line meanwhile leaves it for so long
+  function sing(roots, id, clock) { if (!roots || !roots.length) { if (choir) { for (const P of people.values()) if (P.choir) { if (P.m === P.choir) P.m = null; P.choir = null; } choir = null; } return; } const e = talk && talk[id]; if (!e) return; choir = { tr: readTrack(e), clock, roots }; find(); for (const P of people.values()) { if (P.m && P.m === P.choir) P.m = null; P.choir = roots.includes(P.g) ? { tr: choir.tr, t: 0, i: 0, a: 0 } : null; } scanT = 0; }
+  function runChoir() { if (!choir) return; const t = choir.clock(); for (const P of people.values()) { const c = P.choir; if (!c) continue; if (t < c.t - 0.3) c.i = c.a = 0; c.t = t; if (!P.m) { P.m = c; P.mood = 'h'; P.keep = now + 0.5; } else if (P.m === c) P.keep = now + 0.5; } }
 
   // ---------- the muscles
   const want = new Float32Array(N), mw = new Float32Array(N);
@@ -88,7 +92,7 @@ export function createFaces({ THREE, camera, boat, touch, warm }) {
   const BAB = [S.aa, S.cons, S.o, S.press, S.e, S.cons, S.aa, S.u, S.cons, S.i, S.press, S.o];
   function babble(k, t) { mw.fill(0); const x = t * 6.2, i = Math.floor(x), u = ease(x - i); mw[BAB[i % 12]] += k * (1 - u); mw[BAB[(i + 1) % 12]] += k * u; }
   function move(P, dt, spMood) { const w = P.w, U = (P.g.parent && P.g.parent.userData.life) || {}, asleep = U.role === 'sleep' && !P.m, stone = U.still && U.mute && U.blind && !P.m; /* the false passenger neither blinks nor stirs */ if (stone) { for (let i = 0; i < N; i++) w[i] *= Math.exp(-dt * 7); return; } want.fill(0); mw.fill(0); const L = P.m, t = now + P.ph; let open = 0;
-    if (L && L.tr) { mouthAt(L); const A = L.tr.A; while (L.a < A.length && A[L.a] <= L.t + 0.06) { P.acc = 1; L.a++; } } else if (L) babble(0.7, now * 1.0 + P.bph); else if (P.bab > 0) { babble(P.bab, now + P.bph); P.bab = Math.max(0, P.bab - dt * 2.5); }
+    if (L && L.tr) { mouthAt(L); const A = L.tr.A; while (L.a < A.length && A[L.a] <= L.t + 0.06) { P.acc = 1; L.a++; } } else if (L) babble(0.7, now * 1.0 + P.bph); else if (P.bab > 0) { babble(P.bab, now + P.bph); P.bab = Math.max(0, P.bab - dt * 2.5); } else if (U.yell) { mw[S.aa] = clamp(0.35 + 0.75 * Math.sin(t * 2.1 + P.ph), 0, 1); mw[S.o] = 0.25 * mw[S.aa]; } // a scream: the mouth wide open, a breath, and again
     // the mood: the speaker's own, a weaker echo on those who listen, and at rest a face that is never quite still
     const mood = P.keep > now ? P.mood : null, M = mood ? MOODS[mood] : spMood && P.d < 12 && !asleep && U.role !== 'sick' ? MOODS[spMood] : null, k = mood ? (0.86 + 0.14 * Math.sin(t * 1.7)) : 0.4;
     if (M) for (const n in M) want[S[n]] += M[n] * k; else if (ROLES[U.role]) { const Q = ROLES[U.role]; for (const n in Q) want[S[n]] += Q[n]; } else { want[S.smile] += 0.07 + 0.05 * Math.sin(t * 0.23); }
@@ -100,7 +104,7 @@ export function createFaces({ THREE, camera, boat, touch, warm }) {
     P.lid = (P.lid || 0) + ((want[S.blink] - (mood === 'f' ? 0.1 : 0)) - (P.lid || 0)) * f; w[S.blink] = Math.max(Math.max(0, P.lid), lid); }
 
   return { people, made, MOODS, say, speaker, stop, state: () => ({ line: line && { id: line.id, t: line.t, n: line.P && line.P.n }, on: [...people.values()].filter(P => P.worn).map(P => P.n), made: [...made.values()].map(c => c.n + ':' + c.st) }),
-    chat(g, k) { const P = people.get(g); if (P && !P.m) P.bab = k > 0 ? Math.max(P.bab, 0.55) : 0; },
+    sing, chat(g, k) { const P = people.get(g); if (P && !P.m) P.bab = k > 0 ? Math.max(P.bab, 0.55) : 0; },
     expect(L, s = 20) { expected = L.filter(Boolean); expectT = now + s; find(); scanT = 0; },
-    tick(dt) { dt = Math.min(dt, 0.1); now += dt; runLine(dt); if ((scanT -= dt) <= 0) { scanT = 0.25; scan(); } const sm = line && line.P && line.tr ? line.tr.mood : null; for (const P of people.values()) if (P.on) { if (!P.worn && P.c) put(P, P.c); move(P, dt, sm); } } };
+    tick(dt) { dt = Math.min(dt, 0.1); now += dt; runLine(dt); runChoir(); if ((scanT -= dt) <= 0) { scanT = 0.25; scan(); } const sm = line && line.P && line.tr ? line.tr.mood : null; for (const P of people.values()) if (P.on) { if (!P.worn && P.c) put(P, P.c); move(P, dt, sm); } } };
 }
