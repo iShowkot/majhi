@@ -30,7 +30,7 @@ export function makeFx({ THREE, scene, sfx, camera, few, wk, water }) {
   // the brass leaves the gun on its right side and rings on the boards
   const shell = (at, right, deckY) => { bit(BT, at, _v.copy(right).multiplyScalar(rnd(1.3, 2.1)).add(fd.set(rnd(-0.3, 0.3), rnd(0.9, 1.7), rnd(-0.3, 0.3))), [0.0105, 0.0105, 0.036], '#a87a2c', 2.6, deckY); if (Math.random() < 0.5) play('shell', 0.1, at, rnd(0.9, 1.15), 0.5); };
   function sparks(at, n, k = 1) { for (let i = 0; i < n; i++) bit(SP, at, _v.set(rnd(-1, 1), rnd(-0.3, 1.2), rnd(-1, 1)).multiplyScalar(rnd(2, 6) * k), [0.016 * k, 0.016 * k, rnd(0.08, 0.2) * k], Math.random() < 0.5 ? '#ffe9a8' : '#ff9a3a', rnd(0.15, 0.5) * k); }
-  function chips(at, n, col = '#6d4c2e') { for (let i = 0; i < n; i++) bit(BT, at, _v.set(rnd(-1, 1), rnd(0.6, 2), rnd(-1, 1)).multiplyScalar(rnd(1, 2.6)), [rnd(0.01, 0.03), rnd(0.008, 0.016), rnd(0.05, 0.16)], col, 1.4); }
+  function chips(at, n, col = '#54392a') { for (let i = 0; i < n; i++) bit(BT, at, _v.set(rnd(-1, 1), rnd(0.6, 2), rnd(-1, 1)).multiplyScalar(rnd(1, 2.6)), [rnd(0.004, 0.011), rnd(0.003, 0.006), rnd(0.018, 0.065)], col, 1.2); }
   // a round that strikes the river throws up a thin column
   let spN = 0; function spout(x, z, k = 1) { const W = water(); if (window._water && (spN = (spN + 1) % 2) === 0) { window._water.hit(x, z, 0.3 * k); return; } for (let i = 0; i < 2; i++) puff(_v.set(x + rnd(-0.06, 0.06) * k, W + 0.12 * k, z), fd.set(rnd(-0.25, 0.25), rnd(1.6, 4.2) * k, rnd(-0.25, 0.25)), { s0: 0.1 * k, s1: rnd(0.28, 0.5) * k, tall: 2.6, life: rnd(0.4, 0.65), op: 0.36, a: '#dbe5e2', up: -7, drag: 0.6 }); wk(x, W + 0.1, z, 0, 3.4 * k, 0, 0.8 * k, 0.45, 1); }
   const lampFx = { t: 9, p: new V3() };
