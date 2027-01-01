@@ -1,7 +1,7 @@
 // Mission 3 (Dec 23, Shawon: "when the deer trap appears, the guards should come down and remove the trap"):
 // a rope net staked along the bank with a chital caught in it. Both guards step out of the boat, one calms the deer and cuts it loose,
 // the other pulls the stakes; the player hauls the head rope from the boat. Then they roll the net up and carry it aboard.
-import { createHands } from './hilsa.js?v=353';
+import { createHands } from './hilsa.js?v=354';
 export function makePatrol(C) {
   const { THREE, scene, figure, castWant, gY, clipOf, sfx, bankN, spot, makeDeer } = C, V3 = THREE.Vector3; // spot: where the net's middle stands (world x, z)
   const G = new THREE.Group(); G.visible = false; scene.add(G);
@@ -82,7 +82,7 @@ export function makePatrol(C) {
       else if (D.st === 'run') { D.t += dt; D.spd += (8.2 - D.spd) * Math.min(1, dt * 1.8); let dy = Math.atan2(nx + tx * 0.35, nz + tz * 0.35) - D.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); D.yaw += dy * Math.min(1, dt * 5); D.x += Math.sin(D.yaw) * D.spd * dt; D.z += Math.cos(D.yaw) * D.spd * dt; D.R.pose('run', dt, 1); D.g.position.set(D.x, gY(D.x, D.z) + Math.abs(Math.sin(D.t * 7.2)) * 0.32, D.z); D.g.rotation.set(-Math.cos(D.t * 7.2) * 0.12, D.yaw, 0); if (D.t > 6) { D.st = 'gone'; D.g.visible = false; } }
       if (S.p >= 1 && !S.roll) { S.roll = true; const m = men[1]; m.path = [at(UG, -0.5)]; to(m, 'gather'); const c = men[0]; to(c, 'stand'); }
       for (const m of men) { m.t += dt; if (m.b.visible && m.b.parent === m.f && (m.st === 'lift' || m.st === 'back')) { const R = m.f.userData.real; if (!R) { m.b.position.set(-0.2, 1.5, 0); m.b.rotation.set(-0.1, 0, 0); } else if (!R.tail) carrying(m); } // his model may arrive while he carries if (m.st === 'boat' || m.st === 'step') continue;
-        if (m.st === 'hop') { if (m.t < 0) { m.f.visible = false; continue; } m.f.visible = true; const k = Math.min(1, m.t / 0.75), y1 = gY(m.to[0], m.to[1]); m.f.position.set(m.from[0] + (m.to[0] - m.from[0]) * k, m.from[1] + (y1 - m.from[1]) * k + Math.sin(k * Math.PI) * 0.35, m.from[2] + (m.to[1] - m.from[2]) * k); clipOf(m, 'running', 0.2); if (k >= 1) { sfx.splash && sfx.splash(0.25); setAt(m, m.to[0], m.to[1]); m.path = m.k ? [at(-W / 2 + 0.2, -0.6)] : [at(DU + 0.62, -0.42)]; to(m, 'go'); } }
+        if (m.st === 'hop') { if (m.t < 0) { m.f.visible = false; continue; } m.f.visible = true; const k = Math.min(1, m.t / 0.75), y1 = gY(m.to[0], m.to[1]); m.f.position.set(m.from[0] + (m.to[0] - m.from[0]) * k, m.from[1] + (y1 - m.from[1]) * k + Math.sin(k * Math.PI) * 0.35, m.from[2] + (m.to[1] - m.from[2]) * k); clipOf(m, 'running', 0.2); if (k >= 1) { sfx.splash && sfx.splash(0.25); if (y1 < 0.05) window._water && window._water.step(m.to[0], m.to[1], 0.5); setAt(m, m.to[0], m.to[1]); m.path = m.k ? [at(-W / 2 + 0.2, -0.6)] : [at(DU + 0.62, -0.42)]; to(m, 'go'); } }
         else if (m.st === 'go') { clipOf(m, 'walking'); if (walk(m, 1.45, dt)) { to(m, m.k ? 'pullup' : 'calm'); m.i = 0; } }
         else if (m.st === 'calm') { turn(m, Math.atan2(D.x - m.x, D.z - m.z), dt); clipOf(m, 'male'); if (D.st === 'run') { clipOf(m, 'idle'); turn(m, Math.atan2(D.x - m.x, D.z - m.z), dt); } }
         else if (m.st === 'pullup') { const i = [0, 2, 4, 1, 3][Math.min(4, Math.max(0, Math.floor((S.p - 0.1) / 0.15)))]; const s = stakes[i]; if (m.i !== i) { m.i = i; m.path = [at(s.u + 0.35, -0.5)]; } if (walk(m, 1.6, dt)) { turn(m, Math.atan2(s.x - m.x, s.z - m.z), dt); clipOf(m, 'charged'); } else clipOf(m, 'walking'); }

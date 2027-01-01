@@ -1,10 +1,10 @@
 // Mission 1's tiger (Dec 31): one size all through, paws on the ground as it is drawn, and a way in and out that can be followed by eye.
 // Before this it was smaller than a real tiger, squashed while it crouched, stood level on a sloping bank with up to a third of it in the mud,
 // dropped a metre in one frame when it landed, and faded away standing in the open.
-import { makeWounded } from './wounded.js?v=353';
+import { makeWounded } from './wounded.js?v=354';
 export const SIZE = 1.28; // the model is 2.2 m from nose to tail tip; a grown Bengal tiger is 2.7 to 3.1 m
 const HULL = [3.1, 0.95], DEEP = 0.8 * SIZE; // half the boat's length and width; how deep the paws hang when it swims, so that head and back stay out
-export function makeLeap({ THREE, bankD, bankN, ground, tAnim, opacity, ring, sideOf, sfx, onLand }) {
+export function makeLeap({ THREE, bankD, bankN, ground, tAnim, opacity, sideOf, sfx, onLand }) {
   const W = makeWounded(THREE, { ground }), cl = (v, a) => Math.max(-a, Math.min(a, v)), turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
   const dress = R => W.dress(R, { wound: false });
   // the turn of the body that lays it along the slope, and the height that keeps both ends out of the mud
@@ -41,7 +41,7 @@ export function makeLeap({ THREE, bankD, bankN, ground, tAnim, opacity, ring, si
       const da = turn(T.yaw, Math.atan2(-dx, -dz)); T.yaw += cl(da, 3 * dt); const g = lay(T.ex, T.ez, T.yaw), sw = env.tide - DEEP, land = g.y > sw + 0.04, v = (land ? 2.4 : 2) * Math.min(1, A.t / 0.6) * (Math.abs(da) > 1 ? 0.45 : 1);
       T.ex -= Math.sin(T.yaw) * v * dt; T.ez -= Math.cos(T.yaw) * v * dt; if (near < 0) { T.ex -= bx / bl * Math.min(1.2, -near * 2) * dt; T.ez -= bz / bl * Math.min(1.2, -near * 2) * dt; }
       tAnim(T, dt, 'cat_walk', land ? 1.6 : 1.1); if (land) put(T, dt, g.y, g.p, g.q, 7); else put(T, dt, sw - 0.3 * Math.max(0, 1 - A.t / 0.7) + Math.sin(env.t * 3.2) * 0.03, 0.1, Math.sin(env.t * 2.3) * 0.04, 6); if (T.real && T.real.lie) T.real.lie(0, env.t, 1);
-      if (!land && (A.rg = (A.rg ?? 0.8) - dt) < 0) { A.rg = 0.8; ring(T.ex, T.ez, env.tide); }
+      if (window._water) { if (land && g.y < env.tide - 0.1) { if ((A.rg = (A.rg ?? 0.2) - dt) < 0) { A.rg = 0.34; window._water.step(T.ex + (Math.random() - 0.5) * 0.7, T.ez + (Math.random() - 0.5) * 0.7, 0.6); } } else if (!land) window._water.body(T, T.ex, T.ez, T.yaw, T.y - sw + 0.22, dt, { len: 2.2, wide: 0.26, k: 0.8, sz: 0.55, rage: A.t < 1 ? 0.5 : 0 }); }
       if (d > 0.4 || A.t > 25) { A.mode = 'away'; A.t = 0; } }
     else if (A.mode === 'away') { const [nx, nz] = bankN(T.ex, T.ez), da = turn(T.yaw, Math.atan2(-nx, -nz)), v = 2.4 + Math.min(3.4, A.t * 3); T.yaw += cl(da, 4 * dt); T.ex -= Math.sin(T.yaw) * v * dt; T.ez -= Math.cos(T.yaw) * v * dt;
       tAnim(T, dt, v > 3.4 ? 'cat_run' : 'cat_walk', v > 3.4 ? 1.2 : 1.8); stand(T, dt, { run: v > 3.4, t: env.t });

@@ -1,37 +1,37 @@
-import { makeWounded } from './wounded.js?v=353';
-import { hangMan } from './hang.js?v=353';
-import { makeThaan } from './shrine.js?v=353';
-import { mergeStatic } from './merge.js?v=353';
+import { makeWounded } from './wounded.js?v=354';
+import { hangMan } from './hang.js?v=354';
+import { makeThaan } from './shrine.js?v=354';
+import { mergeStatic } from './merge.js?v=354';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeKantha } from './share.js?v=353';
-import { makeFire } from './fire.js?v=353';
-import { flyCloud } from './fireflies.js?v=353';
-import { makeWoodWork } from './wood.js?v=353';
-import { makePatrol } from './patrol.js?v=353';
-import { makeBundle } from './jetty.js?v=353';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=353';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=353';
-import { makePugs11 } from './pugs11.js?v=353';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=353';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=353';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=353';
-import { makeOil20, O20_AT } from './oil20.js?v=353';
-import { makeParty31 } from './party31.js?v=353';
-import { makeGolden } from './goldboat.js?v=353';
-import { makeSalt30 } from './salt30.js?v=353';
-import { makeGazi26, G26_AT } from './gazi26.js?v=353';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=353';
-import { makeDinga25, D25_AT } from './dinga25.js?v=353';
-import { makeTemple29 } from './temple29.js?v=353';
-import { makeKana18, K18_AT } from './kana18.js?v=353';
-import { makeDukhe23 } from './dukhe23.js?v=353';
-import { makeRaft24 } from './raft24.js?v=353';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=353';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=353';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=353';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=353';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=353';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=353';
+import { makeKantha } from './share.js?v=354';
+import { makeFire } from './fire.js?v=354';
+import { flyCloud } from './fireflies.js?v=354';
+import { makeWoodWork } from './wood.js?v=354';
+import { makePatrol } from './patrol.js?v=354';
+import { makeBundle } from './jetty.js?v=354';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=354';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=354';
+import { makePugs11 } from './pugs11.js?v=354';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=354';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=354';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=354';
+import { makeOil20, O20_AT } from './oil20.js?v=354';
+import { makeParty31 } from './party31.js?v=354';
+import { makeGolden } from './goldboat.js?v=354';
+import { makeSalt30 } from './salt30.js?v=354';
+import { makeGazi26, G26_AT } from './gazi26.js?v=354';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=354';
+import { makeDinga25, D25_AT } from './dinga25.js?v=354';
+import { makeTemple29 } from './temple29.js?v=354';
+import { makeKana18, K18_AT } from './kana18.js?v=354';
+import { makeDukhe23 } from './dukhe23.js?v=354';
+import { makeRaft24 } from './raft24.js?v=354';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=354';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=354';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=354';
+import { makeEkattor27, K27_AT } from './ekattor27.js?v=354';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=354';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=354';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -826,7 +826,7 @@ for (let k = Math.min(T.length - 1, d.k + 40); k > d.k; k--) if (Math.hypot(T[k]
         if (best && bd > 30) { best = nextTrap(mx, mz, env.t); bd = Math.hypot(mx - best.pt[0], mz - best.pt[1]); }
         if (best) obj('Lift the crab traps before the flood: ' + q.n + ' of ' + traps.length, best.pt, 'flood in ' + fmtT(Math.max(0, q.left)));
         // Dec 22 (more hands-on): beside a stake, hold E (touch: Haul) about 2 s to pull the trap up hand over hand; drift off and the rope slips back
-        const near = best && bd < 9 && spd < 2.2; if (near) { window._handsWant = 'Haul'; if (window._hands) { const p0 = q.pull || 0; q.pull = p0 + dt / 2.2; if (Math.floor(p0 * 3) !== Math.floor(q.pull * 3)) sfx.splash && sfx.splash(0.3); } else q.pull = Math.max(0, (q.pull || 0) - dt * 0.6); window._holdP = q.pull; window._holdN = q.n + '/' + traps.length;
+        const near = best && bd < 9 && spd < 2.2; if (near) { window._handsWant = 'Haul'; if (window._hands) { const p0 = q.pull || 0; q.pull = p0 + dt / 2.2; if (Math.floor(p0 * 3) !== Math.floor(q.pull * 3)) { sfx.splash && sfx.splash(0.3); window._water && window._water.step(best.pt[0] - OX, best.pt[1] - OZ, 0.5); } } else q.pull = Math.max(0, (q.pull || 0) - dt * 0.6); window._holdP = q.pull; window._holdN = q.n + '/' + traps.length;
           obj('Lift the crab traps before the flood: ' + q.n + ' of ' + traps.length, best.pt, (q.pull > 0.02 ? 'Hauling the rope ' + Math.round(Math.min(1, q.pull) * 100) + '%' : (document.body.classList.contains('touch') ? 'Hold Haul to pull the trap up' : 'Hold E to pull the trap up')) + ' · flood in ' + fmtT(Math.max(0, q.left))); } else { q.pull = 0; if (best && bd < 9 && !busy) ask('slow'); }
         if (near && q.pull >= 1) { q.pull = 0; best.got = true; q.n++; (q.gl = q.gl || []).push(traps.indexOf(best)); save(); sayNow(SAY.trap, 2.2); showCargo(); sfx.coin && sfx.coin(1); }
         if (!best || q.left <= 0) { if (q.left <= 0) sayNow(SAY.flood, 3.5); go(2); } }

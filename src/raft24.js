@@ -128,21 +128,20 @@ export function makeRaft24(C) {
     T.drops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.009, 6, 5), new THREE.MeshBasicMaterial({ color: '#e6f2ff' }), 40); T.drops.frustumCulled = false; T.drops.visible = false; T.drops.D = []; scene.add(T.drops);
     // the garland that is really there in the morning
     T.gift = garland(Array.from({ length: 44 }, (_, i) => { const a = i / 44 * 6.283; return new V3(Math.cos(a) * 0.3, 0.03 + 0.012 * Math.sin(a * 5) - Math.max(0, Math.abs(Math.sin(a) * 0.3) - 0.1) * 1.1, Math.sin(a) * 0.25); })); T.gift.position.set(0, 0.45, -2.2); T.gift.visible = false; boat.add(T.gift);
-    T.snakes = []; T.crocs = []; T.ropes = [0, 1].map(mkRope); T.rings = [];
+    T.snakes = []; T.crocs = []; T.ropes = [0, 1].map(mkRope);
     hide(); return T; }
 
   // ---------- snakes. A body that follows its own head through the water, and two lines of moonlight spreading behind it
   const SN = 26, SM = 7, SL = 3.3;
-  const wakeG = new THREE.PlaneGeometry(3.6, 4.4).rotateX(-Math.PI / 2).translate(0, 0, 2.1), wakeM = new THREE.MeshBasicMaterial({ map: tex(256, 256, c => { c.filter = 'blur(3px)'; for (const s of [-1, 1]) for (const [k, w, a] of [[1, 5, 0.8], [0.72, 3, 0.4], [0.45, 2.5, 0.25]]) { const G = c.createLinearGradient(0, 4, 0, 250); G.addColorStop(0, `rgba(170,196,232,${a})`); G.addColorStop(0.35, `rgba(150,176,214,${a * 0.6})`); G.addColorStop(1, 'rgba(120,150,190,0)'); c.strokeStyle = G; c.lineWidth = w; c.beginPath(); c.moveTo(128, 8); c.quadraticCurveTo(128 + s * 34 * k, 90, 128 + s * 112 * k, 250); c.stroke(); } }), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
   function mkSnake() { const G = new THREE.BufferGeometry(), n = SN * SM, col = new Float32Array(n * 3), I = [], c = new THREE.Color(); for (let i = 0; i < SN; i++) for (let j = 0; j < SM; j++) { const band = i % 4 === 3, top = Math.sin(j / SM * 6.283); c.set(top < -0.2 ? '#d8cf9c' : band ? '#e2c14e' : '#1d2320'); if (i < 2 && top > 0) c.set('#2c2a1c'); c.toArray(col, (i * SM + j) * 3); if (i < SN - 1) { const a = i * SM + j, b = i * SM + (j + 1) % SM; I.push(a, b, a + SM, b, b + SM, a + SM); } }
     G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); G.setAttribute('color', new THREE.BufferAttribute(col, 3)); G.setIndex(I); const m = new THREE.Mesh(G, std({ vertexColors: true, roughness: 0.25, metalness: 0.1, emissive: '#2b3326', emissiveIntensity: 0.7, side: THREE.DoubleSide })); m.frustumCulled = false; m.userData.noGround = true;
     const eg = new THREE.SphereGeometry(0.022, 6, 5), em = new THREE.MeshBasicMaterial({ color: '#ffcf5a', toneMapped: false }), eyes = [-1, 1].map(() => { const e = new THREE.Mesh(eg, em); scene.add(e); return e; });
-    const wake = new THREE.Mesh(wakeG, wakeM); wake.renderOrder = 1; scene.add(m, wake); const K = { m, wake, eyes, on: false, h: [] }; T.snakes.push(K); return K; }
+    scene.add(m); const K = { m, eyes, on: false, h: [] }; T.snakes.push(K); return K; }
   const inRaft = (x, z) => { const dx = x - R.x, dz = z - R.z, a = dx * R.hx + dz * R.hz, b = -dx * R.hz + dz * R.hx; return Math.abs(a) < RL / 2 && Math.abs(b) < RW / 2; };
   function snakeStart(side, ahead) { const K = T.snakes.find(k => !k.on) || mkSnake(), w = room(R.s + ahead, side), p = at(R.s + ahead, side * Math.max(9, w - 0.6)); Object.assign(K, { on: true, st: 'swim', t: 0, x: p.x, z: p.z, a: Math.atan2(R.x - p.x, R.z - p.z), ph: rnd(0, 6), side, dep: 0 }); K.h.length = 0; for (let i = 0; i < 70; i++) K.h.push([p.x - Math.sin(K.a) * i * 0.05, p.z - Math.cos(K.a) * i * 0.05]); show(K, true); sfx.hiss && sfx.hiss(0.45); }
-  const show = (K, v) => { K.on = v; K.m.visible = K.wake.visible = v; K.eyes.forEach(e => { e.visible = v; }); };
+  const show = (K, v) => { K.on = v; K.m.visible = v; K.eyes.forEach(e => { e.visible = v; }); };
   function snakeStep(K, dt, tide, B, lit, q) { K.t += dt; const dB = nearBoat(B, K.x, K.z), rx = R.x - K.x, rz = R.z - K.z, up = inRaft(K.x, K.z); let want = Math.atan2(rx, rz), v = 1.55;
-    if (K.st === 'swim') { if (lit && dB.d < 4.6) { K.st = 'flee'; K.t = 0; sfx.plop && sfx.plop(0.6); sfx.hiss && sfx.hiss(0.6); ring(K.x, K.z, tide); Z.c.turned = (Z.c.turned || 0) + 1; if (Z.c.turned % 3 === 1) say('bhsg'); } else if (up) { K.st = 'up'; K.t = 0; hurt(q, 0.36); say('bhsu', true); sfx.hiss && sfx.hiss(1); } }
+    if (K.st === 'swim') { if (lit && dB.d < 4.6) { K.st = 'flee'; K.t = 0; sfx.plop && sfx.plop(0.6); sfx.hiss && sfx.hiss(0.6); window._water && window._water.hit(K.x, K.z, 0.35); Z.c.turned = (Z.c.turned || 0) + 1; if (Z.c.turned % 3 === 1) say('bhsg'); } else if (up) { K.st = 'up'; K.t = 0; hurt(q, 0.36); say('bhsu', true); sfx.hiss && sfx.hiss(1); } }
     if (K.st === 'up') { const l = T.lampAt; const w = T.g.localToWorld(_v.set(l.x, 0, l.z)); want = K.t < 1.3 ? Math.atan2(w.x - K.x, w.z - K.z) : Math.atan2(-rx, -rz); v = 1.5; if (K.t > 1.3 && !up) { K.st = 'flee'; K.t = 0; } }
     if (K.st === 'flee') { const p = at(R.s, K.side * 40); want = K.t < 0.1 || lit && dB.d < 5 ? Math.atan2(K.x - dB.x, K.z - dB.z) : Math.atan2(p.x - K.x, p.z - K.z); v = 3.1; if (K.t > 1.6) K.dep += dt * 0.12; if (K.t > 4.2) { show(K, false); return; } }
     K.a += clamp(wrap(want - K.a), -1, 1) * Math.min(1, dt * 3.2); const wig = K.a + Math.sin(K.t * 7.5 + K.ph) * 0.78; K.x += Math.sin(wig) * v * dt; K.z += Math.cos(wig) * v * dt; const h = K.h[0]; if (Math.hypot(K.x - h[0], K.z - h[1]) > 0.045) { K.h.unshift([K.x, K.z]); if (K.h.length > 90) K.h.pop(); }
@@ -151,12 +150,10 @@ export function makeRaft24(C) {
     for (let i = 0; i < SN; i++) { const need = i * SL / (SN - 1); while (k < K.h.length - 1) { const n = K.h[k], l = Math.hypot(n[0] - px, n[1] - pz); if (acc + l >= need) break; if (l > 1e-4) { tx = (px - n[0]) / l; tz = (pz - n[1]) / l; } acc += l; px = n[0]; pz = n[1]; k++; }
       const f = i / (SN - 1), cx = px - tx * (need - acc), cz = pz - tz * (need - acc), rr = (i === 0 ? 0.018 : i === 1 ? 0.052 : i === 2 ? 0.056 : 0.047) * (f < 0.12 ? 1 : Math.pow(1 - (f - 0.12) / 0.9, 0.55)) * 1.35, y = (inRaft(cx, cz) ? T.g.position.y + DECK + 0.06 : tide + 0.022 - K.dep) + (i < 4 ? 0.085 * (1 - i / 4) : 0);
       for (let j = 0; j < SM; j++) { const a = j / SM * 6.283, c = Math.cos(a) * rr * (i < 3 ? 1.25 : 1); Q.setXYZ(i * SM + j, cx + tz * c, y + Math.sin(a) * rr * (i < 3 ? 0.62 : 0.85), cz - tx * c); } if (i === 1) K.eyes.forEach((e, s) => e.position.set(cx + tz * (s ? 0.052 : -0.052) + tx * 0.02, y + 0.03, cz - tx * (s ? 0.052 : -0.052) + tz * 0.02)); }
-    Q.needsUpdate = true; K.m.geometry.computeVertexNormals(); K.wake.visible = K.st !== 'up' && K.dep < 0.05; K.wake.position.set(K.x, tide + 0.03, K.z); K.wake.rotation.y = K.a + Math.PI; }
+    Q.needsUpdate = true; K.m.geometry.computeVertexNormals(); if (window._water && K.st !== 'up') window._water.body(K, K.x, K.z, K.a + Math.PI, 0.07 - K.dep, dt, { len: 1.5, wide: 0.07, k: 0.12, sz: 0.36 }); }
 
-  // rings on the water
-  const ringG = new THREE.RingGeometry(0.93, 1, 36).rotateX(-Math.PI / 2);
-  function ring(x, z, y) { if (!T) return; let r = T.rings.find(r => r.t >= 1.4); if (!r) { if (T.rings.length > 20) return; r = { m: new THREE.Mesh(ringG, new THREE.MeshBasicMaterial({ color: '#dfe6ea', transparent: true, depthWrite: false })) }; scene.add(r.m); T.rings.push(r); } r.t = 0; r.m.visible = true; r.m.position.set(x, y + 0.04, z); }
-  const ringStep = dt => { for (const r of T.rings) { if (r.t >= 1.4) continue; r.t += dt; r.m.visible = r.t < 1.4; r.m.scale.setScalar(0.2 + r.t * 1.9); r.m.material.opacity = 0.34 * Math.max(0, 1 - r.t / 1.4); } };
+  // the water round them: waterfx.js
+  const hit = (x, z, k, o) => window._water && window._water.hit(x, z, k, o);
 
   // the nearest point of the player's hull
   const _v = new V3();
@@ -190,15 +187,15 @@ export function makeRaft24(C) {
     const s = R.s + 7, p = at(s, side * Math.max(8, room(s, side) - 2.5)); Object.assign(c, { on: true, st: 'eyes', t: 0, at: 0, n: 0, side, bub: 0, bit: 0 }); c.g.visible = true; c.g.rotation.order = 'YXZ'; c.g.scale.setScalar(1.25); c.g.position.set(p.x, 0, p.z); sfx.hiss && sfx.hiss(0.9); return true; }
   function crocStep(c, dt, t, tide, B, q) { const g = c.g, p = g.position; c.t += dt; c.at += dt; const n = nearBoat(B, p.x, p.z), rx = R.x - p.x, rz = R.z - p.z, rd = Math.hypot(rx, rz) || 1, st = c.st; c.M.pose(c.at, st === 'swim' ? 0.34 : st === 'fight' || st === 'bite' ? 0.42 : 0.12, st === 'eyes' ? 1.4 : 8, st === 'fight' || st === 'bite' ? 0.3 + 0.4 * Math.max(0, Math.sin(t * 3.4 + 0.5)) : 0);
     const face = (dx, dz, k = 2.4) => { const w = Math.atan2(-dx, -dz); g.rotation.y += wrap(w - g.rotation.y) * Math.min(1, dt * k); };
-    if ((c.bub -= dt) < 0 && st !== 'eyes') { c.bub = 0.34; ring(p.x + rnd(-0.3, 0.3), p.z + rnd(-0.3, 0.3), tide); }
-    if (st === 'eyes') { p.y = tide + 0.06 + Math.sin(t * 1.3) * 0.02; if (c.t < 0.1) g.rotation.y = Math.atan2(-rx, -rz); if (c.t > 3.6) { c.st = 'swim'; c.t = 0; } }
+    if (st === 'eyes') { p.y = tide + 0.06 + Math.sin(t * 1.3) * 0.02 - 0.9 * Math.pow(1 - Math.min(1, c.t / 1.1), 2); if (c.t < 0.1) g.rotation.y = Math.atan2(-rx, -rz); if (c.t > 3.6) { c.st = 'swim'; c.t = 0; } }
     else if (st === 'swim') { p.y += (tide + 0.03 - p.y) * Math.min(1, dt * 2); p.x += rx / rd * 1.7 * dt; p.z += rz / rd * 1.7 * dt; face(rx, rz); // it goes for the raft, unless the boat is in the way
       if (n.d < 3.2) { c.st = 'fight'; c.t = 0; c.n = 0; sfx.bump && sfx.bump(1); sfx.splash && sfx.splash(1); sfx.bellow && sfx.bellow(0.8); B.vx *= 0.6; B.vz *= 0.6; }
       else if (rd < 2.7) { c.st = 'bite'; c.t = 0; hurt(q, 0.42); say('bhch', true); sfx.splash && sfx.splash(1.4); sfx.bellow && sfx.bellow(1); R.vo -= Math.sign((p.x - R.x) * -R.hz + (p.z - R.z) * R.hx) * 0.8; } }
     else if (st === 'fight') { const dx = n.x - p.x, dz = n.z - p.z, d = Math.hypot(dx, dz) || 1, snap = Math.max(0, Math.sin(t * 3.4)), off = 2.9 - snap * 0.7; p.x += (n.x - dx / d * off - p.x) * Math.min(1, dt * 4); p.z += (n.z - dz / d * off - p.z) * Math.min(1, dt * 4); p.y += (tide + 0.24 + snap * 0.2 - p.y) * Math.min(1, dt * 5); face(dx, dz, 5); B.r += Math.sin(t * 3.1) * 0.4 * dt; B.roll += Math.sin(t * 6) * 0.1 * dt; c.want = true;
-      if (c.n >= 3) { c.st = 'gone'; c.t = 0; sfx.splash && sfx.splash(1.3); for (let i = 0; i < 4; i++) ring(p.x + rnd(-1, 1), p.z + rnd(-1, 1), tide); say('bhcg'); } else if (c.t > 6) { sfx.splash && sfx.splash(1.5); sfx.bump && sfx.bump(1.4); const k = 2.6; B.vx += dx / d * k; B.vz += dz / d * k; B.r += 0.3; c.st = 'swim'; c.t = 0; p.x += rx / rd * 1.4; p.z += rz / rd * 1.4; hurt(q, 0.12); } }
+      if (c.n >= 3) { c.st = 'gone'; c.t = 0; sfx.splash && sfx.splash(1.3); hit(p.x, p.z, 1.5, { r: 0.3 }); say('bhcg'); } else if (c.t > 6) { sfx.splash && sfx.splash(1.5); sfx.bump && sfx.bump(1.4); const k = 2.6; B.vx += dx / d * k; B.vz += dz / d * k; B.r += 0.3; c.st = 'swim'; c.t = 0; p.x += rx / rd * 1.4; p.z += rz / rd * 1.4; hurt(q, 0.12); } }
     else if (st === 'bite') { p.y += (tide + 0.28 + 0.12 * Math.sin(t * 8) - p.y) * Math.min(1, dt * 5); face(rx, rz, 6); T.g.rotation.z += Math.sin(t * 9) * 0.05; if (c.t > 1.9) { c.st = 'gone'; c.t = 0; } }
-    if (st !== 'fight') c.want = false; if (st === 'gone') { p.y -= dt * 0.7; p.x -= rx / rd * 2 * dt; p.z -= rz / rd * 2 * dt; if (c.t > 2.4) { c.on = false; g.visible = false; } } }
+    if (st !== 'fight') c.want = false; if (st === 'gone') { p.y -= dt * 0.7; p.x -= rx / rd * 2 * dt; p.z -= rz / rd * 2 * dt; if (c.t > 2.4) { c.on = false; g.visible = false; } }
+    if (window._water) window._water.croc(c, g, dt, st === 'fight' || st === 'bite' ? 0.8 : 0); }
 
   // ---------- words in the middle of the river, one at a time
   function say(k, now) { if (now) { Z.queue.length = 0; Z.sayT = 0; } if (Z.sayT > 0) { if (Z.queue.length < 2 && !Z.queue.includes(k)) Z.queue.push(k); return; } sayNow(SAY[k], 2.6); Z.sayT = Math.max(2.6, (vdur ? vdur(SAY[k][3]) : 0) + 0.35); }
@@ -212,7 +209,7 @@ export function makeRaft24(C) {
   // ---------- where the boat stands when a month begins: a little behind the raft, on its right
   function beside(B) { const p = at(R.s - 5.5, R.o + 5.2); B.x = p.x; B.z = p.z; B.psi = psiOf(p); B.vx = p.hx; B.vz = p.hz; B.r = 0; const D = window.majhiDebug; if (D) { D.camera.position.set(p.x - p.hx * 9, 4, p.z - p.hz * 9); } }
   const sky = b => { const M = window._skyMix, w = { 0: ['starry', 1], 1: ['starry', 1], 2: ['dusk', 0.62], 3: ['fog', 0.5] }[b]; if (!w) { window._skyMix = null; return; } if (!M || M.b !== w[0] || M.k !== w[1]) window._skyMix = { a: 'night', b: w[0], k: w[1], rain: 0 }; };
-  const clearAll = () => { if (!T) return; T.snakes.forEach(K => show(K, false)); T.crocs.forEach(c => { c.on = false; c.g.visible = false; }); T.ropes.forEach(K => { K.st = ''; K.m.visible = false; }); for (const r of T.rings) { r.t = 9; r.m.visible = false; } window._gale = null; };
+  const clearAll = () => { if (!T) return; T.snakes.forEach(K => show(K, false)); T.crocs.forEach(c => { c.on = false; c.g.visible = false; }); T.ropes.forEach(K => { K.st = ''; K.m.visible = false; }); window._gale = null; };
   function month(q, B, n) { clearAll(); q.L = 1; q.lt = 0; q.ct = 0; Z.c = { t: 0, i: 0, n, wave: n === 4 ? 1.6 : 0.3 }; raftTo(S_CH[n]); R.sp = 0; beside(B); wear([0, 0, 0.35, 0.65, 1, 1][n]); const loud = n === 4; if (Z.loud !== loud) { Z.loud = loud; sfx.storm && sfx.storm(loud); sfx.wet && sfx.wet(loud); } sfx.scene && sfx.scene(loud ? 'storm' : n === 5 ? 'relief' : n === 1 ? 'calm' : 'tense'); }
   function lost(q, B, why) { if (Z.card) return; q.bad = (q.bad || 0) + 1; const n = q.step; card(why || ['প্রদীপ নিভা গেছে', 'The lamp went out. The river takes you back'], () => { month(q, B, n); Z.c.again = 1; }, 2.8); }
   const next = (q, B, n) => card(MONTHS[n], () => { go(n); month(q, B, n); if (n === 5 && setWeather) { window._skyMix = null; setWeather('dawn'); } });
@@ -238,7 +235,7 @@ export function makeRaft24(C) {
   function update(dt, B, spd, env, res, U) { const q = S.q, { hold, press, moorAt, busy } = U, t = env.t, tide = env.tide; B0 = B; build();
     if (!live) { live = true; sfx.wet && sfx.wet(false); if (q.step >= 1 && q.step <= 5) { month(q, B, q.step); if (q.step === 5 && setWeather) setWeather('dawn'); } }
     if (q.step < 5 || q.step === 6) sky(q.step === 6 ? 0 : q.step); if (sfx.crickets && !sfx.hushed) sfx.cricketRate = q.step < 2 ? 0.5 : 0;
-    T.pair.forEach(f => { f.visible = q.step === 5; }); Z.y = q.step === 0 || q.step === 6 ? -40 : 0; T.g.visible = true; ghat(T.old, q.step === 0 || q.step === 6); ghat(T.goda, q.step === 2); ghat(T.neta, q.step === 5); cloths(t); drops(dt); ringStep(dt); cardTick(dt, B); talkStep(dt);
+    T.pair.forEach(f => { f.visible = q.step === 5; }); Z.y = q.step === 0 || q.step === 6 ? -40 : 0; T.g.visible = true; ghat(T.old, q.step === 0 || q.step === 6); ghat(T.goda, q.step === 2); ghat(T.neta, q.step === 5); cloths(t); drops(dt); cardTick(dt, B); talkStep(dt);
     const c = Z.c, free = !busy && !Z.card; U.tgt(null); window._stopName = ''; if (q.step > 0 && q.step < 5 && c) { if (busy || Z.card) { pose(dt, t, tide); lamp(dt, t, q); T.snakes.forEach(K => K.on && show(K, !busy)); return; } }
     if (q.step === 0) { pose(dt, t, tide); lamp(dt, t, q); if (!Z.card) moorAt(T.old, 'An old boatman waves from his ghat', P.r24old, () => tale(q, B)); return; }
     if (q.step === 5) { dawn(dt, t, tide, B, q, U, res, free); return; } if (q.step > 5 || !c) { pose(dt, t, tide); lamp(dt, t, q); return; }
@@ -303,5 +300,5 @@ export function makeRaft24(C) {
     const bp = (x, y, z) => () => boat.localToWorld(new V3(x, y, z)), fin = { a: (u, dt, t) => pin() };
     runScene([{ ...majhiShot(null, 2.6, headOf(O)), act: (u, dt, t) => { pin(); black(1 - (t - 0.4) / 1.4); } }, faceShot(O, LN.r18, 4.4, pin), { dur: 4.6, cam: [bp(-0.75, 1.5, -3.3), bp(-0.55, 1.15, -3.0)], at: [bp(0, 0.42, -2.2)], act: fin.a, start: () => sfx.chime && sfx.chime() }, { ...majhiShot(LN.r19, 3.8, bp(0, 0.4, -2.2)), act: fin.a }, { dur: 4.4, cam: [[4.6, 2.6, -9.5], [6.4, 3.6, -13]], at: [[0.8, 1.2, -4]], act: (u, dt, t) => { pin(); black((t - 3.4) / 0.9); } }], J, () => { hide(); black(0); const bad = q.bad || 0; go(20); res.pass(Math.max(1400, q.pay - bad * 250), 'Behula reached the ghat of the gods', bad ? 'The lamp went out ' + (bad === 1 ? 'once' : bad + ' times') + '.' : ''); }); }
 
-  return { get mist() { return live && S.q.step === 3 ? 46 : 0; }, update, reset, resume, hide, build, stroke() { if (!live || !T) return; const c = T.crocs.find(c => c.on && c.st === 'fight'); if (c) { c.n++; sfx.splash && sfx.splash(0.9); ring(c.g.position.x, c.g.position.z, c.g.position.y); } }, get T() { return T; }, R, Z, at, room, way, S_CH, skipTo(n) { next(S.q, B0, n); } };
+  return { get mist() { return live && S.q.step === 3 ? 46 : 0; }, update, reset, resume, hide, build, stroke() { if (!live || !T) return; const c = T.crocs.find(c => c.on && c.st === 'fight'); if (c) { c.n++; sfx.splash && sfx.splash(0.9); hit(c.g.position.x, c.g.position.z, 0.8); } }, get T() { return T; }, R, Z, at, room, way, S_CH, skipTo(n) { next(S.q, B0, n); } };
 }

@@ -4,9 +4,9 @@
 // This mission lies between the two: Behula has reached the gods (Mission 24), the flower is not given yet.
 // Rules: the tide is the clock and it is real (kalidaha.js, U.ebb). The snakes guard the ships and are never hurt: hold the merchant's staff back.
 // Ours, not the legend's: the bell under the water, the soundings with the pole, the cobra on the bow.
-import { shipKit } from './dinga-ship.js?v=353';
-import { snakeKit } from './snakes25.js?v=353';
-import { held } from './hush.js?v=353';
+import { shipKit } from './dinga-ship.js?v=354';
+import { snakeKit } from './snakes25.js?v=354';
+import { held } from './hush.js?v=354';
 
 export const D25_LN = {
   n1: ['q_sd1', 'Old boatman', 'আইজ ভরা কটাল, মাঝি। এমন দিনে পানি সব থেইকা নিচে নামে। একখান কিসসা শুনবা?', 'It’s the spring tide today, majhi. On such a day the water falls lowest of all. Will you hear a tale?'],
@@ -116,19 +116,19 @@ export function makeDinga25(C) {
 
   // ---------- a snake comes to look at the boat. The merchant lifts his staff: hold him, keep the boat still, and it swims on
   const sn = i => T.snakes[i % T.snakes.length];
-  function meet(q, B, i, side = 1) { const s = sn(i), fx = -Math.sin(B.psi), fz = -Math.cos(B.psi), rx = -fz, rz = fx, out = 15; let a = side; if (bankD(B.x + fx * 9 + rx * out * a, B.z + fz * 9 + rz * out * a) > -1) a = -a; s.place(B.x + fx * 9 + rx * out * a, B.z + fz * 9 + rz * out * a, 0); s.v = 2.3; s.g.visible = true; Z.enc = { s, a, t: 0, near: 0, st: 'come' }; q.st = 0; s.yaw = Math.atan2(-(B.x - s.x), -(B.z - s.z)); hiss(0.1, 0.9); }
+  function meet(q, B, i, side = 1) { const s = sn(i), fx = -Math.sin(B.psi), fz = -Math.cos(B.psi), rx = -fz, rz = fx, out = 15; let a = side; if (bankD(B.x + fx * 9 + rx * out * a, B.z + fz * 9 + rz * out * a) > -1) a = -a; s.place(B.x + fx * 9 + rx * out * a, B.z + fz * 9 + rz * out * a, 0); s.v = 2.3; s.g.visible = true; s.dep = 0.5; s.down = false; Z.enc = { s, a, t: 0, near: 0, st: 'come' }; q.st = 0; s.yaw = Math.atan2(-(B.x - s.x), -(B.z - s.z)); hiss(0.1, 0.9); }
   const steer = (s, x, z, dt, k = 1.6) => { s.yaw += clamp(wrap(Math.atan2(-(x - s.x), -(z - s.z)) - s.yaw), -k * dt, k * dt); };
   function enc(dt, q, B, spd, U, say) { const E = Z.enc; if (!E) return false; const s = E.s, fx = -Math.sin(B.psi), fz = -Math.cos(B.psi); E.t += dt; Z.staff = 0;
-    if (E.st === 'come') { const x = B.x + fx * 7.4, z = B.z + fz * 7.4, d = Math.hypot(x - s.x, z - s.z); s.v = clamp(d * 0.6, 1.5, 3.4) + spd * 0.7; steer(s, x, z, dt, 3); if (d < 2.6 || (E.t > 9 && d < 6)) { E.st = 'near'; E.near = 0; q.hs = 0; if (!q.st1) { q.st1 = 1; sayNow(SAY.sdst1, 4.1); } hiss(0.2); } else if (E.t > 16) { s.g.visible = false; Z.enc = null; } }
+    if (E.st === 'come') { const x = B.x + fx * 7.4, z = B.z + fz * 7.4, d = Math.hypot(x - s.x, z - s.z); s.v = clamp(d * 0.6, 1.5, 3.4) + spd * 0.7; steer(s, x, z, dt, 3); if (d < 2.6 || (E.t > 9 && d < 6)) { E.st = 'near'; E.near = 0; q.hs = 0; if (!q.st1) { q.st1 = 1; sayNow(SAY.sdst1, 4.1); } hiss(0.2); } else if (E.t > 16) { s.down = true; if (s.dep > 0.6) { s.g.visible = false; Z.enc = null; } } }
     else if (E.st === 'near') { E.near += dt * (spd > 1.9 ? 2.4 : 1); const a = E.t * 0.9 * E.a, x = B.x + fx * 7.2 + Math.sin(a) * 1.4, z = B.z + fz * 7.2 + Math.cos(a) * 1.4; s.v = 1.1 + spd * 0.8; steer(s, x, z, dt, 3); Z.staff = 1; const k = Math.exp(-dt * 0.7); B.vx *= k; B.vz *= k; U.hold('hs', 'Hold him', 1.5); say('Hold back the merchant’s staff', U.press('Hold him', 'hold his arm') + (spd > 1.9 ? ' · and stop the boat' : ''));
       if (q.hs >= 1) { q.hs = 0; E.st = 'go'; E.t = 0; q.kept = (q.kept || 0) + 1; if (q.kept === 1) sayNow(SAY.sdst2, 2.8); sfx.scene && q.kept === 1 && sfx.scene('calm'); }
       else if (E.near > 6.5) { E.st = 'go'; E.t = 0; E.fast = 1; q.hs = 0; splash(s.x, s.z, 1); anger(q, B); } return true; }
-    else { s.v = E.fast ? 3.6 : 1.9; steer(s, s.x - fz * E.a * 20 + fx * 6, s.z + fx * E.a * 20 + fz * 6, dt, 2); if (E.t > 9) { s.g.visible = false; Z.enc = null; } }
+    else { s.v = E.fast ? 3.6 : 1.9; steer(s, s.x - fz * E.a * 20 + fx * 6, s.z + fx * E.a * 20 + fz * 6, dt, 2); if (E.t > 7) s.down = true; if (E.t > 9) { s.g.visible = false; Z.enc = null; } }
     return false; }
   function anger(q, B) { q.bad = (q.bad || 0) + 1; Z.push = 0.1; sfx.splash && sfx.splash(0.9); hiss(0.45, 1.8); sayNow(SAY.sdbad, 3.8); if (q.bad >= TOPS) q.lost = 'snake'; }
-  function splash(x, z, k) { if (window._wakeEmit) for (let i = 0; i < 26 * k; i++) window._wakeEmit(x + (Math.random() - 0.5) * 1.6 * k, Z.tide + 0.1, z + (Math.random() - 0.5) * 1.6 * k, (Math.random() - 0.5) * 3, 2 + Math.random() * 3, (Math.random() - 0.5) * 3, 1.3, 0.14 + Math.random() * 0.14, 1); }
+  function splash(x, z, k) { if (window._water) window._water.hit(x, z, Math.min(2.6, 0.5 + k * 0.5), { r: k > 2 ? 0.8 : 0 }); if (window._wakeEmit) for (let i = 0; i < 26 * k; i++) window._wakeEmit(x + (Math.random() - 0.5) * 1.6 * k, Z.tide + 0.1, z + (Math.random() - 0.5) * 1.6 * k, (Math.random() - 0.5) * 3, 2 + Math.random() * 3, (Math.random() - 0.5) * 3, 1.3, 0.14 + Math.random() * 0.14, 1); }
   // snakes that only live there: round the bow of a wreck, over the bones
-  function dwell(dt, t, q) { const on = q.step >= 3 && q.step < 6; for (let i = 4; i < 9; i++) { const s = T.snakes[i]; if (Z.enc && Z.enc.s === s) continue; if (q.step === 5) continue; const W = T.wreck[[3, 4, 5, 5, 4][i - 4]], near = Math.hypot(W.x - (lastB ? lastB.x : 0), W.z - (lastB ? lastB.z : 0)) < 90; s.g.visible = on && near; if (!s.g.visible) { s.home = null; continue; } if (!s.home) { const a = i * 2.1; s.place(W.x + Math.cos(a) * 5, W.z + Math.sin(a) * 6, a); s.home = 1; } const a = t * 0.22 * (i % 2 ? 1 : -1) + i * 2; steer(s, W.x + Math.cos(a) * 5.5, W.z + Math.sin(a) * 8, dt, 1.4); s.v = 0.9; } for (const s of T.snakes) if (s.g.visible) { const fp = q.step === 5; s.step(dt, fp ? (x, z) => Math.max(floorY(x, z), Z.tide) : () => Z.tide - 0.02, fp ? 1.15 : 1); } }
+  function dwell(dt, t, q) { const on = q.step >= 3 && q.step < 6; for (let i = 4; i < 9; i++) { const s = T.snakes[i]; if (Z.enc && Z.enc.s === s) continue; if (q.step === 5) continue; const W = T.wreck[[3, 4, 5, 5, 4][i - 4]], near = Math.hypot(W.x - (lastB ? lastB.x : 0), W.z - (lastB ? lastB.z : 0)) < 90; s.g.visible = on && near; if (!s.g.visible) { s.home = null; continue; } if (!s.home) { const a = i * 2.1; s.place(W.x + Math.cos(a) * 5, W.z + Math.sin(a) * 6, a); s.home = 1; } const a = t * 0.22 * (i % 2 ? 1 : -1) + i * 2; steer(s, W.x + Math.cos(a) * 5.5, W.z + Math.sin(a) * 8, dt, 1.4); s.v = 0.9; } for (const s of T.snakes) if (s.g.visible) { const fp = q.step === 5; s.dep = fp ? 0 : Math.max(0, Math.min(0.7, s.dep + (s.down ? 0.45 : -0.4) * dt)); s.step(dt, fp ? (x, z) => Math.max(floorY(x, z), Z.tide) : () => Z.tide - 0.02 - s.dep, fp ? 1.15 : 1); if (!fp && window._water) window._water.body(s, s.x, s.z, s.yaw, 0.06 - s.dep, dt, { len: s.len * 0.8, wide: 0.06, k: 0.12, sz: 0.36 }); } }
 
   // ---------- the hulls are solid for the boat, as far as they stand out of the water
   const cap = (x, z, psi, l, r) => ({ x1: x + Math.sin(psi) * l, z1: z + Math.cos(psi) * l, x2: x - Math.sin(psi) * l, z2: z - Math.cos(psi) * l, r });
