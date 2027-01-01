@@ -99,7 +99,7 @@ export const SL = {
   97: ["q_sc97", "Old gentleman", "উইঠা আসো সবাই। সকাল হইছে।", "Come up, everyone. It is morning."],
   98: ["q_sc98", "Moyna", "জয় বাংলা! জয় বাংলা!", "Joy Bangla! Joy Bangla!"],
   99: ["q_sc99", "Haripada", "এই কথা তো আমি শিখাই নাই!", "I never taught it to say that!"],
-  100: ["q_sc100", "Gohor", "মন্টু, বোতলটা নদীতে ফালাইয়া দে। আইজ নদীটা আমি সোজা দেখতাছি।", "Montu, throw the bottle in the river. Today I see the river straight."],
+  100: ["q_sc100", "Gohor", "আইজ এক ফোঁটাও খাই নাই, মন্টু। তবু নদীটা দুলতাছে।", "Not one drop today, Montu. And still the river is swaying."],
   101: ["q_sc101", "Rabeya", "আসাদরে কইয়েন, আমরা ভালো আছি। আমরা অপেক্ষা করতাছি।", "Tell Asad that we are well. We are waiting for him."],
   102: ["q_sc102", "Rizvi", "তোমার ভাড়াটা যে বাকি রইলো, মাঝি।", "We still owe you your fare, majhi."],
   103: ["q_sc103", "Majhi", "দেশ স্বাধীন হইলে এই নদীতে আবার গান গাইও। এইটাই আমার ভাড়া।", "When the country is free, come and sing on this river again. That is my fare."],
