@@ -3,14 +3,14 @@
 // Each version lives in a frame of its own, starts at the same spot and is stepped by hand; they are timed in turn, so a machine that warms up does so for both. Nothing of the player's is read or written, no sound.
 window.__F = window.__F || {}; window.__kept = window.__kept || {};
 window.__tick = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
-window.__rest = async ms => { const t = performance.now(); while (performance.now() - t < ms) await new Promise(r => setTimeout(r, 30)); };
+{ const w = new Worker(URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])']))), m = new Map(); let k = 0; w.onmessage = e => { const f = m.get(e.data); m.delete(e.data); f(); }; window.__rest = ms => new Promise(r => { m.set(++k, r); w.postMessage([k, ms]); }); } // a worker's clock: in a covered window Chrome lets the page's own timers ring only once a minute, and a run crawled for hours
 window.__sync = W => W._gpu ? W._gpu.backend.device.queue.onSubmittedWorkDone() : (g => { g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); })(W._t.renderer.getContext());
 window.__one = (W, ms = 16) => { if (W._gpu) W._gpu._nodes.nodeFrame.update(); W._t.run(1, true, ms); };
 window.__open = async (name, sha, { page = 'gpu.html', time = 'noon', level = 'hd', qs = 'pace=0', w = 1536, h = 784, session = { 'majhi-autoplay': '1' }, store = {}, warm = 60 } = {}) => {
   if (__F[name]) { try { __F[name].contentWindow._gpu.backend.device.destroy(); } catch (e) {} __F[name].remove(); delete __F[name]; }
   const fr = document.createElement('iframe'); fr.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;border:0;z-index:9`; await new Promise(r => { fr.onload = r; fr.src = '/majhi/release.json?f=' + Math.random(); document.body.appendChild(fr); }); fr.onload = null; __F[name] = fr;
   const W = fr.contentWindow; W.__kept = window.__kept; W.eval(window.__bt); await W.__boot(sha, page, { store: { 'majhi-v2': JSON.stringify({ time, sound: false, music: false }), ...store }, session, qs, hold: true, still: true });
-  const t0 = performance.now(); while (!(W._t && W._mi && W._Q && W.makeWalker)) { if (performance.now() - t0 > 60000) throw new Error('not ready: ' + (W.__err || []).slice(0, 3).join(' | ')); await __rest(100); }
+  const t0 = performance.now(); while (!(W._t && W._mi && W._Q && W.makeWalker)) { if (performance.now() - t0 > 120000) throw new Error('not ready: ' + (W.__err || []).slice(0, 3).join(' | ')); await __rest(100); }
   W.__bad = []; if (W._gpu) W._gpu.backend.device.addEventListener('uncapturederror', e => W.__bad.push(e.error.message.slice(0, 300))); W.majhiGfx(level);
   for (let i = 0; i < warm; i++) { __one(W, 33); if (W._mi.scn) W._mi.skipShot(); await __rest(40); } return { px: [W._t.renderer.domElement.width, W._t.renderer.domElement.height], err: [...new Set(W.__err)].slice(0, 4), bad: W.__bad.slice(0, 2) }; };
 // a fixed view for both: p = eye, a = the point looked at
