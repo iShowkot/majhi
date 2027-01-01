@@ -1,37 +1,37 @@
-import { makeWounded } from './wounded.js?v=353';
-import { hangMan } from './hang.js?v=353';
-import { makeThaan } from './shrine.js?v=353';
-import { mergeStatic } from './merge.js?v=353';
+import { makeWounded } from './wounded.js?v=354';
+import { hangMan } from './hang.js?v=354';
+import { makeThaan } from './shrine.js?v=354';
+import { mergeStatic } from './merge.js?v=354';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeKantha } from './share.js?v=353';
-import { makeFire } from './fire.js?v=353';
-import { flyCloud } from './fireflies.js?v=353';
-import { makeWoodWork } from './wood.js?v=353';
-import { makePatrol } from './patrol.js?v=353';
-import { makeBundle } from './jetty.js?v=353';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=353';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=353';
-import { makePugs11 } from './pugs11.js?v=353';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=353';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=353';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=353';
-import { makeOil20, O20_AT } from './oil20.js?v=353';
-import { makeParty31 } from './party31.js?v=353';
-import { makeGolden } from './goldboat.js?v=353';
-import { makeSalt30 } from './salt30.js?v=353';
-import { makeGazi26, G26_AT } from './gazi26.js?v=353';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=353';
-import { makeDinga25, D25_AT } from './dinga25.js?v=353';
-import { makeTemple29 } from './temple29.js?v=353';
-import { makeKana18, K18_AT } from './kana18.js?v=353';
-import { makeDukhe23 } from './dukhe23.js?v=353';
-import { makeRaft24 } from './raft24.js?v=353';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=353';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=353';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=353';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=353';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=353';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=353';
+import { makeKantha } from './share.js?v=354';
+import { makeFire } from './fire.js?v=354';
+import { flyCloud } from './fireflies.js?v=354';
+import { makeWoodWork } from './wood.js?v=354';
+import { makePatrol } from './patrol.js?v=354';
+import { makeBundle } from './jetty.js?v=354';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=354';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=354';
+import { makePugs11 } from './pugs11.js?v=354';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=354';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=354';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=354';
+import { makeOil20, O20_AT } from './oil20.js?v=354';
+import { makeParty31 } from './party31.js?v=354';
+import { makeGolden } from './goldboat.js?v=354';
+import { makeSalt30 } from './salt30.js?v=354';
+import { makeGazi26, G26_AT } from './gazi26.js?v=354';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=354';
+import { makeDinga25, D25_AT } from './dinga25.js?v=354';
+import { makeTemple29 } from './temple29.js?v=354';
+import { makeKana18, K18_AT } from './kana18.js?v=354';
+import { makeDukhe23 } from './dukhe23.js?v=354';
+import { makeRaft24 } from './raft24.js?v=354';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=354';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=354';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=354';
+import { makeEkattor27, K27_AT } from './ekattor27.js?v=354';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=354';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=354';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -572,7 +572,8 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     safe = { key, id: q.id, q: { ...o, step: q.step }, x: mx, z: mz, psi: B.psi, lampOff: !!res.lampOff() }; };
   const PAY = { party: 0, temple: 2700, dukhe: 2700, dinga: 3000, gazi: 2700, salt: 3000, feast: 2000, wood: 1200, guard: 900, block: 1500, lost: 1300, shrine: 800, ransom: 1800, crab: 1250, ghost: 1600, pugs: 2200, fever: 1400, tigervil: 1700, signal: 2200, char: 1900, race: 2500, nishi: 2400, kana: 2600, raft: 2700, cyclone: 3000, oil: 2700, bhangon: 2300, harmad: 2800, fire: 2800, ekattor: 2700 };
   function start(id) { seated().forEach(f => { f.userData.left = false; }); if (N31) N31.reset(); if (J29) J29.reset(); if (K23) K23.reset(); if (P11) P11.reset(); T13.reset(); D14.reset(); C15.reset(); R16.reset(); O20.reset(); if (N17) N17.reset(); if (K18) K18.reset(); if (D25) D25.reset(); if (R24) R24.reset(); if (G26) G26.reset(); if (Y19) Y19.reset(); if (S30) S30.reset(); if (B21) B21.reset(); if (H28) H28.reset(); if (B22) B22.reset(); if (K27) K27.reset(); mom.visible = kid.visible = false; comers.forEach(f => { f.visible = false; }); window._steps.flush(); window._steps.hold(false); ghost.g.visible = false; ghost.route = null; lair.g.visible = false; lair.fs.forEach(f => f.visible = true); pug.g.visible = false; if (pTiger) pTiger.g.visible = false; dak.forEach(d => d.g.visible = false); clueG.forEach(g => g.visible = false); sKash.g.visible = false; traps.forEach(T => { T.g.visible = false; T.got = false; }); resetFeast(); bride.visible = false; sBaw.fs[1].visible = true; S.stage = 'quest'; S.q = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }; S.t = 0; save(); showCargo(); }
-  function jumpFor(id) { const st = id === 'wood' || id === 'crab' || id === 'feast' ? sBaw : id === 'guard' || id === 'pugs' ? sCamp : id === 'shrine' ? sPilg : id === 'tigervil' ? T13.sVil : id === 'signal' ? D14.sDub : id === 'char' ? C15.sLand : id === 'race' ? R16.sSt : id === 'cyclone' ? y19().sShel : id === 'oil' ? O20.sLand : sFish; st.j.g.updateMatrixWorld(true); const tip = st.j.g.localToWorld(new V3(0, 0, -st.len - 9)), at = st.j.g.localToWorld(new V3(0, 0, -st.len));
+  function jumpFor(id, fresh) { if (fresh) { safe = again = null; jumpFor(id); /* each mission hands out its remembered place once, so it is taken here and thrown away */ }
+    const st = id === 'wood' || id === 'crab' || id === 'feast' ? sBaw : id === 'guard' || id === 'pugs' ? sCamp : id === 'shrine' ? sPilg : id === 'tigervil' ? T13.sVil : id === 'signal' ? D14.sDub : id === 'char' ? C15.sLand : id === 'race' ? R16.sSt : id === 'cyclone' ? y19().sShel : id === 'oil' ? O20.sLand : sFish; st.j.g.updateMatrixWorld(true); const tip = st.j.g.localToWorld(new V3(0, 0, -st.len - 9)), at = st.j.g.localToWorld(new V3(0, 0, -st.len));
     const nq = { id, step: 0, t: 0, tg: 0, pay: PAY[id], hurt: 0, seen: 0 }, ck = again && again.id === id ? (Object.assign(nq, again.q), again) : id === 'pugs' ? p11().resume(nq) : id === 'signal' ? D14.resume(nq) : id === 'char' ? C15.resume(nq) : id === 'oil' ? O20.resume(nq) : id === 'nishi' ? n17().resume(nq) : id === 'raft' ? r24().resume(nq) : id === 'temple' ? j29().resume(nq) : id === 'kana' ? k18().resume(nq) : id === 'dukhe' ? k23().resume(nq) : id === 'dinga' ? d25().resume(nq) : id === 'gazi' ? g26().resume(nq) : id === 'cyclone' ? y19().resume(nq) : id === 'salt' ? s30().resume(nq) : id === 'party' ? n31().resume(nq) : id === 'bhangon' ? b21().resume(nq) : id === 'harmad' ? h28().resume(nq) : id === 'fire' ? b22().resume(nq) || { x: B22_AT.start[0], z: B22_AT.start[1], psi: 0 } : id === 'ekattor' ? k27().resume(nq) : null;
     return { mx: ck ? ck.x : tip.x + OX, mz: ck ? ck.z : tip.z + OZ, psi: ck ? ck.psi : Math.atan2(-(at.x - tip.x), -(at.z - tip.z)), state: { stage: 'quest', pots: 0, cracked: 0, t: 0, q: nq, ...(ck && ck === again ? { lampOff: ck.lampOff, lampDay: !!window._day } : {}) }, time: QUESTS[id].time }; }
   const FN = makeFeverNight({ THREE, scene, glowTex: C.glowTex, SAY, sayNow: (l, d) => sayNow(l, d), vdur: id => C.vdur ? C.vdur(id) : 0, ui, sfx, bankD, OX, OZ, gY, save, keep: [[-227, 305], ...Object.values(P).filter(p => Array.isArray(p) && typeof p[0] === 'number')], routeStep: (mx, mz) => stepOn(field(P.bazar), mx, mz) }); // Mission 12's rough journey
