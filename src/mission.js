@@ -358,7 +358,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     return best == null ? B.psi : Math.atan2(Math.sin(best), Math.cos(best)) + Math.PI; }
   function stepMoor(dt, B) { const M = moor; M.t += dt; M.phase = M.phase || 'approach';
     if (M.fi != null && M.fi < 1 && !(scn && (scn.hold || scn.open < 1))) { M.fi += dt / 0.9; ui.black && ui.black(1 - M.fi); }
-    if (M.release) { M.rt += dt;
+    if (M.release) { if (M.rt >= 9 && M.rpsi == null) { B.vx = B.vz = B.r = 0; moor = null; return; } /* Jan 1: the mission wants the boat to stay here: no push, or it drifts to the other bank before he can step ashore (Mission 13) */ M.rt += dt;
       if (M.rpsi == null) M.rpsi = M.fromPickup ? routeHeading(B) : B.psi; // Dec 20: push off, then swing the bow round to face down the mission route
       const k = Math.min(1, M.rt / 4.5), kk = k * k * (3 - 2 * k); if (M.psiR == null) M.psiR = B.psi; let da = M.rpsi - M.psiR; da = Math.atan2(Math.sin(da), Math.cos(da)); B.psi = M.psiR + da * kk; B.r = 0;
       const fx = -Math.sin(B.psi), fz = -Math.cos(B.psi), sp = Math.min(1.7, M.rt * 0.7), w = Math.min(1, M.rt / 3), vx = (M.fx * (1 - w) + fx * w) * sp, vz = (M.fz * (1 - w) + fz * w) * sp;
@@ -579,6 +579,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     runScene(shots, boat, () => { robbed(); act.clear(); p.men.forEach((f, i) => { f._acts = false; f.userData.life = own[i]; f.position.copy(home[i][0]); f.rotation.y = home[i][1]; f._ry = null; }); /* the same boat comes again after "Try again" */ if (rob) rob.set.forEach(q => q && q.removeFromParent()); if (mj) mj.rotation.z = 0; boat.userData.flinch = 0; const k = S.pots; S.pots = 0; S.cracked += 0; S.robbed = k; save(); showPots(); p.g.position.y = -60; p.light.intensity = 0; robbedEnd(); });
   }
   function robbedEnd() { sfx.scene && sfx.scene('calm'); dawn = 0; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: POTS, pay: 0, time: S.t, robbed: true }); }
+  function allBroken() { sfx.scene && sfx.scene('calm'); dawn = 0; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: 0, total: POTS, pay: 0, time: S.t }); }
   function finishMission() { dawn = 1; S.stage = 'done'; save(); loadedN = 0; showPots(); ui.subtitle(null); ui.objective(null); ui.result({ pots: S.pots, total: POTS, pay: S.pots * PRICE, time: S.t }); }
   const target = () => S.stage === 'quest' ? (typeof Q !== 'undefined' && Q.target()) || null : S.stage === 'pickup' ? PICKUP : S.stage === 'carry' ? BAZAR : null;
   const objective = () => S.stage === 'pickup' ? 'Row to the mouals waiting on the bank' : S.stage === 'loading' || S.stage === 'cutscene' ? 'Loading the honey…' : S.stage === 'carry' ? 'Carry the honey to Modhu Bazar' : '';
@@ -641,7 +642,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     if (footHid) { footHid.visible = true; footHid = null; } if (scn) stepScene(dt);
     if (bazarProps && bazarProps.lifeStep) bazarProps.lifeStep(dt, env.t, env.tide);
     Q.world(B, env);
-    if (S.stage === 'quest') { Q.update(dt, B, spd, env, RES); rainK = S.q && S.q.id === 'block' ? 0.25 : S.q && (S.q.id === 'fever' || (S.q.id === 'raft' && S.q.step === 4)) ? 1 : Q.rain; dawn = 0; return; }
+    if (S.stage === 'quest') { Q.update(dt, B, spd, env, RES); Q.passage(dt, B, spd); rainK = S.q && S.q.id === 'block' ? 0.25 : S.q && (S.q.id === 'fever' || (S.q.id === 'raft' && S.q.step === 4)) ? 1 : Q.rain; dawn = 0; return; }
     if (S.stage === 'pickup') {
       const d = Math.hypot(mx - PICKUP[0], mz - PICKUP[1]);
       ui.objective(objective(), moor ? '' : Math.round(fieldAt(mx, mz) ?? d) + ' m by water', null);
@@ -649,6 +650,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     } else if (S.stage === 'cutscene' || S.stage === 'arrive') {
       if (!scn && !moor) setStage('carry'); // a reload mid-scene: back to the river
     } else if (S.stage === 'carry') {
+      if (S.pots <= 0 && !scn && !moor) { S.none = (S.none || 0) + dt; if (S.none > 3.2) { S.none = 0; bilgeUI(-1); allBroken(); return; } } // Jan 1: the last hari is gone: it ends here (he rowed on to the bazar, and the trader paid him for nothing)
       const d = fieldAt(mx, mz), crow = Math.hypot(mx - BAZAR[0], mz - BAZAR[1]);
       if (S.jump && fieldFor === BAZAR) { S.jump = 0; save(); placeDownstream(B, 70); }
       if (!journey && fieldFor === BAZAR) journey = createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice: id => voice(id), preload: preloadVoices, caught: p => startDakaitScene(p, lastB), keep, lamp: Q.fireLight }), !warmed && window.warmAll && window.warmAll(2); /* once: until Dec 24 this ran every frame and the whole map was drawn all through the trip */

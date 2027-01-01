@@ -48,7 +48,7 @@ export function makeDanger14(C) {
   const mk = (cast, col, par, tint, sit) => { const f = figure(col[0], col[1], null, 1); f.visible = true; par.add(f); castWant.push([f, cast, sit ? 1 : 0, tint]); return f; };
   function build() { if (V) return; V = makeDublarCamp(THREE, { gAt }); V.g.position.set(J.position.x, 0, J.position.z); V.g.rotation.y = J.rotation.y; scene.add(V.g); V.g.updateMatrixWorld(true); G = new THREE.Group(); scene.add(G); BO.forEach((b, k) => { b.g.add(seaBoat(THREE, k)); scene.add(b.g); });
     // people of the camp: two at the racks, one mending a net, the volunteer with his hand mic, the grandfather by his hut
-    const L = [['wood1', '#3f6b45', -5.2, 12.4, [-8.4, 10.4], 0], ['farmer', '#7a4e33', 7.2, 12.0, [9.4, 9], 0], ['fruitman', '#5a4a6e', 13.8, 7.2, [17.4, 5.6], 0], ['gbrown', '#5a3d2a', 2.2, 14.6, [3.4, 15.5], 0], ['nana', '#e9e4d6', ...DUB.old, [0, 10], 0]];
+    const L = [['wood1', '#3f6b45', -5.2, 12.4, [-8.4, 10.4], 0], ['gshawl', '#7a4e33', 7.2, 12.0, [9.4, 9], 0], ['fruitman', '#5a4a6e', 13.8, 7.2, [17.4, 5.6], 0], ['gbrown', '#5a3d2a', 2.2, 14.6, [3.4, 15.5], 0], ['nana', '#e9e4d6', ...DUB.old, [0, 10], 0]];
     L.forEach(([c, col, u, d, to, tint], k) => { const f = mk(c, [col, '#7a4e33'], G, tint), o = { f, k, u, d, to, x: 0, z: 0, old: k === 4, vol: k === 3 }; camp.push(o); put(o, u, d, to); });
     { const v = camp[3].f, m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.12, 0.26, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#e4e0d4', roughness: 0.5, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.userData.keep = true; m.visible = false; v.add(m); camp.mic = m; }
     fleetFolk(); }

@@ -37,7 +37,7 @@ const LADDER = 6, SCHOOL = 10, SCH_U = U0 + (SCHOOL + 0.5) * CW + 1.5;
 const FAM = [
   { col: 1, name: 'the mother and her daughter', who: [['sareew', '#b8433a'], ['kid', '#d9a22f']], thing: 'trunk', tn: 'their tin trunk' },
   { col: 3, name: 'the son and his old mother', who: [['batik', '#3f6b45'], ['nani', '#e9e4d6']], thing: 'hens', tn: 'their hens' },
-  { col: 5, name: 'the father and mother', who: [['farmer', '#6a4a7a'], ['mom', '#3a5f8a']], thing: 'sew', tn: 'their sewing machine' }];
+  { col: 5, name: 'the father and mother', who: [['harvest', '#6a4a7a'], ['mom', '#3a5f8a']], thing: 'sew', tn: 'their sewing machine' }];
 const SEATS = [0.75, -0.35, -1.25];
 
 export function makeBhangon21(C) {

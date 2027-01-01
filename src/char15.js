@@ -29,7 +29,7 @@ export const C15_AT = { land: [-92, 1158] };
 // the bank: its highest ground, and where each party stands on the first dry morning (map metres)
 const TOP = [-297, 1163], POLE = [-298.6, 1161.4], ADRIFT = [-262, 1276], SAFE = 1.2, START = -0.5;
 // g: 0 the mother and the two children, 1 the grandparents and a cousin, 2 the father
-const FOLK = [['mom', 0, [-288.4, 1166.4], '#b8433a'], ['kid', 0, [-287.5, 1167.6], '#d9a22f'], ['boyb', 0, [-289.4, 1168.2], '#3f7f8f'], ['nana', 1, [-299.6, 1151.6], '#e9e4d6'], ['maroon', 1, [-298.0, 1151.0], '#4f7a4a'], ['villager', 1, [-301.2, 1152.6], '#7a5a3a'], ['farmer', 2, [-297.4, 1161.2], '#6a4a7a']];
+const FOLK = [['mom', 0, [-288.4, 1166.4], '#b8433a'], ['kid', 0, [-287.5, 1167.6], '#d9a22f'], ['boyb', 0, [-289.4, 1168.2], '#3f7f8f'], ['nana', 1, [-299.6, 1151.6], '#e9e4d6'], ['maroon', 1, [-298.0, 1151.0], '#4f7a4a'], ['villager', 1, [-301.2, 1152.6], '#7a5a3a'], ['gbrown', 2, [-297.4, 1161.2], '#6a4a7a']];
 const SEATS = [0.75, -0.35, -1.25], NAMES = ['the mother and the children', 'the grandparents', 'the father'];
 
 export function makeChar15(C) {
