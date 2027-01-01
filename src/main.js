@@ -351,6 +351,7 @@ const waterShader = {
 starWater(waterShader, STARS()); goldenWater(waterShader); seaShader(waterShader, BEDN, THREE.Vector4); oilWater(waterShader, OILU); rainWater(waterShader); touchWater(waterShader, THREE); const NEWWAKE = !/[?&]wake=0/.test(location.search); if (NEWWAKE) wakeWater(waterShader, THREE);
 // the old sheet over the rivers, and a much wider one from there to the horizon, so the sea has no edge
 const flatG = mergeGeometries([new THREE.PlaneGeometry(2 * TW + 60, 2 * TH + 60), new THREE.PlaneGeometry(4200, 2400).translate(0, -(TH + 30 + 1200), 0)]);
+flatG.deleteAttribute('normal'); flatG.deleteAttribute('uv'); // Jan 1: built of the same parts as the sheet with waves (sea.js). When they differed, WebGPU made the river's shader anew at each change from river to open water and back, and for up to half a second there was no river at all
 const water = new Reflector(flatG, {textureWidth:512, textureHeight:512, clipBias:0.02, multisample:0 /* ripples hide the edges */, shader:waterShader});
 water.rotation.x = -Math.PI / 2; scene.add(water);
 const WU = water.material.uniforms; Object.assign(WU, OILU); water.material.transparent = true; water.renderOrder = -1; // drawn after the ground and before every other see-through thing
@@ -2174,7 +2175,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   // sun, shadows
   { const fp = foot ? foot.g.position : boat.position; sun.position.copy(fp).addScaledVector(sunDir, 120); sun.target.position.copy(fp); } sun.target.updateMatrixWorld();
   camera.updateMatrixWorld(); U.sunView.value.copy(sunDir).transformDirection(camera.matrixWorldInverse);
-  if (window._cam) { camera.position.fromArray(window._cam.p); camera.lookAt(window._cam.a[0], window._cam.a[1], window._cam.a[2]); if (window._cam.fov) { camera.fov = window._cam.fov; camera.updateProjectionMatrix(); } } /* fixed camera for comparison screenshots */
+  if (window._cam) { camera.position.fromArray(window._cam.p); camera.lookAt(window._cam.a[0], window._cam.a[1], window._cam.a[2]); if (window._cam.fov) { camera.fov = window._cam.fov; camera.updateProjectionMatrix(); } sky.position.copy(camera.position); } /* fixed camera for comparison screenshots */
   pfm('camera'); if (noDraw || (window._big && window._big.open)) return; // the open map hides the whole scene, so the world is not drawn behind it
   if (FRESH) FRESH.begin(camera);
   // where the sun stands in the picture, for the light shafts
