@@ -71,9 +71,19 @@ export function createLife({ THREE, boat, camera, cast }) {
     dust: { R: t => [[0.24, -0.95, 0.2], [-0.1, -0.85, 0.35 + 0.35 * s(t * 9)]], L: t => [[0.24, -0.95, 0.2], [-0.1, -0.85, 0.35 - 0.35 * s(t * 9)]], hold: [1.6, 2.6], lean: 0.3 }, // mud off the lungi
     peer: { R: () => [[0.42, -0.86, 0.28], [-0.2, -0.6, 0.77]], L: () => [[0.42, -0.86, 0.28], [-0.2, -0.6, 0.77]], hold: [2.4, 4], lean: 0.42 }, // bends down to look at something, hands to the knees
     shoulder: { R: t => [[0.12, -0.36, 0.92], [-0.86, 0.45 + 0.06 * s(t * 7), 0.2]], hold: [1.4, 2.4] }, // sets the gamcha right
+    // Mission 27 (Jan 1 2027): a baby on the arm, her hand over his mouth, the radio on the lap, the glass at the eyes, the bottle, and the band
+    cradle: { R: t => [[0.16, -0.94, 0.3], [-0.72, 0.02 + 0.03 * s(t * 1.7), 0.7]], L: t => [[0.2, -0.94, 0.28], [-0.62, 0.08 + 0.03 * s(t * 1.7), 0.78]], hold: [6, 9] },
+    hush: { palm: [0, -0.6, -0.8], R: t => [[0.2, -0.72, 0.66], [-0.5, 0.06 + 0.02 * s(t * 6), 0.86]], L: () => [[0.2, -0.94, 0.28], [-0.62, 0.08, 0.78]], hold: [6, 9] },
+    holdbox: { palm: [-0.9, 0.3, 0], R: () => [[0.22, -0.95, 0.24], [-0.24, 0.1, 0.96]], L: () => [[0.22, -0.95, 0.24], [-0.24, 0.1, 0.96]], hold: [6, 9] },
+    binoc: { palm: [-0.9, 0.2, -0.3], R: () => [[0.62, -0.1, 0.78], [-0.62, 0.72, -0.1]], L: () => [[0.62, -0.1, 0.78], [-0.62, 0.72, -0.1]], hold: [6, 9] },
+    drink: { R: (t, a) => { const k = Math.min(1, a / 0.7); return [[0.4, -0.85 + 0.75 * k, 0.5 + 0.2 * k], [-0.45, 0.5 + 0.35 * k, 0.5 - 0.3 * k]]; }, hold: [2, 2.4], lean: -0.14 },
+    dhol: { palm: [-0.8, -0.5, 0], R: t => [[0.42, -0.84, 0.34], [-0.05 - 0.24 * Math.abs(s(t * 9.35)), -0.18, 0.95]], L: t => [[0.42, -0.84, 0.34], [-0.05 - 0.24 * Math.abs(s(t * 9.35 + 1.2)), -0.18, 0.95]], hold: [6, 9] },
+    harmo: { palm: [0, -1, 0.1], R: t => [[0.2, -0.9, 0.4], [-0.1 + 0.16 * s(t * 2.3), -0.26 + 0.04 * s(t * 12), 0.95]], L: t => [[0.3, -0.9, 0.3], [-0.1, -0.3, 0.9 + 0.2 * s(t * 3.1)]], hold: [6, 9] },
+    mandira: { palm: [-1, 0, 0], R: t => [[0.26, -0.84, 0.48], [-0.34 - 0.2 * Math.abs(s(t * 9.35)), 0.32, 0.86]], L: t => [[0.26, -0.84, 0.48], [-0.34 - 0.2 * Math.abs(s(t * 9.35)), 0.32, 0.86]], hold: [6, 9] },
+    aim: { palm: [-0.8, 0.3, 0], R: () => [[0.5, -0.72, 0.3], [-0.5, 0.5, 0.75]], L: () => [[0.1, -0.35, 0.92], [-0.3, 0.3, 0.92]], hold: [20, 30], lean: 0.12 },
   };
   const HABIT = ['hips', 'hip', 'fold', 'behind', 'chin', 'neck', 'brow', 'wipe', 'scratch', 'stretch', 'rub', 'dust', 'peer', 'shoulder', 'point'], HABIT_W = ['fold', 'hip', 'chin', 'hug', 'rub', 'wipe', 'dust', 'shoulder', 'point'], HABIT_SIT = ['chin', 'neck', 'brow', 'point', 'wipe', 'scratch', 'rub', 'shoulder'], TALK = ['open', 'both', 'beat', 'count', 'chest', 'shrug', 'open', 'both'], SPEAK = ['open', 'chest', 'both', 'open', 'count'];
-  const FOE = ['point', 'fist', 'open', 'hip'], WOMEN = new Set(['mom', 'sareew', 'nani', 'bride', 'dancer', 'bonbibi', 'purple', 'maroon', 'kurta', 'yellow', 'didima', 'shawlw', 'scarf', 'spicew']);
+  const FOE = ['point', 'fist', 'open', 'hip'], WOMEN = new Set(['mom', 'sareew', 'nani', 'bride', 'dancer', 'bonbibi', 'purple', 'rabeya', 'maroon', 'kurta', 'yellow', 'didima', 'shawlw', 'scarf', 'spicew']);
 
   const HUSH_NOT = new Set(['help', 'mother', 'sick', 'mob']);
   const state = R => R.life || (R.life = { yaw: 0, pit: 0, body: 0, want: 0, lookT: 0, tgt: null, sy: 0, sp: 0, act: null, aw: 0, at: 0, ae: 0, next: rnd(1, 6), nod: 0, nk: 0, ph: rnd(0, 20), px: 0, pz: 0, py: 0, still: 0, saved: [], met: 0, laugh: 0, hx: 0, hy: 0, hz: 0, on: false, step: 0, grp: null, mouth: 0 });

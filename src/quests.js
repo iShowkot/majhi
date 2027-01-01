@@ -29,7 +29,7 @@ import { makeRaft24 } from './raft24.js?v=350';
 import { makeCyclone19, Y19_LN } from './cyclone19.js?v=350';
 import { makeBhangon21, B21_LN } from './bhangon21.js?v=350';
 import { makeHarmad28, H28_AT } from './harmad28.js?v=350';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=350';
+import { makeShyamol27, K27_AT } from './shyamol27.js?v=350';
 import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=350';
 import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=350';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
@@ -548,7 +548,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   // Mission 25: the merchant's lost ships (dinga25.js), built the first time it is played
   P.d25land = snap(...D25_AT.land); let D25 = null; const d25 = () => D25 || (D25 = makeDinga25({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), gauge: gauge2, onFoot, glow, glowTex: C.glowTex, snap }));
   // Mission 27: the boatman of 1971 (ekattor27.js)
-  P.ekghat = snap(...K27_AT.ghat); let K27 = null; const k27 = () => K27 || (K27 = makeEkattor27({ THREE, scene, boat, figure, castWant, sfx, ui, runScene, faceShot, majhiShot, headOf, getMoor, isScene, bankN, bankD, OX, OZ, P, S, sFish, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, litLantern, cord: C.cord, lampPole, glow, glowsOf: C.glowsOf, glowTex: C.glowTex, setWeather }));
+  P.ekghat = snap(...K27_AT.ghat); let K27 = null; const k27 = () => K27 || (K27 = makeShyamol27({ mkDhol, vdur: C.vdur, woman, faceBoat, THREE, scene, boat, figure, castWant, sfx, ui, runScene, faceShot, majhiShot, headOf, getMoor, isScene, bankN, bankD, OX, OZ, P, S, sFish, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, litLantern, cord: C.cord, lampPole, glow, glowsOf: C.glowsOf, glowTex: C.glowTex, setWeather }));
   // Mission 23: Dukhe's island (dukhe23.js)
   let K23 = null; const k23 = () => K23 || (K23 = makeDukhe23({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, glow, glowTex: C.glowTex, makePot: C.makePot, setWeather, gauge: gauge2, onFoot, pug, fireLight, WT, bb: { o: bonbibi, make: makeBb, set: setBb, div: setDiv, anim: bbAnim, flies: bbFlies } }));
   // Mission 29: the temple in the forest (temple29.js, temple.js)
