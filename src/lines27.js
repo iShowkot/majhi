@@ -104,5 +104,8 @@ export const SL = {
   102: ["q_sc102", "Rizvi", "তোমার ভাড়াটা যে বাকি রইলো, মাঝি।", "We still owe you your fare, majhi."],
   103: ["q_sc103", "Majhi", "দেশ স্বাধীন হইলে এই নদীতে আবার গান গাইও। এইটাই আমার ভাড়া।", "When the country is free, come and sing on this river again. That is my fare."],
   104: ["q_sc104", "Blind Jamir", "মাঝি, সূর্য উঠছে, না? মুখে রইদ লাগতাছে।", "Majhi, the sun has risen, hasn't it? I feel it on my face."],
+  106: ["q_sc106", "Gohor", "মিলিটারি আইলেই ঠুস ঠুস ঠুস!", "The moment the soldiers come: thush, thush, thush!"],
+  107: ["q_sc107", "Gohor", "মিলিটারি আইলেই ঠুস ঠুস ঠুস!", "The moment the soldiers come: thush, thush, thush!"],
+  108: ["q_sc108", "Gohor", "মিলিটারি আইলেই ঠুস ঠুস ঠুস!", "The moment the soldiers come: thush, thush, thush!"],
   105: ["q_sc105", "Majhi", "হ, চাচা। সূর্য উঠছে।", "Yes, uncle. The sun has risen."],
 };
