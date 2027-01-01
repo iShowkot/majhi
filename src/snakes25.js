@@ -27,7 +27,7 @@ export function snakeKit(THREE) {
 
   const maps = {}; const map = k => maps[k] || (maps[k] = k === 'cobra' ? skin('#4a3826', null, 'rgba(214,190,140,.92)', true) : k === 'olive' ? skin('#5d6136', 'rgba(24,26,12,.8)', 'rgba(222,212,160,.9)') : skin('#6e5a38', 'rgba(36,20,10,.8)', 'rgba(226,206,156,.9)'));
   // a river snake: S.x, S.z, S.yaw is the head; its body follows where the head has been, waving. y(x, z) = what it lies on
-  function river(kind = 'olive', len = 2.3, r = 0.034) { const B = body({ n: 34, r, map: map(kind) }), S = { g: B.g, x: 0, z: 0, yaw: 0, v: 0, t: Math.random() * 9, len };
+  function river(kind = 'olive', len = 2.3, r = 0.034) { const B = body({ n: 34, r, map: map(kind) }), S = { g: B.g, x: 0, z: 0, yaw: 0, v: 0, t: Math.random() * 9, len, r, dep: 0 }; /* dep: how deep under the water it is */
     S.step = (dt, y, wave = 1) => { S.t += dt * (0.4 + S.v * 2.2); const fx = -Math.sin(S.yaw), fz = -Math.cos(S.yaw); S.x += fx * S.v * dt; S.z += fz * S.v * dt; for (let i = 0; i < B.N; i++) { const f = i / (B.N - 1), d = f * len, w = Math.sin(f * 11 - S.t * 3.2) * 0.17 * len / 2.3 * Math.min(1, f * 3.2 + 0.08) * wave, x = S.x - fx * d - fz * w, z = S.z - fz * d + fx * w; B.pts[i].set(x, y(x, z) + (i < 5 ? (5 - i) * 0.018 * (r / 0.034) : 0) + r * 0.35, z); } B.set(B.pts); };
     S.place = (x, z, yaw) => { S.x = x; S.z = z; S.yaw = yaw; }; return S; }
   // the guardian: coils on the ground, rises and opens its hood. rise 0..1, hood 0..1, look = a point it faces. Its own space: base at 0

@@ -1,8 +1,8 @@
 // Mission 15 "ডুবন্ত চর" (Dec 23). A family landed on a sandbank at dawn, their boat drifted off, and now the tide is coming over the sand.
 // Nothing is faked: main.js lets the real tide rise (ebb), so the bank shrinks from all sides while the majhi ferries seven people, three at a time.
 // Whoever notices their empty boat drifting south can tow it back, and then everyone leaves at once. The goat will not wade: somebody has to fetch it.
-import { makeTow } from './tow.js?v=352';
-import { seaBoat } from './dublar.js?v=352';
+import { makeTow } from './tow.js?v=355';
+import { seaBoat } from './dublar.js?v=355';
 export const C15_LN = {
   b1: ['q_b1', 'Grandmother', 'মাঝি! আমার পোলা আর নাতিরা ভোরে ওই চরে নামছে। জোয়ার আইতেছে, অহনও ফিরে নাই!', 'Majhi! My son and the little ones landed on that sandbank at dawn. The tide’s coming in, and they’re not back!'],
   b2: ['q_b2', 'Grandmother', 'ওই দেখো, কাপড় নাড়তেছে!', 'Look, there! They’re waving a cloth!'],
@@ -54,7 +54,7 @@ export function makeChar15(C) {
   function people(dt, env, q) { const B = boat.position;
     { const rd = folk.filter(o => o.st === 'by'), ST = window._steps; if (rd.length && !folk.some(o => o.st === 'wade') && !ST.busy) { const me = rd.filter(o => o.to === 'me'), tb = rd.filter(o => o.to === 'tb'); // Dec 30: into his boat with the shared steps; into their own boat, farther off, in a moment of darkness
         if (me.length) { me.forEach(o => { o.st = 'in'; sit(o); }); me.forEach(o => { o.st = 'climb'; o.f.visible = true; o.s.visible = false; }); ST.live('board', me.map(o => [o.f, o.s]), () => me.forEach(o => { o.st = 'in'; o.clip = ''; sit(o); }), { wade: 1, slow: 1.2 }); } else ST.cut(() => { tb.forEach(o => { o.st = 'tb'; o.clip = ''; sit(o); }); sfx.splash && sfx.splash(0.3); }); } }
-    for (const o of folk) { const st = q.g[o.g]; if (o.st === 'climb' || o.st === 'by' || o.f.userData.held) { if (o.st === 'by') { clipOf(o, 'idle'); o.f.position.y = Math.max(floorY(o.x, o.z), env.tide - 0.75); } continue; } if (o.st === 'wade') { const T = o.to === 'tb' ? TB : { x: B.x, z: B.z }, dx = T.x - o.x, dz = T.z - o.z, d = Math.hypot(dx, dz), v = (o.cast === 'nana' ? 1.6 : 2.1) * dt; o.wt = (o.wt || 0) + dt; if (d > 1.7 && o.wt < 16) { if (o.wt > o.n * 0.5) { o.x += dx / d * v; o.z += dz / d * v; } face(o, T.x, T.z, Math.min(1, dt * 7)); o.f.position.set(o.x, Math.max(floorY(o.x, o.z), env.tide - 0.75), o.z); clipOf(o, 'walking'); if (env.tide > o.f.position.y + 0.1 && Math.random() < dt * 2.5) sfx.splash && sfx.splash(0.08); } else { o.st = 'by'; sfx.splash && sfx.splash(0.2); } continue; }
+    for (const o of folk) { const st = q.g[o.g]; if (o.st === 'climb' || o.st === 'by' || o.f.userData.held) { if (o.st === 'by') { clipOf(o, 'idle'); o.f.position.y = Math.max(floorY(o.x, o.z), env.tide - 0.75); } continue; } if (o.st === 'wade') { const T = o.to === 'tb' ? TB : { x: B.x, z: B.z }, dx = T.x - o.x, dz = T.z - o.z, d = Math.hypot(dx, dz), v = (o.cast === 'nana' ? 1.6 : 2.1) * dt; o.wt = (o.wt || 0) + dt; if (d > 1.7 && o.wt < 16) { if (o.wt > o.n * 0.5) { o.x += dx / d * v; o.z += dz / d * v; } face(o, T.x, T.z, Math.min(1, dt * 7)); o.f.position.set(o.x, Math.max(floorY(o.x, o.z), env.tide - 0.75), o.z); clipOf(o, 'walking'); if (env.tide > o.f.position.y + 0.1 && (o.ws = (o.ws || 0) - dt) < 0) { o.ws = 0.45; window._water && window._water.step(o.x, o.z, 0.3); if (Math.random() < 0.9) sfx.splash && sfx.splash(0.08); } } else { o.st = 'by'; sfx.splash && sfx.splash(0.2); } continue; }
       if (o.st === 'in' || o.st === 'tb') continue;
       if (o.st === 'land') { clipOf(o, 'idle'); continue; }
       const [x, z] = st === 0 ? spot(o, q) : [o.x, o.z], d = C.walkTo(o, x, z, 1.1, dt); o.f.position.set(o.x, floorY(o.x, o.z), o.z); clipOf(o, d > 0.25 ? 'walking' : 'idle'); if (d <= 0.25) face(o, B.x, B.z, Math.min(1, dt * 1.5)); }

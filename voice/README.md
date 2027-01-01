@@ -6,7 +6,7 @@ Cast: Majhi = Razzak (Casual) · Moual = Dipankar (Natural, Calm Conversations) 
 
 Dec 24: every line of Missions 14 to 30 and the ending is made with Google Gemini 3.8 Flash TTS (Google AI Studio, free), in place of the older free MMS voices. Many lines of one or two speakers were recorded in one take, cut at the silences, and each cut was read back by a speech reader and compared with its line. Same trimming and loudness; far calls get the echo of open water. The takes, scripts and cast plan are in the project files, `game/voice/gemini-raw/`.
 
-Cast (Gemini voices): Majhi = Finn · Old boatman = Jett · Merchant and Dhona = Algieba · Captain, Goda, Daroga, Monir, Dakshin Rai = Algenib · Chairman and Organiser = Arlo · Headman and Sareng = Cruz · old men = Neno · old women = Gacrux (pitched up a little) · Villager, Father, Farmer, Informer = Enzo · Honey collector and Fisherman = Rasalgethi · Scroll singer = Knox · Molangi = Umbriel · Passenger = Enceladus · Sona Mia = Puck and the old man of Mission 17 = Algenib since Dec 31 (they sounded like the Majhi; his calls and songs are the older takes) · the Nishi = Achernar · Behula and the wives = Rina · Selim = Riko · Badal, Crewman, Drummer = Puck · Volunteer and young men = Iapetus · Bank manager = Zeno (pitched up) · Razakar, Raider, Guard = Fenrir · Officer of 1971 (speaks Urdu) = Charon · Mothers = Zali · children = Leda · Bonbibi and Neta = Sulafat · Tea seller = Gero · Schoolmaster = Sadaltager
+Cast (Gemini voices): Majhi = Finn · Old boatman = Jett · Merchant and Dhona = Algieba · Captain, Goda, Daroga, Monir, Dakshin Rai = Algenib · Chairman and Organiser = Arlo · Headman and Sareng = Cruz · old men = Neno · old women = Gacrux (pitched up a little) · Villager, Father, Farmer, Informer = Enzo · Honey collector and Fisherman = Rasalgethi · Scroll singer = Knox · Molangi = Umbriel · Passenger = Enceladus · Sona Mia = Puck and the old man of Mission 17 = Algenib since Dec 31 (they sounded like the Majhi; his calls and songs are the older takes) · the Nishi = Achernar · Behula and the wives = Rina · Selim = Riko · Badal, Crewman, Drummer = Puck (the other three men of the tanker, Jan 2: Iapetus, Enceladus, Orus) · Volunteer and young men = Iapetus · Bank manager = Zeno (pitched up) · Razakar, Raider, Guard = Fenrir · Officer of 1971 (speaks Urdu) = Charon · Mothers = Zali · children = Leda · Bonbibi and Neta = Sulafat · Tea seller = Gero · Schoolmaster = Sadaltager
 
 Dec 24 (v248): 19 lines of Missions 1 to 13 that had only a subtitle got a voice (rows at the end of the table; the majhi’s বনবিবি… after the tiger is q_o4). ElevenLabs had no credits left, so these few are Gemini voices next to the ElevenLabs ones.
 
@@ -670,14 +670,22 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_oeng | Majhi (Gemini) | তেলের মধ্যে ইঞ্জিন চলবো না। |
 | s_ogood | Fisherman (Gemini) | খাল বাঁচলো! পরেরটায় যাও! |
 | s_ohail | Majhi (Gemini) | কই আছেন? আওয়াজ দেন! |
+| s_ohail2 | Majhi (Gemini) | কেউ আছেন? সাড়া দেন! |
+| s_ohail3 | Majhi (Gemini) | আবার ডাকেন! আমি আইতেছি! |
 | s_ohere | Crewman (Gemini) | এই যে! এই দিকে! |
 | s_ohere2 | Crewman (Gemini) | মাঝি! চোখে কিছু দেখি না! |
+| s_ohere3 | Crewman (Gemini) | বাঁচাও ভাই! ডুইবা যাইতাছি! |
+| s_ohere4 | Crewman (Gemini) | ও মাঝি! তেলের মধ্যে! এই দিকে! |
+| s_ohere5 | Crewman (Gemini) | আমি এইখানে! তাড়াতাড়ি আসো! |
 | s_olost | Majhi (Gemini) | এই খাল আর নাই। তেল ঢুইকা গেছে। |
 | s_oout | Majhi (Gemini) | ওই যে, বড় নদী! আর একটু! |
 | s_osar | Sareng (Gemini) | আমারে পরে নেও! আগে আমার লোকগুলারে তোলো! |
 | s_osar2 | Sareng (Gemini) | জাহাজ শ্যাষ। চলো, মাঝি। |
 | s_oscare | Majhi (Gemini) | ডরাইছে! আস্তে, আস্তে। |
 | s_othank | Crewman (Gemini) | আল্লাহ তোমারে পাঠাইছে, ভাই। |
+| s_othank2 | Crewman (Gemini) | হাত দুইটা অবশ, ভাই। আর পারতেছিলাম না। |
+| s_othank3 | Crewman (Gemini) | তেল... মুখের মধ্যে খালি তেল। একটু পানি দিবা, ভাই? |
+| s_othank4 | Crewman (Gemini) | মায়েরে কথা দিছিলাম, বাড়ি ফিরুম। তুমি সেই কথা রাখলা। |
 | s_otide | Old fisherman (Gemini) | জোয়ার লাগছে! তেল আইতেছে! |
 | s_otie | Majhi (Gemini) | এক মাথা বান্ধা হইছে। এইবার ওই পাড়। |
 | s_sdbad | Majhi (Gemini) | বাড়ি মারলেন ক্যান! মনসা রাগ করতেছে! |

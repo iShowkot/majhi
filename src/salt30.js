@@ -4,7 +4,7 @@
 // Ours: the people, and the daroga who tastes the water in the boat.
 // Salt melts and salt is heavy; everything follows from that. Fan the fire but hide its glow, keep the boat dry, get past the guard boats
 // (dark and unseen, or with the lantern lit and a good answer), wash the salt taste out before the chauki, and throw baskets away if you must run.
-import { makeVillage } from './village.js?v=352';
+import { makeVillage } from './village.js?v=355';
 
 export const S30_LN = {
   o1: ['q_nun1', 'Old boatman', 'মাঝি, একটু বইসা যাও। পান্তা খাইবা?', 'Sit with me a while, majhi. Will you eat some panta rice?'],
@@ -245,7 +245,7 @@ export function makeSalt30(C) {
   function chase(dt, t, q, B, spd, res, U, obj, to, hold, press) { const D = to(P.s30vm), R = Z.cr || (Z.cr = path(C.snap(792, 640), P.s30vm, 5)), K = along(R, B.x + OX, B.z + OZ), b = T.pat[2]; if (q.cs == null) { q.cs = -14; q.cw = 0; mark(q, B, { op: 1 }); }
     if (q.cw > 0 || B.z + OZ < BOOM - 3 || q.t > 26) q.cw += dt; /* the shout comes when he is through the boom */ if (q.cw > 2.5 && !q.i1) { q.i1 = 1; sayNow(SAY.ninf, 4.4); sfx.scene && sfx.scene('danger'); T.ch.inf.userData.life = { act: 'point' }; } if (q.cw > 8 && !q.i2) { q.i2 = 1; sayNow(SAY.nlog, 3); } if (q.cw > 15 && !q.i3) { q.i3 = 1; sayNow(SAY.nthr, 4); }
     if (q.cw > 11) { const gap0 = K - q.cs; q.cs += dt * Math.min(5, (q.cw - 11) * 1.6) * (gap0 > 100 ? 1.25 : gap0 < 20 ? 0.93 : 1); } const s = Math.max(0, q.cs), w = at(R, s), gap = Math.max(0, K - q.cs); b.g.visible = q.cw > 9; setAt(b, w[0], w[1], w[2], t); b.beam.rotation.z = -clamp(wrap(toward([w[0], w[1]], [B.x + OX, B.z + OZ]) - w[2]), -1.2, 1.2);
-    if (q.cw > 11) { U.watch('Lose them', clamp(1 - gap / 90, 0, 1), Math.round(gap) + ' m', gap < 30); if (gap < 7) return caught(q, B, res); } const melt = q.w > 0.6; if (melt) bail(dt, q, U, B); else if (q.n > 1 && q.cw > 13) { const p = hold('ov', 'Overboard', 0.9); if (p >= 1) { q.ov = 0; q.n = Math.max(1, q.n - 1); sfx.splash && sfx.splash(0.8); const v = 1.1; B.vx -= Math.sin(B.psi) * v; B.vz -= Math.cos(B.psi) * v; } }
+    if (q.cw > 11) { U.watch('Lose them', clamp(1 - gap / 90, 0, 1), Math.round(gap) + ' m', gap < 30); if (gap < 7) return caught(q, B, res); } const melt = q.w > 0.6; if (melt) bail(dt, q, U, B); else if (q.n > 1 && q.cw > 13) { const p = hold('ov', 'Overboard', 0.9); if (p >= 1) { q.ov = 0; q.n = Math.max(1, q.n - 1); sfx.splash && sfx.splash(0.8); { const c = Math.cos(B.psi) * 1.7, n = -Math.sin(B.psi) * 1.7; window._water && window._water.hit(B.x + c, B.z + n, 0.9, { dx: c * 0.5, dz: n * 0.5 }); } const v = 1.1; B.vx -= Math.sin(B.psi) * v; B.vz -= Math.cos(B.psi) * v; } }
     obj(q.cw < 11 ? 'Row! The village khal is upriver' : 'Reach the narrow khal before they reach you', q.cw > 13 && q.n > 1 ? Math.ceil(q.n) + ' baskets aboard · ' + (touch() ? 'hold Overboard to go faster' : 'hold E to throw one, and go faster') + ' · ' + D : D);
     if (d(P.s30vm, B) < 15) { sayNow(SAY.nnar, 3.6); sfx.scene && sfx.scene('relief'); dim(() => { b.g.visible = false; const F = field(P.s30vil); let p = P.s30vm; for (let k = 0; k < 6; k++) p = stepOn(F, p[0], p[1], 5) || p; const n = stepOn(F, p[0], p[1], 8) || P.s30vil; put(B, p, toward(p, n)); go(8); mark(q, B); }, 1.6); } }
 

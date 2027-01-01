@@ -3,8 +3,8 @@
 // You row the last of the seven. You cut the rope, go back alone against the tide, and find Dukhe before the tiger does.
 // What is from the old story: Dhona's seven boats, the bargain in a dream, the boy sent for firewood, the mother's advice to call Bonbibi, Rai's promise,
 // Seko the crocodile who carries Dukhe home, the mother who has gone blind with weeping. What is ours: the majhi who goes back.
-import { makeFire } from './fire.js?v=352';
-import { flyCloud } from './fireflies.js?v=352';
+import { makeFire } from './fire.js?v=355';
+import { flyCloud } from './fireflies.js?v=355';
 
 const D = 'Dhona', K = 'Dukhe', M = 'Majhi', R_ = 'Dakshin Rai', BB = 'Bonbibi', N = 'Old boatman', MA = 'Mother';
 export const K23_LN = {
@@ -196,7 +196,7 @@ export function makeDukhe23(C) {
     const hard = v > 1.1, txt = Math.round(r) + ' m · ' + (hard ? 'the tide is strong out here, keep to the bank' : 'the tide is weak here');
     if (jars && q.t > 4) { window._holdN = q.jr + '/' + JARS; if (hold('th', 'Throw honey', 1.2) >= 1) { q.th = 0; toss(q, B); } } else hold('zz', '', 9);
     ui.objective('Row back to Dukhe before dark', q.th > 0.02 ? 'over the side ' + Math.round(q.th * 100) + '%' : txt, null); }
-  function toss(q, B) { q.jr++; sfx.splash && sfx.splash(0.8); if (q.ck) q.ck.jr = q.jr; if (q.jr === JARS) sayNow(['অহন নাও হালকা।', 'Now the boat is light.', M, 's_dklight'], 2.4); }
+  function toss(q, B) { q.jr++; sfx.splash && sfx.splash(0.8); { const c = Math.cos(B.psi) * 1.7, n = -Math.sin(B.psi) * 1.7; window._water && window._water.hit(B.x + c, B.z + n, 0.7, { dx: c * 0.5, dz: n * 0.5 }); } if (q.ck) q.ck.jr = q.jr; if (q.jr === JARS) sayNow(['অহন নাও হালকা।', 'Now the boat is light.', M, 's_dklight'], 2.4); }
   const fo = new THREE.Object3D();
   function foam(dt, B, env) { const F = T.foam; F.p.forEach((p, i) => { p.t += dt; const v = tide(p.x, p.z); if (p.t > 5 || Math.hypot(p.x - B.x, p.z - B.z) > 46) { p.t = rnd(i + env.t) * 2; const a = Math.random() * 6.283, r = 6 + Math.random() * 38; p.x = B.x + Math.cos(a) * r; p.z = B.z + Math.sin(a) * r; if (bankD(p.x, p.z) > -5) p.x = 1e6; } p.x += TH[0] * v * dt; p.z += TH[1] * v * dt; const s = clamp((v - 0.5) / 1.2, 0, 1) * Math.sin(clamp(p.t / 5, 0, 1) * Math.PI), w = window._sea && window._sea.ride ? window._sea.ride(p.x < 1e5 ? p.x : 0, p.z, 0, 0.4, 0.4) : null; fo.position.set(p.x, env.tide + 0.07 + (w ? w.y : 0), p.z); fo.rotation.y = psiOf(...TH); fo.scale.set(s, 1, 0.6 + v * 1.7 * s); fo.updateMatrix(); F.m.setMatrixAt(i, fo.matrix); }); F.m.instanceMatrix.needsUpdate = true; }
 
@@ -268,10 +268,10 @@ export function makeDukhe23(C) {
   function seko(dt, t, q, B, env, res, U, busy) { const c = croc(); if (q.hx == null) { q.hx = 0; q.ks = 14; q.ko = 0; q.kv = 0; q.fs = 380; q.met6 = 0; R.obs.forEach(o => { o.hit = 0; }); sfx.scene && sfx.scene('wonder'); } if (c && !q.s6) { q.s6 = 1; ride(c); } Z.stun = Math.max(0, (Z.stun || 0) - dt); const V = Z.stun > 0 ? 3.4 : busy ? 3.2 : 9.2; q.kv += (V - q.kv) * Math.min(1, dt * (Z.stun > 0 ? 3 : 0.8)); if (R.len - q.ks < 55) q.kv = Math.min(q.kv, 3 + (R.len - q.ks) * 0.08); q.ks += q.kv * dt; q.fs += 3.9 * dt;
     // he hangs on the rope and swings the boat from side to side behind the crocodile
     const st = window._steer || 0; Z.ov = (Z.ov || 0) + (-st * 6.4 - (Z.ov || 0)) * Math.min(1, dt * 3.4); let o = clamp(q.ko + Z.ov * dt, -8.5, 8.5); const p0 = at(q.ks, o); if (bankD(p0[0], p0[1]) > -3) o = q.ko * (1 - dt * 2); q.ko = o; const p = at(q.ks, o), h = psiOf(p[2], p[3]); B.x = p[0]; B.z = p[1]; B.psi = B.psi + wrap(h - Z.ov * 0.055 - B.psi) * Math.min(1, dt * 5); B.r = 0; B.vx = p[2] * q.kv; B.vz = p[3] * q.kv;
-    const lead = at(q.ks + 11.5, o * 0.55 + Math.sin(t * 0.8) * 0.5); if (c) { c.g.visible = true; const y = env.tide - 0.02 + Math.sin(t * 3) * 0.04; c.g.position.set(lead[0], y, lead[1]); c.g.rotation.y = psiOf(lead[2], lead[3]) + Math.sin(t * 4) * 0.05; c.pose(t, 0.42, 5.5, 0.16); boat.updateMatrixWorld(true); T.g.updateMatrixWorld(true); ropeTo(bp(0, 0.5, -3.3)(), c.g.localToWorld(new V3(0, 0.2, 0.4)), 0.12); }
+    const lead = at(q.ks + 11.5, o * 0.55 + Math.sin(t * 0.8) * 0.5); if (c) { c.g.visible = true; const y = env.tide - 0.02 + Math.sin(t * 3) * 0.04; c.g.position.set(lead[0], y, lead[1]); c.g.rotation.y = psiOf(lead[2], lead[3]) + Math.sin(t * 4) * 0.05; c.pose(t, 0.42, 5.5, 0.16); if (window._water) window._water.croc(c, c.g, dt, 0.35); boat.updateMatrixWorld(true); T.g.updateMatrixWorld(true); ropeTo(bp(0, 0.5, -3.3)(), c.g.localToWorld(new V3(0, 0.2, 0.4)), 0.12); }
     { const l = bp(0.45, 1.25, 1.9)(); fireLight.position.copy(l); fireLight.intensity = 3.2 * (1 - 0.8 * q.ks / R.len); } // his lantern, on the boy
     if (busy) return;
-    R.obs.forEach((ob, i) => { const g = T.logs[i], a = at(ob.s, ob.o); g.position.set(a[0], env.tide - 0.02 + Math.sin(t + i) * 0.04, a[1]); g.rotation.y = psiOf(a[2], a[3]) + (rnd(i) - 0.5) * 0.6; const ds = ob.s - q.ks; if (!ob.hit && Math.abs(ds) < 2.6 && Math.abs(ob.o - o) < 2.5) { ob.hit = 1; q.hits = (q.hits || 0) + 1; Z.stun = 1.5; q.kv *= 0.35; sfx.bump && sfx.bump(1.4); sfx.splash && sfx.splash(1); ui.flash && ui.flash(); } });
+    R.obs.forEach((ob, i) => { const g = T.logs[i], a = at(ob.s, ob.o); g.position.set(a[0], env.tide - 0.02 + Math.sin(t + i) * 0.04, a[1]); g.rotation.y = psiOf(a[2], a[3]) + (rnd(i) - 0.5) * 0.6; const ds = ob.s - q.ks; if (!ob.hit && Math.abs(ds) < 2.6 && Math.abs(ob.o - o) < 2.5) { ob.hit = 1; q.hits = (q.hits || 0) + 1; Z.stun = 1.5; q.kv *= 0.35; sfx.bump && sfx.bump(1.4); sfx.splash && sfx.splash(1); window._water && window._water.hit(a[0], a[1], 1.6, { r: 0.3 }); ui.flash && ui.flash(); } });
     if ((q.hits || 0) >= 5) { q.hits = 0; if (q.ck) q.ck.step = 6; return lose(q, res, 'The boat broke on the trunks', 'Steer left and right with A and D (or the stick). The trunks lie across the water, so swing out early.'); }
     const nx = R.obs.find(ob => ob.s > q.ks && ob.s - q.ks < 34 && Math.abs(ob.o - o) < 3.0); if (nx) window._ask = nx.o > o || (Math.abs(nx.o - o) < 0.01) ? 'log23A' : 'log23D';
     if (!q.met6 && q.ks > q.fs - 8) { q.met6 = 1; sayNow(SAY.dkfleet, 3.4); sfx.chime && sfx.chime(); }

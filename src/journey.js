@@ -1,7 +1,7 @@
-import { makeHurricane } from './lantern.js?v=352';
-import { makeFire } from './fire.js?v=352';
-import { flyH, flyS, flyBlend, FLY_SIZE, FLY_LOOK } from './fireflies.js?v=352';
-import { makeLeap, SIZE as TIGER } from './leap1.js?v=352';
+import { makeHurricane } from './lantern.js?v=355';
+import { makeFire } from './fire.js?v=355';
+import { flyH, flyS, flyBlend, FLY_SIZE, FLY_LOOK } from './fireflies.js?v=355';
+import { makeLeap, SIZE as TIGER } from './leap1.js?v=355';
 // Mission 1 journey beats between the moual jetty and Modhu Bazar, placed by distance-by-water to the bazar.
 // tiger (felt, not seen) -> squall -> crocodile -> pirates. Each beat runs once; progress is kept in S.beats.
 // Map coordinates throughout, converted to this tile's world with L(). Props are spawned only when in the tile.
@@ -129,8 +129,8 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
   // ---------- the tiger's attack: if the boat stays close to land, it comes to the edge, crouches, then leaps at the boat (leap1.js) ----------
   let att = null, nearAny = 0, attCool = 15, warned = false, ltSpot = null, ltTiger = null;
   function startAttack(T, B, x, z) { B_.leaps = (B_.leaps || 0) + 1; save(); leap.start(T, B, x, z); }
-  const leap = makeLeap({ THREE, bankD, bankN, ground: (x, z) => window.standY ? window.standY(x, z) : groundY(x, z), tAnim, opacity: (T, o) => setTigerOpacity(T, o), ring: (x, z, y) => ring(x, z, y), sideOf, sfx, onLand(T, B, env, hit, wet) { const x = T.ex, z = T.ez, l = Math.hypot(B.x - x, B.z - z) || 1, ux = (B.x - x) / l, uz = (B.z - z) / l;
-    if (wet) { sfx.splash && sfx.splash(hit ? 1.4 : 2); for (let k = 0; k < (hit ? 3 : 7); k++) ring(x + (Math.random() - 0.5) * 3, z + (Math.random() - 0.5) * 3, env.tide); }
+  const leap = makeLeap({ THREE, bankD, bankN, ground: (x, z) => window.standY ? window.standY(x, z) : groundY(x, z), tAnim, opacity: (T, o) => setTigerOpacity(T, o), sideOf, sfx, onLand(T, B, env, hit, wet) { const x = T.ex, z = T.ez, l = Math.hypot(B.x - x, B.z - z) || 1, ux = (B.x - x) / l, uz = (B.z - z) / l;
+    if (wet) { sfx.splash && sfx.splash(hit ? 1.4 : 2); const W = window._water; if (W) { W.hit(x, z, hit ? 1.6 : 2.4, { dx: ux, dz: uz, r: 0.3 }); W.hit(x + ux * 1.1, z + uz * 1.1, 1.1, { dx: ux, dz: uz, ring: false }); } }
     if (hit) { ui.flash(); sfx.bump && sfx.bump(1.2); loseHoney(1, SAY.roar); B.vx += ux * 3.5; B.vz += uz * 3.5; B.r = (B.r || 0) + 0.3; return; }
     bbAfter = 2.4; if (wet) { B.vx += ux * 1.3; B.vz += uz * 1.3; B.r = (B.r || 0) + (Math.random() < 0.5 ? -0.1 : 0.1); sfx.bump && sfx.bump(0.5); } // the wave from the splash shoves the boat; it hardly turns it, for the view turns with the hull
     sayV(SAY.miss, 3); } });
@@ -154,8 +154,8 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
   const glowSprite = (size, k, color = '#ffb866') => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: k })); s.scale.setScalar(size); return s; };
 
   // ---------- fish that jump near the boat (delight): fishleap.js, window._fish ----------
-  const ringGeo = new THREE.RingGeometry(0.85, 1, 28).rotateX(-Math.PI / 2), jumps = []; let fishT = 6 + Math.random() * 6;
-  function ring(x, z, y) { const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: '#dfe6ea', transparent: true, opacity: 0.5, depthWrite: false })); m.position.set(x, y + 0.03, z); m.scale.setScalar(0.15); scene.add(m); jumps.push({ ring: m, t: 0 }); }
+  let fishT = 6 + Math.random() * 6; // the water itself: waterfx.js
+  const ring = (x, z) => window._water && window._water.ring(x, z, 0.6, 0.4), croc_ = (c, dt, rage) => window._water && window._water.croc(c, c.g, dt, rage);
   const between = (a, b) => a + Math.random() * (b - a);
   // a leap ahead of the boat, near enough to be seen, more or less across the view so that the fish shows its side; never over the boat or its way
   function fishNear(B, o = {}) { const W = window._fish; if (!W || !W.ready) return false; const fx = -Math.sin(B.psi), fz = -Math.cos(B.psi);
@@ -166,8 +166,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     return false; }
   window._fishNow = o => fishNear(window.majhiDebug.B, o); // test hook
   function updateFish(dt, B, env, calm) {
-    if (calm && (fishT -= dt) < 0) fishT = fishNear(B) ? 7 + Math.random() * 14 : 1.5;
-    for (let i = jumps.length - 1; i >= 0; i--) { const J = jumps[i], k = (J.t += dt) / 1.6; J.ring.scale.setScalar(0.15 + k * 1.6); J.ring.material.opacity = 0.45 * (1 - k); J.ring.position.y = env.tide + 0.03; if (k >= 1) { scene.remove(J.ring); J.ring.material.dispose(); jumps.splice(i, 1); } } }
+    if (calm && (fishT -= dt) < 0) fishT = fishNear(B) ? 7 + Math.random() * 14 : 1.5; }
 
   // ---------- Bonbibi's shrine on the bank, and Bonbibi herself: a glowing figure with a lamp who walks the bank and is gone ----------
   let shrine = null;
@@ -373,17 +372,18 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
       // strike the water with the oar (two strokes) and it goes; do nothing and its tail takes a pot
       if (c.real) { c.at += dt; const m = c.mode; c.real.pose(c.at, m === 'under' ? 0.32 : m === 'beside' ? 0.4 : m === 'gone' ? 0.3 : 0.06, m === 'under' ? 7 : m === 'beside' ? 9 : m === 'gone' ? 6 : 1.2, m === 'beside' ? 0.3 + 0.25 * Math.max(0, Math.sin(c.at * 3)) : 0); }
       if (c.mode === 'log') { c.g.rotation.y += dt * 0.03; if (dd < 34 && !c.f1) { c.f1 = true; sfx.hiss && sfx.hiss(0.5); }
-        if (dd < 24) { c.mode = 'sink'; c.t = 0; sayV(SAY.log, 2.5); sfx.plop && sfx.plop(0.8); ring(c.g.position.x, c.g.position.z, env.tide); } }
+        if (dd < 24) { c.mode = 'sink'; c.t = 0; sayV(SAY.log, 2.5); sfx.plop && sfx.plop(0.8); ring(c.g.position.x, c.g.position.z); } }
       else if (c.mode === 'sink') { c.dep = Math.min(0.9, (c.dep || 0) + dt * 0.7); c.g.position.y -= c.dep; if (c.t > 1.4) { c.mode = 'under'; c.t = 0; } }
       else if (c.mode === 'under') { c.g.position.y -= 0.9; const sp = 3.3; c.g.position.x += dx / dd * sp * dt; c.g.position.z += dz / dd * sp * dt; c.g.rotation.y = Math.atan2(-dx, -dz);
-        if ((c.bub = (c.bub || 0) - dt) < 0) { c.bub = 0.32; ring(c.g.position.x + (Math.random() - 0.5) * 0.5, c.g.position.z + (Math.random() - 0.5) * 0.5, env.tide); if (Math.random() < 0.4) sfx.plop && sfx.plop(Math.max(0.1, 0.6 - dd / 40)); }
+        if ((c.bub = (c.bub || 0) - dt) < 0) { c.bub = 0.32; if (Math.random() < 0.4) sfx.plop && sfx.plop(Math.max(0.1, 0.6 - dd / 40)); }
         if (dd < 2.8) { c.mode = 'beside'; c.t = 0; c.slaps = 0; c.side = Math.random() < 0.5 ? 1 : -1; sfx.bump && sfx.bump(0.9); B.r = (B.r || 0) + 0.12 * c.side; B.vx *= 0.6; B.vz *= 0.6; sfx.splash && sfx.splash(1); }
         else if (c.t > 26 || dd > 55) { c.mode = 'gone'; } }
       else if (c.mode === 'beside') { hint = 'Strike the water · W'; window._watch = { label: 'Strike the water!', p: c.slaps / 2, txt: c.slaps + '/2', hi: true }; const fx = -Math.sin(B.psi), fz = -Math.cos(B.psi), tx = B.x + fz * 2.3 * c.side + fx * 0.5, tz = B.z - fx * 2.3 * c.side + fz * 0.5, k = Math.min(1, dt * 4);
-        c.g.position.x += (tx - c.g.position.x) * k; c.g.position.z += (tz - c.g.position.z) * k; c.g.rotation.y = B.psi + Math.sin(env.t * 5) * 0.25; c.g.rotation.z = Math.sin(env.t * 7) * 0.12;
-        if (c.slaps >= 2) { c.mode = 'gone'; sfx.splash && sfx.splash(1.3); for (let q = 0; q < 4; q++) ring(c.g.position.x + (Math.random() - 0.5) * 2, c.g.position.z + (Math.random() - 0.5) * 2, env.tide); reliefT = 8; }
-        else if (c.t > 4.5) { c.mode = 'gone'; sfx.splash && sfx.splash(1.2); sfx.bump && sfx.bump(1); ui.flash(); loseHoney(1, SAY.crocHit, true); B.vx -= fz * c.side * 1.6; B.vz += fx * c.side * 1.6; B.r += 0.25; } }
-      else { c.g.position.y -= dt * 0.6; if (c.g.position.y < env.tide - 2) { scene.remove(c.g); croc = null; B_.croc = 2; save(); reliefT = 8; } } }
+        c.g.position.x += (tx - c.g.position.x) * k; c.g.position.z += (tz - c.g.position.z) * k; c.g.position.y -= 0.9 * Math.pow(1 - Math.min(1, c.t / 0.3), 2); c.g.rotation.y = B.psi + Math.sin(env.t * 5) * 0.25; c.g.rotation.z = Math.sin(env.t * 7) * 0.12;
+        if (c.slaps >= 2) { c.mode = 'gone'; sfx.splash && sfx.splash(1.3); window._water && window._water.hit(c.g.position.x, c.g.position.z, 1.5, { r: 0.3 }); reliefT = 8; }
+        else if (c.t > 4.5) { c.mode = 'gone'; window._water && window._water.hit(c.g.position.x, c.g.position.z, 1.8, { r: 0.3 }); sfx.splash && sfx.splash(1.2); sfx.bump && sfx.bump(1); ui.flash(); loseHoney(1, SAY.crocHit, true); B.vx -= fz * c.side * 1.6; B.vz += fx * c.side * 1.6; B.r += 0.25; } }
+      else { c.g.position.y -= dt * 0.6; if (c.g.position.y < env.tide - 2) { scene.remove(c.g); croc = null; B_.croc = 2; save(); reliefT = 8; } }
+      croc_(c, dt, c.mode === 'beside' ? 0.7 : 0); }
     // ---- crocodile pool: 6 crocs lie hidden across the channel; near the boat they surface (hiss), and close in front they lunge.
     // A hit shoves the boat off its line and swings the bow; a hard one can crack a pot (at most 2 in the pool). Weave between them.
     if (B_.pool === 1 && !pool) B_.pool = 0; // reloaded mid-pool: lay it again
@@ -394,20 +394,20 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     if (pool) { let live = 0; for (const c of pool) { if (c.mode === 'done') continue; live++; const dx = B.x - c.g.position.x, dz = B.z - c.g.position.z, dd = Math.hypot(dx, dz); c.t += dt;
         if (c.real) { c.at += dt; const m = c.mode; c.real.pose(c.at, m === 'lunge' ? 0.45 : m === 'up' ? 0.1 : 0.25, m === 'lunge' ? 10 : 1.5, m === 'lunge' ? 0.55 : m === 'up' && dd < 12 ? 0.2 : 0); }
         const fwd = (-Math.sin(B.psi)) * (-dx) + (-Math.cos(B.psi)) * (-dz); // >0: the croc is ahead of the bow
-        if (c.mode === 'hid') { c.g.position.y = env.tide - 1.6; if (dd < 30) { c.mode = 'rise'; c.t = 0; c.g.visible = true; ring(c.g.position.x, c.g.position.z, env.tide); if (!poolSaid) { poolSaid = 1; sayV(SAY.log, 2.2); } sfx.hiss && sfx.hiss(Math.max(0.3, 1 - dd / 35)); } }
-        else if (c.mode === 'rise') { const u = Math.min(1, c.t / 1.6); c.g.position.y = env.tide - 1.6 + (1.48) * u; if ((c.bub = (c.bub || 0) - dt) < 0) { c.bub = 0.25; ring(c.g.position.x + (Math.random() - 0.5), c.g.position.z + (Math.random() - 0.5), env.tide); } if (u >= 1) { c.mode = 'up'; c.t = 0; } }
+        if (c.mode === 'hid') { c.g.position.y = env.tide - 1.6; if (dd < 30) { c.mode = 'rise'; c.t = 0; c.g.visible = true; ring(c.g.position.x, c.g.position.z); if (!poolSaid) { poolSaid = 1; sayV(SAY.log, 2.2); } sfx.hiss && sfx.hiss(Math.max(0.3, 1 - dd / 35)); } }
+        else if (c.mode === 'rise') { const u = Math.min(1, c.t / 1.6); c.g.position.y = env.tide - 1.6 + (1.48) * u; if (u >= 1) { c.mode = 'up'; c.t = 0; } }
         else if (c.mode === 'up') { c.g.position.y = env.tide - 0.12 + Math.sin(env.t * 1.3 + c.x) * 0.02; const want = Math.atan2(-dx, -dz); let da = want - c.g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); c.g.rotation.y += da * Math.min(1, dt * 1.2);
           if (dd < 8.5 && fwd > -1 && c.t > 0.6 && !(c.tries >= 2)) { c.mode = 'lunge'; c.t = 0; c.tries = (c.tries || 0) + 1; c.lx = dx / dd; c.lz = dz / dd; sfx.bellow && sfx.bellow(1); sfx.splash && sfx.splash(0.9); }
           else if (dd > 45 && fwd < 0) c.mode = 'sink'; }
         else if (c.mode === 'lunge') { const sp = c.t < 0.9 ? 6.2 : 0; c.g.position.x += c.lx * sp * dt; c.g.position.z += c.lz * sp * dt; c.g.rotation.y = Math.atan2(-c.lx, -c.lz); c.g.position.y = env.tide - 0.05 + Math.sin(Math.min(1, c.t / 0.9) * Math.PI) * 0.35;
-          if ((c.bub = (c.bub || 0) - dt) < 0) { c.bub = 0.12; ring(c.g.position.x, c.g.position.z, env.tide); }
           if (dd < 2.4) { // the strike: the boat is knocked off its line
             const side = (c.lx * Math.cos(B.psi) - c.lz * Math.sin(B.psi)) > 0 ? 1 : -1; B.vx += c.lx * 2.6; B.vz += c.lz * 2.6; B.r = (B.r || 0) + side * 0.4; B.vx *= 0.75; B.vz *= 0.75;
-            sfx.bump && sfx.bump(1.3); sfx.splash && sfx.splash(1.4); sfx.bellow && sfx.bellow(0.7); ui.flash(); for (let q = 0; q < 5; q++) ring(B.x + (Math.random() - 0.5) * 3, B.z + (Math.random() - 0.5) * 3, env.tide);
+            sfx.bump && sfx.bump(1.3); sfx.splash && sfx.splash(1.4); sfx.bellow && sfx.bellow(0.7); ui.flash(); window._water && window._water.hit((B.x + c.g.position.x) / 2, (B.z + c.g.position.z) / 2, 1.7, { dx: c.lx * 1.5, dz: c.lz * 1.5, r: 0.2 });
             if (poolCr < 2 && Math.random() < 0.45) { poolCr++; loseHoney(1, SAY.crocHit, true); }
             c.mode = 'sink'; c.t = 0; }
           else if (c.t > 1.6) { c.mode = 'up'; c.t = 0; } }
-        else if (c.mode === 'sink') { c.g.position.y -= dt * 0.8; if (c.g.position.y < env.tide - 1.8) { c.mode = 'done'; scene.remove(c.g); } } }
+        else if (c.mode === 'sink') { c.g.position.y -= dt * 0.8; if (c.g.position.y < env.tide - 1.8) { c.mode = 'done'; scene.remove(c.g); } }
+        croc_(c, dt, c.mode === 'lunge' ? 1 : 0); }
       if (!live || d < T_POOL[1] - 40) { pool.forEach(c => scene.remove(c.g)); pool = null; B_.pool = 2; save(); reliefT = 8; } }
     // ---- pirates (Jan 1: they come from 112 m ahead, it was 75: from his warning to the shout there were only 3 seconds, too few to find L)
     if (!B_.pir && d < T_PIRATE) { pir = makePirates(); pir.d = Math.max(30, d - 112); B_.pir = 1; save(); sayV(SAY.pirates, 6); }
@@ -450,5 +450,5 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     let lastD = 0, lastB = { x: 0, z: 0 }; const debug = () => 'd ' + Math.round(lastD) + ' · route ' + route.length + ' · shrine ' + (shrine ? Math.round(Math.hypot(shrine.wx - lastB.x, shrine.wz - lastB.z)) + ' m' : (B_.shrine === 2 ? 'done' : 'none')) + ' · bonbibi ' + (gl ? gl.mode + ' ' + Math.round(gl.Bb.op * 100) + '% at ' + Math.round(Math.hypot(gl.Bb.g.position.x - lastB.x, gl.Bb.g.position.z - lastB.z)) + ' m, inland ' + bankD(gl.Bb.g.position.x, gl.Bb.g.position.z).toFixed(1) : (B_.bb1 ? 'seen1' : '-') + (B_.bb2 ? ' seen2' : '')) + ' · tiger ' + (B_.tiger || 0) + (eyes ? ' f' + (eyes.f || 0).toFixed(1) : '') + ' · flies ' + (fly ? 'on' : B_.flies || 0);
   // Dec 20 (Shawon): the firefly reach is there on every trip, mission or not. Free roaming runs only this part of the journey.
   function free(dt, B, d, env) { if (window._shushuk) window._shushuk.tick(dt, B); if (d == null) return; updateFlies(dt, B, d, env, true); if (fly && fly.inside && scn !== 'wonder') { scn = 'wonder'; sfx.scene && sfx.scene('wonder'); } else if (!(fly && fly.inside) && scn === 'wonder') { scn = 'calm'; sfx.scene && sfx.scene('calm'); } }
-  return { free, _catchNow() { pir = makePirates(); pir.d = 500; pir.mode = 'caught'; B_.pir = 1; caught && caught(pir); }, update, debug, stroke() { if (croc && croc.mode === 'beside') { croc.slaps++; sfx.splash && sfx.splash(0.9); ring(croc.g.position.x, croc.g.position.z, lastTide); } }, get crane() { return crane; }, get hint() { return hint; }, get alarm() { return alarm; }, get force() { return force; }, get lampOff() { return lampOff; }, lamp(off = !lampOff) { setLamp(off); return lampOff; }, route };
+  return { free, _catchNow() { pir = makePirates(); pir.d = 500; pir.mode = 'caught'; B_.pir = 1; caught && caught(pir); }, update, debug, stroke() { if (croc && croc.mode === 'beside') { croc.slaps++; sfx.splash && sfx.splash(0.9); window._water && window._water.hit(croc.g.position.x, croc.g.position.z, 0.8); } }, get crane() { return crane; }, get hint() { return hint; }, get alarm() { return alarm; }, get force() { return force; }, get lampOff() { return lampOff; }, lamp(off = !lampOff) { setLamp(off); return lampOff; }, route };
 }
