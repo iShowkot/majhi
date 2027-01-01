@@ -4,22 +4,22 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createPotBreak } from './potbreak.js?v=339';
-import { Voice } from './voice.js?v=339';
-import { makeKantha } from './share.js?v=339';
-import { makeBazar, STALLS } from './bazar.js?v=339';
-import { makeJetty } from './jetty.js?v=339';
-import { createJourney } from './journey.js?v=339';
-import { makeHurricane } from './lantern.js?v=339';
-import { mergeStatic } from './merge.js?v=339';
+import { createPotBreak } from './potbreak.js?v=340';
+import { Voice } from './voice.js?v=340';
+import { makeKantha } from './share.js?v=340';
+import { makeBazar, STALLS } from './bazar.js?v=340';
+import { makeJetty } from './jetty.js?v=340';
+import { createJourney } from './journey.js?v=340';
+import { makeHurricane } from './lantern.js?v=340';
+import { mergeStatic } from './merge.js?v=340';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=339';
-import { tieWrists } from './hang.js?v=339';
-import { createLife } from './life.js?v=339';
-import { createSteps } from './steps.js?v=339';
-import { createHari } from './hari.js?v=339';
-import { makeQuests, QUESTS } from './quests.js?v=339';
-import { createActing } from './acting.js?v=339';
+import { makeMashal, mashalsLit } from './fire.js?v=340';
+import { tieWrists } from './hang.js?v=340';
+import { createLife } from './life.js?v=340';
+import { createSteps } from './steps.js?v=340';
+import { createHari } from './hari.js?v=340';
+import { makeQuests, QUESTS } from './quests.js?v=340';
+import { createActing } from './acting.js?v=340';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -276,17 +276,17 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     { const w = SARIS[1], f = woman(w[0], w[1], true, 0.95); f.scale.y = 0.6; f.position.set(6.6, 0, 3.0); f.rotation.y = Math.PI; g.add(f); castWant.push([f, 'nani', 1]); talkers.push({ f, ph: 7, k: 0.7 }); // a woman selling greens on a mat
       const mat = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.02, 0.7), lam({ color: '#a08452' })); mat.position.set(6.6, 0.01, 2.4); g.add(mat);
       for (let k = 0; k < 7; k++) { const h = new THREE.Mesh(new THREE.SphereGeometry(rnd(0.06, 0.1), 7, 5), lam({ color: k % 2 ? '#4f7a2a' : '#6d9a35' })); h.scale.y = 0.6; h.position.set(6.6 + rnd(-0.4, 0.4), 0.05, 2.4 + rnd(-0.25, 0.25)); g.add(h); } }
-    for (let k = 0; k < 4; k++) { const c = pick(k + 6), f = figure(c[0], c[1], c[2], 0.95); f.scale.y = 0.62; f.position.set((k - 1.5) * 3.2 + rnd(-0.4, 0.4), 0, 3 + (k % 2) * 1.2 - 1.3); f.rotation.y = Math.PI; g.add(f); person(f, 0, 1); talkers.push({ f, ph: Math.random() * 20, k: 0.3 }); } // sellers squatting in front of their stalls
+    for (let k = 0; k < 4; k++) { const c = pick(k + 6), f = figure(c[0], c[1], c[2], 0.95); f.scale.y = 0.62; f.position.set((k - 1.5) * 3.2 - 0.55 + rnd(-0.08, 0.08), 0, 3 + (k % 2) * 1.2 - 1.3); f.rotation.y = Math.PI; g.add(f); person(f, 0, 1); talkers.push({ f, ph: Math.random() * 20, k: 0.3 }); } // sellers squatting in front of their stalls, on the left half: the buyers stand on the right half (they stood in the same place, one inside the other)
     // Dec 31 (Shawon: "extend the bazar with more details to the people"): two sellers sitting among their open sacks, buyers at the counters, and elders in the yard
     { const still = (n, x, z, r) => { const f = new THREE.Group(); f.position.set(x, 0, z); f.rotation.y = r; g.add(f); f.userData.still = true; castWant.push([f, n]); }; if (!small) still('vegman', -8.0, 2.35, Math.PI); if (!small) still('spicew', 12.0, 3.3, Math.PI);
       const at = (x, z, r, w) => { const c = pick(Math.round(x * 3 + 40)), s = SARIS[Math.round(x + 20) % SARIS.length], f = w ? woman(s[0], s[1], s[2], 1) : figure(c[0], c[1], c[2], 1); f.position.set(x, 0, z); f.rotation.y = r; g.add(f); person(f, w ? 1 : 0); talkers.push({ f, ph: Math.random() * 20, k: Math.random() }); };
-      if (!small) { at(-4.3, 1.75, 0.2, 1); at(1.2, 1.72, -0.1, 0); at(5.3, 2.75, 0.3, 1); at(8.5, 2.95, -0.2, 0); at(-8.7, 1.0, 0.4, 1); at(12.4, 1.75, -0.3, 1); at(-5.4, 7.6, 1.2, 0); at(-4.5, 7.9, -1.6, 1); at(-4.9, 8.6, 2.9, 0); at(9.6, 7.9, 0.9, 0); at(10.4, 8.4, -2.2, 0); } }
+      if (!small) { at(-4.3, 1.75, 0.2, 1); at(2.15, 1.72, -0.1, 0); at(5.35, 2.75, 0.3, 1); at(8.5, 2.95, -0.2, 0); at(-8.7, 1.0, 0.4, 1); at(12.4, 1.75, -0.3, 1); at(-5.4, 7.6, 1.2, 0); at(-4.5, 7.9, -1.6, 1); at(-4.9, 8.6, 2.9, 0); at(9.6, 7.9, 0.9, 0); at(10.4, 8.4, -2.2, 0); } }
     const kids = []; for (let k = 0; k < (small ? 3 : 5); k++) { const c = pick(k + 1), f = figure(c[0], c[1], null, 0.6); f.position.set(rnd(-5, 5), 0, rnd(0.5, 2)); g.add(f); castWant.push([f, small ? 'kid' : ['kid', 'boyb', 'boyt', 'kid', 'boyb'][k], 0, (small ? [0, 1.6, -2.2] : [0, 0, 0, 1.6, -2.2])[k]]); kids.push({ f, a: Math.random() * 6.28, cx: rnd(-4, 4), cz: rnd(0.8, 2), r: rnd(1, 2.2), sp: rnd(1.4, 2.2) }); }
     // tea stall: bench, kettle on a clay chula, and smoke
     const tea = new THREE.Group(); tea.position.set(-10.5, 0, 2.8); g.add(tea);
     { const bench = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.4), plank); bench.position.set(0, 0.45, -0.9); tea.add(bench); for (const bx of [-0.8, 0.8]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.3), plank); lg.position.set(bx, 0.22, -0.9); tea.add(lg); }
-      const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.26, 0.4, 10), clay); ch.position.set(0, 0.2, 0.2); tea.add(ch); flame(tea, 0, 0.18, 0.48, 1.6);
-      const ket = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), tin); ket.position.set(0, 0.52, 0.2); ket.scale.y = 0.8; tea.add(ket);
+      const mud = lam({ color: '#8a6248' }), ch = new THREE.Mesh(new THREE.LatheGeometry([[0.34, 0], [0.33, 0.1], [0.29, 0.3], [0.27, 0.36], [0.23, 0.38], [0.17, 0.36], [0.15, 0.24]].map(q => new THREE.Vector2(...q)), 18), mud); ch.position.set(0, 0, 0.2); tea.add(ch); for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), mud), a = k * 2.094 + 0.5; b.position.set(Math.cos(a) * 0.2, 0.39, 0.2 + Math.sin(a) * 0.2); tea.add(b); } // a mud stove: its three horns carry the kettle flame(tea, 0, 0.18, 0.48, 1.6);
+      const kp = (g, x, y, rz = 0) => { const m = new THREE.Mesh(g, tin); m.position.set(x, y, 0.2); m.rotation.z = rz; tea.add(m); }; kp(new THREE.LatheGeometry([[0.001, 0], [0.13, 0], [0.165, 0.05], [0.16, 0.11], [0.11, 0.18], [0.075, 0.2], [0.07, 0.215], [0.001, 0.235]].map(q => new THREE.Vector2(...q)), 18), 0, 0.43); kp(new THREE.SphereGeometry(0.02, 8, 6), 0, 0.68); kp(new THREE.TorusGeometry(0.12, 0.011, 6, 16, Math.PI), 0, 0.6); kp(new THREE.CylinderGeometry(0.014, 0.028, 0.2, 8), -0.2, 0.56, 0.75); // the kettle: belly, lid, bail and spout
       const tw = figure('#3c3c50', '#e0d6c0', null, 0.95); tw.position.set(0.5, 0, 0.7); tw.rotation.y = Math.PI * 0.8; tea.add(tw); person(tw, 0); talkers.push({ f: tw, ph: 3, k: 0.6 });
       for (let k = 0; k < 3; k++) { const c = pick(k + 2), f = figure(c[0], c[1], c[2], 0.95); f.scale.y = 0.72; f.position.set(-0.6 + k * 0.6, 0.12, -0.9); f.rotation.y = 0; tea.add(f); person(f, 0, 2); talkers.push({ f, ph: k * 4, k: 0.8 }); }
       litLantern(tea, 0.9, 1.6, 0.1, 1.5); cord(tea, 0.9, 1.6, 0.1, 0.46); }
@@ -507,14 +507,19 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     const G = () => { if (give) return give; boat.updateMatrixWorld(true); P.g.updateWorldMatrix(true, false); sd = Math.sign(boat.worldToLocal(P.j.g.localToWorld(new V3(0, 0, -len + 1))).x) || 1; E.copy(P.g.worldToLocal(boat.localToWorld(new V3(sd * ((steps.gate(sd) || { x: 1.2 }).x + 0.1), 0, 1.2)))).setY(0);
       return give = HARI.pass({ giver: 'majhi', taker: by, slots: boatPots, sd, zh: 1.2, edge: E, spots: Array.from({ length: n }, (_, i) => new V3(E.x * 0.4 - s * (i % 3) * 0.4, 0, E.z + 1.55 + (Math.ceil(n / 3) - 1 - Math.floor(i / 3)) * 0.42)), face: 0, makePot }); }, left = k => { loadedN = k; showPots(); }, given = () => { if (give) { give.there(n); give.end(); give = null; } left(0); steps.hold(false); };
     const work = (dur, cam, at, m, k, boatN, ghatN) => ({ dur, cam, at, start: () => { rest(by); G(); left(boatN); give && give.there(ghatN); }, act: (u, dt, t) => { if (!G()) return; /* asked again: his model may come a moment later */ give.there(ghatN); give[m](t, k); give.tick(dt); } }), BL = (x, y, z) => () => boat.localToWorld(new V3(x * -s, y, z)), GL = (x, y, z) => () => P.g.localToWorld(new V3(x, y, E.z + z));
+    // Jan 1: the quiet views stand among the shoppers, and a man's hat or a shoulder filled the picture. Whoever is at the lens when a view opens is out of it until the next one
+    const folk = []; P.g.traverse(o => { if (o.userData.armR) folk.push(o); }); let gone = []; const back = () => { gone.forEach(f => { f.visible = true; }); gone = []; };
+    const quiet = (sh, near = 1.9) => { const c = new V3(), t = new V3(), w = new V3(), hide = (u, r) => { c.set(...sh.cam[0]).lerp(w.set(...sh.cam[1]), u); t.set(...sh.at[0]).lerp(w.set(...sh.at[1]), u); P.j.g.localToWorld(c); P.j.g.localToWorld(t).sub(c).setY(0).normalize();
+        for (const f of folk) { if (!f.visible || f === by) continue; f.getWorldPosition(w).sub(c); if (w.y < -2.6) continue; w.y = 0; const d = w.length(); if (d < r && (d < 0.5 || w.dot(t) > d * 0.2)) { f.visible = false; gone.push(f); } } };
+      return { ...sh, start: () => { back(); for (let i = 0; i <= 4; i++) hide(i / 4, near); sh.start && sh.start(); }, act: u => hide(u, 1.2), end: back, fin: back }; };
     const shots = [
       { dur: 6.0, cam: [[s * 15, 4.6, -len - 13], [s * 10.5, 3.4, -len - 8.5]], at: [[0, 2.4, 5.0], [0, 2.2, 4.4]], start: () => { sfx.scene && sfx.scene('wonder'); sfx.bell && sfx.bell(0.8); } },
       // Dec 20 (Shawon): a long arrival that explores Modhu Bazar before the honey is handed over
-      { dur: 7.5, cam: [[-9.5, 2.9, -1.6], [9.5, 2.9, -1.2]], at: [[-6, 1.4, 5.5], [6, 1.4, 5.5]] }, // walk-by along the ghat front: bulbs, shoppers, kids
-      { dur: 5.5, cam: [[-8.0, 2.7, 2.2], [-8.6, 2.6, 2.6]], at: [[-10.7, 1.9, 5.0], [-10.7, 1.8, 5.1]] }, // the tea stall: chula fire, kettle, smoke, men on the bench
-      { dur: 6.0, cam: [[-4.0, 4.2, 1.4], [4.0, 4.2, 1.6]], at: [[-2.6, 1.9, 6.2], [2.6, 1.9, 6.4]] }, // along the honey and fish stalls, kupi lamps on the tables
-      { dur: 4.5, cam: [[-5.9, 2.75, 9.6], [-6.3, 2.7, 9.8]], at: [[-7.5, 2.3, 7.7], [-7.5, 2.3, 7.7]] }, // old men gossiping
-      { dur: 4.5, cam: [[4.5, 3.2, 0.5], [2.0, 2.6, -1.5]], at: [[0, 1.6, 3.0], [0, 1.4, -len + 1.5]] }, // back down to the ghat where the boat lies
+      quiet({ dur: 7.5, cam: [[-9.5, 2.9, -1.6], [9.5, 2.9, -1.2]], at: [[-6, 1.4, 5.5], [6, 1.4, 5.5]] }), // walk-by along the ghat front: bulbs, shoppers, kids
+      quiet({ dur: 5.5, cam: [[-8.2, 2.55, 6.65], [-8.45, 2.48, 6.45]], at: [[-10.75, 1.95, 4.75], [-10.8, 1.93, 4.7]] }, 1.4), // the tea stall from its open side: the seller at his kettle, the men's faces on the bench, the river behind them
+      quiet({ dur: 6.0, cam: [[-4.0, 4.2, 1.4], [4.0, 4.2, 1.6]], at: [[-2.6, 1.9, 6.2], [2.6, 1.9, 6.4]] }), // along the honey and fish stalls, kupi lamps on the tables
+      quiet({ dur: 4.5, cam: [[-5.9, 2.75, 9.6], [-6.3, 2.7, 9.8]], at: [[-7.5, 2.3, 7.7], [-7.5, 2.3, 7.7]] }), // old men gossiping
+      quiet({ dur: 4.5, cam: [[4.5, 3.2, 0.5], [2.0, 2.6, -1.5]], at: [[0, 1.6, 3.0], [0, 1.4, -len + 1.5]] }), // back down to the ghat where the boat lies
       { dur: 4.2, line: BAZAR_LINES.b1, cam: [[s * 4.3, 2.45, -len + 3.8], [s * 4.0, 2.4, -len + 3.3]], at: [headOf(by)], act: (u, dt, t) => { const k = Math.min(1, u * 1.6); by.position.lerpVectors(from, to, k); if (k < 1) by.rotation.y = by.userData.real ? Math.atan2(to.x - from.x, to.z - from.z) : Math.atan2(-(to.x - from.x), -(to.z - from.z)); else { if (!by._fb) { by._fb = 1; faceBoat([by], by.parent); } talk(by, u, t, true); } if (k < 1 && by.userData.real) by.userData.real.play('walking', 0.2); } },
       close(whole ? BAZAR_LINES.b2 : BAZAR_LINES.b2x, 4.6, () => rest(by)),
       ...(n ? [
