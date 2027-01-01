@@ -4,22 +4,22 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createPotBreak } from './potbreak.js?v=339';
-import { Voice } from './voice.js?v=339';
-import { makeKantha } from './share.js?v=339';
-import { makeBazar, STALLS } from './bazar.js?v=339';
-import { makeJetty } from './jetty.js?v=339';
-import { createJourney } from './journey.js?v=339';
-import { makeHurricane } from './lantern.js?v=339';
-import { mergeStatic } from './merge.js?v=339';
+import { createPotBreak } from './potbreak.js?v=341';
+import { Voice } from './voice.js?v=341';
+import { makeKantha } from './share.js?v=341';
+import { makeBazar, STALLS } from './bazar.js?v=341';
+import { makeJetty } from './jetty.js?v=341';
+import { createJourney } from './journey.js?v=341';
+import { makeHurricane } from './lantern.js?v=341';
+import { mergeStatic } from './merge.js?v=341';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=339';
-import { tieWrists } from './hang.js?v=339';
-import { createLife } from './life.js?v=339';
-import { createSteps } from './steps.js?v=339';
-import { createHari } from './hari.js?v=339';
-import { makeQuests, QUESTS } from './quests.js?v=339';
-import { createActing } from './acting.js?v=339';
+import { makeMashal, mashalsLit } from './fire.js?v=341';
+import { tieWrists } from './hang.js?v=341';
+import { createLife } from './life.js?v=341';
+import { createSteps } from './steps.js?v=341';
+import { createHari } from './hari.js?v=341';
+import { makeQuests, QUESTS } from './quests.js?v=341';
+import { createActing } from './acting.js?v=341';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
