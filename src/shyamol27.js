@@ -315,7 +315,7 @@ export function makeShyamol27(C) {
   // the talk while he rows: one line after the other, with a breath between
   function chatter(dt, free) { if (!Z.talk || !Z.talk.length) return; if (!free) return; if ((Z.talkT = (Z.talkT ?? 1) - dt) > 0) return; const i = Z.talk.shift(), L = SL[i], d = vdur ? vdur(L[0]) : 3; sayNow([L[2], L[3], L[1], L[0]], d + 0.4); soon([i, ...Z.talk.slice(0, 2)].map(j => SL[j][1])); Z.talkT = d + 1.1; if (i === 16) { dial(3.6, 0.3); setTimeout(() => radio(false), 3600); } }
   // five more jokes (114 to 126) are written; each is heard only once its voice file is there (its length stands in VDUR)
-  const heard = i => i < 114 || !!(C.vhas && C.vhas(SL[i][0])), talk = (...L) => { Z.talk = L.filter(heard); Z.talkT = 1.6; };
+  const heard = i => i < 114 || !!(vdur && vdur(SL[i][0]) > 0), talk = (...L) => { Z.talk = L.filter(heard); Z.talkT = 1.6; };
 
   // ---------- places. Beside a bank the boat lies along it, its bow down the river; c is its middle
   function beside(pt, off, toward) { const x = pt[0] - OX, z = pt[1] - OZ, [nx, nz] = bankN(x, z), cx = x - nx * off, cz = z - nz * off; let fx = -nz, fz = nx; if (fx * (toward[0] - pt[0]) + fz * (toward[1] - pt[1]) < 0) { fx = -fx; fz = -fz; } return { x: cx - fx * 1.58, z: cz - fz * 1.58, psi: Math.atan2(-fx, -fz) }; }
