@@ -261,23 +261,23 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_cbye | Mother (Gemini) | জলদি যাও, মাঝি! ওরা অহনও চরে! |
 | q_race1 | Organiser (Gemini) | মাঝি! মধু বাজারের হালের মাঝির জ্বর। তুমি হাল ধরবা? |
 | q_race2 | Majhi (Gemini) | বাইচের নাও বাতাসের লাহান ছুটে। আমি কি পারুম? |
-| q_race3 | Drummer (Gemini) | আমি ঢোল বাজামু। আপনে তালে তালে বৈঠার ডাক দিবেন, ভাই! |
+| q_race3 | Jamal (Gemini) | আমি ঢোল বাজামু। আপনে তালে তালে বৈঠার ডাক দিবেন, ভাই! |
 | q_race4 | Organiser (Gemini) | এই লাল গামছা মাথায় বান্ধো। মধু বাজারের মান তোমার হাতে! |
 | q_race5 | Organiser (Gemini) | মধু বাজার জিতছে! আমাগো মাঝি জিতছে! |
-| q_race6 | Drummer (Gemini) | এমন হাল ধরা আমি জীবনে দেহি নাই, ভাই! |
+| q_race6 | Jamal (Gemini) | এমন হাল ধরা আমি জীবনে দেহি নাই, ভাই! |
 | q_race7 | Majhi (Gemini) | নাও একলা চলে না। চৌদ্দজনের হাত, এক তাল। |
 | q_race8 | Organiser (Gemini) | হার-জিত বড় কথা না, মাঝি। দেখো, পুরা বাজার হাসতাছে! |
 | q_race9 | Majhi (Gemini) | আবার আসুম। তালডা শিখা ফেলছি। |
-| s_rtry | Drummer (Gemini) | ঢোল শোনেন! আওয়াজের লগে বৈঠা! |
+| s_rtry | Jamal (Gemini) | ঢোল শোনেন! আওয়াজের লগে বৈঠা! |
 | s_rset | Organiser (Gemini) | নাও সাজাও! এক, দুই, তিন! |
 | s_rgo | Organiser (Gemini) | ছাড়ো! ছাড়ো! |
-| s_rgood | Drummer (Gemini) | সাবাস! এই তালেই চলেন! |
-| s_rmiss | Drummer (Gemini) | তাল কাইটা গেছে! ঢোল শোনেন! |
-| s_rbend | Drummer (Gemini) | সামনে মোড়! হাল ধরেন! |
-| s_rbump | Drummer (Gemini) | সাবধান! লাইগা গেল! |
-| s_rlead | Drummer (Gemini) | আমরা আগে! আমরা আগে! |
-| s_rback | Drummer (Gemini) | ওরা আগে যায়! জোরে মারেন! |
-| s_rlast | Drummer (Gemini) | ওই যে বাজার! আর একটু! |
+| s_rgood | Jamal (Gemini) | সাবাস! এই তালেই চলেন! |
+| s_rmiss | Jamal (Gemini) | তাল কাইটা গেছে! ঢোল শোনেন! |
+| s_rbend | Jamal (Gemini) | সামনে মোড়! হাল ধরেন! |
+| s_rbump | Jamal (Gemini) | সাবধান! লাইগা গেল! |
+| s_rlead | Jamal (Gemini) | আমরা আগে! আমরা আগে! |
+| s_rback | Jamal (Gemini) | ওরা আগে যায়! জোরে মারেন! |
+| s_rlast | Jamal (Gemini) | ওই যে বাজার! আর একটু! |
 | q_z13 | Sona Mia’s wife (Gemini) | মাঝি, তিন রাইত আগে কে জানি সোনা মিয়ারে ডাইকা নিলো। আমার গলায়! আমি তো তহন ঘুমে। |
 | q_z2 | Sona Mia’s wife (Gemini) | এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান। |
 | q_z3 | Sona Mia’s wife (Gemini) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি… |
@@ -327,12 +327,12 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_yb5 | Majhi (Gemini) | ওই যে বাতি দেখা যায়। আমি যাইতেছি। |
 | q_yc1 | Mother (Gemini) | রত্না! আমার মা! |
 | q_yc2 | Ratna (Gemini) | বাতি নিভা গেছিল, মা। মাঝি চাচা আমার গলা চিনছে। |
-| q_yc3 | Farmer (Gemini) | বইনের পোলা হইছে! রাইতের ঝড়ে জন্ম, নাম রাখছি তুফান। |
+| q_yc3 | Jamal (Gemini) | বইনের পোলা হইছে! রাইতের ঝড়ে জন্ম, নাম রাখছি তুফান। |
 | q_yc4 | Volunteer (Gemini) | এগারো জন আনতে গেছিলা, বারো জন হইছে, মাঝি। |
 | q_yc5 | Majhi (Gemini) | ঘর আবার উঠবো, চাচা। মানুষ আছে তো। |
 | s_ynani | Grandmother (Gemini) | বাবা গো! পানি চালে উঠছে! |
 | s_ymom | Mother (Gemini) | আমার পোলাপান! আগে ওগো নেও! |
-| s_ysis | Farmer (Gemini) | মাঝি! আমার বইন পোয়াতি, হের ব্যথা উঠছে! |
+| s_ysis | Jamal (Gemini) | মাঝি! আমার বইন পোয়াতি, হের ব্যথা উঠছে! |
 | s_yold | Old man (Gemini) | আমার পোলা ওই টিনের ঘরে। তারে ফালাইয়া আমি যামু না! |
 | s_yold2 | Old man (Gemini) | আমার পোলা আইছে? তাইলে চলো বাবা। |
 | s_ymen | Villager (Gemini) | আমরা পারমু! আগে বুড়া আর পোলাপান নেও! |

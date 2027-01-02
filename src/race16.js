@@ -4,24 +4,24 @@ import { makeCrowdBaker } from './crowd.js?v=357';
 export const R16_LN = {
   r1: ['q_race1', 'Organiser', 'মাঝি! মধু বাজারের হালের মাঝির জ্বর। তুমি হাল ধরবা?', 'Majhi! Modhu Bazar’s helmsman is down with a fever. Will you steer?'],
   r2: ['q_race2', 'Majhi', 'বাইচের নাও বাতাসের লাহান ছুটে। আমি কি পারুম?', 'A race boat flies like the wind. Can I do it?'],
-  r3: ['q_race3', 'Drummer', 'আমি ঢোল বাজামু। আপনে তালে তালে বৈঠার ডাক দিবেন, ভাই!', 'I’ll beat the drum. You call every stroke on the beat, brother!'],
+  r3: ['q_race3', 'Jamal', 'আমি ঢোল বাজামু। আপনে তালে তালে বৈঠার ডাক দিবেন, ভাই!', 'I’ll beat the drum. You call every stroke on the beat, brother!'],
   r4: ['q_race4', 'Organiser', 'এই লাল গামছা মাথায় বান্ধো। মধু বাজারের মান তোমার হাতে!', 'Tie this red gamcha round your head. Modhu Bazar’s honour is in your hands!'],
   r5: ['q_race5', 'Organiser', 'মধু বাজার জিতছে! আমাগো মাঝি জিতছে!', 'Modhu Bazar has won! Our majhi has won!'],
-  r6: ['q_race6', 'Drummer', 'এমন হাল ধরা আমি জীবনে দেহি নাই, ভাই!', 'I’ve never in my life seen steering like that, brother!'],
+  r6: ['q_race6', 'Jamal', 'এমন হাল ধরা আমি জীবনে দেহি নাই, ভাই!', 'I’ve never in my life seen steering like that, brother!'],
   r7: ['q_race7', 'Majhi', 'নাও একলা চলে না। চৌদ্দজনের হাত, এক তাল।', 'No boat moves alone. Fourteen pairs of hands, one beat.'],
   r8: ['q_race8', 'Organiser', 'হার-জিত বড় কথা না, মাঝি। দেখো, পুরা বাজার হাসতাছে!', 'Winning isn’t everything, majhi. Look, the whole bazar is smiling!'],
   r9: ['q_race9', 'Majhi', 'আবার আসুম। তালডা শিখা ফেলছি।', 'I’ll be back. I’ve learnt the beat now.'] };
 export const R16_SAY = {
-  rtry: ['ঢোল শোনেন! আওয়াজের লগে বৈঠা!', 'Listen to the drum! Stroke with the sound!', 'Drummer'],
+  rtry: ['ঢোল শোনেন! আওয়াজের লগে বৈঠা!', 'Listen to the drum! Stroke with the sound!', 'Jamal'],
   rset: ['নাও সাজাও! এক, দুই, তিন!', 'Boats ready! One, two, three!', 'Organiser'],
   rgo: ['ছাড়ো! ছাড়ো!', 'Go! Go!', 'Organiser'],
-  rgood: ['সাবাস! এই তালেই চলেন!', 'Shabash! Keep to this beat!', 'Drummer'],
-  rmiss: ['তাল কাইটা গেছে! ঢোল শোনেন!', 'We’ve lost the beat! Listen to the drum!', 'Drummer'],
-  rbend: ['সামনে মোড়! হাল ধরেন!', 'The bend’s coming! Hold the steering oar!', 'Drummer'],
-  rbump: ['সাবধান! লাইগা গেল!', 'Careful! We’ve touched!', 'Drummer'],
-  rlead: ['আমরা আগে! আমরা আগে!', 'We’re ahead! We’re ahead!', 'Drummer'],
-  rback: ['ওরা আগে যায়! জোরে মারেন!', 'They’re pulling ahead! Harder!', 'Drummer'],
-  rlast: ['ওই যে বাজার! আর একটু!', 'There’s the bazar! Just a little more!', 'Drummer'] };
+  rgood: ['সাবাস! এই তালেই চলেন!', 'Shabash! Keep to this beat!', 'Jamal'],
+  rmiss: ['তাল কাইটা গেছে! ঢোল শোনেন!', 'We’ve lost the beat! Listen to the drum!', 'Jamal'],
+  rbend: ['সামনে মোড়! হাল ধরেন!', 'The bend’s coming! Hold the steering oar!', 'Jamal'],
+  rbump: ['সাবধান! লাইগা গেল!', 'Careful! We’ve touched!', 'Jamal'],
+  rlead: ['আমরা আগে! আমরা আগে!', 'We’re ahead! We’re ahead!', 'Jamal'],
+  rback: ['ওরা আগে যায়! জোরে মারেন!', 'They’re pulling ahead! Harder!', 'Jamal'],
+  rlast: ['ওই যে বাজার! আর একটু!', 'There’s the bazar! Just a little more!', 'Jamal'] };
 for (const k in R16_SAY) R16_SAY[k][3] = 's_' + k;
 // the water road in map metres: down the river from the north, round the bend, west to Modhu Bazar
 const ROAD = [[652, -214], [663, -177], [669, -154], [675, -131], [687, -110], [693, -87], [701, -65], [709, -43], [715, -20], [718, 0], [713, 24], [699, 43], [681, 57], [659, 66], [637, 75], [617, 86], [595, 96], [573, 103], [550, 110], [527, 115], [504, 118], [480, 120], [456, 120], [430, 120], [404, 118]];
@@ -36,7 +36,7 @@ const LEN = 17, ROWS = [-4.9, -3.75, -2.6, -1.45, 1.5, 2.65, 3.8], STERN = 6.1;
 export function makeRace16(C) {
   const { THREE, scene, boat, sfx, ui, runScene, faceShot, majhiShot, headOf, bankN, bankD, OX, OZ, site, P, S, go, sayNow, onFoot } = C, V3 = THREE.Vector3, M4 = THREE.Matrix4, LN = R16_LN, SAY = R16_SAY;
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), floorY = (x, z) => window.standY ? window.standY(x, z) : C.gY(x, z), touch = () => document.body.classList.contains('touch');
-  const sSt = site(P.race, 6, [['gshawl', ['#e9e4d6', '#8a8578', null], 0, -0.7], ['gbeard', ['#4a5a7a', '#c8281e', '#c8281e'], 0.42, 0.7]], j => C.lampPole(j.g, 0.78, -5.2, 2.9)), J = sSt.j.g, [org, drm] = sSt.fs;
+  const sSt = site(P.race, 6, [['boatman', ['#e9e4d6', '#8a8578', null], 0, -0.7], ['jamal', ['#4a5a7a', '#c8281e', '#c8281e'], 0.42, 0.7]], j => C.lampPole(j.g, 0.78, -5.2, 2.9)), J = sSt.j.g, [org, drm] = sSt.fs;
   const pt = (u, d, h) => () => { const v = J.localToWorld(new V3(u, 0, d)); v.y = Math.max(floorY(v.x, v.z), 0.2) + h; return v; };
   // ---- the course: points every 2 m with their direction
   const way = (() => { const c = new THREE.CatmullRomCurve3(ROAD.map(([x, z]) => new V3(x - OX, 0, z - OZ)), false, 'centripetal'), n = Math.round(c.getLength() / 2), pts = c.getSpacedPoints(n); for (let r = 0; r < 14; r++) for (let i = 1; i < n; i++) { pts[i].x = (pts[i - 1].x + pts[i].x * 2 + pts[i + 1].x) / 4; pts[i].z = (pts[i - 1].z + pts[i].z * 2 + pts[i + 1].z) / 4; } return pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z); return [p.x, p.z, (b.x - a.x) / l, (b.z - a.z) / l]; }); })();
@@ -94,9 +94,9 @@ export function makeRace16(C) {
   const clap = (R, u, T) => { stand(R, T); const w = 0.5 - 0.5 * Math.cos(u * 12.566), C1 = T.P('LeftArm').add(T.P('RightArm')).multiplyScalar(0.5); T.turn('Spine', v3(0, 1, 0), Math.sin(u * 6.283) * 0.08); for (const [n, s] of [['Left', 1], ['Right', -1]]) T.reach(n, v3(C1.x + s * (0.045 + 0.17 * w), C1.y - 0.06, C1.z + 0.33), v3(s, -0.8, -0.2)); };
   const wave = (R, u, T) => { stand(R, T); const w = Math.sin(u * 6.283), S3 = T.P('RightArm'), S1 = T.P('LeftArm'), H = T.P('Hips'); T.turn('Spine', v3(0, 0, 1), w * 0.05); T.reach('Right', v3(S3.x - 0.1 + 0.26 * w, S3.y + 0.46, S3.z + 0.14), v3(-1, -0.2, 0)); T.reach('Left', v3(S1.x + 0.1, H.y + 0.02, H.z + 0.12), v3(1, -0.4, -0.5)); R.hand = [T.P('RightHand')]; R.w = w; };
   const cloth = { geo: (() => { const g = new THREE.PlaneGeometry(0.5, 0.34, 4, 2).translate(0.25, 0.1, 0), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 9) * 0.05); const K = bag(); K.add(g, '#fff'); K.add(g.clone().scale(1, 1, 0.99), '#fff', T4(0, 0, 0.004)); K.add(new THREE.CylinderGeometry(0.01, 0.01, 0.6, 5), '#fff', T4(0, -0.02, 0)); return K.mesh(plain).geometry; })(), kind: 1, at: R => new M4().makeTranslation(R.hand[0].x, R.hand[0].y + 0.2, R.hand[0].z).multiply(T4(0, 0, 0, 0, R.w > 0 ? 0.3 : 0.6, -R.w * 0.4)) };
-  // who: [cast, frames, pose, props, sit, where]
-  const KIT = { rowR: [['gvest', 12, row(-1), [paddle, band, knot], 1], ['gbrown', 12, row(-1), [paddle, band, knot], 1]], rowL: [['wood1', 12, row(1), [paddle, band, knot], 1], ['ggrey', 12, row(1), [paddle, band, knot], 1]], drum: [['gjeans', 12, drum, [dhol(dholG, '#8e2f1c'), dhol(skinG, '#e9dcc0'), band, knot], 0]], helm: [['gbeard', 10, steer, [oar, band, knot], 0]],
-    folk: [['tank', 14, cheer, [], 0], ['merchant', 14, clap, [], 0], ['harvest', 14, wave, [cloth], 0], ['hatman', 14, cheer, [], 0], ['maroon', 14, clap, [], 0], ['mom', 14, clap, [], 0], ['kid', 14, cheer, [], 0], ['batik', 14, wave, [cloth], 0], ['fruitman', 14, wave, [cloth], 0]] };
+  // who: [cast, frames, pose, props, sit, where]. Jan 2 (Shawon: the new cast): none of Monir's men rows or cheers here; the drummer of our boat is the Jamal who talks at the jetty
+  const KIT = { rowR: [['villager', 12, row(-1), [paddle, band, knot], 1], ['fruitman', 12, row(-1), [paddle, band, knot], 1]], rowL: [['wood1', 12, row(1), [paddle, band, knot], 1], ['mukti1', 12, row(1), [paddle, band, knot], 1]], drum: ['jamal', 'crab'].map(n => [n, 12, drum, [dhol(dholG, '#8e2f1c'), dhol(skinG, '#e9dcc0'), band, knot], 0]), helm: [['captive2', 10, steer, [oar, band, knot], 0]],
+    folk: [['captive1', 14, cheer, [], 0], ['didima', 14, clap, [], 0], ['kashem', 14, wave, [cloth], 0], ['hatman', 14, cheer, [], 0], ['kurta', 14, clap, [], 0], ['shawlw', 14, clap, [], 0], ['kid', 14, cheer, [], 0], ['sareew', 14, clap, [], 0], ['scarf', 14, clap, [], 0]] };
   const baked = {}, list = Object.entries(KIT).flatMap(([k, a]) => a.map((d, i) => [k, i, d])); let next = 0, tried = 0, crews = [], folkM = [], ready = false, manned = false; const ROWERS = list.filter(l => l[0] !== 'folk').length;
   // one person every few frames, so nothing stalls while the first scene plays
   // Jan 2: the three boats lay empty until the last of the crowd had loaded, on a slow line into the race itself. The rowers come first and take their seats at once; the loading screen waits for them (mission.js _peopleMissing)
@@ -106,7 +106,7 @@ export function makeRace16(C) {
   function man() { // seats in the three boats
     const add = (kind, i, men, sh = true) => { const b = baked[kind] && baked[kind][i]; if (!b || !men.length) return; const m = b.put(men, sh); m.frustumCulled = false; m.visible = live; scene.add(m); crews.push(m); };
     for (const [kind, s] of [['rowR', 1], ['rowL', -1]]) for (let i = 0; i < 2; i++) { const men = []; for (const b of boats) ROWS.forEach((z, k) => { if (k % 2 !== i) return; men.push({ b, lx: s * clamp(wide((z - 0.9) / LEN * 2, 0.2) - 0.26, 0.17, 0.38), ly: 0.23, lz: z, lr: Math.PI, x: 0, y: 0, z: 0, jit: (rnd() - 0.5) * 0.05, col: b.T.c, turn: b.i * 1.9 + k * 0.7, s: 0.97 + rnd() * 0.05 }); }); add(kind, i, men); }
-    add('drum', 0, boats.map(b => ({ b, drum: 1, lx: 0, ly: 0.1, lz: 0.05, lr: 0, x: 0, y: 0, z: 0, col: b.T.c, turn: b.i * 2 })));
+    for (const k of [0, 1]) add('drum', k, (k ? boats.slice(1) : boats.slice(0, 1)).map(b => ({ b, drum: 1, lx: 0, ly: 0.1, lz: 0.05, lr: 0, x: 0, y: 0, z: 0, col: b.T.c, turn: b.i * 2 })));
     add('helm', 0, boats.slice(1).map(b => ({ b, helm: 1, lx: 0, ly: 0.12, lz: STERN, lr: Math.PI, x: 0, y: 0, z: 0, col: b.T.c, turn: b.i * 2 })));
   }
   function settle() { if (folkM.length) return; // the crowd on the banks
