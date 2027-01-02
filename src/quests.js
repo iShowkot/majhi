@@ -345,10 +345,10 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     { const COARSE = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches, cl = ['funnydancing_02', 'funnydancing_03', 'joyful_dance_with_hand_sway', 'funnydancing_01'];
       const ring = COARSE ? [1.45, 4.75] : [0.1, 1.5, 2.75, 3.7, 5.6]; FE.crowd = [];
       // Shawon Dec 23: "The repetitive body and faces are there": every man at the camp is somebody else, [model, clothes turned round the colour wheel]
-      const MEN = [['ggrey', 0], ['villager', 1.8], ['wood2', -1.9], ['fruitman', 3.0], ['wood1', 2.2]];
+      const MEN = [['ggrey', 0], ['batik', -2.2], ['wood2', -1.9], ['harvest', 0], ['merchant', 2.2]]; // Jan 2 (the new cast): nobody here is a villager or rower in another mission; gvest sits and drinks, his sleeve tore when he danced
       ring.forEach((a, k) => { const r = 6.2 + (k % 3) * 0.6, f = figure('#202020', '#4a3a2a', k % 2 ? '#6a2a2a' : '#2a2a6a', 0.96 + (k % 3) * 0.03); put(f, cx + Math.cos(a) * ux * r + Math.sin(a) * px * r, cz + Math.cos(a) * uz * r + Math.sin(a) * pz * r); faceTo(f, cx, cz); f.rotation.y += (k % 2 ? 0.7 : -0.6); castWant.push([f, MEN[k][0], 0, MEN[k][1]]); FE.crowd.push({ f, clip0: cl[k % 4], on: 0 }); });
       const botM = new THREE.MeshStandardMaterial({ color: '#2f5a2a', roughness: 0.2 });
-      for (const [fa, sa, who, turn] of COARSE ? [[-2.2, -5.4, 'gvest', 0]] : [[-2.2, -5.4, 'gvest', 0], [-0.7, -5.7, 'batik', -2.2]]) { const [x, z] = at(fa, sa), f = figure('#2b2b2b', '#5a3a2a', null, 1); put(f, x, z); faceTo(f, cx, cz); castWant.push([f, who, 0, turn]);
+      for (const [fa, sa, who, turn] of COARSE ? [[-2.2, -5.4, 'gvest', 0]] : [[-2.2, -5.4, 'gvest', 0], [-0.7, -5.7, 'turban', 0]]) { const [x, z] = at(fa, sa), f = figure('#2b2b2b', '#5a3a2a', null, 1); put(f, x, z); faceTo(f, cx, cz); castWant.push([f, who, 0, turn]);
         const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.24, 8), botM); b.position.set(0.28, 1.0, 0.12); f.add(b); FE.crowd.push({ f, clip0: 'talk', on: 0, keep: 1, job: window._holds.drink(b, { ph: fa * 3 }) }); }
       if (!COARSE) { const [x, z] = at(2.8, 5.2), f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, x, z); faceTo(f, cx, cz); castWant.push([f, 'crew3']);
         const dh = mkDhol(0.9); dh.rotation.z = Math.PI / 2; dh.position.set(0, 0.95, 0.32); f.add(dh); FE.crowd.push({ f, clip0: 'talk', on: 0, job: window._holds.drum(dh, { half: 0.27, long: 'y', ph: 0.9 }) }); } }
