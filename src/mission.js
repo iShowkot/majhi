@@ -336,7 +336,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   const PB = createPotBreak({ THREE, scene, boat, camera, sfx, makePot }), breakPots = (n, kind = 'break') => { for (let i = 1; i <= n; i++) { const k = S.pots - i; if (k >= 0) PB.go(kind, boatPots[k].position, k, PRICE.toLocaleString('en-IN')); } };
   // ---------- flow ----------
   let lineQ = [], lineT = 0, crackCool = 0, slowT = 0, nearSaid = false, callT = 0, calls = 0, callNear = false;
-  const say = (bn, en, dur = 4.5, who = '', id = '') => { if (bn) lineQ.push([bn, en, dur, who, id]); }; // id: its voice (voice/<id>.mp3), played when the line shows
+  const say = (bn, en, dur = 4.5, who = '', id = '') => { if (bn) { lineQ.push([bn, en, dur, who, id]); if (id) preloadVoices([id]); /* fetched while it waits for its turn */ } }; // id: its voice (voice/<id>.mp3), played when the line shows
   // ---------- mooring: inside MOOR_R the boat glides alongside the jetty and is tied up (controls are held) ----------
   const V3 = THREE.Vector3; let moor = null;
   const ashore = () => !!window._foot && document.body.classList.contains('onfoot'); // the talk at a jetty waits until he sits in his boat: it is filmed there, and showed an empty stern while he stood on the bank (Jan 1)
@@ -391,12 +391,14 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   window._moorTest = (g, len) => { startMoor({ j: { g }, len }, null); const m = moor; moor = null; return { x: m.x, z: m.z, psi: m.psi, par: m.par }; }; window._arriveNow = () => { if (bazarProps && lastB && !scn) startBazarScene(lastB); };
   window._scnNext = () => { if (scn) scn.t = 1e3; }; // test helper: jump to the next shot
   window._dakaitNow = () => journey && journey._catchNow && (lastB ? journey._catchNow() : 0); let lastB = null;
-  function runScene(shots, frame, fin) { window._faces && window._faces.expect([...new Set(shots.map(s => s.over).filter(Boolean))].map(speakRoot)); shots.forEach(s => s.prep && s.prep()); scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); if (castMissing(frame)) { scn.hold = 0.001; ui.black && ui.black(1); ui.wait && ui.wait(1); } else nextShot(); }
+  // Jan 2: the words of the next pictures are fetched while this one is spoken. Only Mission 1's talks did that; in every other talk a line was fetched in the moment it began, and came late (or, over 4 s, not at all)
+  const soonLines = i => { if (!scn) return; const ids = scn.shots.slice(i, i + 4).filter(s => s.line && s.line[0]).map(s => s.line[0]); if (ids.length) preloadVoices(ids); };
+  function runScene(shots, frame, fin) { window._faces && window._faces.expect([...new Set(shots.map(s => s.over).filter(Boolean))].map(speakRoot)); shots.forEach(s => s.prep && s.prep()); scn = { shots, frame, fin, i: -1, t: 0 }; soonLines(0); ui.cine(true); ui.objective(null); if (castMissing(frame)) { scn.hold = 0.001; ui.black && ui.black(1); ui.wait && ui.wait(1); } else nextShot(); }
   // Dec 23: a scene opens only when its people are really there; until then the screen stays dark (7 s at most), so a stand-in figure is never filmed
   window._peopleMissing = () => castMissing(boat, 45) || !!(window._crewMissing && window._crewMissing()) /* the rowers of the race (race16.js) */; // main.js: the loading screen waits for them, also for those who stand on the jetty where the first scene begins (Jan 2: with 16 m that scene waited in the dark with a small title, a second loading screen)
   function castMissing(frame, far = 16) { if (window._majhiComing()) { if (scn && scn.hold) scn.hold = Math.min(scn.hold, 6); return true; } /* no scene without the majhi, however slow the line */ const o = frame.getWorldPosition(new V3()), p = new V3(); return castWant.some(([f, n]) => { if (window.castBad && window.castBad[n]) return false; for (let q = f; q; q = q.parent) if (!q.visible) return false; f.getWorldPosition(p); return Math.hypot(p.x - o.x, p.z - o.z) < far; }); }
   function endScene() { quiet(); window._dark = false; legsBack(); if (scn && (scn.hold || scn.open < 1)) { ui.black && ui.black(0); ui.wait && ui.wait(0); } glowWant = 1; setSpeaker(null); if (!scn) return; const f = scn.fin, L = scn.shots; scn = null; camOut = null; L.forEach(s => s.fin && s.fin()); /* whoever was on his way is there now */  ui.cine(false); ui.subtitle(null); f && f(); }
-  function nextShot() { const pv = scn.shots[scn.i]; pv && pv.end && pv.end(); scn.i++; scn.t = 0; scn.q = 0; if (scn.i >= scn.shots.length) return endScene(); const sh = scn.shots[scn.i];
+  function nextShot() { const pv = scn.shots[scn.i]; pv && pv.end && pv.end(); scn.i++; scn.t = 0; scn.q = 0; if (scn.i >= scn.shots.length) return endScene(); const sh = scn.shots[scn.i]; soonLines(scn.i + 1);
     if (sh.line) { ui.subtitle(sh.line[2], sh.line[3], sh.line[1]); voice(sh.line[0]); } else ui.subtitle(null); sh.start && sh.start(); scn.cut = true; }
   const _p = new V3(), _q = new V3();
   function spot(spec, fr, out) { if (typeof spec === 'function') return out.copy(spec()); return fr.localToWorld(out.set(spec[0], spec[1], spec[2])); }
