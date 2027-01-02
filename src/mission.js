@@ -681,6 +681,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     bilgeEl.hidden = v < 0; document.body.classList.toggle('bilgeOn', v >= 0); bilgeEl.classList.toggle('hi', v > 0.7); bilgeEl.classList.toggle('wet', v > 0.1); bilgeEl.querySelector('.f').style.width = p; bilgeEl.querySelector('.mk').style.left = p; }
   function bail(dt) { if (S.stage === 'quest') return !scn && !moor && Q.bail(dt); if (S.stage !== 'carry' || !(S.bilge > 0) || scn || moor) return false; S.bilge = Math.max(0, S.bilge - dt * 0.045);
     if ((scoopT -= dt) <= 0) { scoopT = 0.7; sfx.splash && sfx.splash(0.22); } if ((bilgeSv -= dt) <= 0) { bilgeSv = 2; save(); } return true; }
+  if (/[?&]spy\b/.test(location.search)) window._mi = { get scn() { return scn; }, get moor() { return moor; }, get S() { return S; }, castLive, castWant }; // tools/human
   function skip() { if (scn) endScene(); } // Dec 20: Skip ends the whole scene at once (it used to jump to the pot-loading shot and still play ~13 s)
   function bump(vn) { if (S.stage === 'quest') Q.bump(vn); // a hard bank hit can crack a pot
     if (S.stage === 'carry' && vn > 0.8) S.bilge = Math.min(0.98, (S.bilge || 0) + 0.06); // a hard knock ships water
