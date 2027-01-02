@@ -1705,7 +1705,7 @@ function gsUpdate(tide) { const lampOn = !(mission && mission.lampOff); document
   if (tide != null) { const rising = Math.cos(tidePh) > 0; document.getElementById('gsTideT').textContent = rising ? 'RISING' : 'FALLING'; document.querySelector('#gsTide .ar').style.transform = rising ? '' : 'rotate(180deg)'; document.querySelector('#gsTide .ar').style.transformOrigin = '15px 9px'; } }
 document.getElementById('roam').addEventListener('click', () => { document.getElementById('result').hidden = true; });
 // Dec 21: mission select (pause menu) and "Next mission" on the result card. Missions 2-4 start at their own ghat (the world reloads centred there).
-const MISSIONS = ['honey', 'ekattor', 'tigervil', 'feast', 'race', 'nishi', 'oil', 'raft', 'cyclone']; // the order players see (Jan 2, Shawon: the boatman of 1971 second); the same order and numbers stand in index.html, play.html and QUESTS (quests.js). Files keep their old numbers
+const MISSIONS = ['honey', 'ekattor', 'tigervil', 'feast', 'race', 'nishi', 'cyclone']; // the order players see (Jan 2, Shawon: the boatman of 1971 second); the same order and numbers stand in index.html, play.html and QUESTS (quests.js). Files keep their old numbers
 // Every mission starts on a freshly loaded page. The old page runs on until the browser lets go of it, so first the old mission is shut:
 // otherwise its next save wrote the old mission over the new one (Dec 23: Mission 1's goal and call in a daytime place). Then the picture goes dark, and only then the page reloads.
 function leaveFor(write) { if (leaving) return; leaving = true; if (mission) mission.leave(); try { write(); } catch (e) {}
@@ -2227,7 +2227,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
 const MAP_PLACES = [{ n: 'Modhu Bazar', k: 'bazar', x: 395, z: 119, big: 1 }, { n: 'Home jetty', k: 'ghat', x: -227, z: 305, big: 1 }, { n: 'Bawali ghat', k: 'ghat', x: 330, z: 126, nl: 1 },
   { n: 'Old boatman’s ghat', k: 'ghat', x: 129, z: -199 }, { n: 'Wood khal landing', k: 'ghat', x: 300, z: -318 }, { n: 'Bonbibi\u2019s thaan', k: 'thaan', x: 767, z: -157 }, { n: 'Forest camp', k: 'camp', x: -559, z: 347 }, { n: 'Jele camp', k: 'camp', x: 60, z: 850 }, { n: 'Old boatman\u2019s ghat', i: 'ghat 1971', k: 'ghat', x: 606, z: 857, nl: 1 }, { n: 'Gangpar village', k: 'ghat', x: -716, z: 140 }, { n: 'Dublar Char', k: 'camp', x: -78, z: 1520 }, { n: 'Sinking char', k: 'ghat', x: -297, z: 1163 }, { n: 'Boat race start', k: 'ghat', x: 667, z: -196 }, { n: 'Kalidaha ghat', k: 'ghat', x: 600, z: 1574 }, { n: 'Cyclone shelter', k: 'ghat', x: -340, z: 1040 }, { n: 'Falling bank', k: 'ghat', x: -165, z: 822 }, { n: 'Firingi Khal', k: 'ghat', x: 545, z: 801 }, { n: 'Three Khals landing', k: 'ghat', x: -322, z: -198 }];
 const PLACE_INFO = {
-  'Old boatman’s ghat': { bn: 'বুড়া মাঝির ঘাট', d: 'An old boatman sits here at night and tells the river’s stories.', q: ['raft'] },
+  'Old boatman’s ghat': { bn: 'বুড়া মাঝির ঘাট', d: 'An old boatman sits here at night and tells the river’s stories.', q: [] },
   'Modhu Bazar': { bn: 'মধু বাজার', d: 'The honey market. Bepari buys your pots here.', q: [] },
   'Home jetty': { bn: 'বাড়ির জেটি', d: 'Where the Moual waits with his honey.', q: ['honey'] },
   'Bawali ghat': { bn: 'বাওয়ালি ঘাট', d: 'The woodcutters set out from here.', q: ['feast'] },
@@ -2244,7 +2244,7 @@ const PLACE_INFO = {
   'Boat race start': { bn: 'নৌকা বাইচ', d: 'Where the long boats line up. The race ends at Modhu Bazar.', q: ['race'] },
   'Falling bank': { bn: 'ভাঙন', d: 'The outer bend of the big river. It eats a little more of the village every year.', q: [] },
   'Firingi Khal': { bn: 'ফিরিঙ্গি খাল', d: 'An old boatman lives here. He knows how the khal got its name.', q: [] },
-  'Three Khals landing': { bn: 'তিন খালের ঘাট', d: 'A fishermen\u2019s landing. Three khals leave the big river above it.', q: ['oil'] } };
+  'Three Khals landing': { bn: 'তিন খালের ঘাট', d: 'A fishermen\u2019s landing. Three khals leave the big river above it.', q: [] } };
 // minimap: a round, painterly chart centred on the boat (north up). Click or Enter shows the whole area.
 function setupMini() {
   const cv = document.getElementById('mini'); if (!cv) return; let S = 600; cv.width = cv.height = S;

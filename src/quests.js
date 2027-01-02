@@ -59,7 +59,7 @@ export const QUESTS = {
   kana: { n: 19, title: 'মিশন ১৯ · কানাভুলা', time: 'night' },
   dukhe: { n: 24, title: 'মিশন ২৪ · দুখের চর', time: 'late' },
   raft: { n: 8, title: 'মিশন ৮ · বেহুলার ভেলা', time: 'night' },
-  cyclone: { n: 9, title: 'মিশন ৯ · ঘূর্ণিঝড়ের রাত', time: 'night' },
+  cyclone: { n: 7, title: 'মিশন ৭ · ঘূর্ণিঝড়ের রাত', time: 'night' },
   temple: { n: 29, title: 'মিশন ২৯ · জঙ্গলের মন্দির', time: 'late' },
   salt: { n: 30, title: 'মিশন ৩০ · নুনের নৌকা', time: 'late' },
   bhangon: { n: 22, title: 'মিশন ২২ · ভাঙন', time: 'noon' },
