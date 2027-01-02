@@ -177,7 +177,7 @@ export function makeRace16(C) {
   const carry = (B, dt) => { if (window._race) window._race.back = 0.4 - me.v * 0.32; const s = Math.sin(me.psi), c = Math.cos(me.psi), k = STERN - 2.5; B.x = me.x + s * k; B.z = me.z + c * k; B.psi = me.psi; B.vx = -s * me.v; B.vz = -c * me.v; B.r = 0; };
   const placeOf = () => 1 + boats.slice(1).filter(o => o.fin ? (!me.fin || o.fin < me.fin) : o.s > me.s).length, ORD = ['', '1st', '2nd', '3rd'];
 
-  function update(dt, B, spd, env, res, U) { const q = S.q, { moorAt, busy } = U, fp = onFoot(); if (q.end) { pose(env, dt); return; }
+  function update(dt, B, spd, env, res, U) { const q = S.q, { moorAt, busy } = U, fp = onFoot(); if (q.end) { if (live) { me.v = 0; carry(B, dt); } pose(env, dt); return; } // he stays in his seat: his own boat drifted on, and he sat on the water beside the long boat (Jan 2)
     if (!live) { if (q.step > 0) go(q.step = 0); enter(); } bake(); window._skyMix = { a: 'noon', b: 'clear', k: 1 }; race.loud = q.step >= 3;
     if (q.step === 0) { boats.forEach((b, i) => { const [x, z, a] = off(S0, [0, 6.2, -6.2][i]); b.x = x; b.z = z; b.psi = a; b.v = 0; b.ph = 0.36; }); pose(env, dt); return moorAt(sSt, 'Row to the race boats: the drum is calling', P.race, () => { C.faceBoat(sSt.fs, sSt.g); const s = C.getMoor() ? C.getMoor().side : 1, [ax, az] = off(S0 - 12, 9), [bx, bz] = off(S0 - 6, 6), [tx, tz] = off(S0 + 6, 0);
         runScene([{ dur: 5, cam: [() => new V3(ax, 4.6, az), () => new V3(bx, 3.4, bz)], at: [() => new V3(tx, 1, tz)] }, faceShot(org, LN.r1, 5), majhiShot(LN.r2, 4, headOf(org)), faceShot(drm, LN.r3, 5), faceShot(org, LN.r4, 5)], J, () => { const m = C.getMoor(); if (m) { m.release = true; m.rt = 9; } board(q, B); }); }); }
