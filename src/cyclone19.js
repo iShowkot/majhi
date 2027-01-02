@@ -115,7 +115,9 @@ export function makeCyclone19(C) {
     if (k > 0.7 && !dawnK && (bolt -= dt) < 0) { bolt = 8 + Math.random() * 11; ui.bolt && ui.bolt(); sfx.thunder && sfx.thunder(0.75); }
     const t = env.t, fl = sky === 'back' ? 1 : -1; for (const j of junk) { const w = 0.5 + 0.7 * k, x = ((j.a + t * 0.25 * w) % 170 + 170) % 170 - 85 + VG.position.x, z = ((j.b + fl * t * w * 0.8) % 150 + 150) % 150 - 70 + VG.position.z, r = window._sea && window._sea.ride(x, z, j.r, 0.8, 0.4); j.m.position.set(x, env.tide + j.y + (r ? r.y : 0), z); j.m.rotation.set(r ? r.pitch : 0, j.r + t * 0.05, (r ? r.roll : 0) + Math.sin(t + j.r) * 0.06); } }
   function calm() { window._skyMix = window._stars = window._gale = window._dip = null; if (window._sea) { window._sea.want = 0.14; window._sea.big = null; window._sea.calm = []; window._sea.sharp = false; } sfx.storm && sfx.storm(false); sfx.wet && sfx.wet(false); }
-  function hide() { if (live) { calm(); [G, SG, raft, baby].forEach(o => { o.visible = false; }); folk.forEach(o => { o.f.visible = false; }); ratna.visible = false; tags.forEach(t => t.classList.remove('on')); } live = false; stopHops(); Z = null; hands = false; }
+  // the view behind the boat stays in front of the shelter and over its steps: right after a landing it stood inside the building, behind a window's bars (Jan 2)
+  const hullV = new V3(), camHull = c => { const p = SG.worldToLocal(hullV.copy(c)); if (Math.abs(p.x) > 7 || p.z > 5 || p.z < -11) return; if (p.z > -6.8) p.z = -6.8; if (Math.abs(p.x + 3.8) < 2) p.y = Math.max(p.y, FL + 1.5); c.copy(SG.localToWorld(p)); };
+  function hide() { if (window._camHull === camHull) window._camHull = null; if (live) { calm(); [G, SG, raft, baby].forEach(o => { o.visible = false; }); folk.forEach(o => { o.f.visible = false; }); ratna.visible = false; tags.forEach(t => t.classList.remove('on')); } live = false; stopHops(); Z = null; hands = false; }
 
   // ---------- houses are solid; the more of a roof is under water, the closer the boat can come
   const local = (r, x, z) => { const dx = x - r.x, dz = z - r.z; return [dx * r.c - dz * r.s, dx * r.s + dz * r.c]; };
@@ -149,7 +151,7 @@ export function makeCyclone19(C) {
 
   // ---------- the mission. 0 the call, 1 the roofs, 2 the eye, 3 the storm comes back, 8 done
   function update(dt, B, spd, env, res, U) { const q = S.q, { press, moorAt, busy } = U; lastB = B; build(); q.g = q.g || [0, 0, 0, 0, 0, 0]; q.st = q.st ?? 0; q.bl = q.bl || 0; hands = false; if (q.bc > 0) q.bc -= dt;
-    if (!live) { live = true; [G, SG].forEach(o => { o.visible = true; }); folk.forEach(o => { o.f.visible = true; }); ratna.visible = true; dawnK = 0; storm = q.step === 2 ? 0 : 1; sky = q.step === 3 ? 'back' : 'storm'; loud = null; setUp(q); window._tideSnap = true; }
+    if (!live) { live = true; window._camHull = camHull; [G, SG].forEach(o => { o.visible = true; }); folk.forEach(o => { o.f.visible = true; }); ratna.visible = true; dawnK = 0; storm = q.step === 2 ? 0 : 1; sky = q.step === 3 ? 'back' : 'storm'; loud = null; setUp(q); window._tideSnap = true; }
     if (window._sea) { window._sea.sharp = true; window._sea.calm = calmAt || (calmAt = [...H.map(r => [r.x, r.z]), [SG.position.x, SG.position.z]]); }
     level = env.tide; if (!q.end) tideWas = levelAt(q.st); U.ebb((window._tideBase || 0) - tideWas); folk.forEach(pose); if (q.step < 2) wavers(env.t, B); if (!!ratna.userData.real !== ratna.kr) seatRatna(ratna.kp); hopTick(dt); { dipK = Math.max(0, dipK - dt * 1.6); window._dip = dipK > 0 ? { y: -0.07 * Math.sin(dipK * 9) * dipK, pitch: 0, roll: 0.05 * Math.sin(dipK * 11) * dipK } : null; }
     if (!q.scn) weather(dt, env, q.step === 2 && !(q.et >= EYE) ? 0 : q.end ? 0 : 1, false); raftTick(dt, env, q); if (q.end) return;
