@@ -83,7 +83,7 @@ def main(n,dn):
             else: loops+=1
             if len(path)<3: continue
             pp=np.array(path); cu=tc[pp]; md=np.median(cu,0); ref=pp[np.argmin(np.linalg.norm(cu-md,axis=1))]; i0=base+len(addP); ce=P[pp].mean(0)
-            if n=='purple': ref=np.argmin(np.linalg.norm(tb-np.array([72,16,62]),axis=1)+(armw>0)*99)
+            if n=='purple': ref=np.argmin(np.linalg.norm(tb-np.array([66,20,42]),axis=1)+np.linalg.norm(tc-np.array([60,14,45]),axis=1)+(armw>0)*99)
             A=P[pp]-ce; nn=np.cross(A,np.roll(A,-1,0)).sum(0); nn/=max(np.linalg.norm(nn),1e-9); nr=N[pp].mean(0); nr/=max(np.linalg.norm(nr),1e-9)
             for v in pp: addP.append(P[v]);addN.append(N[v]);addU.append(UV[ref]);addJ.append(J[v]);addW.append(W[v])
             acc=np.bincount(J[pp].ravel(),W[pp].ravel(),minlength=len(T.names)); t=np.argsort(-acc)[:4]; addP.append(ce);addN.append(nr);addU.append(UV[ref]);addJ.append(t);addW.append(acc[t]/acc[t].sum())
