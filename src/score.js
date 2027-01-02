@@ -43,13 +43,14 @@ export function createScore(ctx, dest, base = 'music/', ver = '4') {
     if (s.soft) { if (cur && SC.calm.list.concat(SC.night.list, SC.explore.list).includes(cur.n) && !cur.a.paused) return; play(next(name), s.vol, false, 2.5); return; } // a moment of wonder: a flute, unless calm music is already playing
     if (s.rest) { if (cur && CALMISH.has(scene) && !cur.a.loop && !cur.a.paused) { cur.g.gain.setTargetAtTime(s.vol, now(), 1.5); return; } fadeOut(cur, 3); cur = null; restUntil = now() + 6; return; } // back to calm: let the river breathe first
     play(next(name), name === 'feast' ? s.vol * feastK : s.vol, !!s.loop, name === 'danger' || name === 'caught' || name === 'sad' ? 1 : 3); }
+  let want = scene, wantT = 0; const HOLD = { danger: 0.9, tense: 1.6, relief: 1.6, storm: 1.6, calm: 3, wonder: 0.6 }; setInterval(() => { if (want !== scene && now() - wantT >= (HOLD[want] || 0)) { scene = want; apply(); } }, 200);
   const timer = setInterval(() => { if (!on || cur || !SC[listName()] || !SC[listName()].rest || now() < restUntil) return; const name = listName(); play(next(name), SC[name].vol, false, 4); }, 1000);
   const M = {
     get on() { return on; },
     set(v) { on = v; out.gain.cancelScheduledValues(now()); out.gain.setTargetAtTime(v ? 1 : 0, now(), v ? 0.6 : 0.5); if (cur) { if (v) cur.a.play().catch(() => {}); else setTimeout(() => { if (!on && cur) cur.a.pause(); }, 1500); } },
     mood(t) { const was = listName(); mood = t; if (scene === 'calm' && listName() !== was && cur && !cur.a.loop) { /* the next piece follows the new time of day */ } },
     explore(v) { explore = !!v; },
-    scene(n) { if (!SC[n] && n !== 'calm') return; if (n === scene) return; scene = n; apply(); },
+    scene(n) { if (!SC[n] && n !== 'calm') return; if (n === want) return; want = n; wantT = now(); if (n === scene) return; if (!(HOLD[n] > 0)) { scene = n; apply(); } }, // Jan 2: a crocodile's bump asked for the danger music for 0.6 s and the tense piece then began again from its first bar, time after time. A new mood must now be asked for a moment before the music follows
     user(v) { userG.gain.setTargetAtTime(Math.max(0, Math.min(1, v)), now(), 0.08); },
     vol(v) { feastK = v; if (cur && scene === 'feast') cur.g.gain.setTargetAtTime(SC.feast.vol * v, now(), 0.4); },
     duck(k) { duckG.gain.setTargetAtTime(k ? 0.45 : 1, now(), k ? 0.15 : 0.8); }, // under a spoken line

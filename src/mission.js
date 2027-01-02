@@ -688,7 +688,7 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   function bump(vn) { if (S.stage === 'quest') Q.bump(vn); // a hard bank hit can crack a pot
     if (S.stage === 'carry' && vn > 0.8) S.bilge = Math.min(0.98, (S.bilge || 0) + 0.06); // a hard knock ships water
     if (S.stage !== 'carry' || crackCool > 0 || vn < 0.8 || S.pots <= 0) return;
-    if (Math.random() < Math.min(1, (vn - 0.6) * 0.9)) { breakPots(1); S.pots--; S.cracked++; crackCool = 1.5; save(); showPots(); ui.subtitle(...LINES.crack); lineT = 2.5; voice('s_crack'); ui.flash(); }
+    if (Math.random() < Math.min(1, (vn - 0.6) * 0.9)) { breakPots(1); S.pots--; S.cracked++; crackCool = 1.5; save(); showPots(); if (!(window._voices && window._voices.any())) { ui.subtitle(...LINES.crack); lineT = 2.5; voice('s_crack'); } ui.flash(); } // Jan 2: his cry no longer cuts a pirate's line off; the pot still breaks in sight and sound
   }
   function reset() { S = { stage: 'idle', pots: POTS, cracked: 0, t: 0 }; journey = null; save(); }
   if (S.stage === 'cutscene' || S.stage === 'loading' || S.stage === 'arrive') setStage('carry'); // a reload mid-scene skips to the river
