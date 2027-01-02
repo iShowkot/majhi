@@ -73,5 +73,5 @@ export function createHolds(THREE, arms, ctx) {
     pose: (B, t, H) => { if (H.u == null) return { at: [0, 0, 0], to: B.P(0.14, -0.93, 0.16), f: [1, 0, 0], u: [0, -0.35, 1] }; const e = up(H.u); a.set(-0.18, -0.28, 0.95).lerp(b.set(0.1, 0.75, -0.65), e); if (e > 0.2 && e < 0.8) a.y += 0.5; return { at: [0, 0, 0], to: B.P(-0.04 + 0.34 * e, -0.55 + 0.85 * e, 0.74 - 0.56 * e + 0.5 * e * (1 - e)), f: [1, 0, 0.05], u: a.normalize().clone() }; } }; };
   const POLE = { a: [0, 0, -1], r: 0.03 }; // a pole along z on the shoulder, held from outside
   const at = (R, sd, G, g) => grasp(R, sd, G, g, new Q4(), 1); // one hand round a point of his own space (crowd.js)
-  return { hands, at, POLE, carry, POSE, STD, drum, clap, drink, chop };
+  return { hands, at, reach: arms.reach, POLE, carry, POSE, STD, drum, clap, drink, chop };
 }
