@@ -3,7 +3,7 @@
 // in nose first or falls flat on its side. The water answers: a torn crown stands up where it breaks the surface, drops fly and run off its tail, foam stays behind, and the rings go
 // through the river's own surface (wakefield.js), so the sky and the lamps bend in them.
 // makeFishLeap(...) -> { ready, leap(x, z, heading, o), update(dt, tide) }
-import { hilsaGeometry } from './hilsa.js?v=357';
+import { hilsaGeometry } from './hilsa.js?v=358';
 const G = 9.8, ST = 20, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sm = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 // two kinds: the hilsa, deep and silver, and the parshe (a mullet), slimmer and greener, the one that leaps most in these rivers
 const KINDS = [{ w: 1, h: 1, col: [1.12, 1.12, 1.1] }, { w: 1.05, h: 0.74, col: [0.98, 1.02, 0.84] }];

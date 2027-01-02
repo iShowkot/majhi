@@ -4,22 +4,22 @@
 const PICKUP = [-227, 305], BAZAR = [395, 119]; // v50: jetty moved up-river (was -271,-215) so the run to the bazar is ~1850 m by water
 const POTS = 6, PRICE = 400;
 const KEY = 'majhi-mission';
-import { createPotBreak } from './potbreak.js?v=357';
-import { Voice } from './voice.js?v=357';
-import { makeKantha } from './share.js?v=357';
-import { makeBazar, STALLS } from './bazar.js?v=357';
-import { makeJetty } from './jetty.js?v=357';
-import { createJourney, makeFoe } from './journey.js?v=357';
-import { makeHurricane } from './lantern.js?v=357';
-import { mergeStatic } from './merge.js?v=357';
+import { createPotBreak } from './potbreak.js?v=358';
+import { Voice } from './voice.js?v=358';
+import { makeKantha } from './share.js?v=358';
+import { makeBazar, STALLS } from './bazar.js?v=358';
+import { makeJetty } from './jetty.js?v=358';
+import { createJourney, makeFoe } from './journey.js?v=358';
+import { makeHurricane } from './lantern.js?v=358';
+import { mergeStatic } from './merge.js?v=358';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeMashal, mashalsLit } from './fire.js?v=357';
-import { tieWrists } from './hang.js?v=357';
-import { createLife } from './life.js?v=357';
-import { createSteps } from './steps.js?v=357';
-import { createHari } from './hari.js?v=357';
-import { makeQuests, QUESTS } from './quests.js?v=357';
-import { createActing } from './acting.js?v=357';
+import { makeMashal, mashalsLit } from './fire.js?v=358';
+import { tieWrists } from './hang.js?v=358';
+import { createLife } from './life.js?v=358';
+import { createSteps } from './steps.js?v=358';
+import { createHari } from './hari.js?v=358';
+import { makeQuests, QUESTS } from './quests.js?v=358';
+import { createActing } from './acting.js?v=358';
 // the scenes are played in the game with our own characters (no outside video). Lines: [id, who, Bangla, English].
 // Voices: if voice/<id>.mp3 exists it is played (Shawon's recordings, or AI placeholders); otherwise the line is subtitles only.
 const JETTY_LINES = [
@@ -393,8 +393,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
   window._dakaitNow = () => journey && journey._catchNow && (lastB ? journey._catchNow() : 0); let lastB = null;
   function runScene(shots, frame, fin) { window._faces && window._faces.expect([...new Set(shots.map(s => s.over).filter(Boolean))].map(speakRoot)); shots.forEach(s => s.prep && s.prep()); scn = { shots, frame, fin, i: -1, t: 0 }; ui.cine(true); ui.objective(null); if (castMissing(frame)) { scn.hold = 0.001; ui.black && ui.black(1); ui.wait && ui.wait(1); } else nextShot(); }
   // Dec 23: a scene opens only when its people are really there; until then the screen stays dark (7 s at most), so a stand-in figure is never filmed
-  window._peopleMissing = () => castMissing(boat); // main.js: the loading screen waits for them
-  function castMissing(frame) { if (window._majhiComing()) { if (scn && scn.hold) scn.hold = Math.min(scn.hold, 6); return true; } /* no scene without the majhi, however slow the line */ const o = frame.getWorldPosition(new V3()), p = new V3(); return castWant.some(([f, n]) => { if (window.castBad && window.castBad[n]) return false; for (let q = f; q; q = q.parent) if (!q.visible) return false; f.getWorldPosition(p); return Math.hypot(p.x - o.x, p.z - o.z) < 16; }); }
+  window._peopleMissing = () => castMissing(boat, 45); // main.js: the loading screen waits for them, also for those who stand on the jetty where the first scene begins (Jan 2: with 16 m that scene waited in the dark with a small title, a second loading screen)
+  function castMissing(frame, far = 16) { if (window._majhiComing()) { if (scn && scn.hold) scn.hold = Math.min(scn.hold, 6); return true; } /* no scene without the majhi, however slow the line */ const o = frame.getWorldPosition(new V3()), p = new V3(); return castWant.some(([f, n]) => { if (window.castBad && window.castBad[n]) return false; for (let q = f; q; q = q.parent) if (!q.visible) return false; f.getWorldPosition(p); return Math.hypot(p.x - o.x, p.z - o.z) < far; }); }
   function endScene() { quiet(); window._dark = false; legsBack(); if (scn && (scn.hold || scn.open < 1)) { ui.black && ui.black(0); ui.wait && ui.wait(0); } glowWant = 1; setSpeaker(null); if (!scn) return; const f = scn.fin, L = scn.shots; scn = null; camOut = null; L.forEach(s => s.fin && s.fin()); /* whoever was on his way is there now */  ui.cine(false); ui.subtitle(null); f && f(); }
   function nextShot() { const pv = scn.shots[scn.i]; pv && pv.end && pv.end(); scn.i++; scn.t = 0; scn.q = 0; if (scn.i >= scn.shots.length) return endScene(); const sh = scn.shots[scn.i];
     if (sh.line) { ui.subtitle(sh.line[2], sh.line[3], sh.line[1]); voice(sh.line[0]); } else ui.subtitle(null); sh.start && sh.start(); scn.cut = true; }
