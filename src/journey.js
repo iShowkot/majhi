@@ -60,6 +60,8 @@ export function makeFoe(THREE, scene, lamp) {
 }
 export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice, preload, caught, keep = {}, lamp }) {
   const sayV = ([bn, en, id], d) => say(bn, en, d, 'Majhi', id); // his own words, with their voice
+  // Jan 2: the words of the trip are fetched before they are needed. Each was fetched in the moment it was said: it came a second late, or not at all on a slow line (voice.js gives up after 4 s), and the words stood there in silence
+  preload && preload(['h3', 's_eyes', 's_roar', 's_storm', 's_log', 's_crocHit', 's_crack', 's_pirates', 'p3', 's_spotted']); // the ten that come without warning; voice.js keeps 14 lines unpacked, more would push each other out
   const L = (mx, mz) => [mx - OX, mz - OZ];
   const inTile = (x, z) => Math.abs(x) < (window.majhiMapHalf || 500) - 5 && Math.abs(z) < (window.majhiMapHalf || 500) - 5;
   S.beats = S.beats || {}; const B_ = S.beats;
@@ -351,7 +353,7 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
     // ---- squall: gusts push the boat sideways, lightning and thunder
     if (!B_.storm && d < T_STORM[0]) { B_.storm = 1; B_.boltN = 0; save(); sayV(SAY.storm, 4); sfx.storm && sfx.storm(true); B_.boltT = 2; }
     if (B_.storm === 1) {
-      if ((B_.boltN || 0) >= 1 && !B_.blow) { B_.blow = 1; save(); blowT = 6.5; setLamp(true); say('বাতি নিভে গেল!', 'The lantern!', 2, 'Majhi'); voice && voice('h3'); } // a gust takes the lantern: black until the next flash, then he gets it lit again
+      if ((B_.boltN || 0) >= 1 && !B_.blow) { B_.blow = 1; save(); blowT = 6.5; setLamp(true); say('বাতি নিভে গেল!', 'The lantern!', 2, 'Majhi', 'h3'); /* Jan 2: the voice came while the squall's words were still on the screen, its own words two seconds after it */ } // a gust takes the lantern: black until the next flash, then he gets it lit again
       if (blowT > 0 && (blowT -= dt) <= 0 && lampOff) { setLamp(false); sfx.plop && sfx.plop(0.3); }
       if (d < T_STORM[1]) { B_.storm = 2; save(); sfx.storm && sfx.storm(false); sayV(SAY.stormEnd, 3); reliefT = 8; dolT = 7; if (blowT > 0 && lampOff) setLamp(false); blowT = 0; }
       else { const a = env.t * 0.06 + 1.3, g = 0.55 + 0.45 * Math.sin(env.t * 0.9) * Math.sin(env.t * 0.37 + 1); force = [Math.sin(a) * 1.15 * g, Math.cos(a) * 1.15 * g];
@@ -420,9 +422,9 @@ export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt
       p.g.position.y = env.tide + Math.sin(env.t * 1.1) * 0.04; p.anim && p.anim(dt, env.t, p.mode);
       if (p.mode === 'search') { hint = lampOff ? null : 'Lantern · L'; if (dd < 90 && !lampOff) alarm = { lamp: true, eng: false };
         const seeR = lampOff ? (spd < 1.2 ? 6 : 15) : 55;
-        if (dd < 24 && !p.sp) { p.sp = 1; p.spT = 3.4; say('এই, এদিকে কেউ আছে নাকি?', 'Hey, anyone over here?', 3, 'Joldossu'); voice && voice('p1'); }
-        if (p.sp === 1 && (p.spT -= dt) < 0) { p.sp = 2; say('না রে, কিছু দেখি না। চল, সামনে যাই।', 'No, nothing. Come on, move.', 3.2, 'Joldossu'); voice && voice('p2'); }
-        if (dd < seeR) { p.mode = 'chase'; p.t = 0; p.sp = 3; say('ওই যে নৌকা! ধর ওরে!', 'There, a boat! Get him!', 2.4, 'Joldossu'); voice && voice('p3'); sayV(SAY.seen, 3); }
+        if (dd < 24 && !p.sp) { p.sp = 1; p.spT = 3.4; say('এই, এদিকে কেউ আছে নাকি?', 'Hey, anyone over here?', 3, 'Joldossu', 'p1'); }
+        if (p.sp === 1 && (p.spT -= dt) < 0) { p.sp = 2; say('না রে, কিছু দেখি না। চল, সামনে যাই।', 'No, nothing. Come on, move.', 3.2, 'Joldossu', 'p2'); }
+        if (dd < seeR) { p.mode = 'chase'; p.t = 0; p.sp = 3; say('ওই যে নৌকা! ধর ওরে!', 'There, a boat! Get him!', 2.4, 'Joldossu', 'p3'); sayV(SAY.seen, 3); }
         else if (p.d > d + 25) { p.mode = 'leave'; sayV(SAY.passed, 4); reliefT = 10; } }
       else if (p.mode === 'chase') { // Shawon (Dec 20): once seen, the pirates follow. Only the engine WITH the lantern out shakes them off; otherwise they close in and catch him.
         const eng = window.majhiEngineOn && window.majhiEngineOn(), flee = eng && lampOff, sp = flee ? 3.0 : Math.max(3.8, spd + 1.0);
