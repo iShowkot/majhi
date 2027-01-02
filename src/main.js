@@ -542,6 +542,7 @@ const underS = []; // the same planting for the south, added after the old lists
 // a list that holds both throws each half with its own dice
 // Jan 2: no tree through the Chairman's jetty and the boat tied beside it (Mission 3), nor through the big boat where the mother comes aboard (Mission 2)
 for (const [x, z, r] of [[-716, 140, 10], [-727.5, 141, 7], [453, 827, 8], [465, 821, 8]]) for (const L of [garjan, shrubs, keora, snags, palms]) for (let i = L.length - 1; i >= 0; i--) if (Math.hypot(L[i].x + OX - x, L[i].z + OZ - z) < r) L.splice(i, 1);
+for (const [x, z, r] of [[118, 790, 10], [108, 792, 9], [128, 788, 9]]) for (const L of [garjan, shrubs, keora, sundari, snags, saps, palms]) for (let i = L.length - 1; i >= 0; i--) if (Math.hypot(L[i].x + OX - x, L[i].z + OZ - z) < r) L.splice(i, 1); // nor through its roof where the four singers wait (Mission 2, seen on the iMac)
 const twoDice = L => { L.forEach = function (f) { for (let i = 0; i < this.length; i++) { south(this[i].s); f(this[i], i); } south(false); }; return L; }; [shrubs, garjan, keora, sundari, snags, saps, palms].forEach(twoDice);
 
 const lam = o => new THREE.MeshLambertMaterial(Object.assign({color:0xffffff}, o));
