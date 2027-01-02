@@ -1940,6 +1940,9 @@ window._pace = () => ({ hz: +paceHz.toFixed(1), every: paceN, gfx: window.majhiG
 // Dec 31: one mistake in a mission's code must not stop the game for good (three's WebGL loop asks for its next picture only after this one ends well, so Mission 12 stood still for ever at the bazar).
 // The mistake is still reported to the console, each kind once.
 const faults = new Set(); function fault(e) { const k = String(e && e.stack || e).slice(0, 300); if (faults.has(k) || faults.size > 50) return; faults.add(k); setTimeout(() => { throw e; }); }
+// small things round the boat (a dolphin, fish, birds, fireflies, splashes): a fault in one of them is reported, but it must never take the whole picture with it. Jan 2: the dolphin's breath did, and the
+// view stood still for good while the voices and the mission went on
+const deco = f => { try { f(); } catch (e) { fault(e); } };
 function loop(time) { if (!pace(time || performance.now())) return; const raw = clock.getDelta(); PT && PT.tick(raw); qWatch(raw); if (paused) return; const sub = raw > 0.05 ? Math.min(3, Math.ceil(raw / 0.05)) : 1; stepDt = Math.min(raw, 0.15) / sub; // below 20 fps the world still moves at real speed (it used to slow down)
   const n = FAST * sub; for (let i = 0; i < n; i++) { noDraw = i < n - 1; try { step(); } catch (e) { fault(e); } } if (curtain >= 0) curtainTick(raw); }
 // ---------- on foot (Dec 20, Shawon: "the land can be explorable by the Majhi, the land, the Modhubajar as well") ----------
@@ -2155,7 +2158,7 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
       if (k > 0.35) wake.emit(tmpP.x, tide, tmpP.z, -tmpD.x, 0, -tmpD.z, 1.6, 0.12 * k, 0);
     } }
   if (WAKEF) { WAKEF.boat('own', B.x, B.z, B.psi, dt, 5.7, W); WAKEF.step(dt, B.x + Math.sin(B.psi) * 7, B.z + Math.cos(B.psi) * 7); }
-  wake.update(dt, tide, (x, z) => flow(x, z, tidePh, t, TUNE.current)); LEAP.update(dt, tide); WFX.update(dt, tide, camera, canvas.height, boat.userData.lamp);
+  wake.update(dt, tide, (x, z) => flow(x, z, tidePh, t, TUNE.current)); deco(() => LEAP.update(dt, tide)); deco(() => WFX.update(dt, tide, camera, canvas.height, boat.userData.lamp));
   { const gu = glowW.material.uniforms.uOp, want = state.time === 'night' ? 0.55 * (1 - Math.min(1, (mission && mission.dawn || 0) * 1.6)) * (1 - 0.9 * Math.min(1, WU.rain.value)) : 0; /* a river full of rain and mud does not glow */ gu.value += (want - gu.value) * Math.min(1, dt * 0.8);
     if (gu.value > 0.05) { if (spd > 0.4 && Math.random() < dt * spd * 9) { const sd = Math.random() < 0.5 ? -1 : 1, al = (Math.random() - 0.3) * 3; glowW.emit(B.x + Math.cos(B.psi) * 0.75 * sd - Math.sin(B.psi) * al, tide + 0.02, B.z - Math.sin(B.psi) * 0.75 * sd - Math.cos(B.psi) * al, Math.cos(B.psi) * sd * 0.3, 0, -Math.sin(B.psi) * sd * 0.3, 1.6, 0.07 + Math.random() * 0.06, 0); }
       glowW.update(dt, tide, (x, z) => flow(x, z, tidePh, t, TUNE.current)); } }
@@ -2166,12 +2169,12 @@ function step() { if (window._pf) { window._pf._t = performance.now(); window._p
   // hyacinth and leaves drift with the tide, so the current is visible
   floatG.children.forEach(o => { if (!o.userData.fl) return; const w = flow(o.position.x, o.position.z, tidePh, t, TUNE.current); o.position.x += w.vx * dt; o.position.z += w.vz * dt; if (Math.hypot(o.position.x - B.x, o.position.z - B.z) > 130 || bankD(o.position.x, o.position.z) > -0.5) { const p = waterNear(B.x, B.z, 110); if (p) o.position.set(p[0], 0.02, p[1]); } if (window._shove) window._shove(o.position); /* a great hull pushes them aside */ }); rafts.ride();
   if (TW8) TW8.step(dt); U.time.value = t; WU.time.value = t; WU.boat.value.copy(boat.position); WU.speed.value += (Math.min(1, spd / 3) - WU.speed.value) * dt * 2;
-  flyH.value = scenePass.ms.height; FLIES.update(dt, t, camera);
+  flyH.value = scenePass.ms.height; deco(() => FLIES.update(dt, t, camera));
   mists.forEach(m => { m.position.x += Math.sin(t * 0.05 + m.userData.p) * 0.01; if (m.visible) m.material.opacity = mistK * Math.min(1, Math.max(0.12, (m.position.distanceTo(camera.position) - 8) / 30)); }); // a bank of mist right at the lens would wash the picture out
-  pfm('hud+floats'); MEAD.update(dt, t, foot ? foot.x : B.x, foot ? foot.z : B.z);
+  pfm('hud+floats'); deco(() => MEAD.update(dt, t, foot ? foot.x : B.x, foot ? foot.z : B.z));
   shopTick(dt); castCull(); window._faces && window._faces.tick(dt); pfm('meadow+shops');
-  birdSys.update(dt, t, B, state.time === 'night' && !((mission && mission.dawn || 0) > 0.6), tide);
-  shushuk.update(dt, tide);
+  deco(() => birdSys.update(dt, t, B, state.time === 'night' && !((mission && mission.dawn || 0) > 0.6), tide));
+  deco(() => shushuk.update(dt, tide));
   pfm('birds'); if (!Sound.hushed && (birdTimer -= dt * (Sound.birdRate ?? 0.4) * (Sound.placeK || 1)) < 0) { birdTimer = 1 + Math.random() * 2.5; Sound.bird(); }
   if (Sound.cricketRate && !Sound.hushed && (cricketTimer -= dt * Sound.cricketRate * (Sound.placeK || 1)) < 0) { cricketTimer = 1.5 + Math.random() * 3; Sound.cricket(); }
   yawOff = wrapA(yawOff); if (!drag && !(TOUCH && (foot || boatRef))) yawOff *= 1 - 0.35 * dt; // by touch on foot the view stays where the thumb left it
