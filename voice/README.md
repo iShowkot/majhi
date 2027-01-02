@@ -939,3 +939,16 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_sc112 | Old gentleman | এইটা একটা কথা! মুরগি, ছাগল, পাগল, পাখি নিয়া নৌকা ভরতি হইয়া যাইতাছে! |
 | q_sc113 | Majhi | রিজভী ভাই, রেডি হন! |
 | q_sc111 | Gohor | ওই ময়না পাখি, চুপ! চুপ কইতাছি! |
+| q_sc114 | Moyna | ঠুস ঠুস ঠুস! |
+| q_sc115 | Old gentleman | সর্বনাশ! মাতাল আছিল একটা, এখন হইছে দুইটা। |
+| q_sc116 | Old gentleman | এই নাও ডুববো না তো? |
+| q_sc117 | Montu | ওস্তাদ হুঁশে থাকলে ডুবে না। |
+| q_sc118 | Old gentleman | হুঁশে থাকে কবে? |
+| q_sc119 | Montu | এহনো দেখি নাই। |
+| q_sc120 | Blind Jamir | আমার ছাগলডা বড় শান্ত। |
+| q_sc121 | Haripada | শান্ত? আমার ধুতির অর্ধেক খাইয়া ফালাইছে! |
+| q_sc122 | Blind Jamir | খাওনের সময় ও শান্তই থাকে। |
+| q_sc123 | Master | চুপ করেন, খবর হইতাছে! |
+| q_sc124 | Gohor | খবর পরে। আগে কন, এইটুক বাক্সে এত মানুষ ঢুকলো কেমনে? |
+| q_sc125 | Old gentleman | তুমি তো টলতাছো! |
+| q_sc126 | Gohor | আমি টলি না চাচা, নদীটাই মাতাল। |
