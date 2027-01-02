@@ -61,7 +61,7 @@ export function makeFoe(THREE, scene, lamp) {
 export function createJourney({ THREE, scene, OX, OZ, MAP, bankD, bankN, fieldAt, S, save, say, ui, sfx, loseHoney, PICKUP, groundAt, voice, preload, caught, keep = {}, lamp }) {
   const sayV = ([bn, en, id], d) => say(bn, en, d, 'Majhi', id); // his own words, with their voice
   // Jan 2: the words of the trip are fetched before they are needed. Each was fetched in the moment it was said: it came a second late, or not at all on a slow line (voice.js gives up after 4 s), and the words stood there in silence
-  preload && preload(['s_spill', 's_robbed', 's_miss', 'q_o4', 'p1', 'p2', 'h3', 's_eyes', 's_roar', 's_storm', 's_log', 's_crocHit', 's_crack', 's_pirates', 'p3', 's_spotted']);
+  preload && preload(['h3', 's_eyes', 's_roar', 's_storm', 's_log', 's_crocHit', 's_crack', 's_pirates', 'p3', 's_spotted']); // the ten that come without warning; voice.js keeps 14 lines unpacked, more would push each other out
   const L = (mx, mz) => [mx - OX, mz - OZ];
   const inTile = (x, z) => Math.abs(x) < (window.majhiMapHalf || 500) - 5 && Math.abs(z) < (window.majhiMapHalf || 500) - 5;
   S.beats = S.beats || {}; const B_ = S.beats;

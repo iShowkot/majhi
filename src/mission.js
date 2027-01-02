@@ -639,8 +639,8 @@ export function createMission({ THREE, scene, camera, boat, OX, OZ, MAP, bankD, 
     S.t += dt; crackCool -= dt;
     const mx = B.x + OX, mz = B.z + OZ, tg = target();
     // subtitles
-    if (lineT > 0) { lineT -= dt; if (lineT <= 0) ui.subtitle(null); }
-    if (lineT <= 0 && lineQ.length) { const [bn, en, d, who, id] = lineQ.shift(); ui.subtitle(bn, en, who); lineT = id ? Math.max(d, (VDUR[id] || 0) + 0.4) : d; if (id) voice(id); }
+    if (lineT > -3) { const w = lineT; lineT -= dt; if (w > 0 && lineT <= 0) ui.subtitle(null); }
+    if (lineT <= 0 && lineQ.length && !(talks() && lineT > -3) /* Jan 2: the next words wait until the voice before them has ended (3 s at most): a voice that came late was cut off by the next */) { const [bn, en, d, who, id] = lineQ.shift(); ui.subtitle(bn, en, who); lineT = id ? Math.max(d, (VDUR[id] || 0) + 0.4) : d; if (id) voice(id); }
     if (pickupProps && S.stage === 'pickup') { const a = performance.now() / 1000; pickupProps.sardar.userData.armR.rotation.z = 1.9 + Math.sin(a * 5) * 0.5; const far = Math.hypot(mx - PICKUP[0], mz - PICKUP[1]), near = !callNear && calls > 0 && far < 75; callT -= dt; if (far > 40 && callT < 0 && (calls < 3 || near)) { if (near) callNear = true; callOut(Math.max(0.18, 0.7 - far / 400)); } } // farther away = fainter
     if (steps.busy && !moor && !scn) { const k = Math.max(0, 1 - dt * 5); B.vx *= k; B.vz *= k; B.r *= k; }
     if (moor) stepMoor(dt, B);
