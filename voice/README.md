@@ -750,7 +750,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_pt2 | Majhi (Gemini) | কেউ নাই? ও ভাই? |
 | q_pt3 | Everyone (Gemini) | মাঝি নাম্বার ওয়ান! |
 | q_pt4 | Monir (Gemini) | আমি খালি পোলাও খাইতে আইছি। |
-| q_pt5 | Chairman (Gemini) | ভাই ও বোনেরা! এই মাঝি তিরিশটা কাম শেষ করছে! |
+| q_pt5 | Chairman (Gemini) | ভাই ও বোনেরা! এই মাঝি কাম শেষ করছে! |
 | q_pt6 | Chairman (Gemini) | আমি একটা ছোট্ট বক্তৃতা দিমু। মাত্র বাইশ পাতা। |
 | q_pt7 | Chairman (Gemini) | প্রথম পাতা। আমার নিজের ছোটবেলা। |
 | q_pt8 | Chairman (Gemini) | আরে! আমার বক্তৃতা! ছাগলে খাইয়া ফালাইছে! |

@@ -1,17 +1,17 @@
-// After all 30 missions (Dec 24, Shawon: "Should be funny but rewarding"): মাঝি নাম্বার ওয়ান. Not a mission: it has no number, no pay and nothing to fail.
+// After all the missions (Dec 24, Shawon: "Should be funny but rewarding"): মাঝি নাম্বার ওয়ান. Not a mission: it has no number, no pay and nothing to fail.
 // Everyone he helped waits at Modhu Bazar. A goat eats the Chairman's speech. The Sundarban Bank, whose manager is a monkey, sends him one crore taka as far as 99%.
 // The prize that stays: his own old boat in wet gold paint, and the goat (goldboat.js); and a certificate in his own numbers (cert31.js).
 // RULE (Shawon's project, Dec 24): the bank is plainly a joke inside the game. Buttons only: nothing is typed, nothing about a real bank, card or phone is ever asked, and no real money is promised.
-import { makeMonkey } from './monkey31.js?v=355';
-import { setGold } from './goldboat.js?v=355';
-import { openCert } from './cert31.js?v=355';
+import { makeMonkey } from './monkey31.js?v=356';
+import { setGold } from './goldboat.js?v=356';
+import { openCert } from './cert31.js?v=356';
 
 export const P31_LN = {
   a1: ['q_pt1', 'Majhi', 'বাজার আইজ এত চুপ ক্যান?', 'Why is the bazar so quiet today?'],
   a2: ['q_pt2', 'Majhi', 'কেউ নাই? ও ভাই?', 'Nobody here? Hello, brother?'],
   a3: ['q_pt3', 'Everyone', 'মাঝি নাম্বার ওয়ান!', 'MAJHI NUMBER ONE!'],
   a4: ['q_pt4', 'Monir', 'আমি খালি পোলাও খাইতে আইছি।', 'I only came for the polao.'],
-  a5: ['q_pt5', 'Chairman', 'ভাই ও বোনেরা! এই মাঝি তিরিশটা কাম শেষ করছে!', 'Brothers and sisters! This majhi has finished thirty jobs!'],
+  a5: ['q_pt5', 'Chairman', 'ভাই ও বোনেরা! এই মাঝি কাম শেষ করছে!', 'Brothers and sisters! This majhi has finished the job!'],
   a6: ['q_pt6', 'Chairman', 'আমি একটা ছোট্ট বক্তৃতা দিমু। মাত্র বাইশ পাতা।', 'I shall give a short speech. Only twenty-two pages.'],
   a7: ['q_pt7', 'Chairman', 'প্রথম পাতা। আমার নিজের ছোটবেলা।', 'Page one. My own childhood.'],
   a8: ['q_pt8', 'Chairman', 'আরে! আমার বক্তৃতা! ছাগলে খাইয়া ফালাইছে!', 'Hey! My speech! The goat has eaten it!'],
@@ -106,7 +106,7 @@ export function makeParty31(C) {
     T.palm = palm(5.0); g.add(T.palm);
     // the painters' things
     T.can = new THREE.Group(); T.can.add(mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.24, 16, 1, true), std({ color: '#8a8f94', roughness: 0.4, metalness: 0.4, side: THREE.DoubleSide }), 0, 0.12, 0), mesh(new THREE.CircleGeometry(0.122, 16).rotateX(-Math.PI / 2), std({ color: '#f0a81c', roughness: 0.15 }), 0, 0.2, 0)); g.add(T.can); T.brush = [T.who.rafiq, T.who.kid].map(f => { const b = new THREE.Group(); b.add(mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.26, 7), wood), mesh(new THREE.BoxGeometry(0.075, 0.1, 0.03), std({ color: '#f0a81c', roughness: 0.3 }), 0, 0.17, 0)); b.userData.keep = true; b.visible = false; f.add(b); return [f, b]; });
-    fetch('monkey.txt?v=355').then(r => r.text()).then(t => C.gltf(t).then(q => { M = makeMonkey(THREE, q); M.g.visible = false; g.add(M.g); return window.warmObj && C.gltf(t).then(q => window.warmObj(makeMonkey(THREE, q).g)); /* a throwaway copy: warmObj moves what it is given */ })).catch(e => console.warn('bank manager', e));
+    fetch('monkey.txt?v=356').then(r => r.text()).then(t => C.gltf(t).then(q => { M = makeMonkey(THREE, q); M.g.visible = false; g.add(M.g); return window.warmObj && C.gltf(t).then(q => window.warmObj(makeMonkey(THREE, q).g)); /* a throwaway copy: warmObj moves what it is given */ })).catch(e => console.warn('bank manager', e));
     away(); return T; }
   const away = () => { T.g.position.y = -60; T.deco.visible = false; T.bank.visible = T.sack.visible = T.palm.visible = T.can.visible = false; T.all.forEach(f => { f.position.set(f.userData.at31[0], 0, f.userData.at31[1]); f.rotation.y = Math.PI; }); }; // the guests load far under the ghat, so that nobody is seen before the drum
   const s = () => Z.s || 1;

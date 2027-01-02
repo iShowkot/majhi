@@ -1,37 +1,37 @@
-import { makeWounded } from './wounded.js?v=355';
-import { hangMan } from './hang.js?v=355';
-import { makeThaan } from './shrine.js?v=355';
-import { mergeStatic } from './merge.js?v=355';
+import { makeWounded } from './wounded.js?v=356';
+import { hangMan } from './hang.js?v=356';
+import { makeThaan } from './shrine.js?v=356';
+import { mergeStatic } from './merge.js?v=356';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeKantha } from './share.js?v=355';
-import { makeFire } from './fire.js?v=355';
-import { flyCloud } from './fireflies.js?v=355';
-import { makeWoodWork } from './wood.js?v=355';
-import { makePatrol } from './patrol.js?v=355';
-import { makeBundle } from './jetty.js?v=355';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=355';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=355';
-import { makePugs11 } from './pugs11.js?v=355';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=355';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=355';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=355';
-import { makeOil20, O20_AT } from './oil20.js?v=355';
-import { makeParty31 } from './party31.js?v=355';
-import { makeGolden } from './goldboat.js?v=355';
-import { makeSalt30 } from './salt30.js?v=355';
-import { makeGazi26, G26_AT } from './gazi26.js?v=355';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=355';
-import { makeDinga25, D25_AT } from './dinga25.js?v=355';
-import { makeTemple29 } from './temple29.js?v=355';
-import { makeKana18, K18_AT } from './kana18.js?v=355';
-import { makeDukhe23 } from './dukhe23.js?v=355';
-import { makeRaft24 } from './raft24.js?v=355';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=355';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=355';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=355';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=355';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=355';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=355';
+import { makeKantha } from './share.js?v=356';
+import { makeFire } from './fire.js?v=356';
+import { flyCloud } from './fireflies.js?v=356';
+import { makeWoodWork } from './wood.js?v=356';
+import { makePatrol } from './patrol.js?v=356';
+import { makeBundle } from './jetty.js?v=356';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=356';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=356';
+import { makePugs11 } from './pugs11.js?v=356';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=356';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=356';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=356';
+import { makeOil20, O20_AT } from './oil20.js?v=356';
+import { makeParty31 } from './party31.js?v=356';
+import { makeGolden } from './goldboat.js?v=356';
+import { makeSalt30 } from './salt30.js?v=356';
+import { makeGazi26, G26_AT } from './gazi26.js?v=356';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=356';
+import { makeDinga25, D25_AT } from './dinga25.js?v=356';
+import { makeTemple29 } from './temple29.js?v=356';
+import { makeKana18, K18_AT } from './kana18.js?v=356';
+import { makeDukhe23 } from './dukhe23.js?v=356';
+import { makeRaft24 } from './raft24.js?v=356';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=356';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=356';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=356';
+import { makeEkattor27, K27_AT } from './ekattor27.js?v=356';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=356';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=356';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
@@ -42,31 +42,31 @@ export const QUESTS = {
   guard: { n: 3, title: 'মিশন ৩ · বন পাহারা', time: 'fog' },
   block: { n: 4, title: 'মিশন ৪ · জলদস্যুর অবরোধ', time: 'dusk' },
   lost: { n: 5, title: 'মিশন ৫ · হারানো জেলে', time: 'dawn' },
-  shrine: { n: 6, title: 'মিশন ৬ · বনবিবির মানত', time: 'dusk' },
-  feast: { n: 7, title: 'মিশন ৭ · জলদস্যুর ভোজ', time: 'night' },
-  ransom: { n: 8, title: 'মিশন ৮ · জলদস্যুর মুক্তিপণ', time: 'night' },
+  shrine: { n: 4, title: 'মিশন ৪ · বনবিবির মানত', time: 'dusk' },
+  feast: { n: 5, title: 'মিশন ৫ · জলদস্যুর ভোজ', time: 'night' },
+  ransom: { n: 6, title: 'মিশন ৬ · জলদস্যুর মুক্তিপণ', time: 'night' },
   crab: { n: 9, title: 'মিশন ৯ · কাঁকড়ার জোয়ার', time: 'late' },
-  ghost: { n: 10, title: 'মিশন ১০ · ভুতুড়ে নৌকা', time: 'night' },
-  pugs: { n: 11, title: 'মিশন ১১ · বাঘের পায়ের ছাপ', time: 'noon' },
-  fever: { n: 12, title: 'মিশন ১২ · জ্বরের রাত', time: 'night' },
-  tigervil: { n: 13, title: 'মিশন ১৩ · গ্রামে বাঘ', time: 'fog' },
-  signal: { n: 14, title: 'মিশন ১৪ · বিপদ সংকেত', time: 'late' },
-  char: { n: 15, title: 'মিশন ১৫ · ডুবন্ত চর', time: 'noon' },
-  race: { n: 16, title: 'মিশন ১৬ · নৌকা বাইচ', time: 'noon' },
-  nishi: { n: 17, title: 'মিশন ১৭ · নিশির ডাক', time: 'night' },
-  dinga: { n: 25, title: 'মিশন ২৫ · চাঁদ সওদাগরের ডিঙা', time: 'late' },
-  gazi: { n: 26, title: 'মিশন ২৬ · গাজীর বাঘ', time: 'noon' },
-  kana: { n: 18, title: 'মিশন ১৮ · কানাভুলা', time: 'night' },
-  dukhe: { n: 23, title: 'মিশন ২৩ · দুখের চর', time: 'late' },
-  raft: { n: 24, title: 'মিশন ২৪ · বেহুলার ভেলা', time: 'night' },
-  cyclone: { n: 19, title: 'মিশন ১৯ · ঘূর্ণিঝড়ের রাত', time: 'night' },
-  temple: { n: 29, title: 'মিশন ২৯ · জঙ্গলের মন্দির', time: 'late' },
-  salt: { n: 30, title: 'মিশন ৩০ · নুনের নৌকা', time: 'late' },
-  bhangon: { n: 21, title: 'মিশন ২১ · ভাঙন', time: 'noon' },
-  harmad: { n: 28, title: 'মিশন ২৮ · হার্মাদের হানা', time: 'late' },
-  fire: { n: 22, title: 'মিশন ২২ · বনে আগুন', time: 'late' },
-  ekattor: { n: 27, title: 'মিশন ২৭ · একাত্তরের মাঝি', time: 'dusk' },
-  oil: { n: 20, title: 'মিশন ২০ · কালো নদী', time: 'fog' },
+  ghost: { n: 7, title: 'মিশন ৭ · ভুতুড়ে নৌকা', time: 'night' },
+  pugs: { n: 8, title: 'মিশন ৮ · বাঘের পায়ের ছাপ', time: 'noon' },
+  fever: { n: 9, title: 'মিশন ৯ · জ্বরের রাত', time: 'night' },
+  tigervil: { n: 10, title: 'মিশন ১০ · গ্রামে বাঘ', time: 'fog' },
+  signal: { n: 11, title: 'মিশন ১১ · বিপদ সংকেত', time: 'late' },
+  char: { n: 12, title: 'মিশন ১২ · ডুবন্ত চর', time: 'noon' },
+  race: { n: 13, title: 'মিশন ১৩ · নৌকা বাইচ', time: 'noon' },
+  nishi: { n: 14, title: 'মিশন ১৪ · নিশির ডাক', time: 'night' },
+  dinga: { n: 22, title: 'মিশন ২২ · চাঁদ সওদাগরের ডিঙা', time: 'late' },
+  gazi: { n: 23, title: 'মিশন ২৩ · গাজীর বাঘ', time: 'noon' },
+  kana: { n: 15, title: 'মিশন ১৫ · কানাভুলা', time: 'night' },
+  dukhe: { n: 20, title: 'মিশন ২০ · দুখের চর', time: 'late' },
+  raft: { n: 21, title: 'মিশন ২১ · বেহুলার ভেলা', time: 'night' },
+  cyclone: { n: 16, title: 'মিশন ১৬ · ঘূর্ণিঝড়ের রাত', time: 'night' },
+  temple: { n: 26, title: 'মিশন ২৬ · জঙ্গলের মন্দির', time: 'late' },
+  salt: { n: 27, title: 'মিশন ২৭ · নুনের নৌকা', time: 'late' },
+  bhangon: { n: 18, title: 'মিশন ১৮ · ভাঙন', time: 'noon' },
+  harmad: { n: 25, title: 'মিশন ২৫ · হার্মাদের হানা', time: 'late' },
+  fire: { n: 19, title: 'মিশন ১৯ · বনে আগুন', time: 'late' },
+  ekattor: { n: 24, title: 'মিশন ২৪ · একাত্তরের মাঝি', time: 'dusk' },
+  oil: { n: 17, title: 'মিশন ১৭ · কালো নদী', time: 'fog' },
   party: { n: 31, title: 'মধু বাজারের ডাক', time: 'monsoon' } // not a mission: the party after all 30 (party31.js)
 };
 const LN = { ...B21_LN, ...B22_LN, ...T13_LN, ...D14_LN, ...C15_LN, ...R16_LN, ...N17_LN, ...Y19_LN,
