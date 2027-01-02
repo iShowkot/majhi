@@ -10,6 +10,8 @@ Cast (Gemini voices): Majhi = Finn · Old boatman = Jett · Merchant and Dhona =
 
 Dec 24 (v248): 19 lines of Missions 1 to 13 that had only a subtitle got a voice (rows at the end of the table; the majhi’s বনবিবি… after the tiger is q_o4). ElevenLabs had no credits left, so these few are Gemini voices next to the ElevenLabs ones.
 
+Jan 2: the crocodile warning at the jetty (j6) is Gemini’s Achird, because ElevenLabs had 2 credits left and Puck already speaks the Sardar’s last line in the same scene. Record it again with Rayhan when there are credits.
+
 Dec 31: the Moual Sardar’s last line at the jetty (j9) is Gemini’s Puck, the nearest of the free voices to his ElevenLabs one, which had no credits left. It is another voice source, so record it again with Dipankar when there are credits.
 
 To replace with real recordings, save a file with the same name (mp3) here. The game plays whatever is at voice/<id>.mp3 when that line comes up.
@@ -22,7 +24,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | j3 | Moual | কি মিয়া, পারবা তো মধু পৌঁছায় দিতে? |
 | j4 | Majhi | হ হ, পারবো না কেন! |
 | j5 | Helper | মাঝি, শুনছি তল্লাটে বাঘ আসছে, নৌকা কিনারা দিয়া নিয়ে যাইও না ভুলেও। |
-| j6 | Moual | পানিতে হাত দিও না। কুমির। |
+| j6 | Helper with glasses (Gemini, Achird) | আমিও শুনছি, মধু বাজারের পথে কুমির বাড়ছে। হুঁশিয়ার থাইকো। |
 | j7 | Moual | জলদস্যু দেখলে হারিকেন নিভায় দিবা, ইঞ্জিন চালায় পালাইবা। |
 | j8 | Majhi | জ্বি সর্দার, মনে থাকবো। |
 | j9 | Moual (Gemini, Puck) | সাবধানে যাও। |
@@ -750,7 +752,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_pt2 | Majhi (Gemini) | কেউ নাই? ও ভাই? |
 | q_pt3 | Everyone (Gemini) | মাঝি নাম্বার ওয়ান! |
 | q_pt4 | Monir (Gemini) | আমি খালি পোলাও খাইতে আইছি। |
-| q_pt5 | Chairman (Gemini) | ভাই ও বোনেরা! এই মাঝি তিরিশটা কাম শেষ করছে! |
+| q_pt5 | Chairman (Gemini) | ভাই ও বোনেরা! এই মাঝি কাম শেষ করছে! |
 | q_pt6 | Chairman (Gemini) | আমি একটা ছোট্ট বক্তৃতা দিমু। মাত্র বাইশ পাতা। |
 | q_pt7 | Chairman (Gemini) | প্রথম পাতা। আমার নিজের ছোটবেলা। |
 | q_pt8 | Chairman (Gemini) | আরে! আমার বক্তৃতা! ছাগলে খাইয়া ফালাইছে! |

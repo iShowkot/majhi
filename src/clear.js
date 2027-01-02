@@ -29,7 +29,7 @@ export function createClear({ THREE, bytes, camera }) {
     const C = R.clr || (R.clr = setup(R, bn, g)); if (!C) return; const L = C.list;
     for (const o of L) { o.m.compose(o.b.position, o.b.quaternion, o.b.scale); o.q.copy(o.b.quaternion); if (o.p >= 0) { o.m.premultiply(L[o.p].m); o.q.premultiply(L[o.p].q); } }
     HI.copy(L[C.hips].m).invert().premultiply(F.A); SI.copy(L[C.sp].m).invert().premultiply(F.B); const e = HI.elements, k = Math.hypot(e[0], e[1], e[2]), cut = now - C.last > 250 || (R.life && R.life.snap); C.last = now; // k: cells in one unit of the model
-    for (const s of ['Left', 'Right']) { const A = C.side[s], cur = C.cur[s]; if (R.arms && R.arms.some(a => a[0] === s + 'Arm')) { cur.identity(); continue; }
+    for (const s of ['Left', 'Right']) { const A = C.side[s], cur = C.cur[s]; if (R.hands && R.hands.grips && R.hands.grips[s] || R.arms && R.arms.some(a => a[0] === s + 'Arm')) { cur.identity(); continue; }
       const P = A.P, r = A.r, rr = F.r[s === 'Left' ? 0 : 1], S = A.S.setFromMatrixPosition(L[A.arm].m); let N = 0; v.setFromMatrixPosition(L[A.fore].m); g1.setFromMatrixPosition(L[A.hand].m);
       P[N].lerpVectors(v, g1, 0.25); r[N++] = Math.min(2, rr[0] * 0.8); P[N].lerpVectors(v, g1, 0.6); r[N++] = Math.min(1.7, rr[1] * 0.92); P[N].lerpVectors(v, g1, 0.95); r[N++] = Math.min(1.35, rr[2]); for (const [i, w] of A.tips) { P[N].setFromMatrixPosition(L[i].m); r[N++] = w; }
       const to = q2.identity(), x = s === 'Left' ? 1 : -1;

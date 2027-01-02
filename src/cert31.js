@@ -3,7 +3,7 @@
 import { tally, saveTally } from './tally.js?v=357';
 const TITLE = 'মাঝি নাম্বার ওয়ান', BN = '"Hind Siliguri", sans-serif', EN = '"Barlow Condensed", "Hind Siliguri", sans-serif';
 const num = n => Math.round(n).toLocaleString('en-IN');
-export function awardLine(T) { const km = T.m / 1000; return ['30 missions', km >= 0.1 ? (km < 10 ? km.toFixed(1) : num(km)) + ' km rowed' : '1 golden boat', '0 taka']; }
+export function awardLine(T) { const km = T.m / 1000; return [document.querySelectorAll('#menu .ms [data-q]:not([data-q="party"])').length + ' missions', km >= 0.1 ? (km < 10 ? km.toFixed(1) : num(km)) + ' km rowed' : '1 golden boat', '0 taka']; }
 
 // ---------- the medal, drawn once: rope rim, the boat in relief, the goat on its roof, and a bite out of the edge
 const MW = 800, MH = 1120, CX = 400, CY = 730, RO = 368, RF = 296;
