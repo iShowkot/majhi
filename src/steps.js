@@ -2,8 +2,8 @@
 // one way in and out of the boat for everybody in every mission. Someone gets up, walks to the side of the boat, sets one foot on the gunwale and the other
 // on the floor boards, stoops in under the chhoi and sits down; and the same back. The feet are placed one by one and the body follows them: it never floats.
 // Where that is not possible (his model is not here yet, no ground beside the boat) the picture goes dark for a moment instead.
-import { createHands } from './hilsa.js?v=357';
-import { createClimb } from './climb.js?v=357';
+import { createHands } from './hilsa.js?v=358';
+import { createClimb } from './climb.js?v=358';
 export function createSteps({ THREE, scene, boat, sfx, ui, castNow, tide }) {
   const cargo = boat; // the boat's own space
   const V3 = THREE.Vector3, Q4 = THREE.Quaternion, HN = createHands(THREE), UP = new V3(0, 1, 0), FLOOR = -0.38, RAIL = 0.4, XR = 0.84, ANK = 0.09, hops = [];
@@ -62,7 +62,7 @@ export function createSteps({ THREE, scene, boat, sfx, ui, castNow, tide }) {
       if (u > 0.3 && !h.c1) { h.c1 = 1; creak(0.35); } if (u > 0.7 && !h.c2) { h.c2 = 1; creak(0.55); } if (u >= 1) { h.feet = null; h.hk = 0; h.R.arms = null; h.s = 'in'; h.t = 0; } return; }
     if (h.s === 'in') { f.position.y += (FLOOR - f.position.y) * Math.min(1, dt * 8); if (inside(h, h.seat[0], h.seat[1], h.ry, dt)) { h.s = 'sit'; h.t = 0; h.p = f.position.clone(); h.l0 = h.lean; h.R.play('idle', 0.3); seatPose(h); } return; }
     const u = Math.min(1, h.t / 0.95), e = ease(u); turnY(f, h.ry, dt, 7); h.w = e; h.lean = h.l0 * (1 - e) * (1 - e) + 0.6 * Math.sin(e * Math.PI); lift(h, -h.sy * e); f.position.set(h.p.x + (h.seat[0] - h.p.x) * e, h.p.y + ((h.y ?? -0.42) - h.p.y) * e, h.p.z + (h.seat[1] - h.p.z) * e); if (u >= 1) { f.rotation.y = h.ry; creak(0.25); end(h); } }
-  const arms = (h, k) => { h.R.arms = k > 0.15 ? [['LeftArm', 'LeftForeArm', [0.45 + 0.35 * k, -0.8, 0.15]], ['LeftForeArm', 'LeftHand', [0.4, -0.5, 0.4]], ['RightArm', 'RightForeArm', [-0.45 - 0.35 * k, -0.8, 0.15]], ['RightForeArm', 'RightHand', [-0.4, -0.5, 0.4]]] : null; };
+  const arms = (h, k) => { h.R.arms = k > 0.15 ? [['LeftArm', 'LeftForeArm', [0.28 + 0.2 * k, -0.9, 0.08]], ['LeftForeArm', 'LeftHand', [0.26, -0.72, 0.45]], ['RightArm', 'RightForeArm', [-0.28 - 0.2 * k, -0.9, 0.08]], ['RightForeArm', 'RightHand', [-0.26, -0.72, 0.45]]] : null; };
   // along the floor boards, bent low under the chhoi; ry: which way he looks at the end
   function inside(h, x, z, ry, dt) { const f = h.f, dx = x - f.position.x, dz = z - f.position.z, L = Math.hypot(dx, dz), v = 0.8 * Math.sqrt(h.slow || 1), m = Math.min(L, v * dt); if (L > 1e-3) { f.position.x += dx / L * m; f.position.z += dz / L * m; } const low = f.position.z < 0.62 || z < 0.3; h.lean += ((low ? (f.userData.kid ? 0.3 : 1.05) : 0.12) - h.lean) * Math.min(1, dt * 4); walkClip(h, L > 0.1 ? v : 0); turnY(f, L > 0.3 ? Math.atan2(dx, dz) : ry, dt, 6); return h.t > 5 || (L < 0.05 && Math.abs(wrap(ry - f.rotation.y)) < 0.5); }
   function startStep(h) { h.p = h.f.position.clone(); h.s = 'step'; h.t = 0; h.T = 2.3 / Math.sqrt(h.slow || 1); h.R.arms = null; h.R.play('idle', 0.3); h.lead = h.G.sd > 0 ? 'Left' : 'Right'; plantFeet(h); }

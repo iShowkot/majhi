@@ -4,7 +4,7 @@
 // an arm that is inside is turned outward at the shoulder just so far that it lies on the cloth. Hands that hold something (R.arms, R.tail) and seated people are left alone.
 export function createClear({ THREE, bytes, camera }) {
   const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, maps = {}, wait = {};
-  const load = (n, meshes) => wait[n] || (wait[n] = fetch('cast/body/' + n + '.txt?v=357').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => { const i = t.indexOf('\n'), H = JSON.parse(t.slice(0, i)), b = bytes(t.slice(i + 1)), [x, y, z] = H.n, D = new Float32Array(x * y * z); let k = 0;
+  const load = (n, meshes) => wait[n] || (wait[n] = fetch('cast/body/' + n + '.txt?v=358').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => { const i = t.indexOf('\n'), H = JSON.parse(t.slice(0, i)), b = bytes(t.slice(i + 1)), [x, y, z] = H.n, D = new Float32Array(x * y * z); let k = 0;
     for (let q = 0; q < b.length; q++) { const v = (b[q] & 63) / 8 - 6; if (b[q] & 64) { const e = k + b[++q]; while (k < e) D[k++] = v; } else D[k++] = v; } // in cells of about 3 cm, below 0 = inside
     if (H.s) loosen(meshes, H.s); const A = new M4().fromArray(H.a), B = new M4().fromArray(H.b); maps[n] = { n: H.n, D, A, B, r: H.r, y0: A.elements[13], y1: B.elements[13] }; }).catch(e => { console.warn('body ' + n, e); }));
   // cloth that Meshy tied to the arm by mistake (the Bepari's bag hung on his thumb) follows the body only. s: per mesh the numbers of its points, as steps and lengths
@@ -29,7 +29,7 @@ export function createClear({ THREE, bytes, camera }) {
     const C = R.clr || (R.clr = setup(R, bn, g)); if (!C) return; const L = C.list;
     for (const o of L) { o.m.compose(o.b.position, o.b.quaternion, o.b.scale); o.q.copy(o.b.quaternion); if (o.p >= 0) { o.m.premultiply(L[o.p].m); o.q.premultiply(L[o.p].q); } }
     HI.copy(L[C.hips].m).invert().premultiply(F.A); SI.copy(L[C.sp].m).invert().premultiply(F.B); const e = HI.elements, k = Math.hypot(e[0], e[1], e[2]), cut = now - C.last > 250 || (R.life && R.life.snap); C.last = now; // k: cells in one unit of the model
-    for (const s of ['Left', 'Right']) { const A = C.side[s], cur = C.cur[s]; if (R.hands && R.hands.grips && R.hands.grips[s] || R.arms && R.arms.some(a => a[0] === s + 'Arm')) { cur.identity(); continue; }
+    for (const s of ['Left', 'Right']) { const A = C.side[s], cur = C.cur[s]; if (R.armC && R.armC.still === s || R.hands && R.hands.grips && R.hands.grips[s] || R.arms && R.arms.some(a => a[0] === s + 'Arm')) { cur.identity(); continue; }
       const P = A.P, r = A.r, rr = F.r[s === 'Left' ? 0 : 1], S = A.S.setFromMatrixPosition(L[A.arm].m); let N = 0; v.setFromMatrixPosition(L[A.fore].m); g1.setFromMatrixPosition(L[A.hand].m);
       P[N].lerpVectors(v, g1, 0.25); r[N++] = Math.min(2, rr[0] * 0.8); P[N].lerpVectors(v, g1, 0.6); r[N++] = Math.min(1.7, rr[1] * 0.92); P[N].lerpVectors(v, g1, 0.95); r[N++] = Math.min(1.35, rr[2]); for (const [i, w] of A.tips) { P[N].setFromMatrixPosition(L[i].m); r[N++] = w; }
       const to = q2.identity(), x = s === 'Left' ? 1 : -1;

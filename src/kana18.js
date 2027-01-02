@@ -3,9 +3,9 @@
 // From then on the map, the sky and the goal may be false. Only the river is true: still water shows the real stars, and puffed rice
 // thrown on it goes where the tide goes. A wrong turn costs nothing but one more empty glass at the tea stall, and he sits a little nearer.
 // The controls never lie. Nobody ever sees his face.
-import { Voice } from './voice.js?v=357';
-import { makeVillage } from './village.js?v=357';
-import { POLE } from './stars18.js?v=357';
+import { Voice } from './voice.js?v=358';
+import { makeVillage } from './village.js?v=358';
+import { POLE } from './stars18.js?v=358';
 
 export const K18_LN = {
   k1: ['q_kn1', 'Tea seller', 'ঘাট তো খালি, মাঝি। একলাই যাইবা?', 'The ghat is empty, majhi. Rowing home alone?'],
@@ -119,9 +119,9 @@ export function makeKana18(C) {
 
   // ---------- the passenger: he sits nearer after every wrong turn, and the umbrella is always between his face and the eye
   const SEAT = [[0, 0.06, -2.24], [0.02, 0.06, -2.08], [0.0, -0.23, 0.72], [0.0, -0.23, 1.12]], up = new V3(0, 1, 0), uq = new THREE.Quaternion(), ua = new V3(), uh = new V3(), ucam = new V3();
-  function passenger(dt, q) { const on = q.man === 1, left = q.man === 2, U = T.umb, st = SEAT[Math.min(SEAT.length - 1, q.seat || 0)]; T.man.visible = on; U.visible = on || left; if (!on && !left) { if (q.step < 2) { T.man.visible = true; T.man.position.set(0, -40, 0); } return; } // far below the river until he is there, so that he is loaded in time
+  function passenger(dt, q) { const on = q.man === 1, left = q.man === 2, U = T.umb, st = SEAT[Math.min(SEAT.length - 1, q.seat || 0)]; T.man.visible = on; U.visible = on || left; const MR = T.man.userData.real; if (MR) MR.hands = on && MR.armC ? (Z.umbH || (Z.umbH = { on: U, grips: { Right: { p: [0, -0.72, 0], a: [0, 1, 0], r: 0.012 } } })) : null; /* his right hand round the handle */ if (!on && !left) { if (q.step < 2) { T.man.visible = true; T.man.position.set(0, -40, 0); } return; } // far below the river until he is there, so that he is loaded in time
     if (left) { ua.set(0.1, Math.sin(0.8), Math.cos(0.8)).normalize(); uq.setFromAxisAngle(uh.set(0, 0, 1), Math.sin(performance.now() / 700) * 0.09 + 0.05); U.quaternion.setFromUnitVectors(up, ua).premultiply(uq); U.position.set(0.02, 0.98, -2.2); return; }
-    T.man.position.set(...st); T.man.rotation.y = q.seat >= 2 ? 0 : Math.PI; uh.set(st[0], st[1] + 1.13, st[2]); const cp = camera().position, jump = ucam.distanceToSquared(cp) > 4; ucam.copy(cp); ua.copy(cp); boat.worldToLocal(ua).sub(uh); ua.normalize(); ua.y = clamp(ua.y, 0.05, 0.9); ua.addScaledVector(up, 0.5).normalize(); uq.setFromUnitVectors(up, ua); U.quaternion.slerp(uq, jump || !Z.uOn ? 1 : 1 - Math.exp(-9 * dt)); Z.uOn = 1; U.position.copy(up).applyQuaternion(U.quaternion).multiplyScalar(0.36).add(uh); }
+    T.man.position.set(...st); T.man.rotation.y = q.seat >= 2 ? 0 : Math.PI; uh.set(st[0], st[1] + 1.13, st[2]); const cp = camera().position, jump = ucam.distanceToSquared(cp) > 4; ucam.copy(cp); ua.copy(cp); boat.worldToLocal(ua).sub(uh); ua.normalize(); ua.y = clamp(ua.y, 0.05, 0.9); ua.addScaledVector(up, 0.5).normalize(); uq.setFromUnitVectors(up, ua); U.quaternion.slerp(uq, jump || !Z.uOn ? 1 : 1 - Math.exp(-9 * dt)); Z.uOn = 1; const fs = q.seat >= 2 ? 1 : -1; /* the handle stands in his fist before the right shoulder */ uh.x -= 0.2 * fs; uh.y -= 0.25; uh.z += 0.26 * fs; U.position.copy(up).applyQuaternion(U.quaternion).multiplyScalar(0.72).add(uh); }
 
   // ---------- the words at the top. They change by themselves: rubbed out letter by letter, then written again
   function words(dt, title) { if (title !== Z.title) { Z.from = Z.title || title; Z.title = title; Z.tw = Z.from === title ? 1 : 0; } if (Z.tw < 1) Z.tw = Math.min(1, Z.tw + dt / 2.6); const k = Z.tw, a = [...Z.from], b = [...Z.title]; return k >= 1 ? Z.title : k < 0.45 ? a.slice(0, Math.max(1, Math.round(a.length * (1 - k / 0.45)))).join('') : b.slice(0, Math.max(1, Math.round(b.length * (k - 0.45) / 0.55))).join(''); }

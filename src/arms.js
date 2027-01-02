@@ -6,7 +6,7 @@
 //   a hand goes TO something: the chin, the chest, the waist, a knee, a gun, found on each person's own body
 //   the fingers have shapes (loose, open, flat, point, fist, grip) worked out from that person's own hand
 // How each body is built (which way its bones are rolled, where its palm looks) is read once from the body as it rests. Everything is in the model's own space: it faces +z, its left is +x.
-import FACE from './facedata.js?v=357';
+import FACE from './facedata.js?v=358';
 export function createArms(THREE) {
   const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), SIDES = ['Right', 'Left'], FN = ['Index', 'Middle', 'Ring', 'Pinky'];
   const v = (x = 0, y = 0, z = 0) => new V3(x, y, z), flat = (a, n) => a.addScaledVector(n, -a.dot(n)), UP = v(0, 1, 0), FWD = v(0, 0, 1);
@@ -43,7 +43,7 @@ export function createArms(THREE) {
       for (const [name, sh] of Object.entries(SHAPE)) { const m = o.fing[name] = {}; for (const k of new Set(digits.map(d => d.k))) for (const d of digits.filter(d => d.k === k)) { const c = k === 'Thumb' ? (d.j === 1 ? [0.35, 0, 0] : d.j === 2 ? [0, 0.9, 0] : [0, 0, 0.8])[d.j - 1] * sh.t : (mitten && sh.mit ? sh.mit : k === 'Index' ? sh.i : sh.o)[d.j - 1] * (k === 'Pinky' ? 1.08 : 1); // each joint turns about the same line, seen from the finger as it lies straight
           const a = d.ax.clone().applyQuaternion(d.st.clone().invert()); m[d.n] = d.par.clone().multiply(d.st).multiply(qa.setFromAxisAngle(a, c)); } }
       o.digits = digits.map(d => d.n); C.k[s] = o; }
-    marks(g, bn, meshes, C, FACE[name], ({ 'majhi walks': -0.17, gvest: -0.1 })[name] || 0); C.shy = /^(kid|shawlw|purple)$/.test(name); return C; }
+    marks(g, bn, meshes, C, FACE[name], ({ 'majhi walks': -0.17, gvest: -0.1 })[name] || 0); C.shy = /^(kid|shawlw|burqa)$/.test(name); if (name === 'kid') { const s = 'Right'; C.still = s; C.stillQ = Object.entries(bn).filter(([k]) => k === s + 'Arm' || k === s + 'ForeArm' || k.startsWith(s + 'Hand')).map(([k, b]) => [k, b.quaternion.clone()]); } /* her right hand is grown into the sari she holds: that arm stays as the body was made */ return C; }
 
   // where things are on this body: chin, brow, temple, the front of the chest and belly, the waist, the back, the thickness of the thighs
   function marks(g, bn, meshes, C, F, low) { // low: hair or a scarf misled the look for the chin: so much lower
@@ -85,7 +85,7 @@ export function createArms(THREE) {
       u.fromArray(U[2]).normalize(); lift(R, o, s, Math.asin(u.y) + 0.45, 1); f.fromArray(F[2]).normalize(); hx.set(0, 0, 1); flat(hx, u).normalize(); hinge(o, true); d.copy(u).multiplyScalar(-1); flat(d, f); if (d.lengthSq() < 0.03) { d.copy(hx); flat(d, f); } d.normalize(); const p = H && H[2], high = f.y > 0.75; // raised and empty: the palm looks ahead. Otherwise the hand lies easy, the thumb up and a little inward
       if (p && p.f) { a1.fromArray(p.f); } else a1.copy(f); const pf = a1.clone(); if (p && p.n) a2.fromArray(p.n); else if (high) a2.set(0, 0, 1); else a2.crossVectors(d, f).multiplyScalar(-o.x).applyAxisAngle(f, 0.5 * o.x); wrist(o, pf, a2.clone(), d, true); apply(o, g, 1, 1); fingers(R, o, p && p.c || (high ? 'open' : 'loose'), 1); A.done[s] = 1; } }
   // whatever else moved the arms (library clips, acted lines, hands on a pot): the picture of the pose stays, the turn is shared out between the joints as in a body
-  function settle(R, soft) { const g = R.g, A = state(R); if (!R.armC) return; for (const s of SIDES) { if (A.done[s] >= 1) continue; const o = R.armC[s]; local(o.U, g, m0); S.setFromMatrixPosition(m0); turnOf(o.U, g, qU); q2.copy(qU).multiply(o.F.quaternion); q3.copy(q2).multiply(o.H.quaternion); E.copy(o.F.position).applyQuaternion(qU); W.copy(o.H.position).applyQuaternion(q2); u.copy(E).normalize(); f.copy(W).normalize(); fd.copy(o.fd).applyQuaternion(q3); n.copy(o.n).applyQuaternion(q3);
+  function settle(R, soft) { const g = R.g, A = state(R); if (!R.armC) return; for (const s of SIDES) { if (A.done[s] >= 1) continue; if (R.armC.still === s) { for (const [k, q] of R.armC.stillQ) { const b = R.bn[k]; if (b) { keep(A, b); b.quaternion.copy(q); } } continue; } const o = R.armC[s]; local(o.U, g, m0); S.setFromMatrixPosition(m0); turnOf(o.U, g, qU); q2.copy(qU).multiply(o.F.quaternion); q3.copy(q2).multiply(o.H.quaternion); E.copy(o.F.position).applyQuaternion(qU); W.copy(o.H.position).applyQuaternion(q2); u.copy(E).normalize(); f.copy(W).normalize(); fd.copy(o.fd).applyQuaternion(q3); n.copy(o.n).applyQuaternion(q3);
       hx.copy(FWD); { q1.copy(o.bU).invert(); hx.set(0, 1, 0).applyQuaternion(q1).applyQuaternion(qU); } flat(hx, u).normalize(); for (const b of [o.U, o.F, o.H]) keep(A, b); hinge(o, true); d.copy(u).multiplyScalar(-1); flat(d, f); if (d.lengthSq() < 0.05) { d.copy(hx); flat(d, f); } d.normalize(); wrist(o, fd.clone(), n.clone(), d, !soft); apply(o, g, 1, 1); } }
   const begin = R => { const A = state(R), L = A.saved; while (L.length) { const q = L.pop(); L.pop().quaternion.copy(q); } A.done.Right = A.done.Left = 0; };
   const place = (R, b, out) => out.setFromMatrixPosition(local(b, R.g, m0));
