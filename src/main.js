@@ -2388,7 +2388,7 @@ function start() {
   setupMini();
   LOAD.stage('picture');
   if (/[?&]spy\b/.test(location.search)) { // tools/human: a test player in the real game at its real speed. Nobody meets this without ?spy in the address
-    window._t = { B, keys, camera, scene, boat, renderer, mission, Sound, bankD, OX, OZ, flood: t => MAP.flood(t), get foot() { return foot; }, get eng() { return eng; }, get paused() { return paused; }, get simT() { return simT; }, get yo() { return yawOff; }, set yo(v) { yawOff = v; }, get q() { return qLev; }, startQuest, setPaused };
+    window._t = { B, keys, camera, scene, boat, renderer, mission, Sound, bankD, OX, OZ, flood: t => MAP.flood(t), get foot() { return foot; }, get eng() { return eng; }, get paused() { return paused; }, get simT() { return simT; }, get yo() { return yawOff; }, set yo(v) { yawOff = v; }, get q() { return qLev; }, startQuest, setPaused , loop };
     import('../tools/human/human.js').catch(e => console.error(e)); }
   renderer.setAnimationLoop(loop);
 }
