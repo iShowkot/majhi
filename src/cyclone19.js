@@ -16,13 +16,13 @@ export const Y19_LN = {
   b5: ['q_yb5', 'Majhi', 'ওই যে বাতি দেখা যায়। আমি যাইতেছি।', 'There, I can see a light. I’m going.'],
   c1: ['q_yc1', 'Mother', 'রত্না! আমার মা!', 'Ratna! My girl!'],
   c2: ['q_yc2', 'Ratna', 'বাতি নিভা গেছিল, মা। মাঝি চাচা আমার গলা চিনছে।', 'My lamp went out, ma. Majhi chacha knew my voice.'],
-  c3: ['q_yc3', 'Farmer', 'বইনের পোলা হইছে! রাইতের ঝড়ে জন্ম, নাম রাখছি তুফান।', 'My sister had a boy! Born in the storm, so we named him Tufan.'],
+  c3: ['q_yc3', 'Jamal', 'বইনের পোলা হইছে! রাইতের ঝড়ে জন্ম, নাম রাখছি তুফান।', 'My sister had a boy! Born in the storm, so we named him Tufan.'],
   c4: ['q_yc4', 'Volunteer', 'এগারো জন আনতে গেছিলা, বারো জন হইছে, মাঝি।', 'You went out for eleven, majhi, and now there are twelve.'],
   c5: ['q_yc5', 'Majhi', 'ঘর আবার উঠবো, চাচা। মানুষ আছে তো।', 'The houses will stand again, chacha. The people are still here.'] };
 export const Y19_SAY = {
   ynani: ['বাবা গো! পানি চালে উঠছে!', 'Oh, son! The water’s up on the roof!', 'Grandmother'],
   ymom: ['আমার পোলাপান! আগে ওগো নেও!', 'My children! Take them first!', 'Mother'],
-  ysis: ['মাঝি! আমার বইন পোয়াতি, হের ব্যথা উঠছে!', 'Majhi! My sister’s with child, and her pains have started!', 'Farmer'],
+  ysis: ['মাঝি! আমার বইন পোয়াতি, হের ব্যথা উঠছে!', 'Majhi! My sister’s with child, and her pains have started!', 'Jamal'],
   yold: ['আমার পোলা ওই টিনের ঘরে। তারে ফালাইয়া আমি যামু না!', 'My son is on the tin roof. I won’t go without him!', 'Old man'],
   yold2: ['আমার পোলা আইছে? তাইলে চলো বাবা।', 'You have my son? Then let’s go.', 'Old man'],
   ymen: ['আমরা পারমু! আগে বুড়া আর পোলাপান নেও!', 'We can hold on! Take the old ones and the children first!', 'Villager'],
@@ -40,10 +40,10 @@ for (const k in Y19_SAY) Y19_SAY[k][3] = 's_' + k;
 // map metres. The village stood where the river is widest now; the shelter looks at it over the water
 const VC = [-430, 1090], SH = [-340, 1040], YAW = 2.08, FL = 2.9, RAFT = [-452, 1196];
 // the roofs people sit on. ridge: height of the top over the river's zero; a roof is lost when the water is a hand below it
-const ROOFS = [{ at: [-13, 5], yaw: 0.5, ridge: 1.0, o: { w: 4.8 }, who: 'the old couple' }, { at: [16, 23], yaw: -0.6, ridge: 1.36, o: { w: 5.2, dx: 0.7 }, who: 'the mother and her children' }, { at: [-34, 36], yaw: 1.2, ridge: 1.62, o: { w: 5, mat: true, tin: true }, who: 'the farmer and his sister' }, { at: [-24, -18], yaw: -0.3, ridge: 1.78, o: { w: 4.6, dx: -0.6 }, who: 'the old man' }, { at: [27, -12], yaw: 0.9, ridge: 1.95, o: { w: 5.2, dx: -0.8 }, who: 'the two men' }];
+const ROOFS = [{ at: [-13, 5], yaw: 0.5, ridge: 1.0, o: { w: 4.8 }, who: 'the old couple' }, { at: [16, 23], yaw: -0.6, ridge: 1.36, o: { w: 5.2, dx: 0.7 }, who: 'the mother and her children' }, { at: [-34, 36], yaw: 1.2, ridge: 1.62, o: { w: 5, mat: true, tin: true }, who: 'Jamal and his sister' }, { at: [-24, -18], yaw: -0.3, ridge: 1.78, o: { w: 4.6, dx: -0.6 }, who: 'the old man' }, { at: [27, -12], yaw: 0.9, ridge: 1.95, o: { w: 5.2, dx: -0.8 }, who: 'the two men' }];
 const LOST = [[4, -34, 0.3, 0.62], [-4, 46, 1.0, 0.8], [-44, 8, -0.7, 0.45]]; // houses whose people got away in time
 // g: the group that will not be parted, h: its roof
-const FOLK = [['nana', 0, '#e9e4d6'], ['nani', 0, '#e9e4d6'], ['mom', 1, '#b8433a'], ['kid', 1, '#d9a22f'], ['boyb', 1, '#3f7f8f'], ['fruitman', 2, '#6a4a7a'], ['sareew', 2, '#4f7a4a'], ['elder', 3, '#d8cfbc'], ['wood1', 4, '#3f6b45'], ['villager', 5, '#7a5a3a']];
+const FOLK = [['nana', 0, '#e9e4d6'], ['nani', 0, '#e9e4d6'], ['maroon', 1, '#b8433a'], ['kid', 1, '#d9a22f'], ['boyb', 1, '#3f7f8f'], ['jamal', 2, '#6a4a7a'], ['sareew', 2, '#4f7a4a'], ['elder', 3, '#d8cfbc'], ['wood1', 4, '#3f6b45'], ['villager', 5, '#7a5a3a']];
 const HOUSE = [0, 1, 2, 3, 4, 4], HOLD = [2.2, 2.2, 3.4, 1.6, 1.1, 1.1], SEATS = [0.75, -0.35, -1.25], LOW = 0.1, HIGH = 1.75, RISE = 360, EYE = 135;
 const levelAt = st => LOW + (HIGH - LOW) * Math.min(1.06, st / RISE), lostAt = h => (ROOFS[h].ridge - 0.1 - LOW) / (HIGH - LOW) * RISE;
 
@@ -56,7 +56,7 @@ export function makeCyclone19(C) {
   const close = (...a) => ({ ...faceShot(...a), over: null }); // his or her face alone, never the two of them from far
   const pt = (u, h, d) => () => SG.localToWorld(new V3(u, h, d)), vp = (u, h, d) => () => new V3(VC[0] - OX + u, h, VC[1] - OZ + d);
   let G = null, VG = null, raft = null, lampR = null, junk = null, baby = null, live = false, saved = null, storm = 1, sky = 'storm', dawnK = 0, loud = null, bolt = 6, hands = false, tideWas = LOW, level = LOW, lastB = null; const folk = [], hops = [], H = []; let vol = null, ratna = null;
-  const mk = (cast, col, par, s = 1) => { const f = woman && ['mom', 'sareew', 'nani'].includes(cast) ? woman(col, '#4a3a5a', cast !== 'sareew', 1) : figure(col, '#5a4634', null, s); par.add(f); f.userData.noStroll = true; const bits = f.children.slice(); bits.forEach(c => { c.visible = false; }); setTimeout(() => { if (!f.userData.real) bits.forEach(c => { c.visible = true; }); }, 25000); return f; }; // the simple figure shows only if the real one never comes
+  const mk = (cast, col, par, s = 1) => { const f = woman && ['maroon', 'sareew', 'nani'].includes(cast) ? woman(col, '#4a3a5a', cast !== 'sareew', 1) : figure(col, '#5a4634', null, s); par.add(f); f.userData.noStroll = true; const bits = f.children.slice(); bits.forEach(c => { c.visible = false; }); setTimeout(() => { if (!f.userData.real) bits.forEach(c => { c.visible = true; }); }, 25000); return f; }; // the simple figure shows only if the real one never comes
 
   // ---------- what stands in the water
   function build() { if (G) return; G = new THREE.Group(); scene.add(G); scene.add(SG); VG = new THREE.Group(); VG.position.set(VC[0] - OX, 0, VC[1] - OZ); G.add(VG);
@@ -71,7 +71,7 @@ export function makeCyclone19(C) {
     ROOFS.forEach((r, h) => { const c = Math.cos(r.yaw), s = Math.sin(r.yaw), o = { h, ...r, x: VC[0] - OX + r.at[0], z: VC[1] - OZ + r.at[1], c, s, ex: r.o.w / 2 + (r.o.tin ? 0.7 : 0.75), ez: 1.6 + (r.o.tin ? 1.4 : 1.05), rx: r.o.tin ? r.o.w / 2 + 0.7 : r.o.w * 0.2, rise: r.o.tin ? 0.95 : 1.75 }; H.push(o); const lg = new THREE.Group(); lg.position.set(r.at[0], r.ridge, r.at[1]); lg.rotation.y = r.yaw; VG.add(lg); o.lamp = lg; litLantern(lg, r.o.w * 0.2 + 0.42, 0.12, 0, 1.5, false); { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.9, 6).rotateZ(-1.137), new THREE.MeshLambertMaterial({ color: '#8d7c52' })); m.position.set(r.o.w * 0.2 + 0.1, 0.185, 0); lg.add(m); } /* it hangs from a stick tied to the ridge */ });
     const L = new THREE.Group(); SG.add(L); L.position.set(0, FL, 0); lampPole(L, -5.15, -4.75, 2.6); lampPole(L, 5.0, -4.6, 2.5); for (const y of [2.1]) glow(L, -4.7, y, -4.75, 10, 0.6); // the light that brings him home
     FOLK.forEach(([cast, g, col], i) => { const f = mk(cast, col, scene); castWant.push([f, cast, 1, 0]); f.userData.kid = cast === 'kid' || cast === 'boyb'; folk.push({ f, g, i, cast, n: FOLK.slice(0, i).filter(a => HOUSE[a[1]] === HOUSE[g]).length, seat: -1, st: '' }); });
-    vol = mk('gbrown', '#5a3d2a', SG); castWant.push([vol, 'gbrown']); ratna = mk('kid', '#7f8f4a', raft); castWant.push([ratna, 'kid', 1, 4.1]); ratna.userData.life = { role: 'help' };
+    vol = mk('captive1', '#5a3d2a', SG); castWant.push([vol, 'captive1']); ratna = mk('kid', '#7f8f4a', raft); castWant.push([ratna, 'kid', 1, 4.1]); ratna.userData.life = { role: 'help' };
     { baby = new THREE.Group(); const cl = lam({ color: '#a8432f' }), cl2 = lam({ color: '#d9c9a4' }), b = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12).scale(1.75, 0.8, 0.9), cl), band = [-0.04, 0.05].map((x, k) => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.086 - k * 0.006, 0.012, 6, 20).rotateY(Math.PI / 2).scale(1, 0.84, 0.94), cl2); m.position.x = x; m.rotation.z = 0.3; return m; }), hd = new THREE.Mesh(new THREE.SphereGeometry(0.056, 16, 12), lam({ color: '#8a5a3c' })), hood = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 10, 0, 6.3, 0, 1.75).rotateX(-1.35).rotateY(0.75), cl2); hd.position.set(-0.165, 0.035, 0.02); hood.position.copy(hd.position); baby.add(b, ...band, hd, hood); baby.visible = false; scene.add(baby); }
     // what the flood carries: banana trunks, a door, pots
     junk = []; const kinds = [[new THREE.CylinderGeometry(0.13, 0.17, 2.6, 8).rotateZ(Math.PI / 2), '#7d8a52'], [new THREE.BoxGeometry(1.6, 0.06, 0.85), '#5f4a34'], [new THREE.SphereGeometry(0.24, 12, 9), '#a2583a'], [new THREE.CylinderGeometry(0.42, 0.3, 0.3, 14), '#96774a']]; for (let i = 0; i < (few ? 10 : 18); i++) { const [ge, c] = kinds[i % 4], m = new THREE.Mesh(ge, lam({ color: c })); G.add(m); junk.push({ m, a: (i * 37.7) % 170, b: (i * 61.3) % 150, r: i * 1.7, y: i % 4 === 0 ? 0.02 : 0.05 }); }
