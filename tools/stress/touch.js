@@ -9,7 +9,7 @@ const flush=()=>{const k=want,f=_t.foot;if(_mi.scn||document.body.classList.cont
  else{const x=(k.a?-1:0)+(k.d?1:0),y=(k.w?-1:0)+(k.s?1:0);if(x||y)stick(Math.atan2(-x,-y),1);else if(down){fire('touchend',...pos);down=false}}
  const b=E('bail');if(k.e&&!held){if(on(b)){ptr(b,'pointerdown');held=true;__touched.hold++}else miss('hold')}else if(!k.e&&held){ptr(b,'pointerup');held=false}};
 const P=new Proxy(real,{set(o,k,v){if(['w','a','s','d','e','shift'].includes(k)){want[k]=!!v;return true}o[k]=v;return true},get(o,k){return ['w','a','s','d','e','shift'].includes(k)?!!want[k]:o[k]}});
-Object.defineProperty(_t,'keys',{value:P,configurable:true});const run=_t.run;_t.run=(n,d,ms)=>{flush();return run(n,d,ms)};
+Object.defineProperty(_t,'keys',{value:P,configurable:true});const run=_t.run;let late=0;_t.run=(n,d,ms)=>{flush();const r=run(n,d,ms);if(late&&--late===0)ptr(E('bail'),'pointerup');return r};
 const MAP={h:'shout',f:'foot',l:'lamp',shift:'engine',' ':'bail'},send=window.dispatchEvent.bind(window);
-window.dispatchEvent=ev=>{if(ev instanceof KeyboardEvent&&/^key/.test(ev.type)){const k=(ev.key||'').toLowerCase(),a=MAP[k],b=a&&E(a);if(!a){miss('key '+k);return send(ev)}if(ev.type==='keydown'){if(on(b)){ptr(b,'pointerdown');__touched.tap[a]=(__touched.tap[a]||0)+1}else miss(a)}else if(b)ptr(b,'pointerup');return true}return send(ev)};
+window.dispatchEvent=ev=>{if(ev instanceof KeyboardEvent&&/^key/.test(ev.type)){const k=(ev.key||'').toLowerCase(),a=MAP[k],b=a&&E(a);if(!a){miss('key '+k);return send(ev)}if(ev.type==='keydown'){if(on(b)){ptr(b,'pointerdown');__touched.tap[a]=(__touched.tap[a]||0)+1}else miss(a)}else if(b){if(k===' ')late=2;else ptr(b,'pointerup')}return true}return send(ev)};
 })();
