@@ -43,7 +43,7 @@ export const QUESTS = {
   block: { n: 5, title: 'মিশন ৫ · জলদস্যুর অবরোধ', time: 'dusk' },
   lost: { n: 6, title: 'মিশন ৬ · হারানো জেলে', time: 'dawn' },
   shrine: { n: 7, title: 'মিশন ৭ · বনবিবির মানত', time: 'dusk' },
-  feast: { n: 4, title: 'মিশন ৪ · জলদস্যুর ভোজ', time: 'night' },
+  feast: { n: 4, title: 'মিশন ৪ · গয়না উদ্ধার', time: 'night' },
   ransom: { n: 9, title: 'মিশন ৯ · জলদস্যুর মুক্তিপণ', time: 'night' },
   crab: { n: 10, title: 'মিশন ১০ · কাঁকড়ার জোয়ার', time: 'late' },
   ghost: { n: 11, title: 'মিশন ১১ · ভুতুড়ে নৌকা', time: 'night' },
@@ -310,7 +310,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   // the box behind Monir's chair, run when the music stops, and outrun Monir's boat home.
   P.dland = snap(700, -740); const CAMP = [740.2, -751.9], EDGE = [704.2, -741.4]; // main.js SITES/CLEAR keep the forest off the landing and the clearing
   const sDland = site(P.dland, 3, [], (j) => lampPole(j.g, 0.78, -2.4, 2.4, false));
-  const bride = (() => { const f = woman ? woman('#b0263a', '#e9c46a', true, 0.95) : figure('#b0263a', '#e9c46a', null, 0.95); f.position.set(0.42, 0, 0.85); sBaw.g.add(f); castWant.push([f, 'bride']); f.visible = false; return f; })();
+  const bride = (() => { const f = woman ? woman('#b0263a', '#e9c46a', true, 1) : figure('#b0263a', '#e9c46a', null, 1); f.position.set(0.42, 0, 0.85); sBaw.g.add(f); castWant.push([f, 'bride']); f.visible = false; return f; })();
   const rafiqInBoat = (() => { const f = figure('#d9772f', '#6e4a2e', '#1a1a1a', 1.0); f.scale.y = 0.62; f.position.set(0, -0.42, -1.25); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); castWant.push([f, 'crew1', 1]); return f; })();
   const fireLight = new THREE.PointLight('#ff8a3a', 0, 34, 1.2); scene.add(fireLight); // made once (intensity 0 away from the feast) so no shader rebuild when it lights
   const FE = { built: false };
