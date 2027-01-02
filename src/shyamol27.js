@@ -5,12 +5,12 @@
 // The big boat (Blender, project files blender-1971-boats) stands over the majhi's own boat, whose parts are only not drawn; he sits on its roof with his hand on the long haal.
 // All places in it are metres in its own space: bow at -z, deck .72, hold floor -.38, the river's surface 0.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SL } from './lines27.js?v=358';
-import { Voice } from './voice.js?v=358';
-import { makeFx } from './fight27.js?v=358';
-import { makeVillage } from './village.js?v=358';
-import { makeFire } from './fire.js?v=358';
-import { makeFlag } from './flag27.js?v=358';
+import { SL } from './lines27.js?v=357';
+import { Voice } from './voice.js?v=357';
+import { makeFx } from './fight27.js?v=357';
+import { makeVillage } from './village.js?v=357';
+import { makeFire } from './fire.js?v=357';
+import { makeFlag } from './flag27.js?v=357';
 
 // places (map)
 export const K27_AT = { ghat: [585, 800], bush: [462, 826], hari: [385, 856], khal: [245, 748], mouth: [243, 792], sing: [118, 790], fight: [-40, 822] };
@@ -171,7 +171,7 @@ export function makeShyamol27(C) {
       const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(a, 3)); if (U) q.setAttribute('uv', new THREE.BufferAttribute(c, 2)); q.setIndex(G.index); if (N) q.setAttribute('normal', new THREE.BufferAttribute(b, 3)); else q.computeVertexNormals(); const m = new THREE.Mesh(q, x.material); m.castShadow = m.receiveShadow = true; g.add(m); }); }).catch(e => console.warn('baby', e)); return g; };
   // leafy branches, cut in the khal
 // (Shawon, Jan 2: "The bush should feel real") photographed leaves, each on its own stalk in pairs along side twigs, as they grow. Leaves: Poly Haven shrub_04, CC0
-  let leafM = null; const leafMat = () => { if (leafM) return leafM; const t = new THREE.TextureLoader().load('g1971/leaves.webp?v=358'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; leafM = std({ map: t, vertexColors: true, roughness: 0.62, side: THREE.DoubleSide, alphaTest: 0.45, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.05 }); return leafM; };
+  let leafM = null; const leafMat = () => { if (leafM) return leafM; const t = new THREE.TextureLoader().load('g1971/leaves.webp?v=357'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; leafM = std({ map: t, vertexColors: true, roughness: 0.62, side: THREE.DoubleSide, alphaTest: 0.45, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.05 }); return leafM; };
   const branchG = (seed, lf = 1, nl = 60) => { const r = (a => () => (a = (a * 16807) % 2147483647) / 2147483647)(seed * 7919 + 13), P0 = [], N0 = [], U0 = [], C0 = [], I0 = [], v = (x, y, z) => new V3(x, y, z), put = (p, n, u, w, c) => { P0.push(p.x, p.y, p.z); N0.push(n.x, n.y, n.z); U0.push(u, w); C0.push(...c); return P0.length / 3 - 1; };
     const b1 = (r() - 0.5) * 0.5, b2 = (r() - 0.5) * 0.5, main = t => v(b1 * t * t, 1.22 * t - 0.1 * t * t, b2 * t * t), wood = (f, n, r0, r1) => { let prev = null; for (let k = 0; k <= n; k++) { const t = k / n, p = f(t), d = f(Math.min(1, t + 0.05)).sub(f(Math.max(0, t - 0.05))).normalize(), a = v(1, 0, 0.3).cross(d).normalize(), b = d.clone().cross(a), R = r0 + (r1 - r0) * t, ring = []; for (let q = 0; q < 5; q++) { const w = q / 4 * 6.283, nn = a.clone().multiplyScalar(Math.cos(w)).addScaledVector(b, Math.sin(w)); ring.push(put(p.clone().addScaledVector(nn, R), nn, 0.89 + 0.1 * q / 4, t * 2 % 1, [2.1, 1.75, 1.35])); } if (prev) for (let q = 0; q < 4; q++) I0.push(prev[q], prev[q + 1], ring[q], prev[q + 1], ring[q + 1], ring[q]); prev = ring; } };
     const leaf = (p, dir, out, size, c) => { const cell = Math.floor(r() * 4), u0 = cell * 0.21875, side = dir.clone().cross(out).normalize(), up = side.clone().cross(dir).normalize(), W = size * 0.22; if (up.y < 0) up.negate(); const rows = []; for (let k = 0; k < 3; k++) { const t = k / 2, m = p.clone().addScaledVector(dir, size * t).addScaledVector(up, size * (0.12 * t - 0.3 * t * t)), n = up.clone().addScaledVector(out, 0.5).addScaledVector(dir, 0.35 * t); n.y += 0.55; n.normalize(); rows.push([-1, 1].map(e => put(m.clone().addScaledVector(side, e * W), n, u0 + (0.5 + e * 0.5) * 0.21875, 0.02 + 0.97 * t, c))); } for (let k = 0; k < 2; k++) I0.push(rows[k][0], rows[k][1], rows[k + 1][0], rows[k][1], rows[k + 1][1], rows[k + 1][0]); };
@@ -256,7 +256,7 @@ export function makeShyamol27(C) {
   // smoke that can be seen: the picture of a glow is a bright point with almost nothing round it, so the dark columns over the burning villages could not be seen at all
   const puffs = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); for (let i = 0; i < 46; i++) { const a = i * 2.4, q = 36 * Math.sqrt((i + 0.5) / 46), x = 64 + Math.cos(a) * q, y = 64 + Math.sin(a) * q, R = 15 + (i * 7) % 12, l = 150 + (i * 37) % 105, d = g.createRadialGradient(x - R * 0.2, y - R * 0.25, 0, x, y, R); d.addColorStop(0, `rgba(${l},${l},${l},.34)`); d.addColorStop(0.55, `rgba(${l * 0.8 | 0},${l * 0.8 | 0},${l * 0.8 | 0},.16)`); d.addColorStop(1, 'rgba(120,120,120,0)'); g.fillStyle = d; g.fillRect(0, 0, 128, 128); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const smoke = (c, s) => { const m = sp(c, s); m.material.map = puffs; m.material.blending = THREE.NormalBlending; m.material.rotation = Math.random() * 6.28; return m; };
-  const GUN = {}, load = n => fetch('g1971/' + n + '.txt?v=358').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => window.parseGlb(t)).then(g => { const m = g.scene, o = { m }; m.traverse(x => { if (x.name) o[x.name] = x; if (x.isMesh) { x.castShadow = x.receiveShadow = true; x.material.envMapIntensity = 0.5; } }); return o; });
+  const GUN = {}, load = n => fetch('g1971/' + n + '.txt?v=357').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => window.parseGlb(t)).then(g => { const m = g.scene, o = { m }; m.traverse(x => { if (x.name) o[x.name] = x; if (x.isMesh) { x.castShadow = x.receiveShadow = true; x.material.envMapIntensity = 0.5; } }); return o; });
 
   // the sacks and the chest at the cabin's mouth make room for the two who sit there: loose parts of the one mesh, known by where they stand
   function tidy(o) { const M = o.body && (o.body.isMesh ? o.body : o.body.children.find(c => c.isMesh)); if (!M) return; M.material.color.multiplyScalar(1.9); /* dark tarred wood, seen in full sun */ T.big.updateMatrixWorld(true); const G = M.geometry, P = G.attributes.position, I = G.index, n = P.count, par = Array.from({ length: n }, (_, i) => i), find = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, W = [], at = {}, toW = new THREE.Matrix4().copy(T.big.matrixWorld).invert().multiply(M.matrixWorld), back = toW.clone().invert();
@@ -432,7 +432,7 @@ export function makeShyamol27(C) {
   function bird(t) { const M = T.moyna; if (!M || !T.cage.visible) return; if (M.head) { const a = Math.sin(Math.floor(t * 0.8) * 2.4) * 0.5; Z.bh = (Z.bh || 0) + (a - (Z.bh || 0)) * 0.12; M.head.quaternion.copy(M.head.userData.r0).multiply(_q.setFromAxisAngle(_v.set(0, 1, 0), Z.bh)); } if (M.jaw) M.jaw.quaternion.copy(M.jaw.userData.r0).multiply(_q.setFromAxisAngle(XX, Z.bird ? 0.22 + 0.22 * Math.sin(t * 24) : 0)); }
 
   // a stop: row near it, slow down, and the boat is brought alongside in one short darkness
-  function stop(q, B, spd, U, pt, lay, far, near, call, then, D, free) { const r = D(pt); if (r < 62 && Z.called !== lay) { Z.called = lay; Z.talkT = Math.max(5.2, Z.talkT || 0); speak(call); } U.tgt(pt); ui.objective(r < 62 ? near : far, r < 24 ? (spd > 2.4 ? 'Slower. Bring the boat alongside' : 'Alongside') : U.dist(pt), null); if (free && r < 22 && spd < 2.6) cloud(() => { Z.cloud = null; Z.cur = null; ui.subtitle(null); place(B, LAY[lay](), true); then(); }); }
+  function stop(q, B, spd, U, pt, lay, far, near, call, then, D, free) { const r = D(pt); if (r < 62 && Z.called !== lay) { Z.called = lay; Z.talkT = Math.max(5.2, Z.talkT || 0); speak(call); } if (r < 62) Z.talkT = Math.max(Z.talkT || 0, 1.2); /* no new talk on the last metres: the scene would cut it */ U.tgt(pt); ui.objective(r < 62 ? near : far, r < 24 ? (spd > 2.4 ? 'Slower. Bring the boat alongside' : 'Alongside') : U.dist(pt), null); if (free && r < 22 && spd < 2.6 && (!aloud() && !LINE.q.length || (Z.wt = (Z.wt || 0) + 1 / 60) > 7)) { Z.wt = 0; cloud(() => { Z.cloud = null; Z.cur = null; ui.subtitle(null); place(B, LAY[lay](), true); then(); }); } }
 
   const fadeIn = s => ({ ...s, act: (u, dt, t) => { s.act && s.act(u, dt, t); ui.black && ui.black(1 - ease(t / 0.8)); } });
   // ---------- the opening on land (Shawon, Jan 2: "In the beginning he can just come from the land and say that here the Military are shooting, also here and there people should run. One of them can get on the boat then").
@@ -577,7 +577,7 @@ export function makeShyamol27(C) {
 
   // step 6: the plan is made while he rows; then the gunboat, the song and the dance. At Rizvi's word everyone has to be below before the gunboat is alongside
   function last(dt, t, q, B, spd, U, res, free, mx, mz, D) { const G = T.gb, M = DN('Hena'), R = real(M); if (!Z.on6 && q.song) { Z.on6 = 1; startSong(q, B); return; } if (!Z.on6) { Z.on6 = 1; Z.pin = null; Z.ph = 0; talk([[69, 70, 71, 72, 73, 74, 75]], false); }
-    if (Z.ph === 0) { U.tgt(P.ekfight); ui.objective('Row to the wide river. They will come back this way', U.dist(P.ekfight), null); const told = !talking() && (Z.talkT || 0) < 0.3; if (free && D(P.ekfight) < 26) { if (told || D(P.ekfight) < 12) cloud(() => { Z.cloud = null; startSong(q, B); }); } return; }
+    if (Z.ph === 0) { U.tgt(P.ekfight); ui.objective('Row to the wide river. They will come back this way', U.dist(P.ekfight), null); const told = !talking() && (Z.talkT || 0) < 0.3; if (free && D(P.ekfight) < 26) { if (told || D(P.ekfight) < 12 && !aloud()) cloud(() => { Z.cloud = null; startSong(q, B); }); } return; }
     if (Z.ph < 1 || !free && Z.ph < 3) return;
     // the gunboat comes up the river from the west and lies to, thirty metres off
     if (Z.ph === 1 || Z.ph === 2) { if (Z.ph === 1) deckCam(true, [2.5, 3.5, 0.9], [-0.1, 0.95, -4.3]); /* close enough to see the dance */ else deckCam(true); const tx = B.x + OX - 4, sp = Z.gx < tx - 24 ? 3 : 1.5; Z.sgT = (Z.sgT || 0) + dt; Z.gx = Math.min(Z.gx + sp * dt, tx); const gd = gunCome(dt, t, Z.gx < tx ? sp : 0); beam(B.x + Math.sin(t * 0.8) * 5, B.z + Math.cos(t * 0.6) * 2); dance(dt, t, M, R); const far = tx - Z.gx;
