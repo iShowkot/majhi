@@ -1,6 +1,7 @@
 // Fear you can hear and see (Mission 17, Dec 24): a heart that beats faster, a low drone, nails along the planks, a breath at the ear, a string shriek. All made in the browser, no files.
 // Everything goes through the game's own sound bus, so the volume slider, the sound switch and the pause work on it as on the rest.
 export function makeDread(sfx) {
+  const under = () => window._voices && window._voices.any() ? 0.4 : 1; /* Jan 2: the drone and the strings went on at full strength under a spoken line (they do not pass through the bed that is lowered for voices): his voice stood only 5 dB over them, and under them at the hands */
   const on = () => sfx.on && sfx.ctx && sfx.master, t0 = () => sfx.ctx.currentTime; let bed = null, beat = 0, level = 0, mus = null, near = 0, hit = 0;
   const env = (g, t, pts) => { g.gain.setValueAtTime(0.0001, t); for (const [d, v] of pts) g.gain.linearRampToValueAtTime(v, t + d); };
   const chain = (...n) => { for (let i = 1; i < n.length; i++) n[i - 1].connect(n[i]); return n[0]; };
@@ -12,7 +13,7 @@ export function makeDread(sfx) {
     // k 0..1, every frame: the drone swells, the heart goes from 56 to 138 beats a minute
     set(k, dt) { level += (k - level) * Math.min(1, dt * (k > level ? 1.6 : 0.5)); if (!on()) return level;
       if (!bed && level > 0.02) { const c = sfx.ctx, out = gain(0), lp = filt('lowpass', 190, 0.8), o = [36.7, 38.9, 55, 58.3].map((f, i) => { const s = c.createOscillator(); s.type = i < 2 ? 'sawtooth' : 'triangle'; s.frequency.value = f; const l = c.createOscillator(), a = gain(0.35); l.frequency.value = 0.07 + i * 0.043; l.connect(a).connect(s.frequency); l.start(); s.start(); s.connect(lp); return [s, l]; }).flat(); lp.connect(out).connect(sfx.master); bed = { out, lp, o }; }
-      if (bed) { bed.out.gain.setTargetAtTime(level * level * 0.2, t0(), 0.4); bed.lp.frequency.setTargetAtTime(110 + 260 * level, t0(), 0.6); }
+      if (bed) { bed.out.gain.setTargetAtTime(level * level * 0.2 * under(), t0(), 0.25); bed.lp.frequency.setTargetAtTime(110 + 260 * level, t0(), 0.6); }
       if (level > 0.16 && (beat -= dt) <= 0) { const p = 60 / (56 + 82 * level); beat = p; thud(0.5 + 0.7 * level); thud(0.35 + 0.5 * level, Math.min(0.24, p * 0.32), 50); } return level; },
     get level() { return level; },
     stop() { level = 0; beat = 0; near = 0; hit = 0; if (mus) { const m = mus; mus = null; m.out.gain.setTargetAtTime(0, sfx.ctx.currentTime, 0.2); for (const o of m.o) o.stop(sfx.ctx.currentTime + 1.4); } if (bed) { const b = bed; bed = null; b.out.gain.setTargetAtTime(0, sfx.ctx.currentTime, 0.25); for (const o of b.o) o.stop(sfx.ctx.currentTime + 1.6); } },
@@ -22,7 +23,7 @@ export function makeDread(sfx) {
         tl.frequency.value = 6; tl.connect(ta).connect(trem.gain); tl.start(); o.push(tl); trem.connect(lp); const mix = gain(0.16); lp.connect(mix).connect(out);
         const ch = gain(0.5), vow = [[620, 7], [1080, 9], [2650, 11]].map(([f, q]) => { const b = filt('bandpass', f, q); b.connect(ch); return b; }), voc = [233.1, 246.9, 329.6, 349.2].map((f, i) => { const s = c.createOscillator(), l = c.createOscillator(), la = gain(f * 0.014); s.type = 'sawtooth'; s.frequency.value = f; l.frequency.value = 4.6 + i * 0.5; l.connect(la).connect(s.frequency); const a = gain(0.24); s.connect(a); vow.forEach(b => a.connect(b)); s.start(); l.start(); o.push(s, l); return [s, f]; }); ch.connect(out);
         const hi = gain(0.012), sh = [1864, 1981].map(f => { const s = c.createOscillator(); s.frequency.value = f; s.connect(hi); s.start(); o.push(s); return [s, f]; }); hi.connect(out); out.connect(sfx.master); mus = { out, lp, tl, ch, hi, o, v: [...str, ...voc, ...sh] }; }
-      if (mus) { mus.out.gain.setTargetAtTime(near < 0.03 ? 0 : 0.1 + 0.42 * near, t, 0.3); mus.lp.frequency.setTargetAtTime(320 + 2500 * near * near, t, 0.4); mus.tl.frequency.setTargetAtTime(4 + 8 * near, t, 0.4); mus.ch.gain.setTargetAtTime(0.25 + 0.55 * near, t, 0.6); mus.hi.gain.setTargetAtTime(0.022 * near * near, t, 0.5); if ((mus.w = (mus.w || 0) - dt) <= 0) { mus.w = 0.2; const up = 0.84 + 0.42 * near; for (const [s, f] of mus.v) s.frequency.setTargetAtTime(f * up, t, 0.7); } }
+      if (mus) { mus.out.gain.setTargetAtTime((near < 0.03 ? 0 : 0.1 + 0.42 * near) * under(), t, 0.3); mus.lp.frequency.setTargetAtTime(320 + 2500 * near * near, t, 0.4); mus.tl.frequency.setTargetAtTime(4 + 8 * near, t, 0.4); mus.ch.gain.setTargetAtTime(0.25 + 0.55 * near, t, 0.6); mus.hi.gain.setTargetAtTime(0.022 * near * near, t, 0.5); if ((mus.w = (mus.w || 0) - dt) <= 0) { mus.w = 0.2; const up = 0.84 + 0.42 * near; for (const [s, f] of mus.v) s.frequency.setTargetAtTime(f * up, t, 0.7); } }
       if (near > 0.2 && (hit -= dt) <= 0) { hit = 1.7 - 1.25 * near; thud(0.9 + 0.5 * near, 0, 74); thud(0.5 * near, hit * 0.24, 62); } return near; },
     get near() { return near; },
     knock(k = 1) { if (!on()) return; sfx.duck && sfx.duck(0.5, 1.5); for (const [d, v] of [[0, 1], [0.05, 0.5]]) thud(1.1 * k * v, d, 92); sfx.bump && sfx.bump(0.5 * k); },
