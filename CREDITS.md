@@ -11,6 +11,8 @@ Made by Showkot Shawon. Built together with Claude, by Anthropic.
 
 ## Voices
 - Character voices in `voice/` were generated with ElevenLabs (elevenlabs.io), free plan, used non-commercially with attribution. Voices from the ElevenLabs voice library: Razzak, Dipankar, Mahmudul Hasan, Rayhan, Hasan, Deb, Nawwab, Kupjoler Manush, Morsalin, Binod, Habib, Subhajit, Dhrubo, Swati S, Mahika M, Rakib, Nayeem.
+- আমার সোনার বাংলা, the national anthem of Bangladesh (`music/sonar-bangla.mp3`, Mission 27): words and tune by Rabindranath Tagore; played by the United States Navy Band, public domain, from Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Amar_Sonar_Bangla_instrumental_by_US_Navy_Band.oga); one repeat was cut out
+- The flag of 1971 (`src/flag27.js`) is drawn by code; the outline of the map on it is from Natural Earth (public domain)
 - The voices of Missions 14 (except the Majhi’s) to 30 and of the ending, the river song of Mission 17, and the singing in the boat-race song (`music/race.mp3`) and in the scroll singer’s song (`music/gazi.mp3`) were generated with Google Gemini 3.8 Flash TTS in Google AI Studio. The words, tunes and instruments of these songs were made for this game.
 - The officer's Urdu lines in Mission 27 were generated the same way.
 
@@ -57,6 +59,8 @@ Downloaded from Meshy's free community library (CC0), then remeshed, rigged and 
 - The Harmad raiders (Mission 28): rugged portly pirate captain, by Yara Blythe; historical sailor in red shirt (skin recoloured), by Anya Frost; bearded man in green, by dap4perez; Dutch sailor, 16th century, by liberischa; conquistador guard in steel armor, by bravedrifter872
 - The bazar and the villages, men: village characters in saris and kurtas (man in a vest), by othakur57; Village Harvester, by jamessmith15789001; elder in a red turban and boy in a yellow turban, by support; Vietnamese farmer, by kixchainsvietart; traveling merchant, by melvinescobar0504; barefoot boy, by taspefokno; seated vegetable seller, by tkkspeaks
 - The bazar and the villages, women: woman in purple patterned saree, by Cove Studio 67; woman in a maroon saree (face repainted), by sarveshjha305; woman in a kurta, old woman in yellow and woman in a white headscarf, by Itopian; grandmother in a green saree, by CleverModel_; woman in a shawl, by tcardoso; seated spice seller, by tusharksahu229
+- Rabeya (`rabeya.txt`, Mission 27): the woman in purple patterned saree above, by Cove Studio 67, changed for this game with code; the mowlana's wife (`burqa.txt`): the woman in a shawl above, by tcardoso, her burqa painted for this game
+- The mowlana (`mowlana.txt`, Mission 27): the same model as `razakar.txt`, with clothes painted for this game
 - Badal (`badal.txt`, Mission 27): the Village Sentinel above, with new clothes and a younger face painted for this game
 - The Nishi (`nishi.txt`, Mission 17): made from The Wretched Bride, by Drift Lab 60; mouth, teeth, eyes, wet cloth and poses were made for this game with code
 - Dukhe (`dukhe.txt`, Mission 23): made for this game from two of the CC0 models above, the body of one of Monir's men and the face of the village child
