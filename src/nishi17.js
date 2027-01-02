@@ -59,8 +59,8 @@ const TREE = 100, L0 = 58, L1 = 138, TWIN = 158, LAND = 268; // metres up the kh
 // Dec 31 (Shawon: "The body movement of Sona mia or his wife looks unnatural"): their hands were picked by chance, an open palm for any line, over a clip that waves its arms.
 // Now each line is acted (acting.js): one or two moves on the words they belong to, and stillness in between. t = seconds into the voice
 Object.assign(HANDS, {
-  clasp: { p: [-0.27, -0.66, 0.4], f: [-0.75, -0.3, 0.55], n: [-0.35, 0.15, -0.9], e: [0.9, -0.6, -0.4], c: [0.35, 0.4, 0.1] }, // one hand held in the other, low before the body
-  claspL: { p: [-0.21, -0.7, 0.36], f: [-0.75, -0.25, 0.5], n: [-0.3, 0.3, -0.9], e: [0.9, -0.6, -0.4], c: [0.25, 0.3, 0.1] },
+  clasp: { p: [-0.33, -0.56, 0.58], f: [-0.85, -0.3, 0.3], n: [-0.35, 0.15, -0.9], e: [0.9, -0.6, -0.4], c: [0.35, 0.4, 0.1] }, // one hand held in the other, low before the body
+  claspL: { p: [-0.29, -0.6, 0.55], f: [-0.88, -0.25, 0.25], n: [-0.3, 0.3, -0.9], e: [0.9, -0.6, -0.4], c: [0.25, 0.3, 0.1] },
   heart: { p: [-0.24, -0.28, 0.4], f: [-0.85, 0.4, -0.2], n: [-0.3, -0.1, -1], e: [0.7, -0.9, 0.1], c: [0.05, 0.08, 0] },
   lips: { p: [-0.26, 0.02, 0.44], f: [-0.4, 0.9, -0.15], n: [-0.35, 0.05, -0.95], e: [0.5, -1, 0.1], c: [0.15, 0.2, 0] },
   bear: { p: [-0.14, -0.46, 0.5], f: [-0.35, 0.02, 0.95], n: [0.05, 1, 0.05], e: [0.6, -0.9, -0.3], c: [0.1, 0.12, 0] }, // both palms under something

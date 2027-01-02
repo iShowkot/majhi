@@ -51,7 +51,7 @@ export const O20_AT = { land: [-322, -198] };
 const WRECK = [-283, -221], WPSI = -0.51, CLEAN = [-352, -132], POCKET = [-195.5, -478];
 const NET = [{ n: 'first', a: [-46.2, -450], b: [-27.2, -450.4], n2: [0, -1], away: [1, 0.1] }, { n: 'second', a: [48, -411], b: [54.8, -392.6], n2: [0.94, -0.34], away: [0.4, 0.92] }, { n: 'third', a: [156.6, -141.4], b: [162.9, -124.4], n2: [0.94, -0.345], away: [0.4, 0.92] }];
 const KHAL1 = { a: [-265, -297], b: [-248.5, -297], n: [0, -1], up: 0, r: 30, cap: 260, away: [0.97, 0.24] }; // nobody can be there in time: the west khal, right beside the wreck
-const SWIM = [[-281, -246], [-262, -261], [-305, -194], [-251, -277]], CREW = ['gjeans', 'batik', 'gvest', 'crew3'], SEATS = [-1.25, -0.35, 0.75] /* the first goes deepest, so that nobody climbs over another */, SINK = 290, LOST = 95;
+const SWIM = [[-281, -246], [-262, -261], [-305, -194], [-251, -277]], CREW = ['gjeans', 'batik', 'gbrown', 'crew3'], SEATS = [-1.25, -0.35, 0.75] /* the first goes deepest, so that nobody climbs over another */, SINK = 290, LOST = 95;
 const sideOf = (x, z) => inWest(x, z) || (x < -90 && z < -470) ? 1 : x < 0 && x > -90 && z < -450 ? 2 : x > 51 && x < 80 && z < -388 && x > 51 - (z + 402) * 0.36 ? 3 : x > 160 && z < -110 && z > -170 && x > 160 - (z + 133) * 0.36 ? 4 : x > 78 && z < -400 ? 5 : 0; // the west khal, the three khals, and the river that goes north
 const inWest = (x, z) => z < -299 && x < -160 && z < -300 - (x + 262) * 0.72;
 
