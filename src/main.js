@@ -1307,7 +1307,7 @@ const Sound = {
     this.set(true); this.setTime(state.time);
   },
   // wide water is windier, close banks are louder with insects: k = 0 tight khal .. 1 open river
-  place(k) { if (this.windBus && !this.stormOn) this.windBus.gain.setTargetAtTime(0.1 + 0.15 * k, this.ctx.currentTime, 1.5); this.placeK = 0.6 + 0.8 * (1 - k); },
+  place(k) { if (this.windBus && !this.stormOn) this.windBus.gain.setTargetAtTime((0.1 + 0.15 * k) * (this.windK || 1) /* Mission 27: the wind in the flag */, this.ctx.currentTime, 1.5); this.placeK = 0.6 + 0.8 * (1 - k); },
   // the bed level: low by default, lower still in 'wonder' (fireflies) and under any special sound (duck), back up after
   duck(k = 0.6, secs = 2.5) { if (!this.ctx) return; this.duckK = Math.max(this.duckK, k); this.duckT = Math.max(this.duckT, secs); if (k >= 0.5 && this.music && this.music.duck) { this.music.duck(1); clearTimeout(this._md); this._md = setTimeout(() => this.music.duck(0), secs * 1000); } },
   mixStep(dt) { if (!this.bed) return; if (false && this.sceneN === 'calm' && this.on) { /* synth hum off (Dec 20, siren-like) */ if ((this.humT = (this.humT ?? 8) - dt) < 0) { this.humT = 12 + Math.random() * 10; this.hum(); } } else this.humT = 6; if (this.duckT > 0) this.duckT -= dt; else this.duckK = Math.max(0, this.duckK - dt * 0.5); this.bed.gain.setTargetAtTime(this.bedBase * (1 - this.duckK), this.ctx.currentTime, 0.25); },
