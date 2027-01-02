@@ -126,4 +126,10 @@ export const SL = {
   124: ["q_sc124", "Gohor", "খবর পরে। আগে কন, এইটুক বাক্সে এত মানুষ ঢুকলো কেমনে?", "The news can wait. First tell me, how did so many people get into such a small box?"],
   125: ["q_sc125", "Old gentleman", "তুমি তো টলতাছো!", "You are swaying!"],
   126: ["q_sc126", "Gohor", "আমি টলি না চাচা, নদীটাই মাতাল।", "I am not swaying, uncle. It is the river that is drunk."],
+  127: ["q_sc127", "Majhi", "পালান! সবাই পালান! মিলিটারি আইছে! গুলি করতাছে!", "Run! Run, everybody! The military are here! They are shooting!"],
+  128: ["q_sc128", "Old gentleman", "হারামজাদা! মানুষ মরতাছে, আর তুই মদ গিলা পইড়া আছস? উঠ, মাতাল কোনহানকার!", "You bastard! People are dying, and you lie here soaked in drink? Get up, you sot!"],
+  131: ["q_sc131", "Majhi", "নাও ছাড়েন! মিলিটারি ঘাটের দিকে আইতাছে!", "Cast off! The military are coming to the ghat!"],
+  129: ["q_sc129", "Gohor", "গাইল দেন ক্যান, চাচা? নদীর ঘুম ভাইঙ্গা যাইবো।", "Why do you curse, uncle? You will wake the river."],
+  130: ["q_sc130", "Rabeya", "মাঝি ভাই! আমারে লইয়া যান! আমার আর কেউ নাই!", "Majhi, brother! Take me with you! I have nobody left!"],
+  132: ["q_sc132", "Gohor", "যাও মাঝি, নাওটা তোমার। বোতলডা আমার।", "Go on, majhi, the boat is yours. The bottle is mine."],
 };

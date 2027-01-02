@@ -23,7 +23,7 @@ export function readTrack([mood, str]) { const T = [], K = [], V = [], A = []; l
   return { mood, T, K, V, A, end: t }; }
 
 export function createFaces({ THREE, camera, boat, touch, warm }) {
-  if (/[?&]faces=0/.test(location.search)) return { tick() {}, say() {}, speaker() {}, chat() {}, sing() {}, expect() {}, off: true };
+  if (/[?&]faces=0/.test(location.search)) return { tick() {}, say() {}, speaker() {}, chat() {}, sing() {}, expect() {}, bare() {}, off: true };
   const FULL = new Map(), people = new Map(), made = new Map(), warmed = new Set(), _v = new THREE.Vector3(), LEAD = 0.03;
   let talk = null, worker, jobN = 0, busy = false, scanT = 0, now = 0, line = null, root = null, choir = null, expected = [], expectT = 0;
   fetch('voice/talk.json?v=357').then(r => r.json()).then(j => { talk = j; }).catch(e => console.warn('talk', e));
@@ -50,18 +50,20 @@ export function createFaces({ THREE, camera, boat, touch, warm }) {
     return [mk(c.skin, m.material, m.castShadow), mk(c.inside, innerMat, false)]; };
   function put(P, c) { const key = P.mesh.material.type + '|' + (P.mesh.material.customProgramCacheKey ? P.mesh.material.customProgramCacheKey() : '') + '|' + ['map', 'normalMap', 'roughnessMap', 'metalnessMap'].filter(k => P.mesh.material[k]).join() + (window._gpu ? P.n : ''); // WebGPU: every model's face has its own shader
     if (!P.on) { P.on = meshesOf(P, c); P.c = c; c.users++; if (warm && !warmed.has(key)) { warmed.add(key); const G = new THREE.Group(); G.add(...P.on); warm(G); P.warm = G; P.at = now + (warm.wait || 0.25); return; } P.at = now; } // the first face of its kind is drawn over the old one for a moment, so that its shaders are ready when it counts
-    if (now < P.at || P.worn || (P.warm && window._gpu && !P.warm.userData.warmed && now < P.at + 3)) return; P.warm = null; for (const s of P.on) s.userData.must = true; /* a head is never drawn without its face */ P.mesh.add(...P.on); P.worn = true; P.mesh._fullG = c.without; P.mesh.geometry = c.without; }
-  function off(P) { if (!P.on) return; for (const s of P.on) s.removeFromParent(); if (P.worn) { P.mesh._fullG = P.full; if (P.mesh.geometry === P.c.without) P.mesh.geometry = P.full; } P.on = null; P.worn = false; P.c.users--; P.c.used = now; P.c = null; }
+    if (now < P.at || P.worn || (P.warm && window._gpu && !P.warm.userData.warmed && now < P.at + 3)) return; P.warm = null; for (const s of P.on) s.userData.must = true; /* a head is never drawn without its face */ P.mesh.add(...P.on); P.worn = true; P.mesh._fullG = P.mesh.geometry = own(P, c); }
+  // somebody whose hand is closed round a thing (shyamol27.js grip()) wears his own copy of the model: the same points, other fingers. His face is the model's face, only the body without a face is his own (Shawon, Jan 2: "They have no lip sync")
+  const held = P => P.mesh.userData.held, own = (P, c) => { const h = held(P); if (!h) return c.without; if (!h.userData.bare) { const w = h.clone(); w.setIndex(c.without.index); h.userData.bare = w; } return h.userData.bare; };
+  function off(P) { if (!P.on) return; for (const s of P.on) s.removeFromParent(); if (P.worn) { const F = held(P) || P.full, w = own(P, P.c); P.mesh._fullG = F; if (P.mesh.geometry === w) P.mesh.geometry = F; } P.on = null; P.worn = false; P.c.users--; P.c.used = now; P.c = null; }
   const tidy = () => { const max = touch() ? 3 : 8; const L = [...made.values()].filter(c => c.st === 'ready' && !c.users).sort((a, b) => a.used - b.used); let k = [...made.values()].filter(c => c.st === 'ready').length; while (k > max && L.length) { const c = L.shift(); c.skin.dispose(); c.inside.dispose(); made.delete(c.n); k--; } };
 
   // ---------- who is there
   const add = (g, n, mesh, full, R) => { const P = { g, n, mesh, full, R, w: new Array(N).fill(0), on: null, worn: false, bt: rnd(0.5, 4), bk: 9, dbl: false, m: null, mk: 0, mood: null, acc: 0, bab: 0, bph: rnd(0, 9), ph: rnd(0, 50), d: 1e9 }; people.set(g, P); return P; };
-  function find() { const M = boat.userData.majhi; if (M && !people.has(M)) { const L = []; M.traverse(o => { if (o.isSkinnedMesh) L.push(o); }); const m = L[DATA.majhi.k || 0]; if (m) add(M, 'majhi', m, m.geometry, null); }
+  function find() { const LM = window._landMajhi; if (LM && !people.has(LM)) { const L = []; LM.traverse(o => { if (o.isSkinnedMesh) L.push(o); }); const m = L[DATA.majhi.k || 0]; if (m) add(LM, 'majhi', m, m.geometry, null); } /* Mission 27: he comes on foot */ const M = boat.userData.majhi; if (M && !people.has(M)) { const L = []; M.traverse(o => { if (o.isSkinnedMesh) L.push(o); }); const m = L[DATA.majhi.k || 0]; if (m) add(M, 'majhi', m, m.geometry, null); }
     for (const R of window._castAll || []) { if (people.has(R.g) || !DATA[R.n0]) continue; const m = R.meshes.filter(o => o.isSkinnedMesh)[DATA[R.n0].k || 0]; if (m) add(R.g, R.n0, m, R.geo0[R.meshes.indexOf(m)], R); } }
   const inScene = g => { let p = g; for (; p.parent; p = p.parent) if (!p.visible) return false; return p.isScene && p.visible; };
-  const whole = P => { const g = P.mesh._fullG || P.mesh.geometry; return g === P.full || (P.c && g === P.c.without); }; // the Nishi and others wear a changed copy of the model: left alone
+  const whole = P => { const g = P.mesh._fullG || P.mesh.geometry; const h = held(P); return g === P.full || (P.c && g === P.c.without) || (h && (g === h || g === h.userData.bare)); }; // the Nishi and others wear a changed copy of the model: left alone
   function scan() { find(); const T = touch(), max = (T ? 2 : 4) + (choir ? 1 : 0), near = T ? 5 : 9, C = [], sp = line && line.P;
-    for (const [g, P] of people) { if (P.R && !P.R.g.parent && !P.on) { if (!(window._castAll || []).includes(P.R)) people.delete(g); continue; }
+    for (const [g, P] of people) { if (!P.R && !g.parent && g !== boat.userData.majhi) { if (P.on) off(P); people.delete(g); continue; } if (P.R && !P.R.g.parent && !P.on) { if (!(window._castAll || []).includes(P.R)) people.delete(g); continue; }
       if (P.n === 'dukhe' && !P.full.userData.boy) continue; // his head is given a child's shape first (dukhe23.js)
       if (!inScene(P.g) || !whole(P) || (P.R && (P.R.far || P.R.loOn))) { P.d = 1e9; if (P.on) off(P); continue; }
       const hd = P.head || (P.head = P.mesh.skeleton.bones.find(b => /Head$/.test(b.name)) || P.g); _v.setFromMatrixPosition(hd.matrixWorld); const d = _v.distanceTo(camera.position) * camera.fov / 50; _v.project(camera); const out = _v.z > 1 || Math.abs(_v.x) > 1.25 || Math.abs(_v.y) > 1.4;
@@ -71,7 +73,7 @@ export function createFaces({ THREE, camera, boat, touch, warm }) {
 
   // ---------- the line that is spoken
   const known = new Map(); // a name in the subtitles -> who had it last
-  const guess = who => { const old = who && known.get(who); if (old && people.get(old.g) === old && inScene(old.g)) return old; if (/majhi/i.test(who || '') && !/other|second|rival/i.test(who)) { const M = people.get(boat.userData.majhi); if (M) return M; } let best = null, bd = 30; const she = SHE.test(who || ''), kid = KID.test(who || '');
+  const guess = who => { const old = who && known.get(who); if (old && people.get(old.g) === old && inScene(old.g)) return old; if (/majhi/i.test(who || '') && !/other|second|rival/i.test(who)) { const M = people.get(window._landMajhi || boat.userData.majhi); if (M) return M; } let best = null, bd = 30; const she = SHE.test(who || ''), kid = KID.test(who || '');
     for (const P of people.values()) { if (P.n === 'majhi' || !inScene(P.g) || (P.R && P.R.far)) continue; const u = P.R && P.R.life && P.R.life.speaking; _v.setFromMatrixPosition(P.g.matrixWorld); let d = _v.distanceTo(camera.position) * camera.fov / 50; if (kid !== KIDS.has(P.n)) d += 14; else if (!kid && she !== WOMEN.has(P.n)) d += 14; if (u) d -= 20; if (who && P.n === who.toLowerCase()) d -= 25; /* his own model */ if (d < bd) { bd = d; best = P; } } return best; };
   function say(id, audio, who) { find(); const e = talk && talk[id]; stop(); line = { id, audio, who, t: 0, tr: e ? readTrack(e) : null, i: 0, a: 0, P: null, wait: 0.12, ended: false }; line.len = line.tr ? line.tr.end + 0.3 : 4; }
   const stop = () => { if (line && line.P) { line.P.m = null; line.P.keep = now + 1.1; } line = null; };
@@ -104,6 +106,7 @@ export function createFaces({ THREE, camera, boat, touch, warm }) {
     P.lid = (P.lid || 0) + ((want[S.blink] - (mood === 'f' ? 0.1 : 0)) - (P.lid || 0)) * f; w[S.blink] = Math.max(Math.max(0, P.lid), lid); }
 
   return { people, made, MOODS, say, speaker, stop, state: () => ({ line: line && { id: line.id, t: line.t, n: line.P && line.P.n }, on: [...people.values()].filter(P => P.worn).map(P => P.n), made: [...made.values()].map(c => c.n + ':' + c.st) }),
+    bare(mesh) { for (const P of people.values()) if (P.mesh === mesh && P.on) off(P); }, // before his hands are made anew
     sing, chat(g, k) { const P = people.get(g); if (P && !P.m) P.bab = k > 0 ? Math.max(P.bab, 0.55) : 0; },
     expect(L, s = 20) { expected = L.filter(Boolean); expectT = now + s; find(); scanT = 0; },
     tick(dt) { dt = Math.min(dt, 0.1); now += dt; runLine(dt); runChoir(); if ((scanT -= dt) <= 0) { scanT = 0.25; scan(); } const sm = line && line.P && line.tr ? line.tr.mood : null; for (const P of people.values()) if (P.on) { if (!P.worn && P.c) put(P, P.c); move(P, dt, sm); } } };
