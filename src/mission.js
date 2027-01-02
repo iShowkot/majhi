@@ -29,7 +29,7 @@ const JETTY_LINES = [
   ['j4', 'Majhi', 'হ হ, পারবো না কেন!', 'Sure, why wouldn’t I!'],
   // Shawon (Dec 20): the moual warn the majhi about pirate, kumir and tiger; on seeing pirate: lantern off, run on the engine
   ['j5', 'Moual’s helper', 'মাঝি, শুনছি তল্লাটে বাঘ আসছে, নৌকা কিনারা দিয়া নিয়ে যাইও না ভুলেও।', 'Majhi, I hear a tiger has come round these parts. Don’t ever take the boat along the bank.'], // Shawon Dec 22: said by the helper WITHOUT glasses (crew2)
-  ['j6', 'Moual', 'পানিতে হাত দিও না। কুমির।', 'Keep your hands out of the water. Crocs.'],
+  ['j6', 'Moual’s helper', 'আমিও শুনছি, মধু বাজারের পথে কুমির বাড়ছে। হুঁশিয়ার থাইকো।', 'I’ve heard it too: there are more crocodiles on the way to Modhu Bazar. Be careful.'], // Shawon Jan 2: in place of "keep your hands out of the water"; said by the helper with glasses (crew1)
   ['j7', 'Moual', 'জলদস্যু দেখলে হারিকেন নিভায় দিবা, ইঞ্জিন চালায় পালাইবা।', 'See pirates? Put out the lantern and run on the engine.'],
   ['j8', 'Majhi', 'জ্বি সর্দার, মনে থাকবো।', 'Yes, sardar. I’ll remember.'],
   ['j9', 'Moual', 'সাবধানে যাও।', 'Go safely.'] // Shawon (Dec 31): his last word, when the honey is in the boat
