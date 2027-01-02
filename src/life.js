@@ -7,7 +7,11 @@
 //   role   'guard' salutes, 'mother' tends to `focus`, 'sick' is weak, 'bound' cannot use the hands, 'sleep' dozes, 'help' waves both arms, 'mob' is angry, 'pray' folds the hands
 //   focus  () => Vector3 | null, what they mostly look at     blind  true: does not notice the player     act  a gesture to keep (a name from ACTS)
 // All sums are done in the model's own space (it faces +z, its left is +x), so no world matrices have to be refreshed.
+import { createGestures } from './gestures.js?v=358';
+import { createHolds } from './holds.js?v=358';
+import { createArms } from './arms.js?v=358';
 export function createLife({ THREE, boat, camera, cast }) {
+  const arms = window._arms = window._arms || createArms(THREE);
   const V3 = THREE.Vector3, Q4 = THREE.Quaternion, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
   const _a = new V3(), _b = new V3(), _q = new Q4(), _r = new Q4(), _p = new Q4(), _w = new Q4(), UP = new V3(0, 1, 0), RIGHT = new V3(1, 0, 0), FWD = new V3(0, 0, 1);
   // a bone's rotation in the model's space
@@ -17,63 +21,9 @@ export function createLife({ THREE, boat, camera, cast }) {
   const FINGERS = new THREE.Vector3(0, 1, 0); // along the fingers of a hand bone
   const aim = (b, child, g, dir, w) => { if (!b || !child) return; qOf(b, g, _w); _a.copy(child.position).normalize().applyQuaternion(_w); _b.set(dir[0], dir[1], dir[2]).normalize(); _r.setFromUnitVectors(_a, _b); _w.premultiply(_r); if (b.parent === g) _p.identity(); else qOf(b.parent, g, _p); _w.premultiply(_p.invert()); b.quaternion.slerp(_w, w); };
 
-  // the hand of a gesture (Dec 24, Shawon on the crab catcher's hand: "little better"): the forearm and wrist roll until the palm looks along dir, the wrist
-  // comes in line with the forearm and the fingers open. Which side is the palm: the side the resting fingers curl to, and, for flat hands, the side the thumb tells
-  const _f = new V3(), _t = new V3(), _n = new V3(), _c = new V3(), DIGIT = /Hand(Index|Middle|Ring|Pinky)[12]$/;
-  const roll = (b, g, axis, ang) => { qOf(b.parent, g, _p); _r.setFromAxisAngle(axis, ang); b.quaternion.premultiply(_p).premultiply(_r).premultiply(_p.invert()); };
-  const digits = (H, side) => H.userData.digits || (H.userData.digits = (() => { const o = { mid: null, thumb: null, all: [] }; H.traverse(b => { if (/HandMiddle1$/.test(b.name)) o.mid = b; else if (/HandThumb1$/.test(b.name)) o.thumb = b; if (DIGIT.test(b.name) && b.children[0]) o.all.push(b); }); if (!o.mid || !o.thumb) return o;
-    const f = o.mid.position.clone().normalize(), t = o.thumb.position.clone().normalize(), n = new V3(); if (side === 'Right') n.crossVectors(t, f); else n.crossVectors(f, t); n.normalize().multiplyScalar(0.3);
-    const q = new Q4(), d = new V3(); for (let b = o.mid; b.children[0]; b = b.children[0]) { q.multiply(b.quaternion); d.copy(b.children[0].position).normalize().applyQuaternion(q); n.add(d.addScaledVector(f, -d.dot(f))); } o.palm = n.normalize(); return o; })());
-  const hand = (L, F, H, g, side, dir, w) => { const D = digits(H, side); if (!D.mid || !D.thumb) return; keep(L, H); for (const b of D.all) keep(L, b);
-    qOf(F, g, _w); _c.copy(H.position).normalize().applyQuaternion(_w); aim(H, D.mid, g, [_c.x, _c.y, _c.z], w * 0.7); // the wrist in line
-    qOf(H, g, _w); _n.copy(D.palm).applyQuaternion(_w); // where the palm looks now
-    _t.set(dir[0], dir[1], dir[2]).addScaledVector(_c, -_c.dot(_t)); _n.addScaledVector(_c, -_c.dot(_n)); if (_t.lengthSq() > 0.02 && _n.lengthSq() > 0.02) { _t.normalize(); _n.normalize(); const an = clamp(Math.atan2(_f.crossVectors(_n, _t).dot(_c), _n.dot(_t)), -1.7, 1.7) * w; roll(F, g, _c, an * 0.55); roll(H, g, _c, an * 0.45); }
-    for (const b of D.all) { _f.copy(b.children[0].position).normalize().applyQuaternion(b.quaternion); _t.copy(b.position).normalize(); _r.setFromUnitVectors(_f, _t); _q.identity().slerp(_r, 0.45 * w); b.quaternion.premultiply(_q); } };
-
-  // a closed fist (Dec 31): an open hand shaken in the air is a greeting, not a threat
-  const shut = (L, H, g, side, w) => { const D = digits(H, side); if (!D.mid || !D.thumb) return; const ax = new V3().crossVectors(_f.copy(D.mid.position).normalize(), D.palm).normalize().applyQuaternion(qOf(H, g, _w)); for (const b of D.all) { keep(L, b); spin(b, g, ax, 1.6 * w); } };
-
-  // ---------- gestures. Each gives the right arm [upper, fore] and the left arm [upper, fore]; x is written for that arm's own side (+ = outward)
-  const s = Math.sin;
-  const ACTS = {
-    hips: { R: () => [[0.72, -0.66, -0.12], [-0.72, -0.55, 0.3]], L: () => [[0.72, -0.66, -0.12], [-0.72, -0.55, 0.3]], hold: [4, 8] },
-    hip: { R: () => [[0.72, -0.66, -0.12], [-0.72, -0.55, 0.3]], hold: [3, 7] },
-    fold: { R: () => [[0.24, -0.88, 0.36], [-0.88, 0.1, 0.42]], L: () => [[0.24, -0.88, 0.3], [-0.86, 0.26, 0.5]], hold: [4, 8] },
-    behind: { R: () => [[0.3, -0.9, -0.34], [-0.62, -0.62, -0.46]], L: () => [[0.3, -0.9, -0.34], [-0.62, -0.62, -0.42]], hold: [4, 8] },
-    chin: { R: t => [[0.02, -0.8, 0.6], [-0.66, 0.74, 0.12 + 0.05 * s(t * 5)]], L: () => [[0.2, -0.86, 0.4], [-0.86, 0.12, 0.45]], hold: [3, 6] },
-    neck: { R: t => [[0.8, 0.02, 0.3], [-0.8, 0.5 + 0.08 * s(t * 9), -0.5]], hold: [1.6, 2.6] }, // rubs the back of the neck
-    brow: { R: () => [[0.74, 0.12, 0.6], [-0.72, 0.6, 0.12]], hold: [2.5, 4.5] }, // shades the eyes and looks out over the water
-    chest: { palm: [0.1, -0.3, -1], R: () => [[0.3, -0.84, 0.42], [-0.74, 0.5, 0.42]], hold: [1.4, 2.4] },
-    open: { palm: [-0.5, 0.85, 0.15], R: t => [[0.34, -0.8, 0.46], [0.2 + 0.18 * s(t * 3.1), 0.1 + 0.16 * s(t * 4.3), 0.95]], hold: [1.6, 3] },
-    both: { palm: [-0.5, 0.85, 0.15], R: t => [[0.34, -0.78, 0.44], [0.16 + 0.2 * s(t * 2.7), 0.14 + 0.16 * s(t * 3.9), 0.92]], L: t => [[0.34, -0.78, 0.44], [0.16 + 0.2 * s(t * 2.7), 0.14 + 0.16 * s(t * 3.9 + 0.5), 0.92]], hold: [1.6, 3] },
-    beat: { palm: [-0.95, 0.3, 0], R: t => [[0.28, -0.74, 0.56], [-0.1, 0.42 + 0.36 * s(t * 6.5), 0.86]], hold: [1.4, 2.4] },
-    shrug: { palm: [-0.1, 0.95, 0.25], R: () => [[0.42, -0.86, 0.2], [0.5, 0.42, 0.72]], L: () => [[0.42, -0.86, 0.2], [0.5, 0.42, 0.72]], hold: [0.9, 1.4] },
-    count: { palm: [-0.35, 0.7, -0.6], R: t => [[0.2, -0.76, 0.58], [-0.5, 0.36, 0.72]], L: t => [[0.2, -0.78, 0.56], [-0.42 + 0.1 * s(t * 5), 0.28 + 0.14 * s(t * 5), 0.8]], hold: [1.6, 2.6] },
-    wave: { palm: [0, 0.1, 1], R: t => [[0.62, 0.5, 0.42], [0.1 + 0.45 * s(t * 7), 0.95, 0.12]], hold: [1.8, 2.6] },
-    beckon: { palm: [-0.3, -0.9, 0.2], R: t => [[0.3, 0.05, 0.92], [-0.05, 0.5 + 0.5 * s(t * 5.5), 0.72]], hold: [2, 2.8] },
-    salaam: { R: () => [[0.5, -0.12, 0.72], [-0.52, 0.84, -0.06]], hold: [1.0, 1.4], nod: 1 },
-    salute: { R: () => [[0.86, 0.06, 0.42], [-0.8, 0.6, 0.02]], hold: [1.6, 2.2] },
-    pray: { palm: [-1, 0, 0], R: () => [[0.26, -0.8, 0.46], [-0.52, 0.62, 0.56]], L: () => [[0.26, -0.8, 0.46], [-0.52, 0.62, 0.56]], hold: [4, 8] },
-    plead: { palm: [-0.35, 0.92, 0], R: t => [[0.26, -0.55, 0.74], [-0.12, 0.3 + 0.12 * s(t * 4), 0.92]], L: t => [[0.26, -0.55, 0.74], [-0.12, 0.3 + 0.12 * s(t * 4), 0.92]], hold: [2, 3.4] },
-    calm: { palm: [-0.15, -0.9, 0.4], R: t => [[0.34, -0.5, 0.78], [0.05, 0.12 + 0.3 * s(t * 4), 0.95]], L: t => [[0.34, -0.5, 0.78], [0.05, 0.12 + 0.3 * s(t * 4), 0.95]], hold: [2, 3.4] },
-    help: { palm: [0, 0.1, 1], R: t => [[0.5, 0.8, 0.2], [0.05 + 0.5 * s(t * 6), 0.95, 0.1]], L: t => [[0.5, 0.8, 0.2], [0.05 - 0.5 * s(t * 6), 0.95, 0.1]], hold: [3, 5] },
-    fist: { shut: 1, R: t => [[0.6, 0.35, 0.55], [-0.05, 0.92, 0.12 + 0.4 * s(t * 8)]], hold: [1.6, 2.8] },
-    shock: { R: () => [[0.5, -0.62, 0.55], [-0.4, 0.9, 0.0]], L: () => [[0.5, -0.62, 0.55], [-0.4, 0.9, 0.0]], hold: [1.4, 2.4] },
-    tend: { R: t => [[0.16, -0.62, 0.72], [-0.2, -0.34 + 0.1 * s(t * 1.8), 0.9]], hold: [3, 6] },
-    hug: { R: () => [[0.18, -0.92, 0.3], [-0.92, 0.12, 0.34]], L: () => [[0.18, -0.92, 0.3], [-0.92, 0.02, 0.38]], hold: [4, 8] },
-    give: { palm: [-0.5, 0.85, 0], R: (t, a) => { const k = Math.min(1, a / 1.1); return [[0.16, -0.95 + 0.4 * k, 0.4 + 0.5 * k], [-0.16, -0.5 + 0.55 * k, 0.8]]; }, L: (t, a) => { const k = Math.min(1, a / 1.1); return [[0.16, -0.95 + 0.4 * k, 0.4 + 0.5 * k], [-0.16, -0.5 + 0.55 * k, 0.8]]; }, hold: [1.3, 1.5] }, // hands a pot over
-    point: { palm: [-0.85, -0.5, 0], point: 1, hold: [1.6, 2.8] },
-    // small things people do while they wait
-    wipe: { R: t => [[0.34, -0.42, 0.84], [-0.62, 0.72 + 0.1 * s(t * 6), 0.1 + 0.05 * s(t * 6)]], hold: [1.6, 2.6] }, // sweat off the face
-    scratch: { R: t => [[0.86, 0.3, 0.3], [-0.72, 0.62 + 0.05 * s(t * 14), -0.2]], hold: [1.4, 2.4] }, // the head
-    stretch: { R: (t, a) => { const k = Math.min(1, a / 1.2); return [[0.45, -0.7 + 1.55 * k, 0.35 - 0.2 * k], [-0.3 * k, 0.95, 0.1]]; }, L: (t, a) => { const k = Math.min(1, a / 1.2); return [[0.45, -0.7 + 1.55 * k, 0.35 - 0.2 * k], [-0.3 * k, 0.95, 0.1]]; }, hold: [2.2, 3], lean: -0.16 },
-    rub: { R: t => [[0.2, -0.86, 0.42], [-0.6, 0.12 + 0.1 * s(t * 8), 0.78]], L: t => [[0.2, -0.86, 0.42], [-0.6, 0.12 - 0.1 * s(t * 8), 0.78]], hold: [2, 3.6] }, // the hands
-    dust: { R: t => [[0.24, -0.95, 0.2], [-0.1, -0.85, 0.35 + 0.35 * s(t * 9)]], L: t => [[0.24, -0.95, 0.2], [-0.1, -0.85, 0.35 - 0.35 * s(t * 9)]], hold: [1.6, 2.6], lean: 0.3 }, // mud off the lungi
-    peer: { R: () => [[0.42, -0.86, 0.28], [-0.2, -0.6, 0.77]], L: () => [[0.42, -0.86, 0.28], [-0.2, -0.6, 0.77]], hold: [2.4, 4], lean: 0.42 }, // bends down to look at something, hands to the knees
-    shoulder: { R: t => [[0.12, -0.36, 0.92], [-0.86, 0.45 + 0.06 * s(t * 7), 0.2]], hold: [1.4, 2.4] }, // sets the gamcha right
-  };
-  const HABIT = ['hips', 'hip', 'fold', 'behind', 'chin', 'neck', 'brow', 'wipe', 'scratch', 'stretch', 'rub', 'dust', 'peer', 'shoulder', 'point'], HABIT_W = ['fold', 'hip', 'chin', 'hug', 'rub', 'wipe', 'dust', 'shoulder', 'point'], HABIT_SIT = ['chin', 'neck', 'brow', 'point', 'wipe', 'scratch', 'rub', 'shoulder'], TALK = ['open', 'both', 'beat', 'count', 'chest', 'shrug', 'open', 'both'], SPEAK = ['open', 'chest', 'both', 'open', 'count'];
-  const FOE = ['point', 'fist', 'open', 'hip'], WOMEN = new Set(['mom', 'sareew', 'nani', 'bride', 'behula', 'dancer', 'bonbibi', 'purple', 'maroon', 'kurta', 'yellow', 'didima', 'shawlw', 'scarf', 'spicew']);
+  const s = Math.sin, { ACTS, arm, ctx } = createGestures(THREE, arms), holds = window._holds = createHolds(THREE, arms, ctx); // what the hands do: gestures.js, arms.js
+  const HABIT = ['hips', 'hip', 'fold', 'behind', 'chin', 'rub', 'fold', 'behind'], HABIT_W = ['fold', 'hip', 'chin', 'hug', 'rub', 'rub'], HABIT_SIT = ['chin', 'point'], TALK = ['open', 'both', 'beat', 'count', 'chest', 'open', 'both', 'beat'], SPEAK = ['open', 'chest', 'both', 'open', 'count'];
+  const FOE = ['point', 'fist', 'open', 'hip'], WOMEN = new Set(['hena', 'rabeya', 'burqa', 'mom', 'sareew', 'nani', 'bride', 'behula', 'dancer', 'bonbibi', 'purple', 'maroon', 'kurta', 'yellow', 'didima', 'shawlw', 'scarf', 'spicew']);
 
   const HUSH_NOT = new Set(['help', 'mother', 'sick', 'mob']);
   const state = R => R.life || (R.life = { yaw: 0, pit: 0, body: 0, want: 0, lookT: 0, tgt: null, sy: 0, sp: 0, act: null, aw: 0, at: 0, ae: 0, next: rnd(1, 6), nod: 0, nk: 0, ph: rnd(0, 20), px: 0, pz: 0, py: 0, still: 0, saved: [], met: 0, laugh: 0, hx: 0, hy: 0, hz: 0, on: false, step: 0, grp: null, mouth: 0 });
@@ -81,7 +31,8 @@ export function createLife({ THREE, boat, camera, cast }) {
   // and the head together, down a little quicker than up, no two of the same depth; a shake is a turn to one side and the other that starts and ends in the middle
   const NOD = 1.15, NO = 1.5, bow = L => { const u = 1 - L.nod / NOD, k = u < 0.4 ? u / 0.4 : (1 - u) / 0.6; return k * k * (3 - 2 * k) * L.nk; }, shake = L => { const u = 1 - L.no / NO; return s(u * Math.PI * 3) * s(u * Math.PI) * 0.13; };
   const nod = L => { if (L.nod > 0) return; L.nod = NOD; L.nk = rnd(0.075, 0.115); };
-  const start = (R, name, o = {}) => { const L = state(R), A = ACTS[name]; if (!A || L.locked) return; L.auto = false; L.act = A; L.name = name; L.at = 0; L.ae = o.t || rnd(...A.hold); L.dir = o.dir || [rnd(-0.6, 0.6), rnd(0, 0.15), 1]; L.side = o.side || (Math.random() < 0.82 ? 1 : -1); if (A.L) L.side = 1; if (A.nod) nod(L); };
+  const TIED = { kid: 'none', gvest: 'Right', turban: 'Right', shawlw: 'none', purple: 'none' }, TWO = new Set(['fold', 'behind', 'rub', 'hug', 'pray', 'stretch', 'peer', 'chin']), INST = ['hip', 'hip', 'chest'], UPRIGHT = new Set(['hips', 'hip', 'behind', 'peer', 'dust', 'stretch', 'rub', 'hug']); // models made with one hand in the shawl, in a pocket or on a stick: that arm stays as it is
+  const start = (R, name, o = {}) => { const L = state(R), one = L.tied || L.one; if (one && TWO.has(name)) name = name === 'pray' ? 'chest' : pick(INST); if (R.sitQ && UPRIGHT.has(name)) return; const A = ACTS[name]; if (!A || L.locked) return; L.auto = false; L.act = A; L.name = name; L.at = 0; L.ae = o.t || rnd(...A.hold); L.dir = o.dir || [rnd(-0.6, 0.6), rnd(0, 0.15), 1]; L.side = o.side || A.side || (Math.random() < 0.82 ? 1 : -1); if (A.L) L.side = 1; if (A.nod) nod(L); };
   const headAt = (R, out) => { const L = R.life; return out.set(L.hx, L.hy, L.hz); };
   const laden = R => R.g.parent.children.some(c => c !== R.g && c.visible && !c.isLight && !c.isSprite);
   const toLocal = (R, x, y, z) => { const e = R.g.matrixWorld.elements, L = R.life, dx = x - L.hx, dy = y - L.hy, dz = z - L.hz, k = 1 / (e[0] * e[0] + e[1] * e[1] + e[2] * e[2] || 1); return _a.set((dx * e[0] + dy * e[1] + dz * e[2]) * k, (dx * e[4] + dy * e[5] + dz * e[6]) * k, (dx * e[8] + dy * e[9] + dz * e[10]) * k); };
@@ -101,10 +52,8 @@ export function createLife({ THREE, boat, camera, cast }) {
     spin(b.Head, g, FWD, L.tilt);
     // small steps while the body turns
     if (L.step > 0.05 && !R.sitQ) { const u = s(L.sph) * 0.3 * L.step; for (const [U, D, k] of [[b.LeftUpLeg, b.LeftLeg, Math.max(0, u)], [b.RightUpLeg, b.RightLeg, Math.max(0, -u)]]) { keep(L, U); keep(L, D); spin(U, g, RIGHT, -k); spin(D, g, RIGHT, k * 1.7); } }
-    if (L.act && L.aw > 0.002 && (!R.arms || L.one)) { const w = L.aw * L.aw * (3 - 2 * L.aw), A = L.act, arm = (sd, a) => { const x = sd === 'Right' ? -1 : 1, U = b[sd + 'Arm'], F = b[sd + 'ForeArm'], H = b[sd + 'Hand']; if (!U || !F || !H) return; keep(L, U); keep(L, F); aim(U, F, g, [a[0][0] * x, a[0][1], a[0][2]], w); aim(F, H, g, [a[1][0] * x, a[1][1], a[1][2]], w); if (A.palm) hand(L, F, H, g, sd, [A.palm[0] * x, A.palm[1], A.palm[2]], w); if (A.shut) shut(L, H, g, sd, w); };
-      if (A.point) { const d = L.dir || [0.3, 0.05, 1], sd = L.one || (d[0] > 0 ? 'Left' : 'Right'), x = sd === 'Right' ? -1 : 1; arm(sd, [[d[0] * x + 0.08, d[1] - 0.1, d[2]], [d[0] * x, d[1] + 0.05 * s(t * 5), d[2]]]); }
-      else if (L.one) arm(L.one, A.R(t, L.at)); // the other hand holds something
-      else if (L.side > 0) { arm('Right', A.R(t, L.at)); A.L && arm('Left', A.L(t, L.at)); } else arm('Left', A.R(t, L.at)); } };
+    if (L.act && L.aw > 0.002 && (!(R.arms || R.hands) || L.one) && L.tied !== 'none') { const A = L.act, one = L.tied || L.one, go = (sd, left) => arm(R, sd, A, t, L.at, L.aw, L.dir, left);
+      if (A.point) go(one || ((L.dir || [0.3])[0] > 0 ? 'Left' : 'Right')); else if (one) go(one); /* the other hand holds something */ else if (L.side > 0) { go('Right'); A.L && go('Left', true); } else go('Left'); } };
 
   // ---------- who is with whom. Looked at again twice a second
   let groups = [], gt = 0, near = [], time = 0; const maj = { maj: true, p: new V3(), on: false, look: null, talk: 0 };
@@ -196,21 +145,21 @@ export function createLife({ THREE, boat, camera, cast }) {
         if (Math.abs(y) > 2.0 && !turn) y = L.sy; const ym = clamp(y, -1.1, 1.1), k = Math.min(1, dt * (sp ? 6 : 4.2)); L.yaw += clamp((ym - L.yaw) * k, -2.6 * dt, 2.6 * dt); if (L.snap) L.yaw = ym; L.pit += clamp((clamp(p, role === 'sick' ? -0.5 : -0.3, 0.35) /* a small nod down, not the whole neck: the eyes do the rest */ - L.pit) * (L.snap ? 1 : k), L.snap ? -9 : -1.6 * dt, L.snap ? 9 : 1.6 * dt); L.snap = false; }
       if (sp || !turn) L.want = 0; if (off) { L.yaw += (0 - L.yaw) * Math.min(1, dt * 4); L.next = Math.max(L.next, 0.4); } else { const db = L.want - L.body, r = L.busy ? 4 : 1.9, m = clamp(db * 3.5, -r, r) * dt; L.body += m; L.step += ((Math.abs(m) > 0.25 * dt ? 1 : 0) - L.step) * Math.min(1, dt * 7); L.sph = (L.sph || 0) + dt * 9.5; L.yaw = clamp(L.yaw - m, -1.2, 1.2); } R.g.rotation.y = L.body;
       // hands: gestures while talking, habits while listening or waiting
-      if (L.act) { L.at += dt; const end = L.at > L.ae || hush && L.auto || L.locked && L.name !== 'salute' || L.busy || off; L.aw = clamp(L.aw + (end ? -dt / 0.5 : dt / 0.42), 0, 1); if (end && L.aw <= 0) { L.act = null; L.next = talking || sp ? rnd(0.1, 0.9) : rnd(0.8, 4.5); } }
+      if (L.act) { L.at += dt; const end = L.at > L.ae || L.auto && typeof U.act === 'string' && L.name !== U.act || hush && L.auto && !U.act || L.locked && L.name !== 'salute' || L.busy || off; L.aw = clamp(L.aw + (end ? -dt / 0.5 : dt / 0.42), 0, 1); if (end && L.aw <= 0) { L.act = null; L.next = talking || sp ? rnd(0.1, 0.9) : rnd(0.8, 4.5); } }
       else if (!L.locked && !(hush && !U.act) && (L.next -= dt) < 0) { L.next = 1; L.auto = true; if (U.act) { const n = typeof U.act === 'function' ? U.act() : U.act; n && start(R, n); } else if (role === 'help') { if (dp < 70) start(R, 'help'); } else if (role === 'mother' && !talking && !sp) start(R, 'tend'); else if (role === 'sick') start(R, 'hug'); else if (sp) start(R, pick(U.speak || (L.foe ? FOE : SPEAK))); else if (talking) { const o = G.m.length && Math.random() < 0.16; start(R, o ? 'point' : pick(TALK), o ? { dir: [rnd(-0.8, 0.8), rnd(0, 0.15), 1] } : {}); }
-        else if (Math.random() < 0.8) { const n = pick(role === 'mob' ? ['fist', 'point', 'fist', 'open'] : role === 'guard' ? ['behind', 'hips', 'brow', 'point', 'wipe', 'rub', 'peer'] : R.sitQ ? HABIT_SIT : WOMEN.has(R.n) ? HABIT_W : HABIT); start(R, n, n === 'point' ? { dir: [rnd(-0.9, 0.9), rnd(0.02, 0.2), 1] } : {}); } else L.next = rnd(1, 3); }
+        else if (Math.random() < 0.8) { const n = pick(role === 'mob' ? ['fist', 'point', 'fist', 'open'] : role === 'guard' ? ['behind', 'hips', 'fold', 'behind', 'point'] : R.sitQ ? HABIT_SIT : WOMEN.has(R.n) ? HABIT_W : HABIT); start(R, n, n === 'point' ? { dir: [rnd(-0.9, 0.9), rnd(0.02, 0.2), 1] } : {}); } else L.next = rnd(1, 3); }
       if ((talking || sp) && L.act && L.at < L.ae - 0.4 && HABIT.includes(L.name) && L.name !== 'chin') L.ae = L.at; // a talker lets go of the folded arms
       // the talking clip under it, for people who stand
       const c = !off && talking && !R.sitQ && !L.laden && !R.arms; if (c !== !!R.chat) { R.chat = c; R.redo(); }
       const m = talking && L.d < 9 && !env.scene ? Math.max(0, s(L.t * 15.7) * s(L.t * 6.1 + 1)) * 0.55 : 0; if (m !== L.mouth) { L.mouth = m; window.setMouth && !env.scene && window.setMouth(R.g, m); }
       if (inBoat && talking && L.to && L.to.maj && dp < bestMaj) bestMaj = dp;
-      L.nod = Math.max(0, L.nod - dt); L.no = Math.max(0, (L.no || 0) - dt); L.laugh = Math.max(0, L.laugh - dt); L.quiet = L.busy; const ln = role === 'mother' && !sp ? 0.16 : sp || talking ? 0.04 + 0.03 * s(L.t * 1.1) : role === 'sick' ? 0.14 : L.act && L.act.lean && !L.one && !R.sitQ ? L.act.lean * L.aw : 0; L.lean += (ln - L.lean) * Math.min(1, dt * 2); if (role !== 'sick') L.tilt += ((G && G.who && G.who !== R ? s(L.ph) * 0.07 : 0) - L.tilt) * Math.min(1, dt * 1.5); L.was = sp ? 1 : 0; }
+      L.nod = Math.max(0, L.nod - dt); L.no = Math.max(0, (L.no || 0) - dt); L.laugh = Math.max(0, L.laugh - dt); L.quiet = L.busy; const ln = role === 'afraid' ? 0.34 + 0.015 * s(L.t * 17) : role === 'mother' && !sp ? 0.16 : sp || talking ? 0.04 + 0.03 * s(L.t * 1.1) : role === 'sick' ? 0.14 : L.act && L.act.lean && !L.one && !R.sitQ ? L.act.lean * L.aw : 0; L.lean += (ln - L.lean) * Math.min(1, dt * 2); if (role !== 'sick') L.tilt += ((G && G.who && G.who !== R ? s(L.ph) * 0.07 : 0) - L.tilt) * Math.min(1, dt * 1.5); L.was = U.sp = sp ? 1 : 0; }
     // the majhi himself: whoever speaks to him, or whoever is nearest on the bank as he comes in
     let mt = null; if (env.scene) { if (spR && spR.life) { mt = headAt(spR, new V3()); api.last = spR; } else if (api.last && near.includes(api.last) && Math.hypot(P.x - api.last.life.hx, P.z - api.last.life.hz) < 11) mt = headAt(api.last, new V3()); /* he answers the one who just spoke */ else { let b = 9; for (const R of near) { const d = Math.hypot(P.x - R.life.hx, P.z - R.life.hz); if (d < b && !R.life.blind) { b = d; mt = headAt(R, new V3()); } } } }
     else if (maj.look) mt = maj.look; else { let b = env.foot ? 4.5 : 11; for (const R of near) { if (R.life.blind || R.life.aboard) continue; const d = Math.hypot(P.x - R.life.hx, P.z - R.life.hz); if (d < b) { b = d; mt = headAt(R, new V3()); } } }
     api.majhiLook = mt; api.majhiTalks = env.scene ? env.speaker === 'majhi' : groups.some(G => G.who === maj); }
   // called for every new person: the pose runs inside mixer updates, and 'idle' becomes 'talk' while they have the word
-  function adopt(R, n) { R.n = n; state(R); } // f.userData.noStroll keeps someone on the spot; life.one = 'Left' | 'Right' says which hand is free
+  function adopt(R, n) { R.n = n; state(R).tied = TIED[n]; } // f.userData.noStroll keeps someone on the spot; life.one = 'Left' | 'Right' says which hand is free
   // the majhi on foot: his head turns to whoever is near (his model looks along -z, turning left is the same way round)
   function walker(W, dt) { const T = api.majhiLook; W.bn = W.bn || (() => { const o = {}; W.g.traverse(b => { if (b.isBone) o[b.name.replace(/^mixamorig:?/, '')] = b; }); return o; })(); const L = state(W); let y = 0; if (T) { const a = Math.atan2(-(T.x - W.x), -(T.z - W.z)) - W.yaw; y = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(y) > 2) y = 0; } L.yaw += (clamp(y, -1.05, 1.05) - L.yaw) * Math.min(1, dt * 4); L.t = (L.t || 0) + dt;
     for (const n of ['Spine1', 'Spine2', 'Neck', 'Head']) keep(L, W.bn[n]); const g = W.g; spin(W.bn.Spine2, g, UP, L.yaw * 0.2); spin(W.bn.Neck, g, UP, L.yaw * 0.3); spin(W.bn.Head, g, UP, L.yaw * 0.5);

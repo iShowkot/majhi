@@ -2,8 +2,8 @@
 // The rule is taught once and never lies: a crack creeps down the raw bank, and when it touches the water that piece falls. All cracks creep at the same speed, so the lowest crack is the
 // family that has the least time. The boat has two places: a family is one, their things are one. Whoever you reach too late falls into the river and has to be pulled out.
 // Last, on foot: the old bell ringer will not leave his school. The bank itself is bank21.js.
-import { makeBank21, COLS, U0, CW, TOP, row } from './bank21.js?v=357';
-import { makeVillage } from './village.js?v=357';
+import { makeBank21, COLS, U0, CW, TOP, row } from './bank21.js?v=358';
+import { makeVillage } from './village.js?v=358';
 export const B21_LN = {
   b1: ['q_bv1', 'Schoolmaster', 'মাঝি! রাইতে গাঙ তিন ঘর খাইছে। ওই পাড়ে অহনও তিন ঘর মানুষ!', 'Majhi! The river ate three houses in the night. There are still three families over there!'],
   b2: ['q_bv2', 'Schoolmaster', 'পিছনে খাল, সাঁকোও ভাইসা গেছে। নাও ছাড়া পথ নাই।', 'There’s a khal behind them, and the bamboo bridge is gone. Only a boat can reach them.'],
@@ -37,7 +37,7 @@ const LADDER = 6, SCHOOL = 10, SCH_U = U0 + (SCHOOL + 0.5) * CW + 1.5;
 const FAM = [
   { col: 1, name: 'the mother and her daughter', who: [['sareew', '#b8433a'], ['kid', '#d9a22f']], thing: 'trunk', tn: 'their tin trunk' },
   { col: 3, name: 'the son and his old mother', who: [['batik', '#3f6b45'], ['nani', '#e9e4d6']], thing: 'hens', tn: 'their hens' },
-  { col: 5, name: 'the father and mother', who: [['farmer', '#6a4a7a'], ['mom', '#3a5f8a']], thing: 'sew', tn: 'their sewing machine' }];
+  { col: 5, name: 'the father and mother', who: [['harvest', '#6a4a7a'], ['mom', '#3a5f8a']], thing: 'sew', tn: 'their sewing machine' }];
 const SEATS = [0.75, -0.35, -1.25];
 
 export function makeBhangon21(C) {
@@ -89,6 +89,7 @@ export function makeBhangon21(C) {
     step: B => { if (!live || !S.q || S.q.step < 2 || S.q.step > 3) return null; const [x, z] = K.W(Z.lad.u, Z.lad.d + 0.9), d = Math.hypot(B.x - x, B.z - z); return d < 7.5 ? { x, z, d, yaw: B21_AT.ry + Math.PI } : null; }, slide: (x, z, dt) => { const [u, d] = K.loc(x, z); if (d < -4.6) for (const k of [dt * 1.6, 0.25, 0.5, 0.8]) if (K.height(u, d + k) != null) return K.W(u, d + k); return null; }, back: f => { const [x, z] = K.W(Z.lad.u, Z.lad.d + 0.9); return Math.hypot(f.x - x, f.z - z) < 2.6 ? 0 : 99; } };
   const YARD = { get g() { return K.G; }, y: (u, d) => K.height(u, d) };
   const solid = (x, z, r) => { let [u, d] = K.loc(x, z), hit = false; if (Math.abs(u) > 62 || d < -15 || d > 26) return null; for (const [a, b, R] of Z.solids) { const p = K.pieceAt(a, b); if (p && p.st) continue; const dx = u - a, dz = d - b, L = Math.hypot(dx, dz), m = R + r; if (L < m && L > 1e-4) { u = a + dx / L * m; d = b + dz / L * m; hit = true; } } return hit ? K.W(u, d) : null; };
+  let BELL = null;
   const hang = (on) => { const b = Z.bell; if (on === 'school') { K.at(SCHOOL, 1).body.add(b); b.position.set(Z.bellAt[0], TOP + 2.27, Z.bellAt[1]); b.rotation.set(0, 0, 0); } else if (on === 'post') { Z.post.add(b); b.position.set(0, 2.3, 0); b.rotation.set(0, 0, 0); } else if (on === 'old') { Z.old.f.add(b); b.userData.keep = true; b.position.set(0.02, 1.34, 0.22); b.rotation.set(0, 0, 0); } else if (on === 'boat') { cargo.add(b); b.position.set(0.05, 0.12, -1.55); b.rotation.set(-0.5, 0, 0); } b.visible = true; };
   // ---- walking on the built land, whose height the map does not know
   const step = (o, u, d, spd, dt) => { const [tx, tz] = K.W(u, d), dx = tx - o.x, dz = tz - o.z, L = Math.hypot(dx, dz); if (L > 0.05) { const s = Math.min(L, spd * dt); o.x += dx / L * s; o.z += dz / L * s; o.f.rotation.y += wrap(Math.atan2(dx, dz) - o.f.rotation.y) * Math.min(1, dt * 7); } o.f.position.set(o.x, stand(o.x, o.z), o.z); return L; };
@@ -122,7 +123,7 @@ export function makeBhangon21(C) {
       else if (o.st === 'land') { clipOf(o, 'idle'); arms(o, null); o.f.position.y = stand(o.x, o.z); } }
     const O = Z.old; O.f.visible = O.st !== 'in'; O.s.visible = O.st === 'in'; if (O.st === 'in') { O.s.position.set(0, -0.42, 0.75); O.s.rotation.y = 0; }
     if (O.st === 'home') { const [x, z] = K.W(Z.bellAt[0] - 1.3, Z.bellAt[1] + 0.35); O.x = x; O.z = z; O.f.position.set(x, stand(x, z), z); const fp = onFoot(); if (fp && Math.hypot(fp.x - x, fp.z - z) < 9) face(O, fp.x, fp.z, Math.min(1, dt * 3)); else O.f.rotation.y = B21_AT.ry - Math.PI / 2; clipOf(O, 'idle'); }
-    if (Z.bell.parent === O.f && O.f.userData.real) arms(O, [['RightArm', 'RightForeArm', [-0.25, -0.75, 0.55]], ['RightForeArm', 'RightHand', [0.45, 0.15, 0.85]], ['LeftArm', 'LeftForeArm', [0.25, -0.75, 0.55]], ['LeftForeArm', 'LeftHand', [-0.45, 0.15, 0.85]]]); }
+    if (O.f.userData.real && window._holds) { const R = O.f.userData.real; if (Z.bell.parent === O.f) { R.arms = null; R.hands = BELL || (BELL = { o: Z.bell, pose: (B, t) => ({ at: [0, -0.25, 0], to: B.front(0.34, 0, 0.1).setX(0), f: [0, 0.12, 1], u: [0, 1, -0.12] }), grips: { Right: { p: [-0.2, -0.27, 0], f: [0.3, -0.05, 0.95], n: [0.95, 0.2, -0.25], e: [-0.7, -0.9, -0.3], r: 0 }, Left: { p: [0.2, -0.27, 0], f: [-0.3, -0.05, 0.95], n: [-0.95, 0.2, -0.25], e: [0.7, -0.9, -0.3], r: 0 } } }); } else if (BELL && R.hands === BELL) R.hands = null; } /* the bell before his belly, both hands on its rim */ }
   // ---- the cracks. Every family has its own clock; the lip in front goes first, then the piece with the house
   const crackOf = (q, g) => 1 - q.rem[g] / LIFE; const LIP = 0.5;
   function cracks(q, dt, B, res) { FAM.forEach((F, g) => { if (q.step === 1 && !window._steps.busy) q.rem[g] -= dt; /* the bank waits while they climb in */ const c = crackOf(q, g), lip = K.at(F.col, 0), hs = K.at(F.col, 1), nb = K.at(F.col - 1, 0), nb1 = K.at(F.col - 1, 1);

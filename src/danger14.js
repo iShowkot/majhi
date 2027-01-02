@@ -1,9 +1,9 @@
 // Mission 14 "বিপদ সংকেত" (Dec 23). Shawon chose three new places by the sea; this is the first, Dublar Char.
 // The storm flags go up while five boats are still fishing. The majhi rows from boat to boat with a warning, in any order, while the sea rises;
 // the last boat has a dead engine and must be towed home, and then the whole camp walks to the cyclone shelter. Nobody is left behind.
-import { makeTow } from './tow.js?v=357';
-import { makeDublarCamp, seaBoat, DUB } from './dublar.js?v=357';
-import { makeJetty } from './jetty.js?v=357';
+import { makeTow } from './tow.js?v=358';
+import { makeDublarCamp, seaBoat, DUB } from './dublar.js?v=358';
+import { makeJetty } from './jetty.js?v=358';
 export const D14_LN = {
   a1: ['q_a1', 'Headman', 'আসো মাঝি, ঠিক সময়ে আইছো। পুব আকাশটা ভালা ঠেকতেছে না।', 'Come, majhi, you’re just in time. I don’t like the look of that sky.'],
   a2: ['q_a2', 'Majhi', 'মাছ তো সব বাইরে, চাচা!', 'All your fish is still outside, chacha!'],
@@ -48,9 +48,9 @@ export function makeDanger14(C) {
   const mk = (cast, col, par, tint, sit) => { const f = figure(col[0], col[1], null, 1); f.visible = true; par.add(f); castWant.push([f, cast, sit ? 1 : 0, tint]); return f; };
   function build() { if (V) return; V = makeDublarCamp(THREE, { gAt }); V.g.position.set(J.position.x, 0, J.position.z); V.g.rotation.y = J.rotation.y; scene.add(V.g); V.g.updateMatrixWorld(true); G = new THREE.Group(); scene.add(G); BO.forEach((b, k) => { b.g.add(seaBoat(THREE, k)); scene.add(b.g); });
     // people of the camp: two at the racks, one mending a net, the volunteer with his hand mic, the grandfather by his hut
-    const L = [['wood1', '#3f6b45', -5.2, 12.4, [-8.4, 10.4], 0], ['farmer', '#7a4e33', 7.2, 12.0, [9.4, 9], 0], ['fruitman', '#5a4a6e', 13.8, 7.2, [17.4, 5.6], 0], ['gbrown', '#5a3d2a', 2.2, 14.6, [3.4, 15.5], 0], ['nana', '#e9e4d6', ...DUB.old, [0, 10], 0]];
+    const L = [['wood1', '#3f6b45', -5.2, 12.4, [-8.4, 10.4], 0], ['gshawl', '#7a4e33', 7.2, 12.0, [9.4, 9], 0], ['fruitman', '#5a4a6e', 13.8, 7.2, [17.4, 5.6], 0], ['gbrown', '#5a3d2a', 2.2, 14.6, [3.4, 15.5], 0], ['nana', '#e9e4d6', ...DUB.old, [0, 10], 0]];
     L.forEach(([c, col, u, d, to, tint], k) => { const f = mk(c, [col, '#7a4e33'], G, tint), o = { f, k, u, d, to, x: 0, z: 0, old: k === 4, vol: k === 3 }; camp.push(o); put(o, u, d, to); });
-    { const v = camp[3].f, m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.12, 0.26, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#e4e0d4', roughness: 0.5, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.userData.keep = true; m.visible = false; v.add(m); camp.mic = m; }
+    { const v = camp[3].f, m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.12, 0.26, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#e4e0d4', roughness: 0.5, side: THREE.DoubleSide })); m.geometry.rotateX(Math.PI / 2); { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.12, 8).translate(0, -0.085, 0.02), m.material); m.add(h); } m.userData.keep = true; m.visible = false; v.add(m); camp.mic = m; }
     fleetFolk(); }
   let folk = false; function fleetFolk() { if (folk) return; folk = true; const CAST = [['villager', 'wood2'], ['batik', 'harvest'], ['tank', 'crew3'], ['elder', 'hatman'], ['crew2', 'merchant']];
     BO.forEach((b, k) => CAST[k].slice(0, few ? 1 : 2).forEach((c, i) => { const f = mk(c, ['#3f6b45', '#7a4e33'], b.g, k * 1.1 + i, false); f.position.set(i ? -0.25 : 0.28, 0.24, i ? 0.55 : -0.7); f.rotation.y = i ? 0.5 : 2.4; const o = { f, b, i, x: 0, z: 0 }; b.men.push(o); crew.push(o); }));
@@ -125,13 +125,14 @@ export function makeDanger14(C) {
   function ashore(q, dt, txt, touch) { const fp = onFoot(); if (fp) { q.ash = 0; return true; } if (q.ash) { q.at = (q.at || 0) + dt; if (q.at > 0.8 && window._ashore) { q.at = 0; window._ashore(); if (window._foot) { const a = W(0, 0), b = W(0, 12); window._foot.yaw = Math.atan2(a[0] - b[0], a[1] - b[1]); } } } window._ask = 'ashore'; ui.objective(txt, (touch ? 'tap Ashore' : 'press F') + ' at the jetty', null); return false; }
   function board(U, touch) { window._ask = 'board'; ui.objective('Get back into the boat', touch ? 'tap Get in' : 'press F at the jetty', null); }
   // ---- camp life; when the flags go up everyone carries on to the shelter
-  function people(dt, env, q) { if (camp.mic) camp.mic.visible = false; if (!busyHead()) headBack(); for (const o of camp) { o.f.visible = true; if (q.step >= 2 && !o.old && !o.vol) { const [x, z] = W(DUB.foot[0] - 0.4 + o.k * 0.5, DUB.foot[1] - 0.6 - o.k * 0.4), d = C.walkTo(o, x, z, 1.7, dt); o.f.position.y = floorY(o.x, o.z); clipOf(o, d > 0.2 ? 'walking' : 'idle'); if (d <= 0.2) o.f.visible = false; } else clipOf(o, 'idle'); }
+  function people(dt, env, q) { if (camp.mic) camp.mic.visible = false; if (camp[3].f.userData.real) camp[3].f.userData.real.hands = null; if (!busyHead()) headBack(); for (const o of camp) { o.f.visible = true; if (q.step >= 2 && !o.old && !o.vol) { const [x, z] = W(DUB.foot[0] - 0.4 + o.k * 0.5, DUB.foot[1] - 0.6 - o.k * 0.4), d = C.walkTo(o, x, z, 1.7, dt); o.f.position.y = floorY(o.x, o.z); clipOf(o, d > 0.2 ? 'walking' : 'idle'); if (d <= 0.2) o.f.visible = false; } else clipOf(o, 'idle'); }
     if (q.step >= 2) { const v = camp[3]; micOn(v); } }
   const busyHead = () => !!(S.q && S.q.al && S.q.step === 1);
-  const micOn = v => { const m = camp.mic, R = v.f.userData.real; if (!m) return; m.visible = false; if (!R || !R.bn || !R.bn.RightHand) return; R.arms = [['RightArm', 'RightForeArm', [-0.45, -0.25, 0.75]], ['RightForeArm', 'RightHand', [0.35, 0.85, 0.45]]]; const h = v.f.worldToLocal(R.bn.RightHand.getWorldPosition(new V3())); m.visible = true; m.position.set(h.x + 0.02, h.y + 0.05, h.z + 0.13); };
+  const HORN = { mouth: [0, 0, 0.13], grips: { Right: { p: [0, -0.075, 0.02], a: [0, 1, 0], r: 0.016 } }, pose: 'horn', speed: 5 }; // (holds.js)
+  const micOn = v => { const m = camp.mic, R = v.f.userData.real; if (!m) return; m.visible = false; if (!R || !window._holds) return; R.arms = null; R.hands = HORN.o === m ? HORN : Object.assign(HORN, { o: m }); };
   // ---- the alarm: the flags climb the pole, the volunteer calls, the sky behind him turns
   function alarm(q) { q.al = 1; const v = camp[3]; head.visible = true; put(v, 1.6, 13.6, [0, 2]); headOut(-0.6, 17.6, [1.6, 10]);
-    runScene([{ dur: 4.4, cam: [pt(-1.6, 8.4, 1.2), pt(-1.2, 8.9, 1.3)], at: [pt(3.4, 15.5, 2.2), pt(3.4, 15.5, 6.4)], start: () => { sfx.scene && sfx.scene('danger'); sfx.siren && sfx.siren(); }, act: u => { dark = Math.max(dark, 0.18 + 0.1 * u); } }, faceShot(v.f, LN.a4, 5.4, () => micOn(v)), { dur: 4.4, cam: [pt(1.6, 5, 2.4), pt(1.2, 2, 2.6)], at: [pt(-30, -120, 2)] }, faceShot(head, LN.a5, 4.6), majhiFoot(LN.a6, 4)], G, () => { headBack(); if (v.f.userData.real) v.f.userData.real.arms = null; put(v, 2.2, 14.6, [0, 2]); if (window._aboard) window._aboard(); q.st = 0; q.ck = { step: 2, done: [0, 0, 0, 0, 0], st: 0, x: S.bx ?? null }; go(2); }); }
+    runScene([{ dur: 4.4, cam: [pt(-1.6, 8.4, 1.2), pt(-1.2, 8.9, 1.3)], at: [pt(3.4, 15.5, 2.2), pt(3.4, 15.5, 6.4)], start: () => { sfx.scene && sfx.scene('danger'); sfx.siren && sfx.siren(); }, act: u => { dark = Math.max(dark, 0.18 + 0.1 * u); } }, faceShot(v.f, LN.a4, 5.4, () => micOn(v)), { dur: 4.4, cam: [pt(1.6, 5, 2.4), pt(1.2, 2, 2.6)], at: [pt(-30, -120, 2)] }, faceShot(head, LN.a5, 4.6), majhiFoot(LN.a6, 4)], G, () => { headBack(); if (v.f.userData.real) v.f.userData.real.arms = v.f.userData.real.hands = null; put(v, 2.2, 14.6, [0, 2]); if (window._aboard) window._aboard(); q.st = 0; q.ck = { step: 2, done: [0, 0, 0, 0, 0], st: 0, x: S.bx ?? null }; go(2); }); }
   // his own face while he stands on land
   const majhiFoot = (line, dur, act) => { const f = onFoot(); if (!f) return majhiShot(line, dur, headOf(head)); const H = () => { let b = null; f.g.traverse(o => { if (o.isBone && /Head$/.test(o.name)) b = b || o; }); return b ? b.getWorldPosition(new V3()).add(new V3(0, 0.05, 0)) : new V3(f.x, f.g.position.y + 1.6, f.z); }, cam = (r, s) => () => { const h = H(); return new V3(h.x - Math.sin(f.yaw + s) * r, h.y + 0.03, h.z - Math.cos(f.yaw + s) * r); }; return { dur: Math.max(dur, C.vdur ? (C.vdur(line[0]) || 0) + 0.7 : 0), line, act, cam: [cam(1.25, 0.35), cam(1.0, 0.3)], at: [H] }; };
   // ---- four are safe: where is the fifth?

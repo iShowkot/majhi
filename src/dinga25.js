@@ -4,9 +4,9 @@
 // This mission lies between the two: Behula has reached the gods (Mission 24), the flower is not given yet.
 // Rules: the tide is the clock and it is real (kalidaha.js, U.ebb). The snakes guard the ships and are never hurt: hold the merchant's staff back.
 // Ours, not the legend's: the bell under the water, the soundings with the pole, the cobra on the bow.
-import { shipKit } from './dinga-ship.js?v=357';
-import { snakeKit } from './snakes25.js?v=357';
-import { held } from './hush.js?v=357';
+import { shipKit } from './dinga-ship.js?v=358';
+import { snakeKit } from './snakes25.js?v=358';
+import { held } from './hush.js?v=358';
 
 export const D25_LN = {
   n1: ['q_sd1', 'Old boatman', 'আইজ ভরা কটাল, মাঝি। এমন দিনে পানি সব থেইকা নিচে নামে। একখান কিসসা শুনবা?', 'It’s the spring tide today, majhi. On such a day the water falls lowest of all. Will you hear a tale?'],
@@ -107,9 +107,8 @@ export function makeDinga25(C) {
 
   // ---------- the staff: across his knees, or over his head
   const h = new V3();
-  function staffAt(dt, up) { if (S.q.step > 6) { T.staff.visible = false; return; } const f = T.walk.f.visible ? T.walk.f : T.sit.visible ? T.sit : T.mer.visible && T.mer.parent.parent.visible ? T.mer : null; T.staff.visible = !!f && !T.gone; if (!f) return; if (S.q.given) { const w = T.walk, x = w.x + 0.5, z = w.z - 0.7; if (f.userData.real) f.userData.real.arms = T.off; if (T.staff.parent !== scene) scene.add(T.staff); T.staff.position.set(x, floorY(x, z) + 0.03, z); T.staff.rotation.set(0, 0.5, Math.PI / 2, 'YXZ'); return; } Z.up = (Z.up || 0) + (up - (Z.up || 0)) * Math.min(1, dt * 6); const R = f.userData.real, k = Z.up, sh = up > 0.5 ? Math.sin(performance.now() / 60) * 0.03 : 0, sit = false;
-    if (R) R.arms = T.off ? T.off : [['RightArm', 'RightForeArm', [-0.32 - 0.25 * k, -0.62 + 1.5 * k, 0.5]], ['RightForeArm', 'RightHand', [0.12 + 0.2 * k, 0.12 + 0.8 * k + sh, 0.9 - 0.75 * k]]]; if (R && R.bn.RightHand) R.bn.RightHand.getWorldPosition(h); else f.localToWorld(h.set(-0.35, 1.0 + k * 0.7, 0.35)); const yaw = f.rotation.y; if (T.staff.parent !== f.parent) f.parent.add(T.staff); f.parent.worldToLocal(h);
-    T.staff.position.copy(h); T.staff.rotation.set(sit ? 1.25 - 1.7 * k + sh : 0.06 - 0.75 * k + sh, yaw, sit ? 0.35 * (1 - k) : 0.04, 'YXZ'); if (sit) T.staff.position.y += 0.06; }
+  function staffAt(dt, up) { if (S.q.step > 6) { T.staff.visible = false; if (T.holder) T.holder = T.holder.hands = null; return; } const f = T.walk.f.visible ? T.walk.f : T.sit.visible ? T.sit : T.mer.visible && T.mer.parent.parent.visible ? T.mer : null; T.staff.visible = !!f && !T.gone; if (!f || T.gone) { if (T.holder) T.holder = T.holder.hands = null; return; } if (S.q.given) { if (T.holder) T.holder = T.holder.hands = null; const w = T.walk, x = w.x + 0.5, z = w.z - 0.7; if (f.userData.real) f.userData.real.arms = T.off; if (T.staff.parent !== scene) scene.add(T.staff); T.staff.position.set(x, floorY(x, z) + 0.03, z); T.staff.rotation.set(0, 0.5, Math.PI / 2, 'YXZ'); return; } const R = f.userData.real; if (!R || !window._holds) { T.staff.visible = false; return; } // it stands on the boards beside him, or goes up over his head; the left hand is free for the flower
+    const H = T.hold = T.hold || { o: T.staff, low: -0.75, grips: { Right: { a: [0, 1, 0], r: 0.021 } } }; H.pose = up > 0.5 ? 'shake' : 'staff'; H.sh = 0.12 + 0.1 * Math.sin(performance.now() / 90); if (T.holder && T.holder !== R) T.holder.hands = null; T.holder = R; R.arms = T.off ? T.off.slice(0, 2) : null; R.hands = H; }
 
   const hq = new THREE.Quaternion(), tq = new THREE.Quaternion(), HAT = [0, 0.165, 0.03]; let seen = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   function hats() { for (const o of T.hats) { const R = o.f.userData.real, b = R && R.bn && R.bn.Head; o.g.visible = !!b && seen(o.f); if (!b || o.on === b) continue; o.on = b; b.updateWorldMatrix(true, false); b.getWorldQuaternion(hq).invert(); o.f.getWorldQuaternion(tq); const k = 1 / b.getWorldScale(h).y; b.add(o.g); o.g.quaternion.copy(hq.multiply(tq)); o.g.scale.setScalar(k); o.g.position.set(...HAT).applyQuaternion(o.g.quaternion).multiplyScalar(k); } }

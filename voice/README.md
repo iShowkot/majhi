@@ -6,9 +6,11 @@ Cast: Majhi = Razzak (Casual) · Moual = Dipankar (Natural, Calm Conversations) 
 
 Dec 24: every line of Missions 14 to 30 and the ending is made with Google Gemini 3.8 Flash TTS (Google AI Studio, free), in place of the older free MMS voices. Many lines of one or two speakers were recorded in one take, cut at the silences, and each cut was read back by a speech reader and compared with its line. Same trimming and loudness; far calls get the echo of open water. The takes, scripts and cast plan are in the project files, `game/voice/gemini-raw/`.
 
-Cast (Gemini voices): Majhi = Finn · Old boatman = Jett · Merchant and Dhona = Algieba · Captain, Goda, Daroga, Monir, Dakshin Rai = Algenib · Chairman and Organiser = Arlo · Headman and Sareng = Cruz · old men = Neno · old women = Gacrux (pitched up a little) · Villager, Father, Farmer, Informer = Enzo · Honey collector and Fisherman = Rasalgethi · Scroll singer = Knox · Molangi = Umbriel · Passenger = Enceladus · Sona Mia = Puck and the old man of Mission 17 = Algenib since Dec 31 (they sounded like the Majhi; his calls and songs are the older takes) · the Nishi = Achernar · Behula and the wives = Rina · Selim = Riko · Badal, Crewman, Drummer = Puck (the other three men of the tanker, Jan 2: Iapetus, Enceladus, Orus) · Volunteer and young men = Iapetus · Bank manager = Zeno (pitched up) · Razakar, Raider, Guard = Fenrir · Officer of 1971 (speaks Urdu) = Charon · Mothers = Zali · children = Leda · Bonbibi and Neta = Sulafat · Tea seller = Gero · Schoolmaster = Sadaltager
+Cast (Gemini voices): Majhi = Finn · Old boatman = Jett · Merchant and Dhona = Algieba · Captain, Goda, Daroga, Monir, Dakshin Rai = Algenib · Chairman and Organiser = Arlo · Headman and Sareng = Cruz · old men = Neno · old women = Gacrux (pitched up a little) · Villager, Father, Informer = Enzo · Honey collector and Fisherman = Rasalgethi · Scroll singer = Knox · Molangi = Umbriel · Passenger = Enceladus · Sona Mia = Puck and the old man of Mission 17 = Algenib since Dec 31 (they sounded like the Majhi; his calls and songs are the older takes) · the Nishi = Achernar · Behula and the wives = Rina · Selim = Riko · Badal, Crewman, Jamal the drummer = Puck (the other three men of the tanker, Jan 2: Iapetus, Enceladus, Orus) · Volunteer and young men = Iapetus · Bank manager = Zeno (pitched up) · Razakar, Raider, Guard = Fenrir · Officer of 1971 (speaks Urdu) = Charon · Mothers = Zali · children = Leda · Bonbibi and Neta = Sulafat · Tea seller = Gero · Schoolmaster = Sadaltager
 
 Dec 24 (v248): 19 lines of Missions 1 to 13 that had only a subtitle got a voice (rows at the end of the table; the majhi’s বনবিবি… after the tiger is q_o4). ElevenLabs had no credits left, so these few are Gemini voices next to the ElevenLabs ones.
+
+Jan 2: the crocodile warning at the jetty (j6) is Gemini’s Achird, because ElevenLabs had 2 credits left and Puck already speaks the Sardar’s last line in the same scene. Record it again with Rayhan when there are credits.
 
 Dec 31: the Moual Sardar’s last line at the jetty (j9) is Gemini’s Puck, the nearest of the free voices to his ElevenLabs one, which had no credits left. It is another voice source, so record it again with Dipankar when there are credits.
 
@@ -22,7 +24,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | j3 | Moual | কি মিয়া, পারবা তো মধু পৌঁছায় দিতে? |
 | j4 | Majhi | হ হ, পারবো না কেন! |
 | j5 | Helper | মাঝি, শুনছি তল্লাটে বাঘ আসছে, নৌকা কিনারা দিয়া নিয়ে যাইও না ভুলেও। |
-| j6 | Moual | পানিতে হাত দিও না। কুমির। |
+| j6 | Helper with glasses (Gemini, Achird) | আমিও শুনছি, মধু বাজারের পথে কুমির বাড়ছে। হুঁশিয়ার থাইকো। |
 | j7 | Moual | জলদস্যু দেখলে হারিকেন নিভায় দিবা, ইঞ্জিন চালায় পালাইবা। |
 | j8 | Majhi | জ্বি সর্দার, মনে থাকবো। |
 | j9 | Moual (Gemini, Puck) | সাবধানে যাও। |
@@ -259,23 +261,23 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_cbye | Mother (Gemini) | জলদি যাও, মাঝি! ওরা অহনও চরে! |
 | q_race1 | Organiser (Gemini) | মাঝি! মধু বাজারের হালের মাঝির জ্বর। তুমি হাল ধরবা? |
 | q_race2 | Majhi (Gemini) | বাইচের নাও বাতাসের লাহান ছুটে। আমি কি পারুম? |
-| q_race3 | Drummer (Gemini) | আমি ঢোল বাজামু। আপনে তালে তালে বৈঠার ডাক দিবেন, ভাই! |
+| q_race3 | Jamal (Gemini) | আমি ঢোল বাজামু। আপনে তালে তালে বৈঠার ডাক দিবেন, ভাই! |
 | q_race4 | Organiser (Gemini) | এই লাল গামছা মাথায় বান্ধো। মধু বাজারের মান তোমার হাতে! |
 | q_race5 | Organiser (Gemini) | মধু বাজার জিতছে! আমাগো মাঝি জিতছে! |
-| q_race6 | Drummer (Gemini) | এমন হাল ধরা আমি জীবনে দেহি নাই, ভাই! |
+| q_race6 | Jamal (Gemini) | এমন হাল ধরা আমি জীবনে দেহি নাই, ভাই! |
 | q_race7 | Majhi (Gemini) | নাও একলা চলে না। চৌদ্দজনের হাত, এক তাল। |
 | q_race8 | Organiser (Gemini) | হার-জিত বড় কথা না, মাঝি। দেখো, পুরা বাজার হাসতাছে! |
 | q_race9 | Majhi (Gemini) | আবার আসুম। তালডা শিখা ফেলছি। |
-| s_rtry | Drummer (Gemini) | ঢোল শোনেন! আওয়াজের লগে বৈঠা! |
+| s_rtry | Jamal (Gemini) | ঢোল শোনেন! আওয়াজের লগে বৈঠা! |
 | s_rset | Organiser (Gemini) | নাও সাজাও! এক, দুই, তিন! |
 | s_rgo | Organiser (Gemini) | ছাড়ো! ছাড়ো! |
-| s_rgood | Drummer (Gemini) | সাবাস! এই তালেই চলেন! |
-| s_rmiss | Drummer (Gemini) | তাল কাইটা গেছে! ঢোল শোনেন! |
-| s_rbend | Drummer (Gemini) | সামনে মোড়! হাল ধরেন! |
-| s_rbump | Drummer (Gemini) | সাবধান! লাইগা গেল! |
-| s_rlead | Drummer (Gemini) | আমরা আগে! আমরা আগে! |
-| s_rback | Drummer (Gemini) | ওরা আগে যায়! জোরে মারেন! |
-| s_rlast | Drummer (Gemini) | ওই যে বাজার! আর একটু! |
+| s_rgood | Jamal (Gemini) | সাবাস! এই তালেই চলেন! |
+| s_rmiss | Jamal (Gemini) | তাল কাইটা গেছে! ঢোল শোনেন! |
+| s_rbend | Jamal (Gemini) | সামনে মোড়! হাল ধরেন! |
+| s_rbump | Jamal (Gemini) | সাবধান! লাইগা গেল! |
+| s_rlead | Jamal (Gemini) | আমরা আগে! আমরা আগে! |
+| s_rback | Jamal (Gemini) | ওরা আগে যায়! জোরে মারেন! |
+| s_rlast | Jamal (Gemini) | ওই যে বাজার! আর একটু! |
 | q_z13 | Sona Mia’s wife (Gemini) | মাঝি, তিন রাইত আগে কে জানি সোনা মিয়ারে ডাইকা নিলো। আমার গলায়! আমি তো তহন ঘুমে। |
 | q_z2 | Sona Mia’s wife (Gemini) | এই গামছাটা ওর। আর এই গানটা শুইনা রাখো, ওর নিজের গান। |
 | q_z3 | Sona Mia’s wife (Gemini) | ও নদী রে, ঘাটে আমার বাত্তি জ্বলে, নাও আমার চেনে বাড়ি… |
@@ -325,12 +327,12 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_yb5 | Majhi (Gemini) | ওই যে বাতি দেখা যায়। আমি যাইতেছি। |
 | q_yc1 | Mother (Gemini) | রত্না! আমার মা! |
 | q_yc2 | Ratna (Gemini) | বাতি নিভা গেছিল, মা। মাঝি চাচা আমার গলা চিনছে। |
-| q_yc3 | Farmer (Gemini) | বইনের পোলা হইছে! রাইতের ঝড়ে জন্ম, নাম রাখছি তুফান। |
+| q_yc3 | Jamal (Gemini) | বইনের পোলা হইছে! রাইতের ঝড়ে জন্ম, নাম রাখছি তুফান। |
 | q_yc4 | Volunteer (Gemini) | এগারো জন আনতে গেছিলা, বারো জন হইছে, মাঝি। |
 | q_yc5 | Majhi (Gemini) | ঘর আবার উঠবো, চাচা। মানুষ আছে তো। |
 | s_ynani | Grandmother (Gemini) | বাবা গো! পানি চালে উঠছে! |
 | s_ymom | Mother (Gemini) | আমার পোলাপান! আগে ওগো নেও! |
-| s_ysis | Farmer (Gemini) | মাঝি! আমার বইন পোয়াতি, হের ব্যথা উঠছে! |
+| s_ysis | Jamal (Gemini) | মাঝি! আমার বইন পোয়াতি, হের ব্যথা উঠছে! |
 | s_yold | Old man (Gemini) | আমার পোলা ওই টিনের ঘরে। তারে ফালাইয়া আমি যামু না! |
 | s_yold2 | Old man (Gemini) | আমার পোলা আইছে? তাইলে চলো বাবা। |
 | s_ymen | Villager (Gemini) | আমরা পারমু! আগে বুড়া আর পোলাপান নেও! |
@@ -750,7 +752,7 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | q_pt2 | Majhi (Gemini) | কেউ নাই? ও ভাই? |
 | q_pt3 | Everyone (Gemini) | মাঝি নাম্বার ওয়ান! |
 | q_pt4 | Monir (Gemini) | আমি খালি পোলাও খাইতে আইছি। |
-| q_pt5 | Chairman (Gemini) | ভাই ও বোনেরা! এই মাঝি তিরিশটা কাম শেষ করছে! |
+| q_pt5 | Chairman (Gemini) | ভাই ও বোনেরা! এই মাঝি কাম শেষ করছে! |
 | q_pt6 | Chairman (Gemini) | আমি একটা ছোট্ট বক্তৃতা দিমু। মাত্র বাইশ পাতা। |
 | q_pt7 | Chairman (Gemini) | প্রথম পাতা। আমার নিজের ছোটবেলা। |
 | q_pt8 | Chairman (Gemini) | আরে! আমার বক্তৃতা! ছাগলে খাইয়া ফালাইছে! |
@@ -826,3 +828,135 @@ To replace with real recordings, save a file with the same name (mp3) here. The 
 | s_tgsafe | Forest guard (Gemini, Orus) | ভাগছে! ক্যাম্পের কাছে আওনের সাহস নাই। |
 | q_tg2 | Majhi (Gemini, Finn) | একলা যামু না। আপনেরাও সাথে চলেন। |
 | q_tg6 | Majhi (Gemini, Finn) | ভালো হইয়া ওঠো, রাজা। জঙ্গল তোমার পথ চাইয়া আছে। |
+| q_sc01 | Radio | খবর। দক্ষিণের নদীপথে হানাদারদের গানবোট টহল দিচ্ছে। মুক্তিবাহিনী বীরের মতো লড়ছে। |
+| q_sc02 | Master | শুনছেন? গানবোট এই নদীতেই ঘুরতেছে। |
+| q_sc03 | Montu | ওস্তাদ! ও ওস্তাদ! উঠেন! নাও ছাড়তে হইবো! |
+| q_sc04 | Gohor | আমি নাও বামু? আগে নদীরে কও, সোজা হইয়া শুইতে। |
+| q_sc05 | Montu | দেখো অবস্থা! আমগো মাঝি আইজও মদ খাইয়া টাল। |
+| q_sc06 | Montu | মাঝি ভাই, নাওয়ে এতগুলা মানুষ। আমি একলা পারুম না। এই নাওটা তুমি বাও। |
+| q_sc07 | Majhi | এত বড় নাও আমি কোনোদিন বাই নাই। |
+| q_sc08 | Old gentleman | বাবা, পিছনের গেরামে আগুন দিছে। আইজ এইখানে থাকলে কেউ বাঁচুম না। |
+| q_sc09 | Rabeya | ভাই, আপনের দুইটা হাতই এখন আমগো ভরসা। |
+| q_sc10 | Blind Jamir | আমি চোখে দেখি না, মাঝি। তয় গুলির আওয়াজ কাছে আইতাছে, এইটা শুনি। |
+| q_sc11 | Majhi | শক্ত হইয়া বসেন সবাই। নাও ছাড়তাছি। |
+| q_sc12 | Mowlana | বিসমিল্লাহ। আল্লাহ, এই নাওয়ের সবাইরে হেফাজত কইরো। |
+| q_sc13 | Montu | মাঝি ভাই, পাটাতনের তলে বড় খোল আছে। বিপদ দেখলে সবাইরে ওইখানে নামাইয়া দিও। |
+| q_sc14 | Old gentleman | এই দূরবীনটা আমার পোলার। সে যুদ্ধে গেছে। আমি এইটা দিয়া নদী পাহারা দিমু। |
+| q_sc15 | Blind Jamir | এই ছাগলটাই আমার চোখ। ও যেই দিকে যায়, আমিও সেই দিকে যাই। |
+| q_sc16 | Master | আস্তে, আস্তে। রেডিওতে খবর কইতাছে। |
+| q_sc17 | Mowlana’s wife | মুখটা এত শুকনা ক্যান, মা? দুইটা মুড়ি খাও। |
+| q_sc18 | Rabeya | তিন মাস হইলো, তার কোনো চিঠি পাই নাই, চাচি। |
+| q_sc19 | Mowlana’s wife | চিঠি আইতে দেরি হয়, মা। মানুষ ঠিকই ফিরা আসে। |
+| q_sc20 | Amena | ও মাঝি! আমগো ফালাইয়া যাইও না! |
+| q_sc21 | Montu | ওই যে, ঝোপের তলে! কোলে একটা বাচ্চা! |
+| q_sc22 | Amena | ভাই, পোলাটার বয়স মোটে চাইর মাস। আগে ওরে লন। |
+| q_sc23 | Majhi | দেন, বইন। এইবার আপনে আসেন। আমার হাত ধরেন। |
+| q_sc24 | Amena | জলদি, মাঝি ভাই! ওরা আইসা পড়ছে! |
+| q_sc25 | Rabeya | আমার কোলে দেন। আহা রে, হাত পা ঠান্ডা হইয়া গেছে। |
+| q_sc26 | Amena | ওর বাপে কইছে, দৌড়াও, পিছনে চাইও না। আমি চাই নাই। |
+| q_sc27 | Haripada | ও মাঝি! দুইজন মানুষ, আর একটা ময়না পাখি! |
+| q_sc28 | Haripada | আমার নাম হরিপদ। ঘর পুড়ছে, দোকান পুড়ছে। খালি এই পাখিটা বাঁচাইতে পারছি। |
+| q_sc29 | Malati | একটু জায়গা দিবেন, দাদা? আমরা এক কোনায় বইসা থাকুম। |
+| q_sc30 | Gohor | আবার মানুষ! এইটা নাও, না গরুর হাট? |
+| q_sc31 | Mowlana | জায়গা আছে। আসেন দাদা, আমার পাশে বসেন। |
+| q_sc32 | Moyna | মাঝি, নাও ছাড়ো! মাঝি, নাও ছাড়ো! |
+| q_sc33 | Haripada | ওরে চুপ করতে কইলে আরও বেশি কথা কয়। |
+| q_sc34 | Montu | পাখিটাও দেখি মাঝি চিনে! |
+| q_sc35 | Blind Jamir | চুপ করো সবাই। ইঞ্জিনের আওয়াজ শুনি। বড় ইঞ্জিন। |
+| q_sc36 | Old gentleman | গানবোট! গানবোট আইতাছে! মাথায় কামান! |
+| q_sc37 | Old gentleman | মাঝি, পাশের খালে ঢুকাও! জলদি ঢুকাও! |
+| q_sc38 | Majhi | মন্টু, ডালপালা আনো! নাওটা ঢাইকা দেই! |
+| q_sc39 | Montu | আরও ডাল দাও! নাও এখনও দেখা যায়! |
+| q_sc40 | Majhi | সবাই পাটাতনের তলে নামেন। কেউ একটা আওয়াজও কইরেন না। |
+| q_sc41 | Amena | কান্দিস না, বাজান। আইজ কান্দিস না। |
+| q_sc42 | Malati | আমার আঙুলটা ধরতে দেন। এই যে, চুপ হইয়া গেছে। |
+| q_sc43 | Haripada | চুপ, ময়না, চুপ। চুপ থাক। |
+| q_sc44 | Officer | উস তরফ! জলদি! |
+| q_sc45 | Mowlana | আল্লাহ, রক্ষা করো। সবাইরে রক্ষা করো। |
+| q_sc46 | Officer | কুছ নেহি হ্যায়। আগে চলো। |
+| q_sc47 | Old gentleman | গেছে। বাঁকের ওই পারে চইলা গেছে। |
+| q_sc48 | Gohor | আমি ডরাই নাই। খালি হাত দুইটা কাঁপতাছিল। |
+| q_sc49 | Majhi | ডালপালা সরাও। আবার নাও ভাসাই। |
+| q_sc50 | Old gentleman | দেইখা ফেলছে, মাঝি! আমগো দেইখা ফেলছে! |
+| q_sc51 | Rizvi | ও মাঝি! নাও ভিড়াও! আমরা গানের দল! |
+| q_sc52 | Montu | ঢোল, হারমোনিয়াম, মন্দিরা। কে গান শুনবো? |
+| q_sc53 | Master | না, না! গানের আওয়াজে গানবোট আইসা পড়বো। |
+| q_sc54 | Haripada | নাওয়ে আর তিল ধরার জায়গা নাই, ভাই। |
+| q_sc55 | Gohor | গানের দল! এরা তো আমার বোতলের চাইতেও বড় বিপদ! |
+| q_sc56 | Borshon | সারা দিন হাঁটছি, ভাই। একটু উঠতে দেন। |
+| q_sc57 | Majhi | মাফ করো, ভাই। এতগুলা মানুষের জান আমার হাতে। |
+| q_sc58 | Rizvi | চাচা, আমরা গানের দল না। আমরা মুক্তিযোদ্ধা। |
+| q_sc59 | Old gentleman | কী কইলা, বাবা? মুক্তিযোদ্ধা? |
+| q_sc60 | Old gentleman | আসো, আসো! আগে কইবা না, বাবা! |
+| q_sc61 | Mowlana | আসেন, বাবারা, আসেন! আমার জায়গায় বসেন! |
+| q_sc62 | Malati | আসেন ভাই, আসেন! অনেক জায়গা আছে! |
+| q_sc63 | Montu | ঢোলটা দেন, আমি ধরি। ওরে বাবা, এত ভারী ক্যান? |
+| q_sc64 | Maeen | আস্তে ধরো, ভাই। এই ঢোলের ভিতরে গান নাই। মেশিনগান আছে। |
+| q_sc65 | Rizvi | এই দূরবীন আপনে কই পাইলেন, চাচা? |
+| q_sc66 | Old gentleman | আমার পোলার। আমার আসাদের। |
+| q_sc67 | Rizvi | আসাদ ভাই? আসাদ ভাই তো আমগো কমান্ডার! তিন দিন আগেও এক লগে ভাত খাইছি। |
+| q_sc68 | Rabeya | বাঁইচা আছে? মানুষটা বাঁইচা আছে? |
+| q_sc69 | Rizvi | গানবোটটা এই পথেই ফিরবো। আমরা গান ধরুম, ওরা কাছে আইবো। |
+| q_sc70 | Sohel | আর কাছে আইলেই, ঢোল খুলুম। |
+| q_sc71 | Rizvi | মাঝি, আমি কইলেই সবাইরে তলে নামাইবা। একজনও যেন উপরে না থাকে। |
+| q_sc72 | Majhi | আমার নাওয়ের একটা মানুষও মরবো না। |
+| q_sc73 | Hena | খালি গান হইলে ওরা সন্দেহ করবো। আমি নাচুম। |
+| q_sc74 | Lamia | আপা! তুমি নাচবা? |
+| q_sc75 | Hena | নাচুম রে, লামিয়া। আইজ দেশের লাইগা নাচুম। |
+| q_sc76 | Blind Jamir | আইতাছে। আগের ইঞ্জিনটাই। |
+| q_sc77 | Borshon | ঢোলে বাড়ি দে, মাঈন! জোরে বাজা! |
+| q_sc78 | Officer | ইয়ে গানা বাজানা কেয়া হ্যায়? কিশতি রোকো! |
+| q_sc79 | Rizvi | হাসো সবাই। গান থামাইও না। |
+| q_sc80 | Rizvi | এখন, মাঝি! এখন! |
+| q_sc81 | Majhi | সবাই নিচে নামেন! জলদি নামেন! |
+| q_sc82 | Majhi | হেনা আপা, নাচ থামান! নিচে যান! |
+| q_sc83 | Mowlana | বাচ্চা আগে! বাচ্চারে আগে নামাও! |
+| q_sc84 | Rabeya | জমির চাচা, আমার হাত ধরেন! |
+| q_sc85 | Montu | উপরে এখনও মানুষ আছে, মাঝি ভাই! |
+| q_sc86 | Majhi | সবাই নিচে! রিজভী ভাই, শুরু করো! |
+| q_sc87 | Rizvi | ঢোল খোলো! গুলি চালাও! |
+| q_sc88 | Officer | মুক্তি! মুক্তি আ গয়া! ফায়ার! |
+| q_sc89 | Maeen | সোহেল, বাঁয়ে দেখ! বাঁয়ে! |
+| q_sc90 | Sohel | ইঞ্জিনে লাগছে! আগুন ধরছে! |
+| q_sc91 | Borshon | ডুবতাছে! গানবোট ডুবতাছে! |
+| q_sc92 | Rizvi | দেরি হইয়া গেছে, মাঝি! দেরি হইয়া গেছে! |
+| q_sc93 | Rizvi | জয় বাংলা! জয় বাংলা! |
+| q_sc94 | Maeen | জয় বাংলা! জয় বাংলা! |
+| q_sc95 | Borshon | জয় বাংলা! জয় বাংলা! |
+| q_sc96 | Sohel | জয় বাংলা! জয় বাংলা! |
+| q_sc97 | Old gentleman | উইঠা আসো সবাই। |
+| q_sc98 | Moyna | জয় বাংলা! জয় বাংলা! |
+| q_sc99 | Haripada | এই কথা তো আমি শিখাই নাই! |
+| q_sc100 | Gohor | আইজ এক ফোঁটাও খাই নাই, মন্টু। তবু নদীটা দুলতাছে। |
+| q_sc101 | Rabeya | আসাদরে কইয়েন, আমরা ভালো আছি। আমরা অপেক্ষা করতাছি। |
+| q_sc102 | Rizvi | তোমার ভাড়াটা যে বাকি রইলো, মাঝি। |
+| q_sc103 | Majhi | দেশ স্বাধীন হইলে এই নদীতে আবার গান গাইও। এইটাই আমার ভাড়া। |
+| q_sc104 | Blind Jamir | মাঝি, সূর্য উঠছে, না? মুখে রইদ লাগতাছে। |
+| q_sc106 | Gohor | মিলিটারি আইলেই ঠুস ঠুস ঠুস! |
+| q_sc107 | Gohor | মিলিটারি আইলেই ঠুস ঠুস ঠুস! |
+| q_sc108 | Gohor | মিলিটারি আইলেই ঠুস ঠুস ঠুস! |
+| q_sc109 | Officer | কিশতি রোকো! |
+| q_sc105 | Majhi | হ, চাচা। সূর্য উঠছে। |
+| q_sc110 | Old gentleman | মনে চাইতাছে ওই মাতাল ডারে ঠাস কইরা একটা চটকনা দিয়া দেই! |
+| q_sc112 | Old gentleman | এইটা একটা কথা! মুরগি, ছাগল, পাগল, পাখি নিয়া নৌকা ভরতি হইয়া যাইতাছে! |
+| q_sc113 | Majhi | রিজভী ভাই, রেডি হন! |
+| q_sc111 | Gohor | ওই ময়না পাখি, চুপ! চুপ কইতাছি! |
+| q_sc114 | Moyna | ঠুস ঠুস ঠুস! |
+| q_sc115 | Old gentleman | সর্বনাশ! মাতাল আছিল একটা, এখন হইছে দুইটা। |
+| q_sc116 | Old gentleman | এই নাও ডুববো না তো? |
+| q_sc117 | Montu | ওস্তাদ হুঁশে থাকলে ডুবে না। |
+| q_sc118 | Old gentleman | হুঁশে থাকে কবে? |
+| q_sc119 | Montu | এহনো দেখি নাই। |
+| q_sc120 | Blind Jamir | আমার ছাগলডা বড় শান্ত। |
+| q_sc121 | Haripada | শান্ত? আমার ধুতির অর্ধেক খাইয়া ফালাইছে! |
+| q_sc122 | Blind Jamir | খাওনের সময় ও শান্তই থাকে। |
+| q_sc123 | Master | চুপ করেন, খবর হইতাছে! |
+| q_sc124 | Gohor | খবর পরে। আগে কন, এইটুক বাক্সে এত মানুষ ঢুকলো কেমনে? |
+| q_sc125 | Old gentleman | তুমি তো টলতাছো! |
+| q_sc126 | Gohor | আমি টলি না চাচা, নদীটাই মাতাল। |
+| q_sc127 | Majhi | পালান! সবাই পালান! মিলিটারি আইছে! গুলি করতাছে! |
+| q_sc128 | Old gentleman | হারামজাদা! মানুষ মরতাছে, আর তুই মদ গিলা পইড়া আছস? উঠ, মাতাল কোনহানকার! |
+| q_sc131 | Majhi | নাও ছাড়েন! মিলিটারি ঘাটের দিকে আইতাছে! |
+| q_sc129 | Gohor | গাইল দেন ক্যান, চাচা? নদীর ঘুম ভাইঙ্গা যাইবো। |
+| q_sc130 | Rabeya | মাঝি ভাই! আমারে লইয়া যান! আমার আর কেউ নাই! |
+| q_sc132 | Gohor | যাও মাঝি, নাওটা তোমার। বোতলডা আমার। |

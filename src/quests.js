@@ -1,72 +1,72 @@
-import { makeWounded } from './wounded.js?v=357';
-import { hangMan } from './hang.js?v=357';
-import { makeThaan } from './shrine.js?v=357';
-import { mergeStatic } from './merge.js?v=357';
+import { makeWounded } from './wounded.js?v=358';
+import { hangMan } from './hang.js?v=358';
+import { makeThaan } from './shrine.js?v=358';
+import { mergeStatic } from './merge.js?v=358';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeKantha } from './share.js?v=357';
-import { makeFire } from './fire.js?v=357';
-import { flyCloud } from './fireflies.js?v=357';
-import { makeWoodWork } from './wood.js?v=357';
-import { makePatrol } from './patrol.js?v=357';
-import { makeBundle } from './jetty.js?v=357';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=357';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=357';
-import { makePugs11 } from './pugs11.js?v=357';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=357';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=357';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=357';
-import { makeOil20, O20_AT } from './oil20.js?v=357';
-import { makeParty31 } from './party31.js?v=357';
-import { makeGolden } from './goldboat.js?v=357';
-import { makeSalt30 } from './salt30.js?v=357';
-import { makeGazi26, G26_AT } from './gazi26.js?v=357';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=357';
-import { makeDinga25, D25_AT } from './dinga25.js?v=357';
-import { makeTemple29 } from './temple29.js?v=357';
-import { makeKana18, K18_AT } from './kana18.js?v=357';
-import { makeDukhe23 } from './dukhe23.js?v=357';
-import { makeRaft24 } from './raft24.js?v=357';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=357';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=357';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=357';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=357';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=357';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=357';
+import { makeKantha } from './share.js?v=358';
+import { makeFire } from './fire.js?v=358';
+import { flyCloud } from './fireflies.js?v=358';
+import { makeWoodWork } from './wood.js?v=358';
+import { makePatrol } from './patrol.js?v=358';
+import { makeBundle } from './jetty.js?v=358';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=358';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=358';
+import { makePugs11 } from './pugs11.js?v=358';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=358';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=358';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=358';
+import { makeOil20, O20_AT } from './oil20.js?v=358';
+import { makeParty31 } from './party31.js?v=358';
+import { makeGolden } from './goldboat.js?v=358';
+import { makeSalt30 } from './salt30.js?v=358';
+import { makeGazi26, G26_AT } from './gazi26.js?v=358';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=358';
+import { makeDinga25, D25_AT } from './dinga25.js?v=358';
+import { makeTemple29 } from './temple29.js?v=358';
+import { makeKana18, K18_AT } from './kana18.js?v=358';
+import { makeDukhe23 } from './dukhe23.js?v=358';
+import { makeRaft24 } from './raft24.js?v=358';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=358';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=358';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=358';
+import { makeShyamol27, K27_AT } from './shyamol27.js?v=358';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=358';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=358';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
 //   block:  Mission 4 · Monir's blockade (carry shutki past the pirates' boats on the big river)
 // Built inside createMission (mission.js), which passes its helpers in C. Map coordinates are in metres on the 1.9 km map.
 export const QUESTS = {
-  wood: { n: 2, title: 'মিশন ২ · বাওয়ালির খাল', time: 'noon' },
-  guard: { n: 3, title: 'মিশন ৩ · বন পাহারা', time: 'fog' },
-  block: { n: 4, title: 'মিশন ৪ · জলদস্যুর অবরোধ', time: 'dusk' },
-  lost: { n: 5, title: 'মিশন ৫ · হারানো জেলে', time: 'dawn' },
-  shrine: { n: 6, title: 'মিশন ৬ · বনবিবির মানত', time: 'dusk' },
-  feast: { n: 7, title: 'মিশন ৭ · জলদস্যুর ভোজ', time: 'night' },
-  ransom: { n: 8, title: 'মিশন ৮ · জলদস্যুর মুক্তিপণ', time: 'night' },
-  crab: { n: 9, title: 'মিশন ৯ · কাঁকড়ার জোয়ার', time: 'late' },
-  ghost: { n: 10, title: 'মিশন ১০ · ভুতুড়ে নৌকা', time: 'night' },
-  pugs: { n: 11, title: 'মিশন ১১ · বাঘের পায়ের ছাপ', time: 'noon' },
-  fever: { n: 12, title: 'মিশন ১২ · জ্বরের রাত', time: 'night' },
-  tigervil: { n: 13, title: 'মিশন ১৩ · গ্রামে বাঘ', time: 'fog' },
-  signal: { n: 14, title: 'মিশন ১৪ · বিপদ সংকেত', time: 'late' },
-  char: { n: 15, title: 'মিশন ১৫ · ডুবন্ত চর', time: 'noon' },
-  race: { n: 16, title: 'মিশন ১৬ · নৌকা বাইচ', time: 'noon' },
-  nishi: { n: 17, title: 'মিশন ১৭ · নিশির ডাক', time: 'night' },
-  dinga: { n: 25, title: 'মিশন ২৫ · চাঁদ সওদাগরের ডিঙা', time: 'late' },
-  gazi: { n: 26, title: 'মিশন ২৬ · গাজীর বাঘ', time: 'noon' },
-  kana: { n: 18, title: 'মিশন ১৮ · কানাভুলা', time: 'night' },
-  dukhe: { n: 23, title: 'মিশন ২৩ · দুখের চর', time: 'late' },
-  raft: { n: 24, title: 'মিশন ২৪ · বেহুলার ভেলা', time: 'night' },
-  cyclone: { n: 19, title: 'মিশন ১৯ · ঘূর্ণিঝড়ের রাত', time: 'night' },
+  wood: { n: 3, title: 'মিশন ৩ · বাওয়ালির খাল', time: 'noon' },
+  guard: { n: 4, title: 'মিশন ৪ · বন পাহারা', time: 'fog' },
+  block: { n: 5, title: 'মিশন ৫ · জলদস্যুর অবরোধ', time: 'dusk' },
+  lost: { n: 6, title: 'মিশন ৬ · হারানো জেলে', time: 'dawn' },
+  shrine: { n: 7, title: 'মিশন ৭ · বনবিবির মানত', time: 'dusk' },
+  feast: { n: 4, title: 'মিশন ৪ · গয়না উদ্ধার', time: 'night' },
+  ransom: { n: 9, title: 'মিশন ৯ · জলদস্যুর মুক্তিপণ', time: 'night' },
+  crab: { n: 10, title: 'মিশন ১০ · কাঁকড়ার জোয়ার', time: 'late' },
+  ghost: { n: 11, title: 'মিশন ১১ · ভুতুড়ে নৌকা', time: 'night' },
+  pugs: { n: 12, title: 'মিশন ১২ · বাঘের পায়ের ছাপ', time: 'noon' },
+  fever: { n: 13, title: 'মিশন ১৩ · জ্বরের রাত', time: 'night' },
+  tigervil: { n: 3, title: 'মিশন ৩ · গ্রামে বাঘ', time: 'fog' },
+  signal: { n: 15, title: 'মিশন ১৫ · বিপদ সংকেত', time: 'late' },
+  char: { n: 16, title: 'মিশন ১৬ · ডুবন্ত চর', time: 'noon' },
+  race: { n: 5, title: 'মিশন ৫ · নৌকা বাইচ', time: 'noon' },
+  nishi: { n: 6, title: 'মিশন ৬ · নিশির ডাক', time: 'night' },
+  dinga: { n: 26, title: 'মিশন ২৬ · চাঁদ সওদাগরের ডিঙা', time: 'late' },
+  gazi: { n: 27, title: 'মিশন ২৭ · গাজীর বাঘ', time: 'noon' },
+  kana: { n: 19, title: 'মিশন ১৯ · কানাভুলা', time: 'night' },
+  dukhe: { n: 24, title: 'মিশন ২৪ · দুখের চর', time: 'late' },
+  raft: { n: 8, title: 'মিশন ৮ · বেহুলার ভেলা', time: 'night' },
+  cyclone: { n: 7, title: 'মিশন ৭ · ঘূর্ণিঝড়ের রাত', time: 'night' },
   temple: { n: 29, title: 'মিশন ২৯ · জঙ্গলের মন্দির', time: 'late' },
   salt: { n: 30, title: 'মিশন ৩০ · নুনের নৌকা', time: 'late' },
-  bhangon: { n: 21, title: 'মিশন ২১ · ভাঙন', time: 'noon' },
+  bhangon: { n: 22, title: 'মিশন ২২ · ভাঙন', time: 'noon' },
   harmad: { n: 28, title: 'মিশন ২৮ · হার্মাদের হানা', time: 'late' },
-  fire: { n: 22, title: 'মিশন ২২ · বনে আগুন', time: 'late' },
-  ekattor: { n: 27, title: 'মিশন ২৭ · একাত্তরের মাঝি', time: 'dusk' },
-  oil: { n: 20, title: 'মিশন ২০ · কালো নদী', time: 'fog' },
+  fire: { n: 23, title: 'মিশন ২৩ · বনে আগুন', time: 'late' },
+  ekattor: { n: 2, title: 'মিশন ২ · একাত্তরের মাঝি', time: 'noon' },
+  oil: { n: 7, title: 'মিশন ৭ · কালো নদী', time: 'fog' },
   party: { n: 31, title: 'মধু বাজারের ডাক', time: 'monsoon' } // not a mission: the party after all 30 (party31.js)
 };
 const LN = { ...B21_LN, ...B22_LN, ...T13_LN, ...D14_LN, ...C15_LN, ...R16_LN, ...N17_LN, ...Y19_LN,
@@ -310,7 +310,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   // the box behind Monir's chair, run when the music stops, and outrun Monir's boat home.
   P.dland = snap(700, -740); const CAMP = [740.2, -751.9], EDGE = [704.2, -741.4]; // main.js SITES/CLEAR keep the forest off the landing and the clearing
   const sDland = site(P.dland, 3, [], (j) => lampPole(j.g, 0.78, -2.4, 2.4, false));
-  const bride = (() => { const f = woman ? woman('#b0263a', '#e9c46a', true, 0.95) : figure('#b0263a', '#e9c46a', null, 0.95); f.position.set(0.42, 0, 0.85); sBaw.g.add(f); castWant.push([f, 'bride']); f.visible = false; return f; })();
+  const bride = (() => { const f = woman ? woman('#b0263a', '#e9c46a', true, 1) : figure('#b0263a', '#e9c46a', null, 1); f.position.set(0.42, 0, 0.85); sBaw.g.add(f); castWant.push([f, 'bride']); f.visible = false; return f; })();
   const rafiqInBoat = (() => { const f = figure('#d9772f', '#6e4a2e', '#1a1a1a', 1.0); f.scale.y = 0.62; f.position.set(0, -0.42, -1.25); f.rotation.y = Math.PI; f.visible = false; cargo.add(f); castWant.push([f, 'crew1', 1]); return f; })();
   const fireLight = new THREE.PointLight('#ff8a3a', 0, 34, 1.2); scene.add(fireLight); // made once (intensity 0 away from the feast) so no shader rebuild when it lights
   const FE = { built: false };
@@ -338,23 +338,23 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     fireLight.position.set(cx, gY(cx, cz) + 1.8, cz); FE.fire = fire;
     // the dancers round the fire (Monir's men), each on its own Meshy dance, and a dhol player
     const clips = ['funnydancing_01', 'joyful_dance_with_hand_sway', 'funnydancing_02', 'funnydancing_03'];
-    FE.dancers = [0.9, 2.2, 4.0, 5.3].map((a, k) => { const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, cx + Math.cos(a) * ux * 4.2 + Math.sin(a) * px * 4.2, cz + Math.cos(a) * uz * 4.2 + Math.sin(a) * pz * 4.2); faceTo(f, cx, cz); f.rotation.y += (k % 2 ? 0.5 : -0.5); castWant.push([f, ['gshawl', 'gjeans', 'gbrown', 'farmer'][k], 0, k === 3 ? 2.6 : 0]); return { f, clip: clips[k], on: 0, home: [f.position.x, f.position.z], ry: f.rotation.y }; });
+    FE.dancers = [0.9, 2.2, 4.0, 5.3].map((a, k) => { const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, cx + Math.cos(a) * ux * 4.2 + Math.sin(a) * px * 4.2, cz + Math.cos(a) * uz * 4.2 + Math.sin(a) * pz * 4.2); faceTo(f, cx, cz); f.rotation.y += (k % 2 ? 0.5 : -0.5); castWant.push([f, ['gshawl', 'gjeans', 'gbrown', 'tank'][k], 0, k === 3 ? 2.6 : 0]); return { f, clip: clips[k], on: 0, home: [f.position.x, f.position.z], ry: f.rotation.y }; });
     { const [dx, dz] = at(1.5, 5.6); const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, dx, dz); faceTo(f, cx, cz); castWant.push([f, 'gbeard']);
-      const dhol = mkDhol(1); dhol.rotation.z = Math.PI / 2; dhol.position.set(0, 0.95, 0.32); f.add(dhol); FE.drummer = { f, dhol }; }
+      const dhol = mkDhol(1); dhol.rotation.z = Math.PI / 2; dhol.position.set(0, 0.95, 0.32); f.add(dhol); FE.drummer = { f, dhol, job: window._holds.drum(dhol, { half: 0.3, long: 'y' }) }; }
     // Shawon Dec 22: "Need more people there": an outer ring of Monir's men dancing, two drinking by the mat, a second drummer (fewer on phones)
     { const COARSE = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches, cl = ['funnydancing_02', 'funnydancing_03', 'joyful_dance_with_hand_sway', 'funnydancing_01'];
       const ring = COARSE ? [1.45, 4.75] : [0.1, 1.5, 2.75, 3.7, 5.6]; FE.crowd = [];
       // Shawon Dec 23: "The repetitive body and faces are there": every man at the camp is somebody else, [model, clothes turned round the colour wheel]
-      const MEN = [['ggrey', 0], ['gvest', 0], ['wood2', -1.9], ['fruitman', 3.0], ['wood1', 2.2]];
+      const MEN = [['ggrey', 0], ['batik', -2.2], ['wood2', -1.9], ['harvest', 0], ['merchant', 2.2]]; // Jan 2 (the new cast): nobody here is a villager or rower in another mission; gvest sits and drinks, his sleeve tore when he danced
       ring.forEach((a, k) => { const r = 6.2 + (k % 3) * 0.6, f = figure('#202020', '#4a3a2a', k % 2 ? '#6a2a2a' : '#2a2a6a', 0.96 + (k % 3) * 0.03); put(f, cx + Math.cos(a) * ux * r + Math.sin(a) * px * r, cz + Math.cos(a) * uz * r + Math.sin(a) * pz * r); faceTo(f, cx, cz); f.rotation.y += (k % 2 ? 0.7 : -0.6); castWant.push([f, MEN[k][0], 0, MEN[k][1]]); FE.crowd.push({ f, clip0: cl[k % 4], on: 0 }); });
       const botM = new THREE.MeshStandardMaterial({ color: '#2f5a2a', roughness: 0.2 });
-      for (const [fa, sa, who, turn] of COARSE ? [[-2.2, -5.4, 'villager', 1.8]] : [[-2.2, -5.4, 'villager', 1.8], [-0.7, -5.7, 'batik', -2.2]]) { const [x, z] = at(fa, sa), f = figure('#2b2b2b', '#5a3a2a', null, 1); put(f, x, z); faceTo(f, cx, cz); castWant.push([f, who, 0, turn]);
-        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.24, 8), botM); b.position.set(0.28, 1.0, 0.12); f.add(b); FE.crowd.push({ f, clip0: 'talk', on: 0 }); }
+      for (const [fa, sa, who, turn] of COARSE ? [[-2.2, -5.4, 'gvest', 0]] : [[-2.2, -5.4, 'gvest', 0], [-0.7, -5.7, 'turban', 0]]) { const [x, z] = at(fa, sa), f = figure('#2b2b2b', '#5a3a2a', null, 1); put(f, x, z); faceTo(f, cx, cz); castWant.push([f, who, 0, turn]);
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.24, 8), botM); b.position.set(0.28, 1.0, 0.12); f.add(b); FE.crowd.push({ f, clip0: 'talk', on: 0, keep: 1, job: window._holds.drink(b, { ph: fa * 3 }) }); }
       if (!COARSE) { const [x, z] = at(2.8, 5.2), f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, x, z); faceTo(f, cx, cz); castWant.push([f, 'crew3']);
-        const dh = mkDhol(0.9); dh.rotation.z = Math.PI / 2; dh.position.set(0, 0.95, 0.32); f.add(dh); FE.crowd.push({ f, clip0: 'talk', on: 0 }); } }
+        const dh = mkDhol(0.9); dh.rotation.z = Math.PI / 2; dh.position.set(0, 0.95, 0.32); f.add(dh); FE.crowd.push({ f, clip0: 'talk', on: 0, job: window._holds.drum(dh, { half: 0.27, long: 'y', ph: 0.9 }) }); } }
     // Dec 23 (Shawon): a woman dancing in the middle of the party, on a red rug on the near side of the fire, marigolds round it and a lantern on each side
     { const [nx, nz] = at(-2.9, 0.1), rug = new THREE.Group(); put(rug, nx, nz, 0.03); const RC2 = document.createElement('canvas'); RC2.width = RC2.height = 256; { const c = RC2.getContext('2d'); c.fillStyle = '#5a1420'; c.beginPath(); c.arc(128, 128, 127, 0, 7); c.fill(); for (const [r2, col, n, w] of [[118, '#d9a441', 40, 5], [92, '#e8dcc0', 28, 7], [62, '#d9772f', 20, 8], [32, '#d9a441', 12, 7]]) { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.arc(128, 128, r2 - 10, 0, 7); c.stroke(); c.fillStyle = col; for (let i = 0; i < n; i++) { const a = i / n * 6.283; c.beginPath(); c.arc(128 + Math.cos(a) * r2, 128 + Math.sin(a) * r2, w * 0.7, 0, 7); c.fill(); } } }
-      const T = new THREE.CanvasTexture(RC2); T.colorSpace = THREE.SRGBColorSpace; const rg = new THREE.RingGeometry(0.001, 1.55, 44, 8).rotateX(-Math.PI / 2), rp = rg.attributes.position, y0 = rug.position.y; const drape = (x, z) => gY(nx + x, nz + z) - y0; for (let i = 0; i < rp.count; i++) rp.setY(i, drape(rp.getX(i), rp.getZ(i)) + 0.045); rg.computeVertexNormals(); const rm = new THREE.Mesh(rg, lam({ map: T, side: THREE.DoubleSide })); rm.receiveShadow = true; rug.add(rm); // laid over the uneven ground
+      const T = new THREE.CanvasTexture(RC2); T.colorSpace = THREE.SRGBColorSpace; const rg = new THREE.RingGeometry(0.001, 1.55, 44, 8).rotateX(-Math.PI / 2), rp = rg.attributes.position, y0 = rug.position.y; const drape = (x, z) => gY(nx + x, nz + z) - y0; for (let i = 0; i < rp.count; i++) rp.setY(i, drape(rp.getX(i), rp.getZ(i)) + 0.055); rg.computeVertexNormals(); const rm = new THREE.Mesh(rg, lam({ map: T, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -60 /* the ground is drawn in coarser pieces than it is measured and cut its edge */ })); rm.receiveShadow = true; rug.add(rm); // laid over the uneven ground
       const mg = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.05, 0), lam({ color: '#f0932b' }), 64), o = new THREE.Object3D(); for (let i = 0; i < 64; i++) { const a = i / 64 * 6.283; o.position.set(Math.cos(a) * 1.62, drape(Math.cos(a) * 1.62, Math.sin(a) * 1.62) + 0.05, Math.sin(a) * 1.62); o.rotation.set(i, i * 2, 0); o.scale.setScalar(0.8 + (i * 7 % 5) * 0.12); o.updateMatrix(); mg.setMatrixAt(i, o.matrix); } rug.add(mg);
       for (const sd of [-1.95, 1.95]) { const [lx, lz] = at(-3.4, 0.1 + sd), lg = new THREE.Group(); put(lg, lx, lz); const can = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.24, 10), lam({ color: '#caa15a', emissive: '#ff9a3c', emissiveIntensity: 0.9 })); can.position.y = 0.13; lg.add(can); glow(lg, 0, 0.18, 0, 1.6, 0.75, false, '#ffb45e'); }
       const f = woman ? woman('#a81e2e', '#c98a2e', false, 1) : figure('#a81e2e', '#7a1424', null, 1); put(f, nx, nz, 0.03); faceTo(f, FE.sx, FE.sz); castWant.push([f, 'dancer']); FE.nach = { f, clip0: 'all_night_dance', on: 0, ry: f.rotation.y }; FE.crowd.push(FE.nach);
@@ -391,8 +391,8 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     for (const [f, s] of [[-3, -7.5], [3, 7.2], [10.5, -4]]) { const [x, z] = at(f, s); const pg = new THREE.Group(); put(pg, x, z); lampPole(pg, 0, 0, 2.6, false); }
     { const [x, z] = at(-1.5, -6.2); const mat = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.6), lam({ color: '#7a5a3a', side: THREE.DoubleSide })); mat.rotation.x = -Math.PI / 2; put(mat, x, z, 0.03);
       for (let k = 0; k < 5; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.28, 8), new THREE.MeshStandardMaterial({ color: k % 2 ? '#2f5a2a' : '#5a3a1a', roughness: 0.2 })); put(b, x - 0.8 + k * 0.4, z + (k % 2) * 0.3, 0.17); } }
-    { const [lx, lz] = path(0.5, 0); const f = figure('#2b2b2b', '#5a4a3a', null, 1); put(f, lx, lz); castWant.push([f, 'pcrew']); const M = makeMashal(THREE, { h: 1.3 }); M.g.position.set(0.32, 0.55, 0.15); M.g.rotation.z = -0.15; f.add(M.g); glow(f, 0.34, 1.95, 0.12, 2.6, 0.8);
-      FE.look = { f, x: lx, z: lz, yaw: 0, mode: 'patrol', t: 0, leg: 1, clip: '' }; }
+    { const [lx, lz] = path(0.5, 0); const f = figure('#2b2b2b', '#5a4a3a', null, 1); put(f, lx, lz); castWant.push([f, 'pcrew']); const M = makeMashal(THREE, { h: 1.3 }); M.g.position.set(0.32, 0.55, 0.15); M.g.rotation.z = -0.15; f.add(M.g); glow(M.g, 0, 1.4, 0, 2.6, 0.8);
+      FE.look = { f, keep: 1, job: { o: M.g, pose: 'torch', grips: { Right: { p: [0, 0.42, 0], a: [0, 1, 0], r: 0.03 } } }, x: lx, z: lz, yaw: 0, mode: 'patrol', t: 0, leg: 1, clip: '' }; }
     // Rafiq on land (the crew1 model, glasses and all)
     { const [rx, rz] = path(0.02, 0); const f = figure('#d9772f', '#6e4a2e', '#1a1a1a', 1); put(f, rx, rz); castWant.push([f, 'crew1']); f.visible = false; FE.rafiq = { f, x: rx, z: rz, mode: 'wait', clip: '' }; }
     // the camp does not see him until the music stops; then every man turns to him, shouts and points (life.js)
@@ -548,7 +548,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   // Mission 25: the merchant's lost ships (dinga25.js), built the first time it is played
   P.d25land = snap(...D25_AT.land); let D25 = null; const d25 = () => D25 || (D25 = makeDinga25({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), gauge: gauge2, onFoot, glow, glowTex: C.glowTex, snap }));
   // Mission 27: the boatman of 1971 (ekattor27.js)
-  P.ekghat = snap(...K27_AT.ghat); let K27 = null; const k27 = () => K27 || (K27 = makeEkattor27({ THREE, scene, boat, figure, castWant, sfx, ui, runScene, faceShot, majhiShot, headOf, getMoor, isScene, bankN, bankD, OX, OZ, P, S, sFish, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, litLantern, cord: C.cord, lampPole, glow, glowsOf: C.glowsOf, glowTex: C.glowTex, setWeather }));
+  P.ekghat = snap(...K27_AT.ghat); let K27 = null; const k27 = () => K27 || (K27 = makeShyamol27({ mkDhol, vdur: C.vdur, woman, faceBoat, THREE, scene, boat, figure, castWant, sfx, ui, runScene, faceShot, majhiShot, headOf, getMoor, isScene, bankN, bankD, OX, OZ, P, S, sFish, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, litLantern, cord: C.cord, lampPole, glow, glowsOf: C.glowsOf, glowTex: C.glowTex, setWeather, lit: C.lit }));
   // Mission 23: Dukhe's island (dukhe23.js)
   let K23 = null; const k23 = () => K23 || (K23 = makeDukhe23({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, glow, glowTex: C.glowTex, makePot: C.makePot, setWeather, gauge: gauge2, onFoot, pug, fireLight, WT, bb: { o: bonbibi, make: makeBb, set: setBb, div: setDiv, anim: bbAnim, flies: bbFlies } }));
   // Mission 29: the temple in the forest (temple29.js, temple.js)
@@ -739,6 +739,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     } else if (q.id === 'feast') { buildFeast(); const stB = { j: sBaw.j, g: sBaw.g, len: sBaw.len, fs: [sBaw.fs[1], bride] };
       const dCamp = Math.hypot(mx - CAMP[0], mz - CAMP[1]); if (FE.built) feastShow(((q.step >= 1 && q.step <= 4) || (q.step === 9 && isScene())) && dCamp < 700); // step 9 = caught: keep the camp up for the caught scene
       // the party: dancers on their clips, Monir clapping in his chair (until the music stops)
+      if (FE.built) for (const d of [...FE.crowd || [], FE.drummer, FE.monir, FE.look]) { const R = d.f.userData.real; if (R && (d.job || d === FE.monir)) R.hands = q.cut && !d.keep ? null : d.job || (d.job = window._holds.clap(2)); } // what each one does with the hands (holds.js); they stop with the music
       if (FE.built && !q.cut) { for (const d of FE.dancers) if (d.f.userData.real && !d.on) { d.on = 1; d.clip = ''; clipOf(d, d.clip0 = d.clip0 || ['funnydancing_01', 'joyful_dance_with_hand_sway', 'funnydancing_02', 'funnydancing_03'][FE.dancers.indexOf(d)], 0); const R = d.f.userData.real; if (R.cur) R.cur.time = Math.random() * 4; }
         for (const d of FE.crowd || []) if (d.f.userData.real && !d.on) { d.on = 1; d.clip = ''; clipOf(d, d.clip0, 0); const R = d.f.userData.real; if (R.cur) R.cur.time = Math.random() * 4; }
         if (FE.monir.f.userData.real && !FE.monir.on) { FE.monir.on = 1; FE.monir.clip = ''; clipOf(FE.monir, 'sitting_clap', 0); }
@@ -1016,7 +1017,7 @@ for (let k = Math.min(T.length - 1, d.k + 40); k > d.k; k--) if (Math.hypot(T[k]
       { dur: 4.5, cam: [() => { const a = H.g.getWorldPosition(new V3()); return new V3(FE.cx + (a.x - FE.cx) * 0.3, gY(FE.cx, FE.cz) + 3.4, FE.cz + (a.z - FE.cz) * 0.3); }, () => { const a = H.g.getWorldPosition(new V3()); return new V3(FE.cx + (a.x - FE.cx) * 0.4, gY(FE.cx, FE.cz) + 2.8, FE.cz + (a.z - FE.cz) * 0.4); }], at: [hp(0, 1.4, 0)], act: sway });
     runScene(shots, FE.g, () => { men.forEach(m => m.pivot.visible = false); if (fp && fp.g) fp.g.visible = true; resetFeast(); res.fail('Monir\u2019s men caught you', why === 'light' ? 'They saw your lantern from the camp. Put it out (L) well before the landing.' : why === 'look' ? 'The lookout saw you. Wait for Rafiq\u2019s stone, then slip past while the lookout searches the bushes.' : why === 'chase' ? 'They only catch you if you slow down. Hold Shift and keep running, through the shallow water too, and get into the boat with F.' : why === 'still' ? 'The boat lay still by the bank. Row off as soon as you are in it, and keep it moving.' : 'You walked into the firelight. Go round the dark edge of the camp to the box behind Monir\u2019s chair.'); }); }
   function feastBoatCaught(res, river) { const D = dak[0], f = D.fs[0]; res.setAlarm(null);
-    runScene([faceShot(f, LN.d7b, 4), majhiShot(null, 2.2, headOf(f))], D.g, () => { for (const d of dak) d.g.visible = false; resetFeast(); res.fail('Monir\u2019s boat caught you', river ? 'In the khal rowing is enough. On the big river they are faster: start the engine (hold Shift) as soon as you come out.' : 'The boat stopped. Keep rowing and they stay behind you.'); }); }
+    runScene([{ ...faceShot(f, LN.d7b, 4), over: null, cam: [-3.1, -2.92].map(z => () => { const p = D.g.localToWorld(new V3(0.03, 0, z)); p.y = headOf(f)().y + 0.05; return p; }) } /* between the torch and the lamp on his bow: from anywhere else one of them filled the picture (Jan 2) */, majhiShot(null, 2.2, headOf(f))], D.g, () => { for (const d of dak) d.g.visible = false; resetFeast(); res.fail('Monir\u2019s boat caught you', river ? 'In the khal rowing is enough. On the big river they are faster: start the engine (hold Shift) as soon as you come out.' : 'The boat stopped. Keep rowing and they stay behind you.'); }); }
   // Shawon Dec 22: a long close-up look at Monir's party (filmed in the game with our own models): wide from the bushes, dancers, the dhol, Monir clapping, the drinkers, over the fire, back to the majhi
   function partyScene(fp) { const V = THREE.Vector3, F = FE, gy = (x, z) => gY(x, z);
     const W = (x, z, y) => () => new V(x, gy(x, z) + y, z);

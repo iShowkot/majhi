@@ -45,7 +45,7 @@ export function createHud(TUNE) {
       labels.set(t, L); } return L; };
     document.fonts && document.fonts.ready.then(() => { D = 0; });
     let look = 0; return (head, list) => { if (!D || look-- <= 0 ? (look = 20, cmp.clientWidth !== W || !D || D !== scale()) : false) { /* asking for the width makes the browser lay the whole page out: 20 times less often */ if (!cmp.clientWidth) return; bake(); }
-      const h = ((head % 360) + 360) % 360, half = W / 2, foot = document.body.classList.contains('onfoot'), ms = foot ? [] : list.map(L => { const d = ((L.deg - head + 540) % 360) - 180, p = d * PX; return [Math.max(-half + 95, Math.min(half - 95, p)), Math.abs(p) > half - 95 ? 0.7 : 1, L.label]; });
+      const h = ((head % 360) + 360) % 360, half = W / 2, foot = document.body.classList.contains('onfoot'), ms = foot ? [] : list.map(L => { const d = ((L.deg - head + 540) % 360) - 180, p = d * PX; return [Math.max(-half + 95, Math.min(half - 95, p)), Math.abs(p) > half - 95 ? 0.7 : 1, L.label]; }); if (ms.length > 1) { const near = [...ms].sort((m, n) => Math.abs(m[0]) - Math.abs(n[0])), kept = []; for (const m of near) { if (kept.some(k => Math.abs(k[0] - m[0]) < 185)) m[2] = ''; else kept.push(m); } } // Jan 2: two places in nearly one direction: the one he looks at keeps its name, the other only its mark
       const key = Math.round(h * PX * D) + '|' + ms.map(m => m[0].toFixed(1) + m[1] + m[2]).join('|'); if (key === last) return; last = key;
       x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, c.width, c.height); const o = Math.round((half - h * PX) * D);
       for (const k of [-1, 0, 1]) { const a = o + k * Math.round(T * D); if (a < c.width && a + T * D > 0) x.drawImage(tape, M * D, 0, T * D, tape.height, a, 0, T * D, tape.height); }
@@ -72,7 +72,7 @@ export function createHud(TUNE) {
       const k = Math.min(1, kmh / 30); if (Math.abs(k - shownK) > 0.004) { shownK = k; setBar('bSpd', k); }
       flash = Math.max(0, flash - dt * 1.6);
       rhyK += ((phase === 'idle' ? 0 : 0.25 + 0.55 * p01) + flash * 0.45 - rhyK) * Math.min(1, dt * 8);
-      const w = shallow > 0.35 ? 'Low tide shallows' : ''; if (warn.textContent !== w) warn.textContent = w;
+      const w = shallow > 0.35 && !window._fixCam ? 'Low tide shallows' : ''; if (warn.textContent !== w) warn.textContent = w;
       if (!document.body.classList.contains('dev')) return; // the rest is only shown with the test tools
       setBar('bRhy', rhyK);
       setBar('bCur', flow.speed / 1.2);

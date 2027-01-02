@@ -3,8 +3,8 @@
 // You row the last of the seven. You cut the rope, go back alone against the tide, and find Dukhe before the tiger does.
 // What is from the old story: Dhona's seven boats, the bargain in a dream, the boy sent for firewood, the mother's advice to call Bonbibi, Rai's promise,
 // Seko the crocodile who carries Dukhe home, the mother who has gone blind with weeping. What is ours: the majhi who goes back.
-import { makeFire } from './fire.js?v=357';
-import { flyCloud } from './fireflies.js?v=357';
+import { makeFire } from './fire.js?v=358';
+import { flyCloud } from './fireflies.js?v=358';
 
 const D = 'Dhona', K = 'Dukhe', M = 'Majhi', R_ = 'Dakshin Rai', BB = 'Bonbibi', N = 'Old boatman', MA = 'Mother';
 export const K23_LN = {
@@ -74,7 +74,7 @@ export function makeDukhe23(C) {
     for (let i = 0; i < 7; i++) { const u = rnd(k * 9 + i) * 200, v = rnd(k * 5 + i + 40) * 200, w = 30 + rnd(i + k) * 50; x.fillStyle = ['rgba(60,34,20,.35)', 'rgba(214,180,128,.4)', 'rgba(120,48,34,.4)'][i % 3]; x.fillRect(u, v, w, w * 0.8); x.strokeStyle = 'rgba(30,18,10,.5)'; x.setLineDash([5, 4]); x.strokeRect(u, v, w, w * 0.8); } x.setLineDash([]); x.strokeStyle = 'rgba(40,24,14,.45)'; for (let i = 1; i < 5; i++) { x.beginPath(); x.moveTo(i * 51, 0); x.lineTo(i * 51, 256); x.stroke(); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / W * 2, v = p.getY(i) / H * 2; p.setZ(i, -0.55 * (1 - u * u) * (1 - v * v * 0.7)); } G.computeVertexNormals(); const s = new THREE.Mesh(G, std({ map: t, roughness: 1, side: THREE.DoubleSide, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.06 })); s.position.y = 2.45; s.castShadow = true;
     const pole = (r, l, rz, y) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.8, r, l, 6), bark()); m.rotation.z = rz; m.position.y = y; m.castShadow = true; return m; }; g.add(s, pole(0.05, 4.1, 0, 2.05), pole(0.03, 2.7, Math.PI / 2, 3.9), pole(0.03, 2.7, Math.PI / 2, 1.02)); return g; }
-  const MEN = [['gbeard', '#efe6d0', '#f3ecdc'], ['elder', '#5b4a36', '#d8cbb0'], ['boatman', '#3f6b45', '#e8e0cc'], ['gshawl', '#4a4438', '#c9b48a'], ['bawali', '#6b3a2a', '#d9c7a0'], ['gvest', '#2e4a6e', '#e8e0cc']];
+  const MEN = [['gbeard', '#efe6d0', '#f3ecdc'], ['elder', '#5b4a36', '#d8cbb0'], ['boatman', '#3f6b45', '#e8e0cc'], ['gshawl', '#4a4438', '#c9b48a'], ['bawali', '#6b3a2a', '#d9c7a0'], ['gbrown', '#2e4a6e', '#e8e0cc']];
   function bundle(k) { const g = new THREE.Group(); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.02 + 0.008 * rnd(i + k), 0.026, 0.62 + 0.25 * rnd(i * 3 + k), 5), T0.wood); m.rotation.set(Math.PI / 2 + (rnd(i + k * 7) - 0.5) * 0.12, 0, (rnd(k + i * 5) - 0.5) * 0.7); m.position.set((i - 1.5) * 0.06, 0.035 + (i % 2) * 0.035, 0); m.castShadow = true; g.add(m); } return g; }
   const T0 = {};
   function build() { if (T) return T; T0.wood = std({ color: '#a48661', roughness: 1 }); P.dkland = C.snap(...K23_AT.land); P.dkhome = C.snap(...K23_AT.home); T = { g: new THREE.Group(), F: [], wood: [], eyes: [], logs: [] }; scene.add(T.g); T.home = site(P.dkhome, 5, []);
