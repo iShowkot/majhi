@@ -540,8 +540,8 @@ const underS = []; // the same planting for the south, added after the old lists
   for (let i = 0; i < SI(9000); i++) { const p = place(2.2, 120, 1.25), kind = p.d < 9 || vnoise(p.x * 0.03 + 21, p.z * 0.03 + 4) > 0.62 ? 1 : 0; if (kind === 1 && rng() < 0.45) continue; underS.push([p.x, p.y, p.z, kind]); }
   BIN = bins; south(false); }
 // a list that holds both throws each half with its own dice
-// Jan 2: no tree through the Chairman's jetty and the boat tied beside it (Mission 3)
-for (const [x, z, r] of [[-716, 140, 10], [-727.5, 141, 7]]) for (const L of [garjan, shrubs, keora, snags, palms]) for (let i = L.length - 1; i >= 0; i--) if (Math.hypot(L[i].x + OX - x, L[i].z + OZ - z) < r) L.splice(i, 1);
+// Jan 2: no tree through the Chairman's jetty and the boat tied beside it (Mission 3), nor through the big boat where the mother comes aboard (Mission 2)
+for (const [x, z, r] of [[-716, 140, 10], [-727.5, 141, 7], [453, 827, 8], [465, 821, 8]]) for (const L of [garjan, shrubs, keora, snags, palms]) for (let i = L.length - 1; i >= 0; i--) if (Math.hypot(L[i].x + OX - x, L[i].z + OZ - z) < r) L.splice(i, 1);
 const twoDice = L => { L.forEach = function (f) { for (let i = 0; i < this.length; i++) { south(this[i].s); f(this[i], i); } south(false); }; return L; }; [shrubs, garjan, keora, sundari, snags, saps, palms].forEach(twoDice);
 
 const lam = o => new THREE.MeshLambertMaterial(Object.assign({color:0xffffff}, o));
