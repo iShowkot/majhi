@@ -7,9 +7,9 @@
 //   role   'guard' salutes, 'mother' tends to `focus`, 'sick' is weak, 'bound' cannot use the hands, 'sleep' dozes, 'help' waves both arms, 'mob' is angry, 'pray' folds the hands
 //   focus  () => Vector3 | null, what they mostly look at     blind  true: does not notice the player     act  a gesture to keep (a name from ACTS)
 // All sums are done in the model's own space (it faces +z, its left is +x), so no world matrices have to be refreshed.
-import { createGestures } from './gestures.js?v=357';
-import { createHolds } from './holds.js?v=357';
-import { createArms } from './arms.js?v=357';
+import { createGestures } from './gestures.js?v=358';
+import { createHolds } from './holds.js?v=358';
+import { createArms } from './arms.js?v=358';
 export function createLife({ THREE, boat, camera, cast }) {
   const arms = window._arms = window._arms || createArms(THREE);
   const V3 = THREE.Vector3, Q4 = THREE.Quaternion, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
