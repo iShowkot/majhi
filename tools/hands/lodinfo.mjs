@@ -1,0 +1,3 @@
+import {io} from './io.mjs'; import fs from 'fs';
+for (const f of process.argv.slice(2)) { const d=await io.readBinary(new Uint8Array(Buffer.from(fs.readFileSync(f,'latin1'),'base64'))), r=d.getRoot(); const p=r.listMeshes()[0].listPrimitives()[0];
+ console.log(f.split('/').slice(-2).join('/'), r.getAsset().generator, r.listExtensionsUsed().map(e=>e.extensionName).join(), 'tris',p.getIndices().getCount()/3,'pts',p.getAttribute('POSITION').getCount(), p.listSemantics().map(s=>s+':'+p.getAttribute(s).getComponentType()).join(' '),'tex',r.listTextures().length,'anims',r.listAnimations().length,'joints',r.listSkins()[0].listJoints().length,'mat',p.getMaterial()?.getName(), 'nodes', r.listNodes().length); }
