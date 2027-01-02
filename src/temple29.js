@@ -174,7 +174,9 @@ export function makeTemple29(C) {
   // the clay lamp: its flame, its shine on the walls, the glow in the west door at dusk
   function lit(on) { T.lamp.visible = !!on; const v = !!on; T.fl.visible = v; for (const G of [T.gl, T.gl2]) if (G && G.s) G.s.visible = v; if (!on) { Z.lampK = 0; } }
   // his oar, in his right hand; it goes down when he knocks
-  function oar(f, q) { const o = T.oar, on = !!f && q.step >= 3 && q.step <= 5 && !Z.busy; o.visible = on; if (!on) return; const b = f.bn && f.bn.RightHand, p = new V3(); if (b) b.getWorldPosition(p); else p.set(f.x + Math.cos(f.yaw) * 0.3, f.y + 0.85, f.z - Math.sin(f.yaw) * 0.3); const k = T.kn || 0, dn = k > 0.75 ? (k - 0.75) * 4 : 0, up = k > 0 && k <= 0.75 ? ease(k / 0.75) : 1 - dn, w = k > 0 ? 1 : 0; o.position.copy(p); o.position.y += w * up * 0.14; o.rotation.set(w * -0.55 * (1 - 0.35 * up) - 0.06, f.yaw, 0.05, 'YXZ'); }
+  // the oar stands on the floor beside him in his right hand; a knock lifts it and sets it down hard a little ahead (holds.js)
+  const OAR = { o: null, lift: 0, w: 0, grips: { Right: { a: [0, 1, 0], r: 0.021 } }, pose: (B, t, H) => { const to = B.P(0.26, -0.4, 0.5 + 0.12 * H.w); return { at: [0, -1.05 + to.y / B.sc - H.lift, 0], to, f: [0, 0, 1], u: [0, 1, -0.04 - 0.28 * H.w] }; } };
+  function oar(f, q) { const o = T.oar, on = !!f && q.step >= 3 && q.step <= 5 && !Z.busy, R = f && f.g && f.g.userData.armR; if (!on || !R || !window._holds) { o.visible = false; const W = OAR.R; if (W && W.hands === OAR) W.hands = null; return; } const k = T.kn || 0, dn = k > 0.75 ? (k - 0.75) * 4 : 0; OAR.o = o; OAR.R = R; OAR.w = k > 0 ? 1 - dn * 0.4 : 0; OAR.lift = (k > 0 && k <= 0.75 ? ease(k / 0.75) : k > 0 ? 1 - dn : 0) * 0.16; R.hands = OAR; }
 
   // ---------- the mission, frame by frame
   function update(dt, B, spd, env, res, U) { const q = S.q, { press, moorAt, busy } = U, f = onFoot(), hold = (k, l, s) => { window._footHold = !!onFoot(); return U.hold(k, l, s); }; build(); tigers(); if (!live) { live = true; T.g.visible = true; T.deck.y = T.y; if (q.bad == null) q.bad = 0; if (!q.ck) mark(q, B); if (q.dk) Z.dusk = 1; sfx.wet && sfx.wet(false); }
