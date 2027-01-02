@@ -112,7 +112,7 @@ export function makeRaft24(C) {
     // Behula sits beside him in her wedding sari
     { const f = woman('#b0263a', '#e9c46a', true, 0.95); f.position.set(0.52, DECK + 0.05, -0.42); f.rotation.y = -Math.PI / 2 - 0.35; g.add(f); castWant.push([f, 'behula', 1]); f.userData.noStroll = true; f.userData.life = { still: true, alone: true, noStroll: true }; T.beh = f; }
     // the two of them at the end, standing. He is only there for that picture
-    T.pair = [woman('#b0263a', '#e9c46a', true, 0.95), figure('#e8dcc0', '#efe6d2', null, 1)]; T.pair.forEach((f, i) => { f.position.set(i ? 0.42 : -0.3, DECK + 0.05, i ? -0.25 : -0.3); f.rotation.y = Math.PI + (i ? 0.5 : -0.4); f.position.y = -30; g.add(f); castWant.push([f, i ? 'farmer' : 'behula']); f.userData.noStroll = true; f.userData.life = { still: true, alone: true, noStroll: true, mute: true }; });
+    T.pair = [woman('#b0263a', '#e9c46a', true, 0.95), figure('#e8dcc0', '#efe6d2', null, 1)]; T.pair.forEach((f, i) => { f.position.set(i ? 0.42 : -0.3, DECK + 0.05, i ? -0.25 : -0.3); f.rotation.y = Math.PI + (i ? 0.5 : -0.4); f.position.y = -30; g.add(f); castWant.push([f, i ? 'bepari' : 'behula']); f.userData.noStroll = true; f.userData.life = { still: true, alone: true, noStroll: true, mute: true }; });
     scene.add(g); T.g = g; T.M = M; T.new = Object.fromEntries(['trunk', 'leaf', 'cloth', 'flower'].map(k => [k, M[k].color.clone()]));
     // the ghats
     P.r24old = [at(S_OLD, 8).x + OX, at(S_OLD, 8).z + OZ]; P.r24goda = [at(S_GODA, 11).x + OX, at(S_GODA, 11).z + OZ]; P.r24neta = [at(S_NETA, 12).x + OX, at(S_NETA, 12).z + OZ];
@@ -208,7 +208,7 @@ export function makeRaft24(C) {
 
   // ---------- where the boat stands when a month begins: a little behind the raft, on its right
   function beside(B) { const p = at(R.s - 5.5, R.o + 5.2); B.x = p.x; B.z = p.z; B.psi = psiOf(p); B.vx = p.hx; B.vz = p.hz; B.r = 0; const D = window.majhiDebug; if (D) { D.camera.position.set(p.x - p.hx * 9, 4, p.z - p.hz * 9); } }
-  const sky = b => { const M = window._skyMix, w = { 0: ['starry', 1], 1: ['starry', 1], 2: ['dusk', 0.62], 3: ['fog', 0.5] }[b]; if (!w) { window._skyMix = null; return; } if (!M || M.b !== w[0] || M.k !== w[1]) window._skyMix = { a: 'night', b: w[0], k: w[1], rain: 0 }; };
+  const sky = b => { const M = window._skyMix, w = { 0: ['starry', 1], 1: ['starry', 1], 2: ['dusk', 0.62], 3: ['fog', 0.5] }[b]; if (!w) { window._skyMix = null; return; } if (!M || M.b !== w[0] || M.k !== w[1]) window._skyMix = { a: 'night', b: w[0], k: w[1], rain: 0, glint: b === 2 ? 0.3 : 1 }; }; // the low light of the second month burned a white hole in the river (Jan 2)
   const clearAll = () => { if (!T) return; T.snakes.forEach(K => show(K, false)); T.crocs.forEach(c => { c.on = false; c.g.visible = false; }); T.ropes.forEach(K => { K.st = ''; K.m.visible = false; }); window._gale = null; };
   function month(q, B, n) { clearAll(); q.L = 1; q.lt = 0; q.ct = 0; Z.c = { t: 0, i: 0, n, wave: n === 4 ? 1.6 : 0.3 }; raftTo(S_CH[n]); R.sp = 0; beside(B); wear([0, 0, 0.35, 0.65, 1, 1][n]); const loud = n === 4; if (Z.loud !== loud) { Z.loud = loud; sfx.storm && sfx.storm(loud); sfx.wet && sfx.wet(loud); } sfx.scene && sfx.scene(loud ? 'storm' : n === 5 ? 'relief' : n === 1 ? 'calm' : 'tense'); }
   function lost(q, B, why) { if (Z.card) return; q.bad = (q.bad || 0) + 1; const n = q.step; card(why || ['প্রদীপ নিভা গেছে', 'The lamp went out. The river takes you back'], () => { month(q, B, n); Z.c.again = 1; }, 2.8); }

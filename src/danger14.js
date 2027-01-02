@@ -1,9 +1,9 @@
 // Mission 14 "বিপদ সংকেত" (Dec 23). Shawon chose three new places by the sea; this is the first, Dublar Char.
 // The storm flags go up while five boats are still fishing. The majhi rows from boat to boat with a warning, in any order, while the sea rises;
 // the last boat has a dead engine and must be towed home, and then the whole camp walks to the cyclone shelter. Nobody is left behind.
-import { makeTow } from './tow.js?v=355';
-import { makeDublarCamp, seaBoat, DUB } from './dublar.js?v=355';
-import { makeJetty } from './jetty.js?v=355';
+import { makeTow } from './tow.js?v=358';
+import { makeDublarCamp, seaBoat, DUB } from './dublar.js?v=358';
+import { makeJetty } from './jetty.js?v=358';
 export const D14_LN = {
   a1: ['q_a1', 'Headman', 'আসো মাঝি, ঠিক সময়ে আইছো। পুব আকাশটা ভালা ঠেকতেছে না।', 'Come, majhi, you’re just in time. I don’t like the look of that sky.'],
   a2: ['q_a2', 'Majhi', 'মাছ তো সব বাইরে, চাচা!', 'All your fish is still outside, chacha!'],
@@ -48,7 +48,7 @@ export function makeDanger14(C) {
   const mk = (cast, col, par, tint, sit) => { const f = figure(col[0], col[1], null, 1); f.visible = true; par.add(f); castWant.push([f, cast, sit ? 1 : 0, tint]); return f; };
   function build() { if (V) return; V = makeDublarCamp(THREE, { gAt }); V.g.position.set(J.position.x, 0, J.position.z); V.g.rotation.y = J.rotation.y; scene.add(V.g); V.g.updateMatrixWorld(true); G = new THREE.Group(); scene.add(G); BO.forEach((b, k) => { b.g.add(seaBoat(THREE, k)); scene.add(b.g); });
     // people of the camp: two at the racks, one mending a net, the volunteer with his hand mic, the grandfather by his hut
-    const L = [['wood1', '#3f6b45', -5.2, 12.4, [-8.4, 10.4], 0], ['farmer', '#7a4e33', 7.2, 12.0, [9.4, 9], 0], ['fruitman', '#5a4a6e', 13.8, 7.2, [17.4, 5.6], 0], ['gbrown', '#5a3d2a', 2.2, 14.6, [3.4, 15.5], 0], ['nana', '#e9e4d6', ...DUB.old, [0, 10], 0]];
+    const L = [['wood1', '#3f6b45', -5.2, 12.4, [-8.4, 10.4], 0], ['gshawl', '#7a4e33', 7.2, 12.0, [9.4, 9], 0], ['fruitman', '#5a4a6e', 13.8, 7.2, [17.4, 5.6], 0], ['gbrown', '#5a3d2a', 2.2, 14.6, [3.4, 15.5], 0], ['nana', '#e9e4d6', ...DUB.old, [0, 10], 0]];
     L.forEach(([c, col, u, d, to, tint], k) => { const f = mk(c, [col, '#7a4e33'], G, tint), o = { f, k, u, d, to, x: 0, z: 0, old: k === 4, vol: k === 3 }; camp.push(o); put(o, u, d, to); });
     { const v = camp[3].f, m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.12, 0.26, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#e4e0d4', roughness: 0.5, side: THREE.DoubleSide })); m.geometry.rotateX(Math.PI / 2); { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.12, 8).translate(0, -0.085, 0.02), m.material); m.add(h); } m.userData.keep = true; m.visible = false; v.add(m); camp.mic = m; }
     fleetFolk(); }

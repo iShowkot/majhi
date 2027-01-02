@@ -1,8 +1,8 @@
 // Mission 15 "ডুবন্ত চর" (Dec 23). A family landed on a sandbank at dawn, their boat drifted off, and now the tide is coming over the sand.
 // Nothing is faked: main.js lets the real tide rise (ebb), so the bank shrinks from all sides while the majhi ferries seven people, three at a time.
 // Whoever notices their empty boat drifting south can tow it back, and then everyone leaves at once. The goat will not wade: somebody has to fetch it.
-import { makeTow } from './tow.js?v=355';
-import { seaBoat } from './dublar.js?v=355';
+import { makeTow } from './tow.js?v=358';
+import { seaBoat } from './dublar.js?v=358';
 export const C15_LN = {
   b1: ['q_b1', 'Grandmother', 'মাঝি! আমার পোলা আর নাতিরা ভোরে ওই চরে নামছে। জোয়ার আইতেছে, অহনও ফিরে নাই!', 'Majhi! My son and the little ones landed on that sandbank at dawn. The tide’s coming in, and they’re not back!'],
   b2: ['q_b2', 'Grandmother', 'ওই দেখো, কাপড় নাড়তেছে!', 'Look, there! They’re waving a cloth!'],
@@ -29,7 +29,7 @@ export const C15_AT = { land: [-92, 1158] };
 // the bank: its highest ground, and where each party stands on the first dry morning (map metres)
 const TOP = [-297, 1163], POLE = [-298.6, 1161.4], ADRIFT = [-262, 1276], SAFE = 1.2, START = -0.5;
 // g: 0 the mother and the two children, 1 the grandparents and a cousin, 2 the father
-const FOLK = [['mom', 0, [-288.4, 1166.4], '#b8433a'], ['kid', 0, [-287.5, 1167.6], '#d9a22f'], ['boyb', 0, [-289.4, 1168.2], '#3f7f8f'], ['nana', 1, [-299.6, 1151.6], '#e9e4d6'], ['maroon', 1, [-298.0, 1151.0], '#4f7a4a'], ['villager', 1, [-301.2, 1152.6], '#7a5a3a'], ['farmer', 2, [-297.4, 1161.2], '#6a4a7a']];
+const FOLK = [['mom', 0, [-288.4, 1166.4], '#b8433a'], ['kid', 0, [-287.5, 1167.6], '#d9a22f'], ['boyb', 0, [-289.4, 1168.2], '#3f7f8f'], ['nana', 1, [-299.6, 1151.6], '#e9e4d6'], ['maroon', 1, [-298.0, 1151.0], '#4f7a4a'], ['villager', 1, [-301.2, 1152.6], '#7a5a3a'], ['gbrown', 2, [-297.4, 1161.2], '#6a4a7a']];
 const SEATS = [0.75, -0.35, -1.25], NAMES = ['the mother and the children', 'the grandparents', 'the father'];
 
 export function makeChar15(C) {

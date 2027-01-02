@@ -2,8 +2,8 @@
 // The rule is taught once and never lies: a crack creeps down the raw bank, and when it touches the water that piece falls. All cracks creep at the same speed, so the lowest crack is the
 // family that has the least time. The boat has two places: a family is one, their things are one. Whoever you reach too late falls into the river and has to be pulled out.
 // Last, on foot: the old bell ringer will not leave his school. The bank itself is bank21.js.
-import { makeBank21, COLS, U0, CW, TOP, row } from './bank21.js?v=355';
-import { makeVillage } from './village.js?v=355';
+import { makeBank21, COLS, U0, CW, TOP, row } from './bank21.js?v=358';
+import { makeVillage } from './village.js?v=358';
 export const B21_LN = {
   b1: ['q_bv1', 'Schoolmaster', 'মাঝি! রাইতে গাঙ তিন ঘর খাইছে। ওই পাড়ে অহনও তিন ঘর মানুষ!', 'Majhi! The river ate three houses in the night. There are still three families over there!'],
   b2: ['q_bv2', 'Schoolmaster', 'পিছনে খাল, সাঁকোও ভাইসা গেছে। নাও ছাড়া পথ নাই।', 'There’s a khal behind them, and the bamboo bridge is gone. Only a boat can reach them.'],
@@ -37,7 +37,7 @@ const LADDER = 6, SCHOOL = 10, SCH_U = U0 + (SCHOOL + 0.5) * CW + 1.5;
 const FAM = [
   { col: 1, name: 'the mother and her daughter', who: [['sareew', '#b8433a'], ['kid', '#d9a22f']], thing: 'trunk', tn: 'their tin trunk' },
   { col: 3, name: 'the son and his old mother', who: [['batik', '#3f6b45'], ['nani', '#e9e4d6']], thing: 'hens', tn: 'their hens' },
-  { col: 5, name: 'the father and mother', who: [['farmer', '#6a4a7a'], ['mom', '#3a5f8a']], thing: 'sew', tn: 'their sewing machine' }];
+  { col: 5, name: 'the father and mother', who: [['harvest', '#6a4a7a'], ['mom', '#3a5f8a']], thing: 'sew', tn: 'their sewing machine' }];
 const SEATS = [0.75, -0.35, -1.25];
 
 export function makeBhangon21(C) {

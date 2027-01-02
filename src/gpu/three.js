@@ -1,10 +1,10 @@
 // What the game gets when it asks for three.js where it draws with WebGPU (index.html chooses): the WebGPU build, with the few things it lacks filled in, so the game's own files stay as they are.
 import * as W from 'three/webgpu';
-import { ShaderChunk } from './chunks.js?v=355';
-import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=355';
-import { makeFinish } from './look.js?v=355';
-export { rainHits } from './rainhits.js?v=355';
-import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=355';
+import { ShaderChunk } from './chunks.js?v=358';
+import { stageCall, passOn, vEnv, fEnv, attrOf, V_KNOWN, F_KNOWN, hashOf, idOf, white } from './compile.js?v=358';
+import { makeFinish } from './look.js?v=358';
+export { rainHits } from './rainhits.js?v=358';
+import { infoOf, patchedNode, ShadowMove, fogU, fogPars, relEye } from './patched.js?v=358';
 export * from 'three/webgpu';
 export { ShaderChunk };
 const T = W.TSL;
@@ -57,7 +57,9 @@ gl_FragColor = c;
 #endif
 }`;
 const pxOf = { h: 1 }, soft = new WeakMap(), pointsMat = m => { let s = soft.get(m); if (s) return s; const g = f => ({ get value() { return f(); } }); s = new ShaderMaterial({ vertexShader: PV, fragmentShader: PF, defines: { ...(m.vertexColors ? { VC: '' } : {}), ...(m.sizeAttenuation ? { ATT: '' } : {}), ...(m.map ? { MAP: '' } : {}) },
-    uniforms: { size: g(() => m.size * (m.sizeAttenuation ? 1 : pxOf.dpr)), px: g(() => pxOf.h), col: g(() => m.color), op: g(() => m.opacity), aT: g(() => m.alphaTest), map: g(() => m.map), uvT: g(() => { if (!m.map) return new W.Matrix3(); m.map.updateMatrix(); return m.map.matrix; }) } }); soft.set(m, s); return s; };
+    uniforms: { size: g(() => m.size * (m.sizeAttenuation ? 1 : pxOf.dpr)), px: g(() => pxOf.h), col: g(() => m.color), op: g(() => m.opacity), aT: g(() => m.alphaTest), map: g(() => m.map), uvT: g(() => { if (!m.map) return new W.Matrix3(); m.map.updateMatrix(); return m.map.matrix; }) } }); // the game asks a Points for its material and gets this stand-in, so what it writes there must reach the real one. Without it `.material.color` was missing (Jan 2: the breath of a dolphin stopped the
+    // whole picture for good, in every mission) and a new `.opacity` was lost (that breath, and Bonbibi's motes)
+    for (const k of ['color', 'opacity', 'size', 'map', 'alphaTest']) Object.defineProperty(s, k, { get: () => m[k], set: v => { m[k] = v; }, enumerable: true, configurable: true }); soft.set(m, s); return s; };
 const LOOK = ['transparent', 'side', 'depthWrite', 'depthTest', 'blending', 'blendSrc', 'blendDst', 'blendSrcAlpha', 'blendDstAlpha', 'blendEquation', 'blendEquationAlpha', 'visible', 'colorWrite'];
 export class Points extends W.Mesh { constructor(geo = new W.BufferGeometry(), mat = new W.PointsMaterial()) { const g = new W.InstancedBufferGeometry(); g.index = QUAD; g.setAttribute('gpCorner', CORNER); super(g, mat); this.isGpuPoints = true; this.src = geo; this._mat = mat; this.link(); }
   link() { const g = this.geometry, a = this.src.attributes; for (const n in a) if (g.attributes[n] !== a[n]) { a[n].isInstancedBufferAttribute = true; a[n].meshPerAttribute = 1; g.setAttribute(n, a[n]); } const r = this.src.drawRange, c = a.position ? a.position.count : 0; g.instanceCount = Math.min(c, r.count === Infinity ? c : r.start + r.count); }

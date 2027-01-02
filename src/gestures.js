@@ -50,10 +50,24 @@ pray: { R: B => [B.front(0.56, 0.0, 0.34).add(B.D(B.T * 0.045, 0, 0)), B.D(0.55,
     rub: { R: (B, t) => [B.front(0.24, 0.4 + 0.05 * s(t * 2.4), 0.2), B.D(0.8, -1, -0.2), B.D(-0.85, -0.2, 0.35), B.D(-0.25, -0.35, -0.9), 'cup'], L: (B, t) => [B.front(0.22, 0.36 - 0.05 * s(t * 2.4), 0.12), B.D(0.8, -1, -0.2), B.D(-0.85, -0.25, 0.3), B.D(-0.1, 0.1, -1), 'loose'], hold: [2, 3.6] }, // one hand in the other, before the belly
     dust: { R: (B, t) => [B.P(0.02, -0.9, 0.3 + 0.07 * s(t * 5)), B.D(0.7, -0.4, -0.5), B.D(-0.05, -1, 0.2), B.D(-0.1, -0.2, -1), 'flat'], hold: [1.4, 2], lean: 0.24 }, // mud off the lungi
     peer: { R: B => [B.P(0.0, -0.93, 0.27), B.D(0.9, -0.3, -0.4), B.D(-0.1, -0.85, 0.5), B.D(-0.1, -0.5, -0.85), 'cup'], L: B => [B.P(0.0, -0.93, 0.27), B.D(0.9, -0.3, -0.4), B.D(-0.1, -0.85, 0.5), B.D(-0.1, -0.5, -0.85), 'cup'], hold: [2.4, 4], lean: 0.36 }, // bends to look at something, hands on the thighs
-    shoulder: { R: (B, t) => [B.front(0.74, -0.42, 0.16 + 0.01 * s(t * 3)), B.D(0.5, -0.9, 0.6), B.D(-0.55, 0.62, -0.5), B.D(-0.1, -0.5, -0.85), 'hook'], hold: [1.4, 2.4] } // sets the gamcha right
+    shoulder: { R: (B, t) => [B.front(0.74, -0.42, 0.16 + 0.01 * s(t * 3)), B.D(0.5, -0.9, 0.6), B.D(-0.55, 0.62, -0.5), B.D(-0.1, -0.5, -0.85), 'hook'], hold: [1.4, 2.4] }, // sets the gamcha right
+    // Mission 27, written as two directions (upper arm, forearm); arm() below turns them into places. Jan 1 2027: a baby on the arm, her hand over his mouth, the radio on the lap, the glass at the eyes, the bottle, and the band
+    cradle: { side: 1, palm: [-0.2, 0.9, 0.2], R: t => [[0.2, -0.95, 0.24], [-0.6, 0.0 + 0.03 * s(t * 1.7), 0.7]], L: t => [[0.26, -0.94, 0.2], [-0.45, 0.06 + 0.03 * s(t * 1.7), 0.86]], hold: [6, 9] },
+    hush: { side: 1, palm: [-0.07, -0.59, -1], R: t => [[-0.17, 0.08, 1.14], [-1.09, 0.1 + 0.012 * s(t * 6), 1.03]], L: t => [[0.26, -0.94, 0.2], [-0.45, 0.06, 0.86]], hold: [6, 9] }, // her palm over the baby's mouth
+    holdbox: { palm: [-0.9, 0.3, 0], R: () => [[0.22, -0.95, 0.24], [-0.24, 0.1, 0.96]], L: () => [[0.22, -0.95, 0.24], [-0.24, 0.1, 0.96]], hold: [6, 9] },
+    binoc: { palm: [-0.9, 0.2, -0.3], R: () => [[0.62, -0.1, 0.78], [-0.62, 0.72, -0.1]], L: () => [[0.62, -0.1, 0.78], [-0.62, 0.72, -0.1]], hold: [6, 9] },
+    bottle: { palm: [-1, 0.05, 0.1], R: t => [[0.34, -0.76, 0.5], [-0.24, 0.4 + 0.03 * s(t * 1.1), 0.86]], hold: [7, 12] }, // a bottle held up before the belly
+    drink: { palm: [-0.09, -0.71, 0.51], R: (t, a) => { const k = Math.min(1, a / 0.7), m = (p, q) => p + (q - p) * k; return [[m(0.34, 0.29), m(-0.76, -0.23), m(0.5, 0.79)], [m(-0.24, -0.32), m(0.4, 0.62), m(0.86, -0.04)]]; }, hold: [2.4, 2.8], lean: -0.1 }, // the mouth of the bottle at his lips
+    dhol: { palm: [-0.8, -0.5, 0], R: t => [[0.42, -0.84, 0.34], [-0.05 - 0.24 * Math.abs(s(t * 5.96)), -0.18, 0.95]], L: t => [[0.42, -0.84, 0.34], [-0.05 - 0.24 * Math.abs(s(t * 5.96 + 1.2)), -0.18, 0.95]], hold: [6, 9] },
+    harmo: { palm: [0, -1, 0.1], R: t => [[0.2, -0.9, 0.4], [-0.1 + 0.16 * s(t * 2.3), -0.26 + 0.04 * s(t * 12), 0.95]], L: t => [[0.3, -0.9, 0.3], [-0.1, -0.3, 0.9 + 0.2 * s(t * 3.1)]], hold: [6, 9] },
+    mandira: { palm: [-1, 0, 0], R: t => [[0.26, -0.84, 0.48], [-0.34 - 0.2 * Math.abs(s(t * 5.96)), 0.32, 0.86]], L: t => [[0.26, -0.84, 0.48], [-0.34 - 0.2 * Math.abs(s(t * 5.96)), 0.32, 0.86]], hold: [6, 9] },
+    cower: { palm: [-0.5, -0.2, -0.9], R: t => [[0.5, 0.3 + 0.015 * s(t * 21), 0.8], [-0.62, 0.66 + 0.02 * s(t * 23), -0.42]], L: t => [[0.5, 0.3 + 0.015 * s(t * 19), 0.8], [-0.62, 0.66 + 0.02 * s(t * 22), -0.42]], hold: [20, 30] }, // shots overhead: both hands over the head, trembling (Mission 27)
+    mg: { shut: true, palm: [-0.55, 0.1, 0.1], R: () => [[0.34, -0.9, -0.12], [-0.34, 0.42, 0.85]], L: () => [[-0.18, -0.55, 0.82], [-0.5, 0.22, 0.84]], hold: [20, 30], lean: 0.1 },
+    aim: { palm: [-0.8, 0.3, 0], R: () => [[0.5, -0.72, 0.3], [-0.5, 0.5, 0.75]], L: () => [[0.1, -0.35, 0.92], [-0.3, 0.3, 0.92]], hold: [20, 30], lean: 0.12 }
   };
   // one arm of a gesture, w = how far it is there. The hand follows a little after the arm. dir: for pointing
   function arm(R, sd, A, t, at, w, dir, left) { if (!R.armC || left && R.sitQ && A.solo) return; const B = ctx(R, sd), P = (left && A.L || A.R)(B, t, at, dir || [0.3, 0.05, 1]); if (!P) return;
+    if (Array.isArray(P[0])) { const o = R.armC[sd], u = B.D(...P[0]).normalize(), f = B.D(...P[1]).normalize(), W = B.S.clone().addScaledVector(u, o.l1).addScaledVector(f, o.l2), e = w * w * (3 - 2 * w); arms.reach(R, sd, W, u, f, A.palm ? B.D(...A.palm) : v(-o.x, 0, 0), e, A.shut ? 'fist' : 'cup', soft(w * 1.3 - 0.3)); return; }
     if (R.sitQ && P[0].y < B.S.y) { const k = arms.place(R, R.bn[sd + 'Leg'], v()); if (P[0].z > k.z - B.T * 0.25) P[0].y = Math.max(P[0].y, k.y + B.T * 0.14); } // over the knees, not through them
     const e = w * w * (3 - 2 * w), h = soft(w * 1.3 - 0.3); arms.reach(R, sd, P[0], P[1], P[2], P[3], e, P[4], h); }
   return { ACTS, arm, ctx };

@@ -63,7 +63,7 @@ export function createTouch({ keys, actions }) {
   if (TE) {
     zone.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; if (id != null && performance.now() - seen < 1200 && [...e.touches].some(q => q.identifier === id)) return; /* a second finger beside a live one */ seen = performance.now(); grab(t.identifier, t.clientX, t.clientY); }, { passive: false });
     zone.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === id) { seen = performance.now(); move(t.clientX, t.clientY); } }, { passive: false });
-    const check = e => { const T = [...e.touches]; if (id != null && !T.some(t => t.identifier === id)) letGo(); if (!T.length) for (const f of holds) f(); };
+    const check = e => { const T = [...e.touches]; if (id != null && !T.some(t => t.identifier === id)) letGo(); if (!T.length) for (const f of holds) f(); else if (finger != null && e.type !== 'touchstart' && !T.some(t => B.bail.contains(t.target))) holds[0](); };
     for (const n of ['touchstart', 'touchend', 'touchcancel']) addEventListener(n, check, { capture: true, passive: true });
   }
   const mine = e => !(TE && e.pointerType === 'touch'); // a mouse or pen, or a browser without touch events
@@ -76,8 +76,10 @@ export function createTouch({ keys, actions }) {
   new MutationObserver(() => { const c = document.body.classList; if (c.contains('cine') || c.contains('poster')) all(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   // ---- buttons
+  let finger = null, again = null; // Jan 2: the boat drifts a hand too far and the button goes for a moment; a finger that still rests there goes on holding when it comes back, as a held E key does
   const B = {}; root.querySelectorAll('#tBtns button').forEach(b => { B[b.dataset.a] = b;
-    if (b.dataset.a === 'bail') { const up = () => { keys.bail = false; b.classList.remove('down'); b.parentNode.classList.remove('holding'); }; holds.push(up); b.addEventListener('pointerdown', e => { e.preventDefault(); keys.bail = true; b.classList.add('down'); b.parentNode.classList.add('holding'); }); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); return; }
+    if (b.dataset.a === 'bail') { const show = on => { b.classList.toggle('down', on); b.parentNode.classList.toggle('holding', on); }, up = () => { keys.bail = false; finger = null; show(false); }, off = e => { if (e.pointerId === finger) up(); }; holds.push(up); again = () => { if (finger != null && !keys.bail) { keys.bail = true; show(true); } };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); finger = e.pointerId; keys.bail = true; show(true); }); window.addEventListener('pointerup', off, true); window.addEventListener('pointercancel', e => { if (!b.hidden) off(e); }, true); b.addEventListener('pointerleave', e => { if (!b.hidden) off(e); }); return; }
     b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('down'); const f = actions[b.dataset.a]; f && f(); });
     const up = () => { b.classList.remove('down'); const g = actions[b.dataset.a + 'Up']; g && g(); }; holds.push(up); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); });
   root.addEventListener('contextmenu', e => e.preventDefault());
@@ -87,7 +89,7 @@ export function createTouch({ keys, actions }) {
     // st: { foot, fKind: null | 'foot' | 'boat', shop, shout, lamp, lampAlert, cans, engOn, engAlert }
     update(st) { const k = JSON.stringify(st); if (k === last) return; last = k;
       B.foot.hidden = !st.fKind; if (st.fKind) { B.foot.firstChild.outerHTML = ICON[st.fKind]; B.foot.querySelector('span').textContent = st.fKind === 'boat' ? 'Get in' : 'Ashore'; }
-      B.buy.hidden = !st.shop; B.shout.hidden = !st.shout; B.bail.hidden = !st.bail; if (st.bail && B.bail.dataset.l !== st.bail) { B.bail.dataset.l = st.bail; B.bail.querySelector('span').textContent = st.bail; B.bail.firstChild.outerHTML = st.bail === 'Bail' ? ICON.bail : ICON.hand; } if (!st.bail) keys.bail = false; B.engine.hidden = !!st.foot;
+      B.buy.hidden = !st.shop; B.shout.hidden = !st.shout; B.bail.hidden = !st.bail; if (st.bail && B.bail.dataset.l !== st.bail) { B.bail.dataset.l = st.bail; B.bail.querySelector('span').textContent = st.bail; B.bail.firstChild.outerHTML = st.bail === 'Bail' ? ICON.bail : ICON.hand; } if (!st.bail) keys.bail = false; else again(); B.engine.hidden = !!st.foot;
       B.lamp.classList.toggle('on', !!st.lamp); B.lamp.classList.toggle('alert', !!st.lampAlert);
       B.engine.classList.toggle('on', !!st.engOn); B.engine.classList.toggle('alert', !!st.engAlert); B.engine.classList.toggle('empty', !st.cans && !st.engOn);
       B.engine.querySelector('em').textContent = st.cans; },

@@ -7,9 +7,9 @@
 //   role   'guard' salutes, 'mother' tends to `focus`, 'sick' is weak, 'bound' cannot use the hands, 'sleep' dozes, 'help' waves both arms, 'mob' is angry, 'pray' folds the hands
 //   focus  () => Vector3 | null, what they mostly look at     blind  true: does not notice the player     act  a gesture to keep (a name from ACTS)
 // All sums are done in the model's own space (it faces +z, its left is +x), so no world matrices have to be refreshed.
-import { createGestures } from './gestures.js?v=355';
-import { createHolds } from './holds.js?v=355';
-import { createArms } from './arms.js?v=355';
+import { createGestures } from './gestures.js?v=358';
+import { createHolds } from './holds.js?v=358';
+import { createArms } from './arms.js?v=358';
 export function createLife({ THREE, boat, camera, cast }) {
   const arms = window._arms = window._arms || createArms(THREE);
   const V3 = THREE.Vector3, Q4 = THREE.Quaternion, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -23,7 +23,7 @@ export function createLife({ THREE, boat, camera, cast }) {
 
   const s = Math.sin, { ACTS, arm, ctx } = createGestures(THREE, arms), holds = window._holds = createHolds(THREE, arms, ctx); // what the hands do: gestures.js, arms.js
   const HABIT = ['hips', 'hip', 'fold', 'behind', 'chin', 'rub', 'fold', 'behind'], HABIT_W = ['fold', 'hip', 'chin', 'hug', 'rub', 'rub'], HABIT_SIT = ['chin', 'point'], TALK = ['open', 'both', 'beat', 'count', 'chest', 'open', 'both', 'beat'], SPEAK = ['open', 'chest', 'both', 'open', 'count'];
-  const FOE = ['point', 'fist', 'open', 'hip'], WOMEN = new Set(['mom', 'sareew', 'nani', 'bride', 'behula', 'dancer', 'bonbibi', 'purple', 'maroon', 'kurta', 'yellow', 'didima', 'shawlw', 'scarf', 'spicew']);
+  const FOE = ['point', 'fist', 'open', 'hip'], WOMEN = new Set(['hena', 'rabeya', 'burqa', 'mom', 'sareew', 'nani', 'bride', 'behula', 'dancer', 'bonbibi', 'purple', 'maroon', 'kurta', 'yellow', 'didima', 'shawlw', 'scarf', 'spicew']);
 
   const HUSH_NOT = new Set(['help', 'mother', 'sick', 'mob']);
   const state = R => R.life || (R.life = { yaw: 0, pit: 0, body: 0, want: 0, lookT: 0, tgt: null, sy: 0, sp: 0, act: null, aw: 0, at: 0, ae: 0, next: rnd(1, 6), nod: 0, nk: 0, ph: rnd(0, 20), px: 0, pz: 0, py: 0, still: 0, saved: [], met: 0, laugh: 0, hx: 0, hy: 0, hz: 0, on: false, step: 0, grp: null, mouth: 0 });
@@ -32,7 +32,7 @@ export function createLife({ THREE, boat, camera, cast }) {
   const NOD = 1.15, NO = 1.5, bow = L => { const u = 1 - L.nod / NOD, k = u < 0.4 ? u / 0.4 : (1 - u) / 0.6; return k * k * (3 - 2 * k) * L.nk; }, shake = L => { const u = 1 - L.no / NO; return s(u * Math.PI * 3) * s(u * Math.PI) * 0.13; };
   const nod = L => { if (L.nod > 0) return; L.nod = NOD; L.nk = rnd(0.075, 0.115); };
   const TIED = { kid: 'none', gvest: 'Right', shawlw: 'none', burqa: 'none' }, TWO = new Set(['fold', 'behind', 'rub', 'hug', 'pray', 'stretch', 'peer', 'chin']), INST = ['hip', 'hip', 'chest'], UPRIGHT = new Set(['hips', 'hip', 'behind', 'peer', 'dust', 'stretch', 'rub', 'hug']); // models made with one hand in the shawl, in a pocket or on a stick: that arm stays as it is
-  const start = (R, name, o = {}) => { const L = state(R), one = L.tied || L.one; if (one && TWO.has(name)) name = name === 'pray' ? 'chest' : pick(INST); if (R.sitQ && UPRIGHT.has(name)) return; const A = ACTS[name]; if (!A || L.locked) return; L.auto = false; L.act = A; L.name = name; L.at = 0; L.ae = o.t || rnd(...A.hold); L.dir = o.dir || [rnd(-0.6, 0.6), rnd(0, 0.15), 1]; L.side = o.side || (Math.random() < 0.82 ? 1 : -1); if (A.L) L.side = 1; if (A.nod) nod(L); };
+  const start = (R, name, o = {}) => { const L = state(R), one = L.tied || L.one; if (one && TWO.has(name)) name = name === 'pray' ? 'chest' : pick(INST); if (R.sitQ && UPRIGHT.has(name)) return; const A = ACTS[name]; if (!A || L.locked) return; L.auto = false; L.act = A; L.name = name; L.at = 0; L.ae = o.t || rnd(...A.hold); L.dir = o.dir || [rnd(-0.6, 0.6), rnd(0, 0.15), 1]; L.side = o.side || A.side || (Math.random() < 0.82 ? 1 : -1); if (A.L) L.side = 1; if (A.nod) nod(L); };
   const headAt = (R, out) => { const L = R.life; return out.set(L.hx, L.hy, L.hz); };
   const laden = R => R.g.parent.children.some(c => c !== R.g && c.visible && !c.isLight && !c.isSprite);
   const toLocal = (R, x, y, z) => { const e = R.g.matrixWorld.elements, L = R.life, dx = x - L.hx, dy = y - L.hy, dz = z - L.hz, k = 1 / (e[0] * e[0] + e[1] * e[1] + e[2] * e[2] || 1); return _a.set((dx * e[0] + dy * e[1] + dz * e[2]) * k, (dx * e[4] + dy * e[5] + dz * e[6]) * k, (dx * e[8] + dy * e[9] + dz * e[10]) * k); };
@@ -145,7 +145,7 @@ export function createLife({ THREE, boat, camera, cast }) {
         if (Math.abs(y) > 2.0 && !turn) y = L.sy; const ym = clamp(y, -1.1, 1.1), k = Math.min(1, dt * (sp ? 6 : 4.2)); L.yaw += clamp((ym - L.yaw) * k, -2.6 * dt, 2.6 * dt); if (L.snap) L.yaw = ym; L.pit += clamp((clamp(p, role === 'sick' ? -0.5 : -0.3, 0.35) /* a small nod down, not the whole neck: the eyes do the rest */ - L.pit) * (L.snap ? 1 : k), L.snap ? -9 : -1.6 * dt, L.snap ? 9 : 1.6 * dt); L.snap = false; }
       if (sp || !turn) L.want = 0; if (off) { L.yaw += (0 - L.yaw) * Math.min(1, dt * 4); L.next = Math.max(L.next, 0.4); } else { const db = L.want - L.body, r = L.busy ? 4 : 1.9, m = clamp(db * 3.5, -r, r) * dt; L.body += m; L.step += ((Math.abs(m) > 0.25 * dt ? 1 : 0) - L.step) * Math.min(1, dt * 7); L.sph = (L.sph || 0) + dt * 9.5; L.yaw = clamp(L.yaw - m, -1.2, 1.2); } R.g.rotation.y = L.body;
       // hands: gestures while talking, habits while listening or waiting
-      if (L.act) { L.at += dt; const end = L.at > L.ae || hush && L.auto || L.locked && L.name !== 'salute' || L.busy || off; L.aw = clamp(L.aw + (end ? -dt / 0.5 : dt / 0.42), 0, 1); if (end && L.aw <= 0) { L.act = null; L.next = talking || sp ? rnd(0.1, 0.9) : rnd(0.8, 4.5); } }
+      if (L.act) { L.at += dt; const end = L.at > L.ae || L.auto && typeof U.act === 'string' && L.name !== U.act || hush && L.auto && !U.act || L.locked && L.name !== 'salute' || L.busy || off; L.aw = clamp(L.aw + (end ? -dt / 0.5 : dt / 0.42), 0, 1); if (end && L.aw <= 0) { L.act = null; L.next = talking || sp ? rnd(0.1, 0.9) : rnd(0.8, 4.5); } }
       else if (!L.locked && !(hush && !U.act) && (L.next -= dt) < 0) { L.next = 1; L.auto = true; if (U.act) { const n = typeof U.act === 'function' ? U.act() : U.act; n && start(R, n); } else if (role === 'help') { if (dp < 70) start(R, 'help'); } else if (role === 'mother' && !talking && !sp) start(R, 'tend'); else if (role === 'sick') start(R, 'hug'); else if (sp) start(R, pick(U.speak || (L.foe ? FOE : SPEAK))); else if (talking) { const o = G.m.length && Math.random() < 0.16; start(R, o ? 'point' : pick(TALK), o ? { dir: [rnd(-0.8, 0.8), rnd(0, 0.15), 1] } : {}); }
         else if (Math.random() < 0.8) { const n = pick(role === 'mob' ? ['fist', 'point', 'fist', 'open'] : role === 'guard' ? ['behind', 'hips', 'fold', 'behind', 'point'] : R.sitQ ? HABIT_SIT : WOMEN.has(R.n) ? HABIT_W : HABIT); start(R, n, n === 'point' ? { dir: [rnd(-0.9, 0.9), rnd(0.02, 0.2), 1] } : {}); } else L.next = rnd(1, 3); }
       if ((talking || sp) && L.act && L.at < L.ae - 0.4 && HABIT.includes(L.name) && L.name !== 'chin') L.ae = L.at; // a talker lets go of the folded arms
@@ -153,7 +153,7 @@ export function createLife({ THREE, boat, camera, cast }) {
       const c = !off && talking && !R.sitQ && !L.laden && !R.arms; if (c !== !!R.chat) { R.chat = c; R.redo(); }
       const m = talking && L.d < 9 && !env.scene ? Math.max(0, s(L.t * 15.7) * s(L.t * 6.1 + 1)) * 0.55 : 0; if (m !== L.mouth) { L.mouth = m; window.setMouth && !env.scene && window.setMouth(R.g, m); }
       if (inBoat && talking && L.to && L.to.maj && dp < bestMaj) bestMaj = dp;
-      L.nod = Math.max(0, L.nod - dt); L.no = Math.max(0, (L.no || 0) - dt); L.laugh = Math.max(0, L.laugh - dt); L.quiet = L.busy; const ln = role === 'mother' && !sp ? 0.16 : sp || talking ? 0.04 + 0.03 * s(L.t * 1.1) : role === 'sick' ? 0.14 : L.act && L.act.lean && !L.one && !R.sitQ ? L.act.lean * L.aw : 0; L.lean += (ln - L.lean) * Math.min(1, dt * 2); if (role !== 'sick') L.tilt += ((G && G.who && G.who !== R ? s(L.ph) * 0.07 : 0) - L.tilt) * Math.min(1, dt * 1.5); L.was = sp ? 1 : 0; }
+      L.nod = Math.max(0, L.nod - dt); L.no = Math.max(0, (L.no || 0) - dt); L.laugh = Math.max(0, L.laugh - dt); L.quiet = L.busy; const ln = role === 'afraid' ? 0.34 + 0.015 * s(L.t * 17) : role === 'mother' && !sp ? 0.16 : sp || talking ? 0.04 + 0.03 * s(L.t * 1.1) : role === 'sick' ? 0.14 : L.act && L.act.lean && !L.one && !R.sitQ ? L.act.lean * L.aw : 0; L.lean += (ln - L.lean) * Math.min(1, dt * 2); if (role !== 'sick') L.tilt += ((G && G.who && G.who !== R ? s(L.ph) * 0.07 : 0) - L.tilt) * Math.min(1, dt * 1.5); L.was = U.sp = sp ? 1 : 0; }
     // the majhi himself: whoever speaks to him, or whoever is nearest on the bank as he comes in
     let mt = null; if (env.scene) { if (spR && spR.life) { mt = headAt(spR, new V3()); api.last = spR; } else if (api.last && near.includes(api.last) && Math.hypot(P.x - api.last.life.hx, P.z - api.last.life.hz) < 11) mt = headAt(api.last, new V3()); /* he answers the one who just spoke */ else { let b = 9; for (const R of near) { const d = Math.hypot(P.x - R.life.hx, P.z - R.life.hz); if (d < b && !R.life.blind) { b = d; mt = headAt(R, new V3()); } } } }
     else if (maj.look) mt = maj.look; else { let b = env.foot ? 4.5 : 11; for (const R of near) { if (R.life.blind || R.life.aboard) continue; const d = Math.hypot(P.x - R.life.hx, P.z - R.life.hz); if (d < b) { b = d; mt = headAt(R, new V3()); } } }
