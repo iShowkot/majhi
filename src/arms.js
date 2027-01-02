@@ -43,7 +43,7 @@ export function createArms(THREE) {
       for (const [name, sh] of Object.entries(SHAPE)) { const m = o.fing[name] = {}; for (const k of new Set(digits.map(d => d.k))) for (const d of digits.filter(d => d.k === k)) { const c = k === 'Thumb' ? (d.j === 1 ? [0.35, 0, 0] : d.j === 2 ? [0, 0.9, 0] : [0, 0, 0.8])[d.j - 1] * sh.t : (mitten && sh.mit ? sh.mit : k === 'Index' ? sh.i : sh.o)[d.j - 1] * (k === 'Pinky' ? 1.08 : 1); // each joint turns about the same line, seen from the finger as it lies straight
           const a = d.ax.clone().applyQuaternion(d.st.clone().invert()); m[d.n] = d.par.clone().multiply(d.st).multiply(qa.setFromAxisAngle(a, c)); } }
       o.digits = digits.map(d => d.n); C.k[s] = o; }
-    marks(g, bn, meshes, C, FACE[name], ({ 'majhi walks': -0.17, gvest: -0.1 })[name] || 0); return C; }
+    marks(g, bn, meshes, C, FACE[name], ({ 'majhi walks': -0.17, gvest: -0.1 })[name] || 0); C.shy = /^(kid|shawlw|purple)$/.test(name); return C; }
 
   // where things are on this body: chin, brow, temple, the front of the chest and belly, the waist, the back, the thickness of the thighs
   function marks(g, bn, meshes, C, F, low) { // low: hair or a scarf misled the look for the chin: so much lower
@@ -97,6 +97,7 @@ export function createArms(THREE) {
   const kn = v(), hipv = v();
   function lap(R, bench) { const C = R.armC; if (!C) return; for (const s of SIDES) { const o = C[s], K = R.bn[s + 'Leg'], x = o.x; if (!K) continue; place(R, K, kn); place(R, R.bn[s + 'UpLeg'], hipv); const T = C.tall;
       if (bench) reach(R, s, v().copy(kn).lerp(hipv, 0.3).add(v(0, T * 0.16, 0)), v(x * 0.9, -0.5, -0.5), v(-x * 0.22, -0.16, 1), v(0, -1, -0.1), 1, 'loose');
+      else if (C.shy) { const f = v().subVectors(kn, hipv).normalize(), n = v(0, -1, -0.1).addScaledVector(f, f.y); reach(R, s, v().copy(kn).lerp(hipv, 0.42).addScaledVector(n.normalize(), -T * 0.2).add(v(x * T * 0.03, 0, 0)), v(x * 0.35, -0.5, -0.8), v(-x * 0.12, 0, 0).add(f), n, 1, 'loose'); } // sleeves and shawl are one piece with the body: the arms stay close, the hands lie on the thighs
       else reach(R, s, v().copy(kn).add(v(-x * T * 0.04, T * 0.1, T * 0.1)), v(x * 0.9, -0.4, -0.2), v(-x * 0.45, -0.55, 0.7), v(-x * 0.1, -0.8, -0.6), 1, 'loose'); } } // the forearms lie over the knees, the hands hang from them
   return { last: { fd, n }, handOf, adopt, begin, reach, hold, settle, lap, fingers, place, inHead, SHAPE, state, v, cache };
 }

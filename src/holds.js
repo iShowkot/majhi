@@ -22,6 +22,8 @@ export function createHolds(THREE, arms, ctx) {
     shake: { at: (B, t, o) => { const k = o.sh || 0; return { at: [0, 0, 0], to: B.P(0.22, 0.34 + 0.16 * k, 0.3 + 0.14 * k), f: v(0, 0.7 - 1.6 * k, 0.8), u: v(0.3, 0.8, -0.7 + 1.6 * k) }; } },
     // a staff on the ground beside him, low: where its lower end is on the object
     staff: { at: (B, t, o) => { const to = B.P(0.3, o.high ?? -0.42, 0.5), y = to.y / B.sc; return { at: [0, (o.low || 0) + y, 0], to, f: v(0, 0, 1), u: v(0.0, 1, -0.03) }; } },
+    // a torch or a lamp on a stick, upright in the right hand, ahead of the shoulder. grips.Right.p = where he holds it
+    torch: { at: (B, t, o) => ({ at: o.grips.Right.p, to: B.P(0.24, -0.44 + 0.01 * s(t * 1.6), 0.56), f: v(0, 0, 1), u: v(-0.1, 1, 0.1 + 0.02 * s(t * 1.1)) }) },
     // a hand horn: wide end along -z, mouthpiece at its +z end. Before the mouth, and hanging ready
     horn: { at: (B, t, o) => ({ at: o.mouth || [0, 0, 0.07], to: B.face('chin', 0, 0.1, 0.05), f: v(0, 0.02, -1), u: UP }) },
     hornlow: { at: (B, t, o) => ({ at: o.grips.Right.p, to: B.P(0.26, -0.78, 0.3), f: v(0.2, 0.55, -1), u: UP }) },
@@ -47,17 +49,25 @@ export function createHolds(THREE, arms, ctx) {
     for (let i = 0; i < 2; i++) { T.copy(T0).add(fd.clone().sub(L.fd).multiplyScalar(a1)).add(n.clone().sub(L.n).multiplyScalar(a2)); arms.reach(R, sd, T, e, fd, n, k, i ? g.c || 'grip' : null, k, true); } }
   // called after every movement of the body (main.js)
   // hands on something that lies or moves by itself: the poles of a stretcher, a rope, a drum. spec = { on: the object, grips, k }, the points are the object's own
-  const touch = (R, H) => { R.held = null; R.g.updateWorldMatrix(true, false); H.on.updateWorldMatrix(true, false); m.copy(R.g.matrixWorld).invert().multiply(H.on.matrixWorld); m.decompose(X, q, Y); for (const sd of ['Right', 'Left']) { const g = H.grips[sd]; if (g) grasp(R, sd, vec(g.p).applyMatrix4(m), g, q.clone(), H.k ?? 1); } };
+  // the arms at work with nothing in them: spec = { arm: (B, t, side) => [wrist, elbow, fingers, palm, shape], k } as the gestures are written (gestures.js)
+  const work = (R, H, t) => { R.held = null; for (const sd of ['Right', 'Left']) { const a = H.arm(ctx(R, sd), t, sd); if (a) arms.reach(R, sd, a[0], a[1], a[2], a[3], H.k ?? 1, a[4] || null, H.k ?? 1); } };
+  const touch = (R, H, t) => { if (H.tick) H.tick(t); R.held = null; R.g.updateWorldMatrix(true, false); H.on.updateWorldMatrix(true, false); m.copy(R.g.matrixWorld).invert().multiply(H.on.matrixWorld); m.decompose(X, q, Y); for (const sd of ['Right', 'Left']) { const g = H.grips[sd]; if (g) grasp(R, sd, vec(g.p).applyMatrix4(m), g, q.clone(), H.k ?? 1); } };
   const ease = k => k * k * (3 - 2 * k);
-  function carry(R, dt = 0) { const H = R.hands; if (!H) { R.held = null; return; } if (!R.armC) return; if (H.on) return touch(R, H); const t = R.life && R.life.t || performance.now() / 1000, k = H.k ?? 1, P = typeof H.pose === 'function' ? { at: H.pose } : POSE[H.pose], Gp = R.g.parent, sc = 1 / (R.g.scale.x || 1); if (!P) return;
+  function carry(R, dt = 0) { const H = R.hands; if (!H) { R.held = null; return; } if (!R.armC) return; const t = R.life && R.life.t || performance.now() / 1000; if (H.arm) return work(R, H, t); if (H.on) return touch(R, H, t); const k = H.k ?? 1, P = typeof H.pose === 'function' ? { at: H.pose } : POSE[H.pose], Gp = R.g.parent, sc = 1 / (R.g.scale.x || 1); if (!P) return;
     // from one way of holding to the next the thing travels, the hands stay on it
     let D = R.held; if (!D || D.o !== H.o) D = R.held = { o: H.o, P, w: 1, O: v(), q: new Q4(), O0: v(), q0: new Q4(), B: new Map() }; if (D.P !== P) { D.P = P; D.w = 0; D.O0.copy(D.O); D.q0.copy(D.q); } D.w = Math.min(1, D.w + dt * (H.speed || 2.6)); D.B.set(P, 1);
     for (const [Q, a] of D.B) { const now = Q === P ? Math.min(1, D.w) : 1 - D.w; if (now <= 0 && Q !== P) { D.B.delete(Q); continue; } if (Q.body) Q.body(R, k * ease(now), H); } const B = ctx(R, 'Right'); B.sc = sc; const A = P.at(B, t, H); if (!A) return;
-    Z.copy(A.f).normalize(); Y.copy(A.u); flat(Y, Z).normalize(); X.crossVectors(Y, Z); m.makeBasis(X, Y, Z); q.setFromRotationMatrix(m); const at = vec(A.at).multiplyScalar(sc).applyQuaternion(q), O = A.to.clone().sub(at); if (D.w < 1) { const e = ease(D.w); O.lerpVectors(D.O0, O.clone(), e); q.copy(D.q0.clone().slerp(q, e)); } D.O.copy(O); D.q.copy(q);
+    Z.copy(vec(A.f)).normalize(); Y.copy(vec(A.u)); flat(Y, Z).normalize(); X.crossVectors(Y, Z); m.makeBasis(X, Y, Z); q.setFromRotationMatrix(m); const at = vec(A.at).multiplyScalar(sc).applyQuaternion(q), O = A.to.clone().sub(at); if (D.w < 1) { const e = ease(D.w); O.lerpVectors(D.O0, O.clone(), e); q.copy(D.q0.clone().slerp(q, e)); } D.O.copy(O); D.q.copy(q);
     for (const sd of ['Right', 'Left']) { const g = H.grips && H.grips[sd]; if (!g) continue; const p = vec(g.p || A.at).multiplyScalar(sc).applyQuaternion(q).add(O); grasp(R, sd, p, g, q, k); }
     if (H.o) { m.compose(O, q, X.setScalar(sc)); R.g.updateMatrix(); m.premultiply(R.g.matrix); if (H.o.parent !== Gp && H.o.parent) { Gp.updateWorldMatrix(true, false); H.o.parent.updateWorldMatrix(true, false); m.premultiply(Gp.matrixWorld).premultiply(m1.copy(H.o.parent.matrixWorld).invert()); } m.decompose(H.o.position, H.o.quaternion, X); H.o.visible = true; } }
   const hands = (f, spec) => { const R = f && (f.userData.real || f.userData.armR); if (!R) return false; R.hands = spec || null; return !!R.armC; };
+  // a dhol hung before the belly, its two skins to the sides: the palms fall on them in turn. half = half its length, rate = blows a second, long = the axis of the barrel in its own space, 'x' or 'y' (lying on its side)
+  const drum = (o, { half = 0.3, rate = 3, long = 'x', ph = 0 } = {}) => { const w = long === 'y' ? (x, y, z) => [y, -x, z] : (x, y, z) => [x, y, z], G = { Right: {}, Left: {} }; return { on: o, grips: G, tick(t) { for (const [sd, x, d] of [['Right', -1, 0], ['Left', 1, 1.3]]) { const k = Math.pow(Math.abs(s(t * rate * 3.14 + ph + d)), 0.6) * (0.75 + 0.25 * s(t * 1.7 + d)); G[sd] = { p: w(x * (half + 0.01 + k * 0.1), 0.02 + k * 0.03, 0.03), f: w(x * (k * 0.3 - 0.12), -0.18, 0.95), n: w(-x, -0.1, 0.1), c: 'flat', e: [x * 0.9, -0.9, -0.4], r: 0 }; } } }; };
+  // claps before the chest, twice a second and with the whole forearm
+  const clap = (rate = 2) => ({ arm: (B, t) => { const w = Math.pow(0.5 - 0.5 * Math.cos(t * rate * 6.283), 0.8), y = s(t * rate * 3.14) * 0.01; return [B.front(0.44 + y, 0, 0.36).setX(B.x * B.T * (0.035 + 0.2 * w)), B.D(1, -0.9, -0.1), B.D(0.02 + 0.15 * w, 0.55, 0.84), B.D(-1, 0.05, 0.05 + 0.2 * w), 'flat']; } });
+  // a bottle or a cup in the right hand before the belly, and now and then a mouthful. h = from its middle to its mouth
+  const drink = (o, { h = 0.12, r = 0.035, ph = 0, every = 9 } = {}) => { const e = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }; return { o, grips: { Right: { p: [0, -h * 0.2, 0], a: [0, 1, 0], r } }, pose: (B, t) => { const c = (t + ph) % every, k = e(c / 0.9) * e((3.1 - c) / 0.9), u = v(0.05, 1, 0.08).lerp(v(0.28, -0.3, -0.9), k).normalize(), lo = B.P(0.02, -0.6, 0.5), to = lo.lerp(B.face('chin', 0, 0.075, 0.07), k); return { at: [0, h * k, 0], to, u, f: v(1, 0, 0).cross(u).lengthSq() > 0.05 ? v(1, 0, 0).cross(u) : v(0, 0, 1) }; } }; };
   const POLE = { a: [0, 0, -1], r: 0.03 }; // a pole along z on the shoulder, held from outside
   const at = (R, sd, G, g) => grasp(R, sd, G, g, new Q4(), 1); // one hand round a point of his own space (crowd.js)
-  return { hands, at, POLE, carry, POSE, STD };
+  return { hands, at, POLE, carry, POSE, STD, drum, clap, drink };
 }
