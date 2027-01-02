@@ -1,7 +1,7 @@
 // Mission 13 "গ্রামে বাঘ" (Dec 23). Shawon: "Tiger in the village sounds interesting, it can be interesting if we can make the story interactive with tasks and excitements."
 // A tiger swam the river in the night and lies in a cowshed. The Chairman sends the majhi for the forest guards; he turns the angry crowd back with a hand mic,
 // follows the prints between the houses, keeps the torch on the tiger while the guard aims the dart, and rows it home asleep. Nobody is hurt, and neither is the tiger.
-import { makeVillage } from './village.js?v=356';
+import { makeVillage } from './village.js?v=357';
 export const T13_LN = {
   v1: ['q_v1', 'Chairman', 'মাঝি! রাইতে গাঙ সাঁতরাইয়া একটা বাঘ গ্রামে উঠছে। ওই গোয়ালঘরে ঢুইকা আছে।', 'Majhi! A tiger swam the river in the night. It’s inside that cowshed.'],
   v2: ['q_v2', 'Majhi', 'মানুষজন ঠিক আছে তো, চেয়ারম্যান সাব?', 'Is everyone all right, Chairman shaheb?'],
@@ -33,7 +33,7 @@ export function makeTiger13(C) {
   const gY = (x, z) => { const D = window.majhiDebug, h = D && D.fineH ? D.fineH(x, z) : C.gY(x, z), k = window.deckY ? window.deckY(x, z) : null; return k == null ? h : Math.max(h, k); }, walkTo = (o, x, z, s, dt) => { const d = C.walkTo(o, x, z, s, dt); o.f.position.y = gY(o.x, o.z); return d; }; // everyone here stands on the fine ground the near patch draws
   const few = document.body.classList.contains('touch'), lam = o => new THREE.MeshLambertMaterial(o), rnd = n => { const s = Math.sin(n * 91.7) * 43758.5; return s - Math.floor(s); };
   // the jetty stands in every game; the houses and the people are built when the boat comes near
-  const sVil = site(P.vil, 5, [['chairman', ['#e9e4d6', '#e9e4d6', null], 0, -0.7], ['nana', ['#5a4a6e', '#d9cdb4', null], -0.42, 1.0], ['farmer', ['#3f6b45', '#7a4e33', null], 0.45, 1.6]], (j) => C.lampPole(j.g, 0.78, -4.6, 2.9)), J = sVil.j.g;
+  const sVil = site(P.vil, 5, [['chairman', ['#e9e4d6', '#e9e4d6', null], 0, -0.7], ['nana', ['#5a4a6e', '#d9cdb4', null], -0.42, 1.0], ['gbeard', ['#3f6b45', '#7a4e33', null], 0.45, 1.6]], (j) => C.lampPole(j.g, 0.78, -4.6, 2.9)), J = sVil.j.g;
   const floorY = (x, z) => window.standY ? window.standY(x, z) : gY(x, z); // with the plastered yard
   const W = (u, d) => { const c = Math.cos(J.rotation.y), s = Math.sin(J.rotation.y); return [J.position.x + u * c + d * s, J.position.z - u * s + d * c]; }, gAt = (u, d) => { const [x, z] = W(u, d); return gY(x, z); }, pt = (u, d, h) => () => { const [x, z] = W(u, d); return new V3(x, Math.max(gY(x, z), 0.3) + h, z); }, /* over the river h counts from the water, not from its bed */ yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
   let V = null, G = null, T = null; const men = [], Z = { mic: 0, cool: 0, side: 0 };
@@ -50,7 +50,7 @@ export function makeTiger13(C) {
   const wet = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.03, 0.24), lam({ color: '#a8382e' })); wet.visible = false; // the gamcha over its eyes
   const rig = new THREE.Group(); rig.visible = false; scene.add(rig); { for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 3.7, 8), stickM); p.rotation.x = Math.PI / 2; p.position.set(s * 0.4, 1.42, 0); p.castShadow = true; rig.add(p); }
     const g = new THREE.PlaneGeometry(1, 2.4, 14, 10).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = p.getX(i) * Math.PI; p.setXYZ(i, Math.sin(a) * 0.4, 1.42 - Math.cos(a) * 0.62 * (1 - 0.12 * Math.abs(p.getZ(i))), p.getZ(i)); } g.computeVertexNormals(); const m = new THREE.Mesh(g, sheet.material); m.castShadow = true; rig.add(m); }
-  const LIFT = [[-1, 1.45, 'wood1'], [1, 1.45, 'farmer'], [-1, -1.45, 'guard'], [1, -1.45, 'villager']].map(([s, z, n], k) => { const f = figure('#3f6b45', '#7a4e33', null, 1); f.position.set(s * 0.62, 0, z); rig.add(f); return { f, n, s }; });
+  const LIFT = [[-1, 1.45, 'wood1'], [1, 1.45, 'ggrey'], [-1, -1.45, 'guard'], [1, -1.45, 'villager']].map(([s, z, n], k) => { const f = figure('#3f6b45', '#7a4e33', null, 1); f.position.set(s * 0.62, 0, z); rig.add(f); return { f, n, s }; });
   // ---- arms: aimed bone by bone in the model's own space (it faces +z, its left is +x)
   const arms = (f, list) => { const R = f.userData.real; if (R) R.arms = list; };
   const STICK = (k, sh) => [['RightArm', 'RightForeArm', [-0.45, 0.55 + sh * 0.25, 0.45]], ['RightForeArm', 'RightHand', [-0.05, 0.85, 0.35 + sh * 0.3]]], DOWN = [['RightArm', 'RightForeArm', [-0.28, -0.95, 0.12]], ['RightForeArm', 'RightHand', [-0.1, -0.85, 0.5]]],
@@ -62,7 +62,7 @@ export function makeTiger13(C) {
   let g1 = null, g2 = null, chair = null, gun = null, marks = null;
   let folk = false; function build() { if (V) return; V = makeVillage(THREE, { gAt }); V.g.position.set(J.position.x, 0, J.position.z); V.g.rotation.y = J.rotation.y; scene.add(V.g); V.g.updateMatrixWorld(true); (window._yards || (window._yards = [])).push({ g: V.g, y: V.yardY }); G = new THREE.Group(); scene.add(G); }
   function people() { if (folk) return; folk = true; // people live in world space
-    const cast = [['villager', 0], ['farmer', 2.1], ['wood1', 0], ['batik', 0], ['fruitman', 0], ['wood2', 0], ['tank', 0], ['harvest', 0]].slice(0, few ? 5 : 8);
+    const cast = [['villager', 0], ['gbrown', 2.1], ['wood1', 0], ['batik', 0], ['fruitman', 0], ['wood2', 0], ['tank', 0], ['harvest', 0]].slice(0, few ? 5 : 8);
     cast.forEach(([n, t], k) => { const f = mk(n, t, ['#3f6b45', '#7a4e33']), eye = new V3(), st = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 1.45 + rnd(k) * 0.4, 6).translate(0, 0.35, 0), stickM); st.castShadow = true; st.userData.keep = true; f.add(st); const o = { f, k, stick: st, st: 'mob', t: 0 }; f.userData.life = { role: 'mob', focus: () => { if (S.q && S.q.step > 3 || (o.st === 'home' && Math.sin(o.t * 0.5 + k * 2) > -0.55)) return null; const [x, z] = W(3, 34); return eye.set(x, gY(x, z) + 0.8, z); } }; men.push(o); place(o, 3 + (k - 3.5) * 1.3, 28); });
     g1 = { f: mk('guard', 0, ['#4d5a32', '#8f8a5a', '#2f3d1e'], 1.02) }; g2 = { f: mk('guard', 0, ['#4d5a32', '#8f8a5a', '#2f3d1e'], 0.98) }; chair = { f: mk('chairman', 0, ['#e9e4d6', '#e9e4d6']) }; { const c = new V3(), seen = () => { const m = men.find(m => m.st === 'mob') || men[0]; return m && m.x != null ? c.set(m.x, gY(m.x, m.z) + 1.4, m.z) : null; }, step = () => S.q ? S.q.step : 0; g1.f.userData.life = { role: 'guard', mute: true, get body() { return step() === 5 ? false : undefined; }, get one() { return step() === 5 ? null : 'Left'; } }; // the gun rests in the right hand until he aims
       g2.f.userData.life = { role: 'guard', focus: () => step() === 3 ? seen() : null, get act() { return step() === 3 ? 'calm' : null; } }; chair.f.userData.life = { focus: () => step() === 3 ? seen() : null, get act() { return step() === 3 ? ['calm', 'point', 'calm', 'open'][Math.floor(Math.random() * 4)] : null; } }; } gun = mkGun(); gun.userData.keep = true; gun.visible = false; g1.f.add(gun);

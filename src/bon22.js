@@ -1,7 +1,7 @@
 // Mission 22 "বনে আগুন" (Dec 24). Shawon: "fire spreads with the wind in the dry season. You carry water and people, cut a gap to stop it, and leave a way out for the deer."
 // The fire is real enough to lose to (blaze22.js): it comes north on the south wind towards Gangpar village. The men cut a bare line from the river to the khal,
 // but one place on it is the deer's own path, and that is closed last. Then the sparks that fly over the line, the two honey collectors behind the fire, and whose torch it was.
-import { makeBlaze } from './blaze22.js?v=356';
+import { makeBlaze } from './blaze22.js?v=357';
 export const B22_LN = {
   f1: ['q_ag1', 'Chairman', 'মাঝি! বনে আগুন লাগছে! দখিনা বাতাসে আগুন গ্রামের দিকে আইতেছে!', 'Majhi! The forest is on fire! The south wind is bringing it to the village!'],
   f2: ['q_ag2', 'Majhi', 'তিন মাস বৃষ্টি নাই, চাচা। পাতা সব শুকাইয়া খড় হইয়া আছে।', 'No rain for three months, chacha. Every leaf is dry as straw.'],
@@ -50,7 +50,7 @@ export function makeBon22(C) {
     STN.concat([57, 64, 72, 80]).forEach((s, k) => { const n = k < STN.length ? 11 : 6; for (let i = 0; i < n; i++) { const a = i * 2.4 + k, r = Math.sqrt((i + 0.4) / n), [x, z] = L(on(s + Math.cos(a) * r * 3.3, Math.sin(a) * r * 2.5)); if (bankD(x, z) < 0.4) continue; BR.push({ k, u: (i + 0.5) / n, x, z, y: floorY(x, z) - 0.05, r: a * 3, s: 0.85 + 0.6 * frac(i * 0.77 + k * 0.31), f: 0 }); } });
     brush = new THREE.InstancedMesh(bush(), lam({ vertexColors: true, side: THREE.DoubleSide }), BR.length); brush.frustumCulled = false; brush.castShadow = true; brush.receiveShadow = true; G.add(brush);
     // two men who help on his part of the line, three further along it, and the Chairman at the river end
-    [['farmer', '#7a4e33'], ['villager', '#3f6b45'], ['wood1', '#5a4a6e'], ['batik', '#6b4a2e'], ['wood2', '#4f7a4a']].forEach(([c, col], k) => { const f = mk(c, col, G), t = mkDa(); f.add(t); f.userData.life = { role: 'mob' }; men.push({ f, da: t, k, x: 0, z: 0, ph: k * 0.37 }); });
+    [['fruitman', '#7a4e33'], ['villager', '#3f6b45'], ['wood1', '#5a4a6e'], ['batik', '#6b4a2e'], ['wood2', '#4f7a4a']].forEach(([c, col], k) => { const f = mk(c, col, G), t = mkDa(); f.add(t); f.userData.life = { role: 'mob' }; men.push({ f, da: t, k, x: 0, z: 0, ph: k * 0.37 }); });
     const ch = mk('chairman', '#e9e4d6', G); men.chair = { f: ch, x: 0, z: 0 };
     [['bawali', '#8a5a3a'], ['crew3', '#4a5a6a']].forEach(([c, col], k) => { const f = mk(c, col, G), s = mk(c, col, cargo, true); s.scale.y *= 0.62; s.visible = false; trap.push({ f, s, k, x: 0, z: 0 }); });
     for (let i = 0; i < 5; i++) { const R = mkDeer(); G.add(R.g); R.g.visible = false; R.g.scale.setScalar([1, 0.9, 1.08, 0.72, 0.95][i]); deer.push(Object.assign(R, { i, s: 0, x: 0, z: 0, yaw: 0, v: 0 })); }

@@ -1,72 +1,72 @@
-import { makeWounded } from './wounded.js?v=356';
-import { hangMan } from './hang.js?v=356';
-import { makeThaan } from './shrine.js?v=356';
-import { mergeStatic } from './merge.js?v=356';
+import { makeWounded } from './wounded.js?v=357';
+import { hangMan } from './hang.js?v=357';
+import { makeThaan } from './shrine.js?v=357';
+import { mergeStatic } from './merge.js?v=357';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeKantha } from './share.js?v=356';
-import { makeFire } from './fire.js?v=356';
-import { flyCloud } from './fireflies.js?v=356';
-import { makeWoodWork } from './wood.js?v=356';
-import { makePatrol } from './patrol.js?v=356';
-import { makeBundle } from './jetty.js?v=356';
-import { makeForestCamp, makeJeleCamp } from './camps.js?v=356';
-import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=356';
-import { makePugs11 } from './pugs11.js?v=356';
-import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=356';
-import { makeRace16, R16_LN, R16_AT } from './race16.js?v=356';
-import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=356';
-import { makeOil20, O20_AT } from './oil20.js?v=356';
-import { makeParty31 } from './party31.js?v=356';
-import { makeGolden } from './goldboat.js?v=356';
-import { makeSalt30 } from './salt30.js?v=356';
-import { makeGazi26, G26_AT } from './gazi26.js?v=356';
-import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=356';
-import { makeDinga25, D25_AT } from './dinga25.js?v=356';
-import { makeTemple29 } from './temple29.js?v=356';
-import { makeKana18, K18_AT } from './kana18.js?v=356';
-import { makeDukhe23 } from './dukhe23.js?v=356';
-import { makeRaft24 } from './raft24.js?v=356';
-import { makeCyclone19, Y19_LN } from './cyclone19.js?v=356';
-import { makeBhangon21, B21_LN } from './bhangon21.js?v=356';
-import { makeHarmad28, H28_AT } from './harmad28.js?v=356';
-import { makeEkattor27, K27_AT } from './ekattor27.js?v=356';
-import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=356';
-import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=356';
+import { makeKantha } from './share.js?v=357';
+import { makeFire } from './fire.js?v=357';
+import { flyCloud } from './fireflies.js?v=357';
+import { makeWoodWork } from './wood.js?v=357';
+import { makePatrol } from './patrol.js?v=357';
+import { makeBundle } from './jetty.js?v=357';
+import { makeForestCamp, makeJeleCamp } from './camps.js?v=357';
+import { makeFeverNight, FEVER_SAY } from './fevernight.js?v=357';
+import { makePugs11 } from './pugs11.js?v=357';
+import { makeTiger13, T13_LN, T13_SAY, T13_AT } from './tiger13.js?v=357';
+import { makeRace16, R16_LN, R16_AT } from './race16.js?v=357';
+import { makeChar15, C15_LN, C15_SAY, C15_AT } from './char15.js?v=357';
+import { makeOil20, O20_AT } from './oil20.js?v=357';
+import { makeParty31 } from './party31.js?v=357';
+import { makeGolden } from './goldboat.js?v=357';
+import { makeSalt30 } from './salt30.js?v=357';
+import { makeGazi26, G26_AT } from './gazi26.js?v=357';
+import { makeBon22, B22_LN, B22_AT } from './bon22.js?v=357';
+import { makeDinga25, D25_AT } from './dinga25.js?v=357';
+import { makeTemple29 } from './temple29.js?v=357';
+import { makeKana18, K18_AT } from './kana18.js?v=357';
+import { makeDukhe23 } from './dukhe23.js?v=357';
+import { makeRaft24 } from './raft24.js?v=357';
+import { makeCyclone19, Y19_LN } from './cyclone19.js?v=357';
+import { makeBhangon21, B21_LN } from './bhangon21.js?v=357';
+import { makeHarmad28, H28_AT } from './harmad28.js?v=357';
+import { makeShyamol27, K27_AT } from './shyamol27.js?v=357';
+import { makeNishi17, N17_LN, N17_AT } from './nishi17.js?v=357';
+import { makeDanger14, D14_LN, D14_SAY, D14_AT } from './danger14.js?v=357';
 // Dec 21 (Shawon picked missions 1, 5 and 7 from the list): three more missions on the big map.
 //   wood:   Mission 2 · The woodcutters' khal (bawalis to a narrow khal, a tiger scare, out before the ebb)
 //   guard:  Mission 3 · Forest guard patrol (checkpoints, a deer snare, follow the poachers' boat)
 //   block:  Mission 4 · Monir's blockade (carry shutki past the pirates' boats on the big river)
 // Built inside createMission (mission.js), which passes its helpers in C. Map coordinates are in metres on the 1.9 km map.
 export const QUESTS = {
-  wood: { n: 2, title: 'মিশন ২ · বাওয়ালির খাল', time: 'noon' },
-  guard: { n: 3, title: 'মিশন ৩ · বন পাহারা', time: 'fog' },
-  block: { n: 4, title: 'মিশন ৪ · জলদস্যুর অবরোধ', time: 'dusk' },
-  lost: { n: 5, title: 'মিশন ৫ · হারানো জেলে', time: 'dawn' },
-  shrine: { n: 4, title: 'মিশন ৪ · বনবিবির মানত', time: 'dusk' },
-  feast: { n: 5, title: 'মিশন ৫ · জলদস্যুর ভোজ', time: 'night' },
-  ransom: { n: 6, title: 'মিশন ৬ · জলদস্যুর মুক্তিপণ', time: 'night' },
-  crab: { n: 9, title: 'মিশন ৯ · কাঁকড়ার জোয়ার', time: 'late' },
-  ghost: { n: 7, title: 'মিশন ৭ · ভুতুড়ে নৌকা', time: 'night' },
-  pugs: { n: 8, title: 'মিশন ৮ · বাঘের পায়ের ছাপ', time: 'noon' },
-  fever: { n: 9, title: 'মিশন ৯ · জ্বরের রাত', time: 'night' },
-  tigervil: { n: 10, title: 'মিশন ১০ · গ্রামে বাঘ', time: 'fog' },
-  signal: { n: 11, title: 'মিশন ১১ · বিপদ সংকেত', time: 'late' },
-  char: { n: 12, title: 'মিশন ১২ · ডুবন্ত চর', time: 'noon' },
-  race: { n: 13, title: 'মিশন ১৩ · নৌকা বাইচ', time: 'noon' },
-  nishi: { n: 14, title: 'মিশন ১৪ · নিশির ডাক', time: 'night' },
-  dinga: { n: 22, title: 'মিশন ২২ · চাঁদ সওদাগরের ডিঙা', time: 'late' },
-  gazi: { n: 23, title: 'মিশন ২৩ · গাজীর বাঘ', time: 'noon' },
-  kana: { n: 15, title: 'মিশন ১৫ · কানাভুলা', time: 'night' },
-  dukhe: { n: 20, title: 'মিশন ২০ · দুখের চর', time: 'late' },
-  raft: { n: 21, title: 'মিশন ২১ · বেহুলার ভেলা', time: 'night' },
-  cyclone: { n: 16, title: 'মিশন ১৬ · ঘূর্ণিঝড়ের রাত', time: 'night' },
-  temple: { n: 26, title: 'মিশন ২৬ · জঙ্গলের মন্দির', time: 'late' },
-  salt: { n: 27, title: 'মিশন ২৭ · নুনের নৌকা', time: 'late' },
-  bhangon: { n: 18, title: 'মিশন ১৮ · ভাঙন', time: 'noon' },
-  harmad: { n: 25, title: 'মিশন ২৫ · হার্মাদের হানা', time: 'late' },
-  fire: { n: 19, title: 'মিশন ১৯ · বনে আগুন', time: 'late' },
-  ekattor: { n: 24, title: 'মিশন ২৪ · একাত্তরের মাঝি', time: 'dusk' },
-  oil: { n: 17, title: 'মিশন ১৭ · কালো নদী', time: 'fog' },
+  wood: { n: 3, title: 'মিশন ৩ · বাওয়ালির খাল', time: 'noon' },
+  guard: { n: 4, title: 'মিশন ৪ · বন পাহারা', time: 'fog' },
+  block: { n: 5, title: 'মিশন ৫ · জলদস্যুর অবরোধ', time: 'dusk' },
+  lost: { n: 6, title: 'মিশন ৬ · হারানো জেলে', time: 'dawn' },
+  shrine: { n: 7, title: 'মিশন ৭ · বনবিবির মানত', time: 'dusk' },
+  feast: { n: 4, title: 'মিশন ৪ · জলদস্যুর ভোজ', time: 'night' },
+  ransom: { n: 9, title: 'মিশন ৯ · জলদস্যুর মুক্তিপণ', time: 'night' },
+  crab: { n: 10, title: 'মিশন ১০ · কাঁকড়ার জোয়ার', time: 'late' },
+  ghost: { n: 11, title: 'মিশন ১১ · ভুতুড়ে নৌকা', time: 'night' },
+  pugs: { n: 12, title: 'মিশন ১২ · বাঘের পায়ের ছাপ', time: 'noon' },
+  fever: { n: 13, title: 'মিশন ১৩ · জ্বরের রাত', time: 'night' },
+  tigervil: { n: 3, title: 'মিশন ৩ · গ্রামে বাঘ', time: 'fog' },
+  signal: { n: 15, title: 'মিশন ১৫ · বিপদ সংকেত', time: 'late' },
+  char: { n: 16, title: 'মিশন ১৬ · ডুবন্ত চর', time: 'noon' },
+  race: { n: 5, title: 'মিশন ৫ · নৌকা বাইচ', time: 'noon' },
+  nishi: { n: 6, title: 'মিশন ৬ · নিশির ডাক', time: 'night' },
+  dinga: { n: 26, title: 'মিশন ২৬ · চাঁদ সওদাগরের ডিঙা', time: 'late' },
+  gazi: { n: 27, title: 'মিশন ২৭ · গাজীর বাঘ', time: 'noon' },
+  kana: { n: 19, title: 'মিশন ১৯ · কানাভুলা', time: 'night' },
+  dukhe: { n: 24, title: 'মিশন ২৪ · দুখের চর', time: 'late' },
+  raft: { n: 8, title: 'মিশন ৮ · বেহুলার ভেলা', time: 'night' },
+  cyclone: { n: 9, title: 'মিশন ৯ · ঘূর্ণিঝড়ের রাত', time: 'night' },
+  temple: { n: 29, title: 'মিশন ২৯ · জঙ্গলের মন্দির', time: 'late' },
+  salt: { n: 30, title: 'মিশন ৩০ · নুনের নৌকা', time: 'late' },
+  bhangon: { n: 22, title: 'মিশন ২২ · ভাঙন', time: 'noon' },
+  harmad: { n: 28, title: 'মিশন ২৮ · হার্মাদের হানা', time: 'late' },
+  fire: { n: 23, title: 'মিশন ২৩ · বনে আগুন', time: 'late' },
+  ekattor: { n: 2, title: 'মিশন ২ · একাত্তরের মাঝি', time: 'noon' },
+  oil: { n: 7, title: 'মিশন ৭ · কালো নদী', time: 'fog' },
   party: { n: 31, title: 'মধু বাজারের ডাক', time: 'monsoon' } // not a mission: the party after all 30 (party31.js)
 };
 const LN = { ...B21_LN, ...B22_LN, ...T13_LN, ...D14_LN, ...C15_LN, ...R16_LN, ...N17_LN, ...Y19_LN,
@@ -338,7 +338,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
     fireLight.position.set(cx, gY(cx, cz) + 1.8, cz); FE.fire = fire;
     // the dancers round the fire (Monir's men), each on its own Meshy dance, and a dhol player
     const clips = ['funnydancing_01', 'joyful_dance_with_hand_sway', 'funnydancing_02', 'funnydancing_03'];
-    FE.dancers = [0.9, 2.2, 4.0, 5.3].map((a, k) => { const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, cx + Math.cos(a) * ux * 4.2 + Math.sin(a) * px * 4.2, cz + Math.cos(a) * uz * 4.2 + Math.sin(a) * pz * 4.2); faceTo(f, cx, cz); f.rotation.y += (k % 2 ? 0.5 : -0.5); castWant.push([f, ['gshawl', 'gjeans', 'gbrown', 'farmer'][k], 0, k === 3 ? 2.6 : 0]); return { f, clip: clips[k], on: 0, home: [f.position.x, f.position.z], ry: f.rotation.y }; });
+    FE.dancers = [0.9, 2.2, 4.0, 5.3].map((a, k) => { const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, cx + Math.cos(a) * ux * 4.2 + Math.sin(a) * px * 4.2, cz + Math.cos(a) * uz * 4.2 + Math.sin(a) * pz * 4.2); faceTo(f, cx, cz); f.rotation.y += (k % 2 ? 0.5 : -0.5); castWant.push([f, ['gshawl', 'gjeans', 'gbrown', 'tank'][k], 0, k === 3 ? 2.6 : 0]); return { f, clip: clips[k], on: 0, home: [f.position.x, f.position.z], ry: f.rotation.y }; });
     { const [dx, dz] = at(1.5, 5.6); const f = figure('#202020', '#4a3a2a', '#6a2a2a', 1); put(f, dx, dz); faceTo(f, cx, cz); castWant.push([f, 'gbeard']);
       const dhol = mkDhol(1); dhol.rotation.z = Math.PI / 2; dhol.position.set(0, 0.95, 0.32); f.add(dhol); FE.drummer = { f, dhol }; }
     // Shawon Dec 22: "Need more people there": an outer ring of Monir's men dancing, two drinking by the mat, a second drummer (fewer on phones)
@@ -548,7 +548,7 @@ const k = makeKantha(THREE, 0.27, 0.23, 0.42); k.position.set(0.2, -0.31, -0.96)
   // Mission 25: the merchant's lost ships (dinga25.js), built the first time it is played
   P.d25land = snap(...D25_AT.land); let D25 = null; const d25 = () => D25 || (D25 = makeDinga25({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), gauge: gauge2, onFoot, glow, glowTex: C.glowTex, snap }));
   // Mission 27: the boatman of 1971 (ekattor27.js)
-  P.ekghat = snap(...K27_AT.ghat); let K27 = null; const k27 = () => K27 || (K27 = makeEkattor27({ THREE, scene, boat, figure, castWant, sfx, ui, runScene, faceShot, majhiShot, headOf, getMoor, isScene, bankN, bankD, OX, OZ, P, S, sFish, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, litLantern, cord: C.cord, lampPole, glow, glowsOf: C.glowsOf, glowTex: C.glowTex, setWeather }));
+  P.ekghat = snap(...K27_AT.ghat); let K27 = null; const k27 = () => K27 || (K27 = makeShyamol27({ mkDhol, vdur: C.vdur, woman, faceBoat, THREE, scene, boat, figure, castWant, sfx, ui, runScene, faceShot, majhiShot, headOf, getMoor, isScene, bankN, bankD, OX, OZ, P, S, sFish, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, litLantern, cord: C.cord, lampPole, glow, glowsOf: C.glowsOf, glowTex: C.glowTex, setWeather, lit: C.lit }));
   // Mission 23: Dukhe's island (dukhe23.js)
   let K23 = null; const k23 = () => K23 || (K23 = makeDukhe23({ THREE, scene, boat, cargo, figure, woman, castWant, gY, clipOf, walkTo, sfx, ui, runScene, faceShot, majhiShot, headOf, faceBoat, getMoor, bankN, bankD, OX, OZ, P, S, site, go: st => go(st), sayNow: (l, d) => sayNow(l, d), field, stepOn, snap, glow, glowTex: C.glowTex, makePot: C.makePot, setWeather, gauge: gauge2, onFoot, pug, fireLight, WT, bb: { o: bonbibi, make: makeBb, set: setBb, div: setDiv, anim: bbAnim, flies: bbFlies } }));
   // Mission 29: the temple in the forest (temple29.js, temple.js)

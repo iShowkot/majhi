@@ -72,7 +72,7 @@ export function createHud(TUNE) {
       const k = Math.min(1, kmh / 30); if (Math.abs(k - shownK) > 0.004) { shownK = k; setBar('bSpd', k); }
       flash = Math.max(0, flash - dt * 1.6);
       rhyK += ((phase === 'idle' ? 0 : 0.25 + 0.55 * p01) + flash * 0.45 - rhyK) * Math.min(1, dt * 8);
-      const w = shallow > 0.35 ? 'Low tide shallows' : ''; if (warn.textContent !== w) warn.textContent = w;
+      const w = shallow > 0.35 && !window._fixCam ? 'Low tide shallows' : ''; if (warn.textContent !== w) warn.textContent = w;
       if (!document.body.classList.contains('dev')) return; // the rest is only shown with the test tools
       setBar('bRhy', rhyK);
       setBar('bCur', flow.speed / 1.2);
