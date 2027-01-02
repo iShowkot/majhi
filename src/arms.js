@@ -6,7 +6,7 @@
 //   a hand goes TO something: the chin, the chest, the waist, a knee, a gun, found on each person's own body
 //   the fingers have shapes (loose, open, flat, point, fist, grip) worked out from that person's own hand
 // How each body is built (which way its bones are rolled, where its palm looks) is read once from the body as it rests. Everything is in the model's own space: it faces +z, its left is +x.
-import FACE from './facedata.js?v=355';
+import FACE from './facedata.js?v=357';
 export function createArms(THREE) {
   const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), SIDES = ['Right', 'Left'], FN = ['Index', 'Middle', 'Ring', 'Pinky'];
   const v = (x = 0, y = 0, z = 0) => new V3(x, y, z), flat = (a, n) => a.addScaledVector(n, -a.dot(n)), UP = v(0, 1, 0), FWD = v(0, 0, 1);
