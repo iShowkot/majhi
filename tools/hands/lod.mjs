@@ -1,0 +1,7 @@
+// lod.mjs names : the light far body (cast/lod/<n>.txt) made anew from cast/<n>.txt: same points space and bones, about 3000 triangles, no pictures, no clips
+import {io} from './io.mjs'; import fs from 'fs'; import { weld, simplify, prune, dedup } from '@gltf-transform/functions'; import { MeshoptSimplifier } from 'meshoptimizer';
+await MeshoptSimplifier.ready; const C=process.env.CAST||'/home/user/majhi/cast';
+for (const n of process.argv.slice(2)) { const d=await io.readBinary(new Uint8Array(Buffer.from(fs.readFileSync(`${C}/${n}.txt`,'latin1'),'base64'))), r=d.getRoot();
+ for(const a of r.listAnimations()) a.dispose(); for(const m of r.listMaterials()){ m.setBaseColorTexture(null).setNormalTexture(null).setMetallicRoughnessTexture(null).setEmissiveTexture(null).setOcclusionTexture(null); } for(const t of r.listTextures()) t.dispose(); for(const e of r.listExtensionsUsed()) if(/webp|texture_transform/.test(e.extensionName)) e.dispose();
+ const p=r.listMeshes()[0].listPrimitives()[0], t0=p.getIndices().getCount()/3; await d.transform(weld(), simplify({simplifier:MeshoptSimplifier, ratio:3000/t0, error:0.05, lockBorder:false}), prune({keepAttributes:true, keepLeaves:true}));
+ const q=r.listMeshes()[0].listPrimitives()[0]; const out=Buffer.from(await io.writeBinary(d)).toString('base64'); fs.writeFileSync(`${C}/lod/${n}.txt`,out); console.log(n,t0,'->',q.getIndices().getCount()/3,'pts',q.getAttribute('POSITION').getCount(),'bytes',out.length); }
